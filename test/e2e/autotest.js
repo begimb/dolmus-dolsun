@@ -24,10 +24,10 @@
   // Sürücü 127.0.0.1:8765'te dinliyorsa ekran görüntüsünü ona isteriz ve çekim bitene kadar bekleriz
   // (simülatörde bir çekim 10-30 sn sürebiliyor). Ulaşamazsak konsola SHOT yazıp sabit süre bekleriz.
   const DRIVER = 'http://127.0.0.1:8765';
-  let driverOk = false;
+  let driverOk = false, reqErr = '';
   async function req(path, ms) {
     const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
-    try { const r = await fetch(DRIVER + path, { signal: c.signal, cache: 'no-store' }); return r.ok; } catch (e) { return false; } finally { clearTimeout(t); }
+    try { const r = await fetch(DRIVER + path, { signal: c.signal, cache: 'no-store' }); return r.ok; } catch (e) { reqErr = String(e && e.message || e); return false; } finally { clearTimeout(t); }
   }
   async function shot(name) {
     const n = String(++shotNo).padStart(2, '0') + '-' + name;
@@ -194,7 +194,7 @@
       await until(() => window.__dd && window.solveFrom, 'oyunun yüklenmesi');
       const phase = localStorage.getItem(PHASE_KEY) || '1';
       if (!window.__ddShot) driverOk = await req('/ping', 5000);
-      log('START faz ' + phase + ' · sürücü ' + (driverOk ? 'bağlı' : 'yok') + ' · ' + navigator.userAgent);
+      log('START faz ' + phase + ' · sürücü ' + (driverOk ? 'bağlı' : 'yok (' + reqErr + ')') + ' · ' + navigator.userAgent);
       if (phase === '1') await phase1();
       else { await phase2(); log('PASS'); }
     } catch (e) {
