@@ -197,7 +197,8 @@
     try {
       await until(() => window.__dd && window.solveFrom, 'oyunun yüklenmesi');
       const phase = localStorage.getItem(PHASE_KEY) || '1';
-      if (!window.__ddShot) driverOk = await req('/ping', 5000);
+      // Yavaş simülatörde ilk istek uzun sürebiliyor: 6 kez dene (~30 sn)
+      for (let i = 0; i < 6 && !window.__ddShot && !driverOk; i++) driverOk = await req('/ping', 5000) || (await sleep(i ? 1000 : 0), false);
       log('START faz ' + phase + ' · sürücü ' + (driverOk ? 'bağlı' : 'yok (' + reqErr + ')') + ' · ' + navigator.userAgent);
       if (phase === '1') await phase1();
       else { await phase2(); log('PASS'); }
