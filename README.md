@@ -45,7 +45,36 @@ base64 -w0 upload.jks   # çıktıyı ANDROID_KEYSTORE_BASE64'e yapıştır
 
 Play Console'da "Play App Signing" açık kalsın; anahtar kaybolursa yükleme anahtarı sıfırlanabilir.
 
-## iOS (Mac + Xcode)
+## iOS: Mac'e gerek yok (GitHub'ın ücretsiz Mac makinesi)
+
+Depo herkese açık olduğu için GitHub Actions'ın macOS makineleri ücretsiz. `ios` dalına her push'ta
+`.github/workflows/ios.yml`:
+
+1. Uygulamayı Xcode 26 ile derler, iPhone simülatöründe açar, ekran görüntüsü alır
+   (Actions → çalıştırma → *ios-simulator-ekranlari*).
+2. Aşağıdaki 4 gizli değişken varsa imzalı derlemeyi **TestFlight'a yükler**. Sertifika ya da profil
+   uğraşı yok: Xcode, Apple'ın bulut imzalamasını API anahtarıyla kendisi yapar.
+
+### TestFlight için bir kerelik hazırlık (Apple hesabında, ~10 dk)
+
+1. **Uygulama kaydı:** [App Store Connect](https://appstoreconnect.apple.com) → *Uygulamalar* → **+** → *Yeni Uygulama* →
+   Platform iOS, Ad "Dolmuş Dolsun", Dil Türkçe, Paket Kimliği `com.begimb.dolmusdolsun`
+   (listede yoksa önce [Identifiers](https://developer.apple.com/account/resources/identifiers/list) sayfasında
+   aynı kimlikle *App ID* oluştur), SKU `dolmusdolsun`.
+2. **API anahtarı:** App Store Connect → *Kullanıcılar ve Erişim* → *Entegrasyonlar* → *App Store Connect API* →
+   *Ekip Anahtarları* → **+** → ad "GitHub", erişim **Admin** (bulut imzalama Admin ister) → *.p8* dosyasını indir
+   (yalnızca bir kez indirilebilir).
+3. **GitHub → Settings → Secrets and variables → Actions → New repository secret:**
+   - `APPSTORE_KEY_ID` – anahtar satırındaki *Key ID*
+   - `APPSTORE_ISSUER_ID` – aynı sayfanın üstündeki *Issuer ID*
+   - `APPSTORE_KEY_P8` – indirilen `.p8` dosyasının tüm içeriği (BEGIN/END satırlarıyla)
+   - `APPLE_TEAM_ID` – [Membership](https://developer.apple.com/account#MembershipDetailsCard) sayfasındaki *Team ID*
+4. Actions → *iOS derle* → *Run workflow* (dal: `ios`). 10-20 dk sonra derleme TestFlight'ta görünür;
+   *TestFlight* sekmesinde kendini ve arkadaşlarını test kullanıcısı olarak ekle, iPhone'a **TestFlight**
+   uygulamasından kur.
+
+## iOS: kendi Mac'inde Xcode ile (isteğe bağlı)
+
 
 1. `git clone` → `npm ci` → `npx cap sync ios` (Node 24 gerekir).
 2. `npx cap open ios` → Xcode'da *App* hedefi → *Signing & Capabilities* → Team: Apple Developer hesabın.
