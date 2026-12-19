@@ -32,5 +32,7 @@ if autotest:
                 os.path.join(os.path.dirname(os.path.abspath(dst)), 'autotest.js'))
     i = h.rfind('</body>')
     h = h[:i] + '<script src="autotest.js"></script>\n' + h[i:]
+    # Test Türkçe yazıları ve Türkiye şehirlerini denetler: cihaz dili ne olursa olsun oyun Türkçe ve Türkiye ayarıyla açılsın
+    h = h.replace('<head>', '<head>\n<script>try{var L=localStorage;L.getItem(\'dd_lang\')||L.setItem(\'dd_lang\',\'"tr"\');L.getItem(\'dd_country\')||L.setItem(\'dd_country\',\'"tr"\')}catch(e){}</script>', 1)
 open(dst, 'w', encoding='utf-8').write(h)
 print('ok', len(h))
