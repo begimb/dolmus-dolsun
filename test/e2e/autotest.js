@@ -39,7 +39,7 @@
     if (driverOk) {
       // Emülatörde WebView yazılımla çizer ve ekrana geç yansır: iki kare çizilmesini bekle, sonra biraz daha
       const raf = () => new Promise(r => requestAnimationFrame(() => r()));
-      await sleep(400); await raf(); await raf(); await sleep(1600);
+      await sleep(400); await raf(); await raf(); await sleep(2500);
       log('SHOTX ' + n);
       if (await req('/shot?n=' + encodeURIComponent(n), 300000)) return;
       log('JSERROR sürücü ekran görüntüsünü alamadı: ' + n);
