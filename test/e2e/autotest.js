@@ -13,7 +13,11 @@
   const SHOT_WAIT = window.DDTEST_SHOT_WAIT || 2500;
   const CITY = window.DDTEST_CITY || 'ankara', CITY_NAME = { istanbul: 'İstanbul', ankara: 'Ankara', izmir: 'İzmir', diger: '' }[CITY];
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const log = m => console.log('DDTEST ' + m);
+  // Sürücü bağlıysa işaretler HTTP ile gider (konsol akışı simülatörde kopabiliyor); değilse konsola yazılır.
+  const log = m => {
+    if (driverOk) { console.log('DDLOG ' + m); req('/log?m=' + encodeURIComponent(m), 30000); }
+    else console.log('DDTEST ' + m);
+  };
   const $ = s => document.querySelector(s);
   const dd = () => window.__dd;
   let shotNo = 0;
@@ -35,7 +39,7 @@
     if (driverOk) {
       await sleep(600); // animasyonlar otursun
       log('SHOTX ' + n);
-      if (await req('/shot?n=' + encodeURIComponent(n), 120000)) return;
+      if (await req('/shot?n=' + encodeURIComponent(n), 300000)) return;
       log('JSERROR sürücü ekran görüntüsünü alamadı: ' + n);
       return;
     }

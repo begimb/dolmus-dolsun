@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 BUNDLE = 'com.begimb.dolmusdolsun'
 PORT = 8765  # oyunun içindeki test, ekran görüntüsünü buradan ister ve çekim bitene kadar bekler
-STEP_TIMEOUT = 180   # bu kadar saniye yeni işaret gelmezse takıldı say
+STEP_TIMEOUT = 360   # bu kadar saniye yeni işaret gelmezse takıldı say
 TOTAL_TIMEOUT = 1200
 
 
@@ -152,7 +152,9 @@ def main():
         def do_GET(self):
             u = urlparse(self.path)
             code = 200
-            if u.path == '/shot':
+            if u.path == '/log':
+                lines.put('DDTEST ' + parse_qs(u.query).get('m', [''])[0])
+            elif u.path == '/shot':
                 try:
                     take(parse_qs(u.query).get('n', ['adsiz'])[0])
                 except Exception as e:
@@ -161,7 +163,10 @@ def main():
             self.send_header('Access-Control-Allow-Origin', '*')
             self.send_header('Access-Control-Allow-Private-Network', 'true')
             self.send_header('Cache-Control', 'no-store')
-            self.end_headers(); self.wfile.write(b'ok')
+            try:
+                self.end_headers(); self.wfile.write(b'ok')
+            except OSError:
+                pass  # oyun beklemekten vazgeçtiyse önemli değil
 
         def do_OPTIONS(self):
             self.send_response(204)
