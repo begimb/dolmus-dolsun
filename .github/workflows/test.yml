@@ -66,7 +66,8 @@ jobs:
           python3 scripts/inject_pwa.py source/game.html www/index.html --autotest
           npx cap sync android
           # Yalnız test derlemesi: oyun içindeki test, ekran görüntüsünü bilgisayardaki sürücüden (http://127.0.0.1:8765) ister
-          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
+          sed -i '0,/<application/s//<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
+          grep -q 'usesCleartextTraffic="true"' android/app/src/main/AndroidManifest.xml
           node -e 'const f="android/app/src/main/assets/capacitor.config.json",c=require("./"+f);c.android={...c.android,allowMixedContent:true};require("fs").writeFileSync(f,JSON.stringify(c))'
           cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
           cp app/build/outputs/apk/debug/*.apk ../test.apk
