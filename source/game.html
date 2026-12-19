@@ -415,6 +415,13 @@
   #app.garopen > #queuewrap, #app.garopen > footer, #app.garopen > #fx { visibility: hidden; }
   #app.garopen > header *, #app.garopen > #lot *, #app.garopen > #stopwrap *, #app.garopen > #queuewrap * { animation-play-state: paused !important; }
   .gnote { padding: 0 14px; }
+  /* Android: garajda sürekli dönen/parlayan efektler ve gölge filtreleri ekran çizimini bozuyordu; orada sade çiz */
+  html.android .gar *, html.android .gar *::before, html.android .gar *::after { animation: none !important; }
+  html.android .gar .stage .rays, html.android .gar .gi::after, html.android .gar .stage .spk { display: none; }
+  html.android .gar .stage .sv svg, html.android .gar .stage .sd svg, html.android .gar .stage .sd, html.android .gar .stage .sp { filter: none !important; }
+  html.android .gar .stage .sv.mir { visibility: hidden; }
+  html.android .gar .stage { contain: paint; }
+  html.android #app.garopen > #lot { contain: strict; }
   @keyframes garin { from { opacity: 0; transform: scale(1.03); } }
   .gtop { display: flex; align-items: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 14px 6px; }
   .gtop b { font-size: 22px; flex: 1; }
@@ -590,6 +597,7 @@
   <canvas id="fx"></canvas>
 </div>
 <script>
+if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android');
 // Dolmuş Dolsun — oyun mantığı (DOM'dan bağımsız, test edilebilir)
 // Renkler birbirinden net ayrılsın diye ton olarak uzak seçildi; renk körlüğü için her rengin bir de şekli var.
 const COLORS = [
