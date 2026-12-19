@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAds, EV, IDS, ADS_LIVE } from '../native/ads.js';
+import { createAds, EV, IDS, TEST_IDS, ADS_LIVE } from '../native/ads.js';
 import { KEY } from '../native/adcap.js';
 
 const tick = () => new Promise(r => setTimeout(r, 0));
@@ -28,14 +28,15 @@ function fakeAdMob({ loadOk = true, consent = { status: 'NOT_REQUIRED', isConsen
   return A;
 }
 
-test('varsayılan: test reklamları (ADS_LIVE=false), gerçek birim kimlikleri gönderilir', async () => {
+test('varsayılan: test reklamları (ADS_LIVE=false), Google örnek birimleri gönderilir', async () => {
   assert.equal(ADS_LIVE, false);
   const A = fakeAdMob();
   const ads = createAds({ AdMob: A, platform: 'android', storage: memStore() });
   assert.equal(await ads.start(), true);
   const p = A.calls.find(c => c[0] === 'prepareRewardVideoAd')[1];
-  assert.equal(p.isTesting, true); assert.equal(p.adId, IDS.android.rewarded);
-  assert.equal(A.calls.find(c => c[0] === 'prepareInterstitial')[1].adId, IDS.android.interstitial);
+  assert.equal(p.isTesting, true); assert.equal(p.adId, TEST_IDS.android.rewarded);
+  assert.equal(A.calls.find(c => c[0] === 'prepareInterstitial')[1].adId, TEST_IDS.android.interstitial);
+  assert.ok(p.adId.startsWith('ca-app-pub-3940256099942544/'), 'emülatörde gerçek birim istenmemeli');
   assert.ok(!A.calls.some(c => c[0] === 'requestTrackingAuthorization'), 'Android\'de ATT yok');
 });
 
