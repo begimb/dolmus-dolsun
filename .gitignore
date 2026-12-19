@@ -5,3 +5,4 @@ node_modules/
 /test-output/
 shots/
 build/
+www/autotest.js

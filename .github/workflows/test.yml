@@ -1,0 +1,152 @@
+name: Oyun testleri (iPhone + Android)
+
+# Her güncellemede oyunu iPhone simülatöründe ve Android emülatöründe baştan sona oynatır:
+# açılış → şehir seçimi → öğretici → bölüm 1 → bölüm sonu → bölüm 2 → garaj → uygulamayı kapat/aç → kaldığı yerden devam.
+# Senaryo: test/e2e/autotest.js · Sürücü: scripts/device_test.py · Hepsi GitHub'ın ücretsiz makinelerinde (herkese açık depo).
+# Ekran görüntüleri "test-ekranlari" dalında (PR'larda "test-ekranlari-pr-<no>") galeri olarak durur.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tarayici:
+    name: Tarayıcı (iPhone Safari + Android Chrome boyutu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Oyunu oynat
+        run: |
+          python3 scripts/inject_pwa.py source/game.html www/index.html --autotest
+          node test/e2e/web.mjs shots/web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ekran-web, path: shots/web/ }
+
+  android:
+    name: Android emülatörü (API ${{ matrix.api }}${{ matrix.gpu }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Android 14: yazılım GPU'su konuk sistemde (swiftshader_indirect + Vulkan bu imajda WebView açılınca emülatörü düşürüyor)
+          - { api: 34, gpu: ' -gpu guest', target: google_apis, ram: 6144M }
+          # Android 13 ve 15 denemesi: Vulkan kapalı swiftshader
+          - { api: 33, gpu: ' -feature -Vulkan', target: google_apis, ram: 4096M }
+          - { api: 35, gpu: ' -feature -Vulkan', target: google_apis, ram: 4096M }
+          # Android 11: eski telefonlar için
+          - { api: 30, gpu: '', target: google_apis, ram: 4096M }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Emülatör hızlandırmasını (KVM) aç
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test APK'sını derle
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          npm ci
+          python3 scripts/inject_pwa.py source/game.html www/index.html --autotest
+          npx cap sync android
+          # Yalnız test derlemesi: oyun içindeki test, ekran görüntüsünü bilgisayardaki sürücüden (http://127.0.0.1:8765) ister
+          sed -i '0,/<application/s//<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
+          grep -q 'usesCleartextTraffic="true"' android/app/src/main/AndroidManifest.xml
+          node -e 'const f="android/app/src/main/assets/capacitor.config.json",c=require("./"+f);c.android={...c.android,allowMixedContent:true};require("fs").writeFileSync(f,JSON.stringify(c))'
+          # Maven Central ara sıra bağlantıyı koparıyor: 3 kez dene
+          cd android && chmod +x gradlew
+          for i in 1 2 3; do ./gradlew --no-daemon assembleDebug && break; [ $i = 3 ] && exit 1; echo "Gradle tekrar deneniyor ($i)"; sleep 20; done
+          cp app/build/outputs/apk/debug/*.apk ../test.apk
+      - name: Emülatörde oyna
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          cores: 3
+          ram-size: ${{ matrix.ram }}
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window ${{ contains(matrix.gpu, '-gpu') && '' || '-gpu swiftshader_indirect' }} ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot -camera-back none
+          script: python3 scripts/device_test.py android --app test.apk --out shots/android
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'ekran-android-${{ matrix.api }}', path: shots/android/ }
+      - name: Hata olursa makine durumu
+        if: failure()
+        run: free -m; sudo dmesg | grep -iE "oom|killed|qemu" | tail -20 || true
+
+  iphone:
+    name: iPhone simülatörü
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - name: Test uygulamasını derle
+        run: |
+          npm ci
+          python3 scripts/inject_pwa.py source/game.html www/index.html --autotest
+          npx cap sync ios
+          # Yalnız test derlemesi: oyun içindeki test, ekran görüntüsünü bilgisayardaki sürücüden (http://127.0.0.1:8765) ister
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" ios/App/App/Info.plist
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 20
+          test -d build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Simülatörde oyna
+        run: python3 scripts/device_test.py ios --app build/Build/Products/Debug-iphonesimulator/App.app --out shots/iphone
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ekran-iphone, path: shots/iphone/ }
+
+  rapor:
+    name: Ekran görüntüsü galerisi
+    needs: [tarayici, android, iphone]
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: gelen }
+      - name: Galeriyi "test-ekranlari" dalına yaz
+        env:
+          SONUC_WEB: ${{ needs.tarayici.result }}
+          SONUC_ANDROID: ${{ needs.android.result }}
+          SONUC_IPHONE: ${{ needs.iphone.result }}
+        run: |
+          pip install -q pillow
+          python3 scripts/test_gallery.py gelen galeri "${{ github.sha }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          cat galeri/README.md >> "$GITHUB_STEP_SUMMARY"
+          cd galeri
+          git init -q -b test-ekranlari
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Test ekranları ${GITHUB_SHA::7}"
+          # main → test-ekranlari ; PR → test-ekranlari-pr-<no>
+          HEDEF=test-ekranlari${{ github.event_name == 'pull_request' && format('-pr-{0}', github.event.number) || '' }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "test-ekranlari:$HEDEF"
+          echo "Galeri: ${{ github.server_url }}/${{ github.repository }}/tree/$HEDEF" >> "$GITHUB_STEP_SUMMARY"
