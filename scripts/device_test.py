@@ -10,8 +10,11 @@ Uygulama 'python3 scripts/inject_pwa.py source/game.html www/index.html --autote
 Başarılıysa 0, değilse 1 ile çıkar. Ekran görüntüleri ve log.txt --out klasörüne yazılır.
 """
 import argparse, json, os, queue, re, subprocess, sys, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
 
 BUNDLE = 'com.begimb.dolmusdolsun'
+PORT = 8765  # oyunun içindeki test, ekran görüntüsünü buradan ister ve çekim bitene kadar bekler
 STEP_TIMEOUT = 180   # bu kadar saniye yeni işaret gelmezse takıldı say
 TOTAL_TIMEOUT = 1200
 
@@ -29,6 +32,7 @@ class Android:
         subprocess.run(['adb', 'uninstall', BUNDLE], capture_output=True)
         sh(['adb', 'install', '-r', self.a.app])
         sh(['adb', 'logcat', '-c'])
+        sh(['adb', 'reverse', f'tcp:{PORT}', f'tcp:{PORT}'])  # emülatördeki 127.0.0.1:8765 → bu bilgisayar
 
     def stream(self):
         return subprocess.Popen(['adb', 'logcat', '-v', 'raw', '-T', '1'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
@@ -134,8 +138,44 @@ def main():
             threading.Thread(target=pump, args=(pr,), daemon=True).start()
         return s
 
+    shots = []
+    shot_lock = threading.Lock()
+
+    def take(n):
+        n = re.sub(r'[^\w.-]', '_', n)
+        with shot_lock:
+            dev.shot(os.path.join(a.out, n + '.png'))
+            shots.append(n)
+        lines.put('DDTEST _alive')  # takılma sayacını sıfırla
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            u = urlparse(self.path)
+            code = 200
+            if u.path == '/shot':
+                try:
+                    take(parse_qs(u.query).get('n', ['adsiz'])[0])
+                except Exception as e:
+                    print('ekran görüntüsü alınamadı:', e, flush=True); code = 500
+            self.send_response(code)
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Private-Network', 'true')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers(); self.wfile.write(b'ok')
+
+        def do_OPTIONS(self):
+            self.send_response(204)
+            for k, v in [('Access-Control-Allow-Origin', '*'), ('Access-Control-Allow-Methods', 'GET'), ('Access-Control-Allow-Headers', '*'), ('Access-Control-Allow-Private-Network', 'true')]:
+                self.send_header(k, v)
+            self.end_headers()
+
+        def log_message(self, *x):
+            pass
+
+    srv = ThreadingHTTPServer(('127.0.0.1', PORT), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
     stream_proc = start()
-    shots, steps, result, t0, relaunched = [], [], None, time.time(), False
+    steps, result, t0, relaunched = [], None, time.time(), False
     print('Cihaz:', dev.info(), flush=True)  # noqa
     while result is None:
         try:
@@ -147,13 +187,15 @@ def main():
             except Exception:
                 pass
             break
+        if m == 'DDTEST _alive':
+            continue
         print(m[:300], flush=True)
         if time.time() - t0 > TOTAL_TIMEOUT:
             result = 'FAIL toplam süre aşıldı'
         elif m.startswith('DDTEST SHOT '):
-            n = re.sub(r'[^\w.-]', '_', m.split(' ', 2)[2])
+            n = m.split(' ', 2)[2]
             try:
-                dev.shot(os.path.join(a.out, n + '.png')); shots.append(n)
+                take(n)
             except subprocess.CalledProcessError as e:
                 result = f'FAIL cihaza ulaşılamadı ({n} ekran görüntüsü alınamadı: emülatör/simülatör çökmüş olabilir)'
                 break
@@ -186,7 +228,10 @@ def main():
     while not lines.empty():
         m = lines.get_nowait()
         if m.startswith('DDTEST SHOT '):
-            n = re.sub(r'[^\w.-]', '_', m.split(' ', 2)[2]); safe(dev.shot, os.path.join(a.out, n + '.png')); shots.append(n)
+            safe(take, m.split(' ', 2)[2])
+    srv.shutdown()
+    with shot_lock:
+        pass  # süren çekim bitsin
     device = safe(dev.info)
     safe(dev.stop)
     if stream_proc:
