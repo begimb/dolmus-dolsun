@@ -41,7 +41,7 @@ for (const s of sizes) {
   for (const [i, adim] of adimlar.entries()) {
     if (i > 0) {
       const el = page.locator(adim).first();
-      if (await el.isVisible().catch(() => false)) { await el.click(); await page.waitForTimeout(900); }
+      if (await el.isVisible().catch(() => false)) { await el.click({ force: true }); await page.waitForTimeout(900); } // force: oyundaki araçlar sürekli hafif zıplıyor
       else { hatalar.push(`tıklanamadı (görünmüyor): ${adim}`); continue; }
     }
     const dosya = join(outDir, `${s.ad}-${i}-${adim.replace(/[^a-z0-9]/gi, '') || 'acilis'}.png`);
