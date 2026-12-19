@@ -40,8 +40,17 @@ class Android:
         sh(['adb', 'shell', 'am', 'force-stop', BUNDLE])
 
     def shot(self, path):
-        with open(path, 'wb') as f:
-            subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=f, check=True)
+        # Emülatörde görüntüyü bilgisayar tarafı alır (cihaz içindeki screencap yazılım GPU'da emülatörü kilitleyebiliyor).
+        import glob, shutil, tempfile
+        d = tempfile.mkdtemp()
+        r = subprocess.run(['adb', 'emu', 'screenrecord', 'screenshot', d], capture_output=True, text=True, timeout=60)
+        got = sorted(glob.glob(os.path.join(d, '*.png')), key=os.path.getmtime)
+        if r.returncode == 0 and got:
+            shutil.move(got[-1], path)
+            return
+        print('emülatör ekran görüntüsü olmadı, screencap deneniyor:', (r.stdout + r.stderr).strip()[:200], flush=True)
+        with open(path, 'wb') as f:  # gerçek telefon / eski emülatör
+            subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=f, check=True, timeout=60)
 
     def info(self):
         return 'Android ' + sh(['adb', 'shell', 'getprop', 'ro.build.version.release']).strip() + ' · ' + sh(['adb', 'shell', 'getprop', 'ro.product.model']).strip()
