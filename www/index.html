@@ -706,6 +706,7 @@ const I18N = (function () {
   function node(n) {
     if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) return; if (done.get(n) === n.nodeValue) return; const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; done.set(n, n.nodeValue); return; }
     if (n.nodeType !== 1) return;
+    if (n.getAttribute && n.getAttribute('translate') === 'no') return; // oyunun adı (Dolmuş Dolsun / Crazy Riders) çevrilmez
     for (const a of ['placeholder', 'aria-label', 'title']) if (n.hasAttribute && n.hasAttribute(a)) { const v = n.getAttribute(a), w = t(v); if (w !== v) n.setAttribute(a, w); }
     for (let c = n.firstChild; c; c = c.nextSibling) node(c);
   }
@@ -3604,7 +3605,7 @@ const ART = (function () {
     document.querySelectorAll('#splash').forEach(x => x.remove());
     const s = document.createElement('div'); s.id = 'splash';
     const lv = store.get('level', 1);
-    s.innerHTML = `<div class="scene">${ART.splashScene(cityId || COUNTRIES[countryId].cities[0])}<div class="logo"><div class="tag">🚏 ${cityId && cityId !== 'diger' ? esc(CITIES[cityId].name.toLocaleUpperCase(UPL)) + ' HATLARI' : 'ŞEHİR HATLARI'}</div><h1>${gameName()[0]}<span>${gameName()[1]}</span></h1><p>Yolcuları doğru araca bindir, durağı boşalt.</p></div>
+    s.innerHTML = `<div class="scene">${ART.splashScene(cityId || COUNTRIES[countryId].cities[0])}<div class="logo"><div class="tag">🚏 ${cityId && cityId !== 'diger' ? esc(CITIES[cityId].name.toLocaleUpperCase(UPL)) + ' HATLARI' : 'ŞEHİR HATLARI'}</div><h1 translate="no">${gameName()[0]}<span>${gameName()[1]}</span></h1><p>Yolcuları doğru araca bindir, durağı boşalt.</p></div>
       ${cityId ? `<button class="citytag" id="chcity">${COUNTRIES[countryId].flag} ${esc(city().name)} ✎</button>` : ''}</div>
       <div class="menu"><button class="btn green" id="play">▶ Oyna${lv > 1 ? ' · Bölüm ' + lv : ''}</button>
       <div style="display:flex;gap:8px"><button class="btn light sm" id="how">❔ Nasıl?</button><button class="btn light sm" id="map">🗺️ Harita</button><button class="btn light sm" id="sbrank">🏆 Sıralama</button></div>
