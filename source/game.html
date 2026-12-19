@@ -126,7 +126,27 @@
   .btn.white { background: #fff; color: var(--ink); }
   .btn:disabled { opacity: .45; }
 
-  .overlay { position: absolute; inset: 0; background: rgba(8,20,32,.74); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 22px; }
+  .overlay { position: absolute; inset: 0; background: rgba(8,20,32,.74); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 14px; }
+  .overlay > .card { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .card.win { padding-top: 14px; overflow-x: hidden; }
+  .card.win .stars { margin: 0 0 2px; height: 62px; }
+  .card.win .stars svg { width: 50px; height: 50px; } .card.win .stars svg:nth-child(2) { width: 62px; height: 62px; margin-bottom: 8px; }
+  .card.win h2 { font-size: 24px; margin: 0 0 2px; }
+  .card .sub1 { font-size: 13px; margin: 0 0 8px; }
+  .kasa1 { display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(180deg,#ffd75a,#ffb31a); border-radius: 14px; padding: 7px 12px; font-weight: 900; color: #5a3a00; box-shadow: 0 2px 0 #c98a00; font-size: 16px; }
+  .kasa1 .k0 { opacity: .75; } .kasa1 .kd.pos { color: #17693a; } .kasa1 .kd.neg { color: #c62828; } .kasa1 .keq { opacity: .6; }
+  .kasa1 .kasaNum { font-size: 22px; }
+  details.ledd { margin: 3px 0 8px; font-size: 12px; color: #7a6f5c; text-align: left; } details.ledd summary { cursor: pointer; text-align: center; font-weight: 800; list-style: none; } details.ledd summary::-webkit-details-marker { display: none; }
+  details.ledd summary::after { content: ' ▾'; } details.ledd[open] summary::after { content: ' ▴'; } details.ledd .ledger { margin: 4px 0 0; font-size: 13px; }
+  .chips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 0 0 8px; } .chip { background: #fff1c2; color: #7a5200; border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; }
+  .rankup.hot { background: linear-gradient(90deg,#e7f6ec,#c9f0d6); box-shadow: inset 0 0 0 2px #2fb15e; }
+  .rankup .rj s { opacity: .55; font-weight: 700; } .rankup .rj b { font-size: 16px; display: inline-block; } .rankup .rj b.pop { animation: gbump .4s; }
+  .rankup em { font-style: normal; background: #2fb15e; color: #fff; border-radius: 99px; padding: 1px 8px; font-size: 13px; }
+  .evmini { font-size: 12px; font-weight: 800; color: #4a3a8a; background: #efeaff; border-radius: 99px; padding: 4px 10px; display: inline-block; margin: 0 0 6px; }
+  .nextbar { position: sticky; bottom: -18px; background: var(--paper); padding: 2px 0 2px; margin: 0 -4px -4px; }
+  .rcnote .upg { color: #17693a; font-weight: 900; white-space: nowrap; }
+  .lb .rk { min-width: 46px !important; width: auto !important; margin-right: 8px; }
+  @media (max-height: 640px) { .card.win .stars { height: 46px; } .card.win .stars svg { width: 38px; height: 38px; } .card.win .stars svg:nth-child(2) { width: 48px; height: 48px; } }
   .card { background: var(--paper); border-radius: 24px; padding: 22px 20px 18px; width: 100%; max-width: 350px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); animation: pop .3s cubic-bezier(.2,1.4,.4,1); position: relative; }
   @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
   .card h2 { margin: 4px 0 6px; font-size: 28px; }
@@ -313,7 +333,7 @@
   .wheel svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
   .wptr { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); z-index: 2; font-size: 30px; color: #e5484d; text-shadow: 0 2px 0 #fff, 0 3px 4px rgba(0,0,0,.4); }
   .btn.x2 { font-size: 15px; margin-bottom: 8px; }
-  .adlad { background: #fff4d6; border-radius: 16px; padding: 8px 8px 2px; margin: 0 0 10px; box-shadow: inset 0 0 0 2px #ffd75a; }
+  .adlad { background: #fff4d6; border-radius: 16px; padding: 6px 8px 0; margin: 0 0 8px; box-shadow: inset 0 0 0 2px #ffd75a; }
   .adsteps { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 8px; }
   .adsteps i { font-style: normal; color: #c9a24a; font-weight: 900; }
   .ads { flex: 1; display: flex; flex-direction: column; align-items: center; background: #fff; border-radius: 12px; padding: 4px 2px; box-shadow: inset 0 0 0 2px #eadfcc; opacity: .6; }
@@ -2052,11 +2072,13 @@ const ART = (function () {
     const other = coins - known; // bonuslar, kombo, görevler, harcamalar
     if (other) rows.push([other > 0 ? 'pos' : 'neg', other > 0 ? '✨ Bonus ve görevler' : '🛒 Harcamalar', other]);
     const sg = v => (v >= 0 ? '+' : '−') + Math.abs(v);
-    return { net, strandedLoss, html: `<div class="ledger">
+    const delta = coins - startCoins;
+    return { net, strandedLoss, html: `<div class="kasa1"><span class="k0">🪙 ${startCoins}</span><span class="kd ${delta >= 0 ? 'pos' : 'neg'}">${sg(delta)}</span><span class="keq">=</span><b class="kasaNum" data-from="${startCoins}" data-to="${coins}">${startCoins}</b></div>
+      <details class="ledd"><summary>Kasa ayrıntısı</summary><div class="ledger">
       <div class="start"><span>💰 Bölüm başında kasa</span><b>${startCoins}</b></div>
       ${rows.map(r => `<div class="${r[0]}"><span>${r[1]}</span><b>${sg(r[2])}</b></div>`).join('')}
       ${till.lostSeats ? `<div class="miss"><span>⏱ Dolmadan kalkan ${till.early} araç: ${till.lostSeats} boş koltuk (kaçan gelir)</span><b>${till.lostMoney}</b></div>` : ''}
-      <div class="tot grand"><span>🪙 Toplam kasa</span><b class="kasaNum" data-from="${startCoins}" data-to="${coins}">${startCoins}</b></div></div>` };
+      <div class="tot"><span>🪙 Toplam kasa</span><b>${coins}</b></div></div></details>` };
   }
   // Toplam kasayı bölüm başı değerinden yeni değerine sayarak göster
   function countKasa(o) {
@@ -2086,7 +2108,18 @@ const ART = (function () {
   // Sanal rakipler her gün ilerler: zirve sabit kalmaz
   if (!store.get('firstPlay', 0)) store.set('firstPlay', Date.now());
   const daysIn = () => Math.floor((Date.now() - store.get('firstPlay', Date.now())) / 864e5);
-  const botScore = i => Math.round(9000 * Math.pow(1 - i / BOTS.length, 1.7)) + (i * 37) % 90 + daysIn() * (60 + (i * 53) % 240);
+  const botScore = i => Math.round(30000 * Math.pow(1 - i / BOTS.length, 2.2)) + (i * 37) % 90 + daysIn() * (60 + (i * 53) % 240);
+  // Sentetik kalabalık: ~8 bin sanal oyuncu. Yeni oyuncu 8.200. civarından başlar, ilk bölümlerde hızla yükselir,
+  // zirveye yaklaştıkça yükseliş yavaşlar. j. oyuncunun puanı K·ln(N/j) (j=1 en iyi).
+  const CROWD = 8160;
+  const crowdK = () => 1500 * (1 + daysIn() * 0.02);
+  const crowdAbove = s => Math.max(0, Math.min(CROWD, Math.ceil(CROWD * Math.exp(-s / crowdK())) - 1));
+  const crowdScore = j => crowdK() * Math.log(CROWD / j);
+  const CN1 = ['Ahmet', 'Fatma', 'Murat', 'Esra', 'Serkan', 'Gamze', 'Volkan', 'Tuğba', 'Okan', 'Merve', 'Sinan', 'Büşra', 'Cenk', 'Derya', 'Hande', 'İlker', 'Kübra', 'Levent', 'Nur', 'Ozan', 'Pınar', 'Rıza', 'Seda', 'Tamer', 'Ümran', 'Vedat', 'Yasemin', 'Zafer', 'Berna', 'Cihan'];
+  const CN2 = 'ABCÇDEFGHIİKLMNOÖPRSŞTUÜVYZ';
+  const crowdName = j => CN1[(j * 7919) % CN1.length] + ' ' + CN2[(j * 104729) % CN2.length] + '.';
+  const fmtN = n => n.toLocaleString('tr');
+  if (store.get('rankV', 0) < 2) { store.set('rankHist', []); store.set('rankV', 2); }
   function myScore() {
     const best = store.get('stars', {});
     const bon = store.get('bonusPts', {});
@@ -2145,7 +2178,16 @@ const ART = (function () {
     const r = BOTS.map((n, i) => ({ n, s: botScore(i) })).concat(realRows).concat([{ n: nick() === 'Oyuncu' ? 'Sen' : nick() + ' (sen)', s: me, me: true }]);
     return r.sort((a, b) => b.s - a.s || (a.me ? -1 : b.me ? 1 : 0));
   }
-  function myRank(score = myScore()) { return 1 + BOTS.filter((_, i) => botScore(i) > score).length + realRows.filter(r => r.s > score).length; }
+  function myRank(score = myScore()) { return 1 + BOTS.filter((_, i) => botScore(i) > score).length + realRows.filter(r => r.s > score).length + crowdAbove(score); }
+  // Tablo satırları: isimli rakipler + gerçek oyuncular + senin çevrendeki sentetik oyuncular, genel sıra numarasıyla
+  function boardRows(me) {
+    const named = allRows(me), others = named.filter(r => !r.me), rk = myRank(me), c = crowdAbove(me);
+    const g = (s, up) => 1 + others.filter(r => r.s > s).length + up + (me >= s && s !== me ? 1 : 0) + (s === me ? 1 : 0);
+    const list = named.map(r => ({ ...r, g: r.me ? rk : g(r.s, crowdAbove(r.s)) }));
+    for (let j = Math.max(1, c - 2); j <= Math.min(CROWD, c + 1); j++) { const s = crowdScore(j); list.push({ n: crowdName(j), s: Math.max(me + 1, Math.round(s)) * (s > me) || Math.min(me, Math.round(s)), g: g(s, j - 1) }); }
+    list.sort((a, b) => a.g - b.g || (a.me ? -1 : b.me ? 1 : 0));
+    return { list, rk, total: named.length + CROWD };
+  }
   // Sıralama geçmişi (grafik için)
   function logRank(r) { const h = store.get('rankHist', []); if (!h.length || h[h.length - 1].r !== r) { h.push({ t: Date.now(), r }); store.set('rankHist', h.slice(-24)); } }
   // Patlayan yükseliş grafiği: yukarı = daha iyi sıra
@@ -2154,8 +2196,8 @@ const ART = (function () {
     if (!h.length || h[h.length - 1] !== to) h.push(to);
     if (h.length < 2) h.unshift(from);
     const pts = h.slice(-10), W = 300, H = big ? 150 : 120, pad = 22;
-    const lo = Math.min(...pts), hi = Math.max(...pts), span = Math.max(1, hi - lo);
-    const X = i => pad + i * (W - pad * 2) / Math.max(1, pts.length - 1), Y = r => pad + (r - lo) / span * (H - pad * 2);
+    const L = r => Math.log(Math.max(1, r)), lo = Math.min(...pts.map(L)), hi = Math.max(...pts.map(L)), span = Math.max(.01, hi - lo);
+    const X = i => pad + i * (W - pad * 2) / Math.max(1, pts.length - 1), Y = r => pad + (L(r) - lo) / span * (H - pad * 2);
     const d = pts.map((r, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(r).toFixed(1)}`).join('');
     const ex = X(pts.length - 1), ey = Y(pts[pts.length - 1]);
     const rays = Array.from({ length: 12 }, (_, k) => { const a = k * Math.PI / 6; return `<line x1="${(ex + Math.cos(a) * 9).toFixed(1)}" y1="${(ey + Math.sin(a) * 9).toFixed(1)}" x2="${(ex + Math.cos(a) * 24).toFixed(1)}" y2="${(ey + Math.sin(a) * 24).toFixed(1)}" style="--a:${k}"/>`; }).join('');
@@ -2168,40 +2210,39 @@ const ART = (function () {
       ${pts.map((r, i) => i < pts.length - 1 ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(r).toFixed(1)}" r="3.5" class="rcdot"/>` : '').join('')}
       <g class="rcboom">${rays}${sparks}</g>
       <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="8" class="rcend"/>
-      <text x="${pad - 4}" y="${H - 4}" class="rclbl">${pts[0]}.</text>
-      <text x="${Math.min(W - 40, ex + 12).toFixed(1)}" y="${Math.max(14, ey - 10).toFixed(1)}" class="rclbl me">${to}.</text>
-    </svg>${up > 0 ? `<div class="rcpop">▲${up}</div>` : ''}</div>`;
+      <text x="${pad - 4}" y="${H - 4}" class="rclbl">${fmtN(pts[0])}.</text>
+      <text x="${(ex + 60 > W ? ex - 16 : ex + 12).toFixed(1)}" y="${Math.max(14, ey - 10).toFixed(1)}" text-anchor="${ex + 60 > W ? 'end' : 'start'}" class="rclbl me">${fmtN(to)}.</text>
+    </svg>${up > 0 ? `<div class="rcpop">▲${fmtN(up)}</div>` : ''}</div>`;
   }
   function showBoard(refresh) {
     if (refresh && !document.querySelector('.overlay.lbo')) return;
-    const me = myScore(), rk = myRank(me);
-    const rows = allRows(me);
-    const keep = new Set([0, 1, 2, rk - 3, rk - 2, rk - 1, rk, rk + 1]);
-    let html = '', last = -1;
-    rows.forEach((r, i) => {
-      if (!keep.has(i)) return;
-      if (last >= 0 && i > last + 1) html += '<li class="gap">⋯</li>';
-      const medal = ['🥇', '🥈', '🥉'][i];
-      html += `<li class="${r.me ? 'me' : ''}"><span class="rk">${medal ? `<span class="medal">${medal}</span>` : i + 1}</span><span class="nm">${esc(r.n)}${r.real ? '<i class="real">gerçek</i>' : ''}</span><span class="sc">${r.s.toLocaleString('tr')} puan</span></li>`;
-      last = i;
+    const me = myScore(), { list, rk, total } = boardRows(me);
+    const mi = list.findIndex(r => r.me);
+    let html = '', lastG = 0;
+    list.forEach((r, i) => {
+      if (!(i < 3 || (i >= mi - 3 && i <= mi + 1))) return;
+      if (lastG && r.g > lastG + 1) html += '<li class="gap">⋯</li>';
+      const medal = ['🥇', '🥈', '🥉'][r.g - 1];
+      html += `<li class="${r.me ? 'me' : ''}"><span class="rk">${medal ? `<span class="medal">${medal}</span>` : fmtN(r.g)}</span><span class="nm">${esc(r.n)}${r.real ? '<i class="real">gerçek</i>' : ''}</span><span class="sc">${fmtN(r.s)}</span></li>`;
+      lastG = r.g;
     });
-    const ahead = rows[rk - 2];
-    const msg = rk === 1 ? 'Zirvedesin! 👑' : `${esc(ahead.n)} oyuncusunu geçmek için <b>${(ahead.s - me + 1).toLocaleString('tr')} puan</b> daha.`;
-    const nReal = realRows.length, total = rows.length;
+    const ahead = list[mi - 1];
+    const msg = rk === 1 ? 'Zirvedesin! 👑' : `Öndekini geçmeye <b>${fmtN(Math.max(1, ahead.s - me + 1))} puan</b> kaldı.`;
+    const nReal = realRows.length;
     const hist = store.get('rankHist', []);
-    const best = hist.length ? Math.min(...hist.map(x => x.r)) : rk;
-    const live = netState === 'bagli' ? `🟢 ${nReal ? nReal + ' gerçek oyuncu' : 'Henüz başka gerçek oyuncu yok'} listede` : netState === 'okur' ? '👀 Sıralamayı görüyorsun; puanını eklemek için oyunun sahibi seni davet etmeli' : '⚪ Gerçek oyuncular yüklenemedi, sadece sanal rakipler';
-    const body = `<div class="big">🏆</div><h2>Sıralama</h2><p><b>${rk}.</b> sıradasın (${total} oyuncu). ${msg}</p>
-      ${hist.length > 1 ? rankChart(hist[0].r, rk, false) + `<p class="rcnote">İlk sıran <b>${hist[0].r}.</b> · en iyi sıran <b>${best}.</b></p>` : ''}
+    const lastH = hist.length ? hist[hist.length - 1].r : rk, prevR = lastH !== rk ? lastH : hist.length > 1 ? hist[hist.length - 2].r : rk, lastUp = prevR - rk;
+    const live = netState === 'bagli' ? `🟢 ${nReal ? nReal + ' gerçek oyuncu' : 'Henüz başka gerçek oyuncu yok'} listede` : netState === 'okur' ? '👀 Puanının eklenmesi için davet gerekiyor' : '⚪ Gerçek oyuncular yüklenemedi';
+    const body = `<h2>🏆 Sıralama</h2><p><b>${fmtN(rk)}.</b> sıradasın · ${fmtN(total)} oyuncu. ${msg}</p>
+      ${hist.length && prevR !== rk ? rankChart(prevR, rk, false) + `<p class="rcnote">Son oyunda: <b>${fmtN(prevR)}.</b> → <b>${fmtN(rk)}.</b>${lastUp > 0 ? ` <span class="upg">▲${fmtN(lastUp)} basamak</span>` : ''}</p>` : ''}
       <ul class="lb" data-live="1">${html}</ul>
       <div class="nickrow"><span>Adın</span><input id="nick" maxlength="16" placeholder="Oyuncu" value="${esc(store.get('nick', ''))}"><button class="btn green" id="nickok">Kaydet</button></div>
       <p class="live">${live}</p>
-      <p class="note">Puan: her yıldız 100, her biten bölüm 50, her ödüllü araç 25. Listede gerçek oyuncular ve her gün puan toplayan sanal rakipler birlikte yer alır.</p>
+      <p class="note">Yıldız 100, bölüm 50, ödüllü araç 25 puan.</p>
       <button class="btn green" id="close">Kapat</button>`;
     const prev = document.querySelector('.overlay.lbo');
     if (prev) { // canlı güncelleme: grafik animasyonunu bozmadan sadece listeyi yenile
       prev.querySelector('.lb').innerHTML = html; prev.querySelector('.live').textContent = live.replace(/<[^>]+>/g, '');
-      prev.querySelector('p').innerHTML = `<b>${rk}.</b> sıradasın (${total} oyuncu). ${msg}`; return;
+      prev.querySelector('p').innerHTML = `<b>${fmtN(rk)}.</b> sıradasın · ${fmtN(total)} oyuncu. ${msg}`; return;
     }
     const o = overlay(body); o.classList.add('lbo');
     o.querySelector('#close').onclick = () => o.remove();
@@ -2234,18 +2275,19 @@ const ART = (function () {
     renderTop();
     const led = ledgerHTML(o2.stranded || 0, [['pos', `🏁 Bölüm ödülü${stars === 3 ? ' (3 yıldız)' : ''}`, reward], ['pos', '🎁 Sandık', chest ? 100 : 0]]);
     const [title, sub] = stars === 3 ? PRAISE[levelNo % PRAISE.length] : stars === 2 ? ['Çok iyi!', 'Bir dahakine 3 yıldız senin.'] : ['Başardın!', 'Durak boşaldı, daha iyisi de olur.'];
-    const tip = stars < 3 ? `<p style="font-size:13px;margin-top:-6px">${o2.timeout ? 'Süre bitmeden herkesi göndermelisin.' : till.early ? 'Hiçbir aracı dolmadan kaçırmazsan' : continued ? 'Ek yer kullanmadan' : hintsUsed || undos ? 'İpucu ve geri alma kullanmadan' : 'Durağı tamamen doldurmadan'}${o2.timeout ? '' : ' bitirirsen 3 yıldız alırsın.'}</p>` : '';
-    const rankTxt = after < before ? `🏆 Sıralamada ${before}. → <b>${after}.</b> (▲${before - after})` : `🏆 Sıralamada ${after}. sıradasın`;
+    const up = before - after;
+    const rankTxt = up > 0 ? `<span class="rj"><s>${fmtN(before)}.</s> → <b class="rjn" data-from="${before}" data-to="${after}">${fmtN(before)}.</b></span><em>▲${fmtN(up)}</em>` : `<span class="rj"><b>${fmtN(after)}.</b> sıradasın</span>`;
+    const ev = evOpen() ? curEvent() : null;
+    const evLine = ev ? `<div class="evmini">${ev.def.icon} ${ev.def.name}: <b>${ev.ev.prog}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
+    const extras = [bonusHit ? `⭐ +${bonusHit * 25} puan` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
     const o = overlay(`<div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
-      <h2>${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p>${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı, ${o2.stranded} kişi durakta kaldı.` : `${sub}<br>${esc(level.stop)} durağındaki <b>${level.queue.length} yolcu</b> yola çıktı.`}</p>${tip}${led.html}
-      ${bonusHit ? `<div class="ribbon" style="background:#fff7d6">⭐ ${bonusHit} ödüllü araç dolduruldu: +${bonusHit * 25} sıralama puanı</div><br>` : ''}
-      ${chest ? `<div class="ribbon" style="background:#ffe1f0;color:#8a1352">🎁 Sandık açıldı: +100 jeton, +2 ipucu</div><br>` : ''}
+      <h2>${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p class="sub1">${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı` : `${level.queue.length} yolcu yola çıktı`}</p>
+      ${led.html}${extras ? `<div class="chips">${extras}</div>` : ''}
+      <button class="rankup${up > 0 ? ' hot' : ''}" id="rk">🏆 ${rankTxt} ›</button>
       <div class="adlad"><div class="adsteps">${AD_LADDER.map((v, k) => `<span class="ads" data-k="${k}"><small>${k + 1}. reklam</small><b>+${v} 🪙</b></span>`).join('<i>›</i>')}</div>
       <button class="btn gold x2" id="x2">📺 Reklam izle: +${AD_LADDER[0]} 🪙</button></div>
-      ${evOpen() ? evHTML(true) : ''}
-      ${after < before ? rankChart(before, after, true) : ''}
-      <button class="rankup" id="rk">${rankTxt} ›</button>
-      <button class="btn green" id="next">Sonraki bölüm ▶</button>`, 'win');
+      ${evLine}
+      <div class="nextbar"><button class="btn green" id="next">Sonraki bölüm ▶</button></div>`, 'win');
     o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => s.classList.add('in'), (FAST ? 0 : 350) + i * 280));
     o.querySelector('#next').onclick = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showQuiz(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
     o.querySelector('#rk').onclick = () => showBoard();
@@ -2256,13 +2298,17 @@ const ART = (function () {
       setTimeout(() => {
         const v = AD_LADDER[adStep]; coins += v; store.set('coins', coins); renderTop();
         o.querySelector(`.ads[data-k="${adStep}"]`).classList.add('got'); adStep++;
-        const kn = o.querySelector('.kasaNum'); if (kn) kn.textContent = coins; sfx('cash'); buzz([30, 40, 60]); toast(`+${v} jeton kasaya eklendi`);
+        const kn = o.querySelector('.kasaNum'); if (kn) kn.textContent = coins; const kd = o.querySelector('.kd'); if (kd) kd.textContent = '+' + (coins - startCoins); sfx('cash'); buzz([30, 40, 60]); toast(`+${v} jeton kasaya eklendi`);
         if (adStep < AD_LADDER.length) { b.disabled = false; b.textContent = `📺 ${adStep + 1}. reklam: +${AD_LADDER[adStep]} 🪙`; o.querySelector(`.ads[data-k="${adStep}"]`).classList.add('next'); }
         else b.textContent = `✓ Toplam +${AD_LADDER.reduce((a, x) => a + x, 0)} 🪙 kazandın`;
       }, 1000 * D);
     };
     o.querySelector('.ads[data-k="0"]').classList.add('next');
-    if (after < before) setTimeout(() => { buzz([30, 40, 30, 40, 90]); }, FAST ? 0 : 1500);
+    if (up > 0) { // sıra numarası eskisinden yenisine sayarak iner
+      const el = o.querySelector('.rjn'), t0 = performance.now() + (FAST ? 0 : 700), dur = FAST ? 1 : 1200;
+      const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / dur)); el.textContent = fmtN(Math.round(before - up * k * (2 - k))) + '.'; if (k < 1) requestAnimationFrame(step); else { el.classList.add('pop'); buzz([30, 40, 30, 40, 90]); } };
+      requestAnimationFrame(step);
+    }
     countKasa(o);
     confetti(stars); sfx('win');
   }
@@ -2313,7 +2359,7 @@ const ART = (function () {
     if (why.time) {
       const led = ledgerHTML(0);
       const o = overlay(`<div class="mob"><div class="bub">Nerede kaldı bu dolmuş?!</div>${angrySVG({ shirt: COLORS[0].hex, id: 'x', hair: '#5a3a22', skin: '#e0a77c' })}${angrySVG({ shirt: COLORS[1].hex, id: 'y' })}${angrySVG({ shirt: COLORS[2].hex, id: 'z', hair: '#8a5a2a' })}</div><h2>Yolcular isyan etti!</h2>
-        <div class="why">Süre doldu, ${state.qi}/${state.queue.length} yolcu yola çıktı. Geçmek için yolcuların en az dörtte üçünü göndermelisin.</div>${led.html}
+        <div class="why">Süre doldu: ${state.qi}/${state.queue.length} yolcu gitti. Geçmek için en az dörtte üçü gitmeli.</div>${led.html}
         ${timeAdded ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 Reklam: +15 sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>🪙 60 jeton: +15 sn</button></div>`}
         <button class="btn white" id="retry">↻ Bölümü baştan oyna</button>`);
       countKasa(o);
@@ -2341,7 +2387,7 @@ const ART = (function () {
       <div class="why"><b>Neden kaybettin?</b> ${stuckLock ? `Öndeki bütün araçlar 🔒 kilitli ve sıradaki ${g.n} yolcunun (${nm}) aracı durakta yok. Kilitler, yeterince araç yola çıkınca açılır.` : `Durağın ${state.dock.length} yeri de dolu (${parked}). Sıradaki ${g.n} yolcu ${nm} yönüne gidiyor ama durakta ${nm} aracı yok, kimse binemiyor.`}</div>
       <div class="tipbox">💡 ${stuckLock ? 'Kilitli aracın üstündeki sayı, kaç aracın yola çıkması gerektiğini gösterir. Önce kolay dolacak araçları gönder.' : tip}</div>
       ${ledgerHTML(0).html}
-      <p class="near">${pct >= 50 ? `Çok yaklaştın! ${state.qi}/${state.queue.length} yolcu yola çıktı.` : `${state.qi}/${state.queue.length} yolcu yola çıktı. Bir daha dene!`}</p>
+      <p class="near">${pct >= 50 ? 'Çok yaklaştın! ' : ''}${state.qi}/${state.queue.length} yolcu gitti.</p>
       ${history.length ? `<button class="btn green" id="undo">↶ Son 2 hamleyi geri al${freeUndo ? ' (bedava)' : ' · 📺 reklam'}</button>` : ''}
       ${continued || stuckLock ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 Reklam: +1 yer</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>🪙 60 jeton: +1 yer</button></div>`}
       <button class="btn white" id="retry">↻ Bölümü baştan oyna</button>`);
