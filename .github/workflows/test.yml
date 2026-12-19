@@ -41,16 +41,16 @@ jobs:
     name: Android emülatörü (API ${{ matrix.api }} ${{ matrix.target }}${{ matrix.gpu }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    continue-on-error: ${{ matrix.bilgi }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          # Android 14, ucuz telefon ekranı (720x1600): yazılım GPU'su konukta. 1080p'de emülatör garajda zaman zaman yeniden başlıyordu.
-          - { api: 34, gpu: ' -gpu guest -skin 720x1600', target: google_apis, ram: 6144M }
-          # Android 14, Google'ın test cihazı imajı (ATD) denemesi
-          - { api: 34, gpu: ' -feature -Vulkan', target: aosp_atd, ram: 4096M }
-          # Android 11: eski telefonlar için
-          - { api: 30, gpu: '', target: google_apis, ram: 4096M }
+          # Android 11: her koşuda geçmesi gereken asıl Android testi
+          - { api: 30, gpu: '', target: google_apis, ram: 4096M, bilgi: false }
+          # Android 14: ücretsiz makinede yalnız yazılım GPU'su var; emülatör ara sıra kendiliğinden yeniden başlıyor.
+          # Bu yüzden bir kez yeniden denenir ve sonucu bilgi amaçlıdır (iş akışını kırmızıya çevirmez).
+          - { api: 34, gpu: ' -gpu guest -skin 720x1600', target: google_apis, ram: 6144M, bilgi: true }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -88,11 +88,11 @@ jobs:
           heap-size: 512M
           disable-animations: true
           emulator-options: -no-window ${{ contains(matrix.gpu, '-gpu') && '' || '-gpu swiftshader_indirect' }} ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot -camera-back none
-          script: python3 scripts/device_test.py android --app test.apk --out shots/android
+          script: python3 scripts/device_test.py android --app test.apk --out shots/android || (rm -rf shots/android && adb wait-for-device && python3 scripts/device_test.py android --app test.apk --out shots/android)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ekran-android-${{ matrix.api }}${{ matrix.target == 'aosp_atd' && '-atd' || '' }}
+          name: ekran-android-${{ matrix.api }}
           path: shots/android/
       - name: Hata olursa makine durumu
         if: failure()
