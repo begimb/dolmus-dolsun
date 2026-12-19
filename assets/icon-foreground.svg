@@ -1,0 +1,23 @@
+<svg style="background:transparent" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5a85"/><stop offset="1" stop-color="#10293f"/></linearGradient>
+<linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#f2b200"/></linearGradient></defs>
+
+
+
+<g transform="translate(51.2 51.2) scale(.8)">
+<rect x="116" y="110" width="280" height="270" rx="44" fill="url(#body)" stroke="#9a6d00" stroke-width="8"/>
+<rect x="150" y="122" width="212" height="40" rx="12" fill="#1d2430"/>
+<text x="256" y="151" font-family="Arial,Helvetica,sans-serif" font-weight="bold" font-size="26" fill="#ffd84a" text-anchor="middle">DOLMUŞ</text>
+<rect x="140" y="176" width="232" height="110" rx="18" fill="#9fd3f5" stroke="#1d2430" stroke-width="6"/>
+<path d="M150 186 L230 186 L170 276 L150 276Z" fill="#fff" opacity=".45"/>
+<circle cx="170" cy="322" r="24" fill="#fff8ec" stroke="#1d2430" stroke-width="6"/>
+<circle cx="342" cy="322" r="24" fill="#fff8ec" stroke="#1d2430" stroke-width="6"/>
+<rect x="216" y="306" width="80" height="34" rx="8" fill="#1d2430"/>
+<rect x="226" y="314" width="60" height="18" rx="4" fill="#fff"/>
+<rect x="132" y="372" width="56" height="44" rx="12" fill="#1d2430"/>
+<rect x="324" y="372" width="56" height="44" rx="12" fill="#1d2430"/>
+<!-- passengers -->
+<g><circle cx="200" cy="236" r="22" fill="#e5484d"/><circle cx="200" cy="214" r="14" fill="#f2c9a0"/></g>
+<g><circle cx="256" cy="240" r="22" fill="#2f9e44"/><circle cx="256" cy="218" r="14" fill="#c98e5f"/></g>
+<g><circle cx="312" cy="236" r="22" fill="#3b82f6"/><circle cx="312" cy="214" r="14" fill="#f2c9a0"/></g>
+</g></svg>

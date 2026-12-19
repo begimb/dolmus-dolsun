@@ -1,0 +1,8 @@
+{
+  "appId": "com.begimb.dolmusdolsun",
+  "appName": "Dolmuş Dolsun",
+  "webDir": "www",
+  "backgroundColor": "#10293f",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

@@ -1,0 +1,90 @@
+name: Uygulamayı derle
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Web dosyalarını hazırla
+        run: |
+          npm ci
+          python3 scripts/inject_pwa.py source/game.html www/index.html
+          npx cap sync android
+
+      - name: Yükleme anahtarını aç
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: APK ve AAB derle
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          mkdir -p ../out
+          if [ -n "$ANDROID_KEYSTORE_PATH" ]; then
+            # Yükleme anahtarı var: Play'e yüklenebilir imzalı AAB + imzalı APK
+            ./gradlew --no-daemon assembleRelease bundleRelease
+            cp app/build/outputs/apk/release/*.apk ../out/dolmus-dolsun.apk
+            cp app/build/outputs/bundle/release/*.aab ../out/dolmus-dolsun.aab
+          else
+            # Anahtar yok: paylaşmak için kurulabilir test APK'sı + imzasız AAB
+            ./gradlew --no-daemon assembleDebug bundleRelease
+            cp app/build/outputs/apk/debug/*.apk ../out/dolmus-dolsun.apk
+            cp app/build/outputs/bundle/release/*.aab ../out/dolmus-dolsun-imzasiz.aab
+          fi
+          ls -la ../out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dolmus-dolsun-android-${{ env.VERSION_NAME }}
+          path: out/
+
+      # Web sürümü + indirilebilir APK, "site" dalına konur; Cloudflare Pages bu daldan yayınlar.
+      - name: Site dalını güncelle
+        if: github.ref == 'refs/heads/main'
+        run: |
+          rm -rf site && mkdir site && cp -r www/. site/
+          cp out/dolmus-dolsun.apk site/dolmus-dolsun.apk
+          echo "${VERSION_NAME}" > site/version.txt
+          cd site
+          git init -q -b site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Site ${VERSION_NAME}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" site:site
