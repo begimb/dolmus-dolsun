@@ -3,7 +3,7 @@ name: Oyun testleri (iPhone + Android)
 # Her güncellemede oyunu iPhone simülatöründe ve Android emülatöründe baştan sona oynatır:
 # açılış → şehir seçimi → öğretici → bölüm 1 → bölüm sonu → bölüm 2 → garaj → uygulamayı kapat/aç → kaldığı yerden devam.
 # Senaryo: test/e2e/autotest.js · Sürücü: scripts/device_test.py · Hepsi GitHub'ın ücretsiz makinelerinde (herkese açık depo).
-# Ekran görüntüleri "test-ekranlari" dalında galeri olarak durur.
+# Ekran görüntüleri "test-ekranlari" dalında (PR'larda "test-ekranlari-pr-<no>") galeri olarak durur.
 on:
   push:
     branches: [main]
@@ -66,12 +66,18 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          cores: 3
+          ram-size: 4096M
+          heap-size: 512M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           script: python3 scripts/device_test.py android --app test.apk --out shots/android
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ekran-android, path: shots/android/ }
+      - name: Hata olursa makine durumu
+        if: failure()
+        run: free -m; sudo dmesg | grep -iE "oom|killed|qemu" | tail -20 || true
 
   iphone:
     name: iPhone simülatörü
@@ -99,7 +105,7 @@ jobs:
   rapor:
     name: Ekran görüntüsü galerisi
     needs: [tarayici, android, iphone]
-    if: always() && github.event_name != 'pull_request'
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -119,4 +125,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Test ekranları ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" test-ekranlari:test-ekranlari
+          # main → test-ekranlari ; PR → test-ekranlari-pr-<no>
+          HEDEF=test-ekranlari${{ github.event_name == 'pull_request' && format('-pr-{0}', github.event.number) || '' }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "test-ekranlari:$HEDEF"
+          echo "Galeri: ${{ github.server_url }}/${{ github.repository }}/tree/$HEDEF" >> "$GITHUB_STEP_SUMMARY"

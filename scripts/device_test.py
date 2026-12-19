@@ -126,7 +126,7 @@ def main():
 
     stream_proc = start()
     shots, steps, result, t0, relaunched = [], [], None, time.time(), False
-    print('Cihaz:', dev.info(), flush=True)
+    print('Cihaz:', dev.info(), flush=True)  # noqa
     while result is None:
         try:
             m = lines.get(timeout=STEP_TIMEOUT)
@@ -142,7 +142,11 @@ def main():
             result = 'FAIL toplam süre aşıldı'
         elif m.startswith('DDTEST SHOT '):
             n = re.sub(r'[^\w.-]', '_', m.split(' ', 2)[2])
-            dev.shot(os.path.join(a.out, n + '.png')); shots.append(n)
+            try:
+                dev.shot(os.path.join(a.out, n + '.png')); shots.append(n)
+            except subprocess.CalledProcessError as e:
+                result = f'FAIL cihaza ulaşılamadı ({n} ekran görüntüsü alınamadı: emülatör/simülatör çökmüş olabilir)'
+                break
         elif m.startswith('DDTEST STEP '):
             steps.append(m.split(' ', 2)[2])
         elif m.startswith('DDTEST RELAUNCH'):
@@ -164,17 +168,23 @@ def main():
         elif m.startswith('DDTEST JSERROR'):
             steps.append('JS hatası: ' + m[15:])
     time.sleep(2.5)  # hata ekran görüntüsü alınabilsin
+    def safe(f, *x):
+        try:
+            return f(*x)
+        except Exception as e:
+            return f'? ({e.__class__.__name__})'
     while not lines.empty():
         m = lines.get_nowait()
         if m.startswith('DDTEST SHOT '):
-            n = re.sub(r'[^\w.-]', '_', m.split(' ', 2)[2]); dev.shot(os.path.join(a.out, n + '.png')); shots.append(n)
-    dev.stop()
+            n = re.sub(r'[^\w.-]', '_', m.split(' ', 2)[2]); safe(dev.shot, os.path.join(a.out, n + '.png')); shots.append(n)
+    device = safe(dev.info)
+    safe(dev.stop)
     if stream_proc:
         stream_proc.kill()
     errs = [s for s in steps if s.startswith('JS hatası')]
     if result == 'PASS' and errs:
         result = 'FAIL ' + errs[0]
-    summary = {'platform': a.platform, 'device': dev.info(), 'result': result, 'steps': steps, 'shots': shots, 'seconds': round(time.time() - t0)}
+    summary = {'platform': a.platform, 'device': device, 'result': result, 'steps': steps, 'shots': shots, 'seconds': round(time.time() - t0)}
     json.dump(summary, open(os.path.join(a.out, 'sonuc.json'), 'w'), ensure_ascii=False, indent=1)
     print('SONUÇ:', result, '·', len(shots), 'ekran görüntüsü', flush=True)
     sys.exit(0 if result == 'PASS' else 1)
