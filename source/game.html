@@ -585,6 +585,22 @@
   #queuewrap::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background-color: #f2c94c;
     background-image: radial-gradient(rgba(150,105,0,.45) 1.1px, transparent 1.6px); background-size: 5px 5px; }
   .grp .ppl svg { filter: drop-shadow(0 2px 1px rgba(0,0,0,.18)); }
+
+  /* iPhone: kartlar çentik ve ana ekran çubuğunun altına girmesin (begim: "iOS'ta ekrana sığmıyor") */
+  .overlay { padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); }
+  .setrow .btn.light { background: #ece4d4; color: var(--ink); }
+  .why, .tipbox { text-align: center; }
+  @media (max-height: 760px) {
+    .card { padding: 16px 16px 14px; }
+    .card h2 { font-size: 24px; margin: 2px 0 4px; }
+    .card p { font-size: 14px; margin-bottom: 10px; }
+    .big { font-size: 38px; }
+    .mob { height: 110px; }
+    .why, .tipbox { padding: 8px 10px; font-size: 13.5px; }
+    .lb { margin: 6px 0 8px; } .lb li { padding: 5px 10px; font-size: 14px; }
+    .rchart svg { max-height: 86px; }
+    .nickrow { margin-bottom: 4px; } .lbo .note { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -2012,7 +2028,6 @@ const ART = (function () {
     if (empty > 0) {
       const lens = state.lanes.map(l => l.length), li = lens.indexOf(Math.min(...lens));
       state.lanes[li].push({ id: 1000 + Math.floor(Math.random() * 1e6), c: d.c, cap: empty, spare: true });
-    if (p.perMove && !q.perMove) out.push('⏱ Süre başladı');
       toast(`⏱ ${route(d.c)} aracı dolmadan kalktı: ${empty} koltuk boş, −${lost} jeton`);
     }
     busy = false;
@@ -2052,6 +2067,7 @@ const ART = (function () {
     const newCaps = p.caps.filter(c => !q.caps.includes(c));
     if (newCaps.length) out.push('Yeni araç: ' + newCaps.map(c => c + ' kişilik').join(', '));
     if (n === 3) out.push('🧮 Grubu araçlarla tam doldur: 7 = 3 + 4');
+    if (p.perMove && !q.perMove) out.push('⏱ Süre başladı');
     if (p.hard) out.push(`Zor bölüm: durakta ${p.slots} yer`);
     return out.join(' · ');
   }
@@ -2115,7 +2131,7 @@ const ART = (function () {
     const c = document.createElement('div'); c.className = 'mathpop';
     c.innerHTML = `<b>${A.veh.map(v => v.cap).join(' + ')} = ${A.n}</b><small>🧮 Tam hesap! +3 🪙</small>`;
     $('app').appendChild(c); setTimeout(() => c.remove(), 1700); sfx('bonus'); buzz([20, 30, 20, 30, 50]);
-    if (!store.get('mathSeen', false)) { store.set('mathSeen', true); setTimeout(() => toast('Tam hesap: yolcu grubunu araçlarla boş koltuk bırakmadan taşıdın'), 1200 * D); }
+    if (!store.get('mathSeen', false)) { store.set('mathSeen', true); setTimeout(() => toast('Tam hesap: boş koltuk yok!'), 1200 * D); }
   }
 
   function departFx(slotEl, d, combo, fare) {
@@ -2186,7 +2202,7 @@ const ART = (function () {
     if (wasTut) tutorialAfterTap();
     else if (state.status === 'play' && state.dock.filter(d => !d).length === 1 && !store.get('loseTipSeen', false)) {
       store.set('loseTipSeen', true);
-      coach({ target: '#stopwrap', step: 'Önemli', btn: 'Anladım', html: `🚧 <b>Durakta tek yer kaldı!</b> Bu yer de dolar ve sıradaki yolcuların aracı durakta olmazsa <b>durak tıkanır, bölüm biter.</b> Şimdi sıradaki yolcuların gideceği yerin aracını çağır. Kaybedersen son hamleleri geri alabilirsin.` }).then(hideCoach);
+      coach({ target: '#stopwrap', step: 'Önemli', btn: 'Anladım', html: `🚧 <b>Durakta tek yer kaldı!</b> O da dolarsa bölüm biter. <b>Sıradakilerin</b> aracını çağır.` }).then(hideCoach);
     }
     else if (state.status === 'play' && levelNo <= 6) {
       const free = state.dock.filter(d => !d).length;
@@ -2307,7 +2323,7 @@ const ART = (function () {
     if (gCat === 'upg') {
       const u = upg(), nx = UPG[u + 1];
       grid = `<div class="upgfull"><b>Bakım seviyesi ${u} / 4</b><div class="lvbar">${[1, 2, 3, 4].map(k => `<i class="${k <= u ? 'on' : ''}"></i>`).join('')}</div>
-        <p>Bilet geliri koltuk başına <b>×${fareMul().toFixed(2)}</b>. Her seviye aracın görünüşünü de değiştirir: krom tampon, altın jantlar, altın tavan çıtası.</p>
+        <p>Bilet geliri <b>×${fareMul().toFixed(2)}</b></p>
         ${nx ? `<button class="btn gold" id="doUpg">Seviye ${u + 1}: ${nx.txt} · ${nx.cost} 🪙</button>` : '<p><b>En üst seviyedesin!</b></p>'}</div>`;
     } else if (gTab === 'gem') {
       const inv = [['🅿️', binv.yer], ['🛡️', binv.kalkan], ['⏱️', binv.sure], ['💡', hints], ['🎫', binv.cift]].map(([i, n]) => `<span>${i} ${n}</span>`).join('');
@@ -2604,7 +2620,7 @@ const ART = (function () {
     const { ev, def, left } = curEvent(), top = def.goals[def.goals.length - 1];
     const pct = Math.min(100, 100 * ev.prog / top);
     return `<div class="evcard${compact ? ' sm' : ''}"><div class="evh"><span>${def.icon} <b>${def.name}</b></span><small>${left} gün kaldı</small></div>
-      ${compact ? '' : `<p>${def.txt}. Hedeflere ulaştıkça ödül otomatik gelir.</p>`}
+      ${compact ? '' : `<p>${def.txt}.</p>`}
       <div class="evtrack"><i style="width:${pct}%"></i>${def.goals.map((g, k) => `<span class="ms${ev.got > k ? ' ok' : ''}" style="left:${100 * g / top}%"><b>${ev.got > k ? '✓' : '🎁'}</b><small>${g}</small></span>`).join('')}</div>
       <div class="evnow">${ev.prog} ${def.unit}${ev.got < def.goals.length ? ` · sonraki ödül ${def.goals[ev.got]}'de: ${rewTxt(EV_REW[ev.got])}` : ' · bütün ödüller alındı!'}</div></div>`;
   }
@@ -2615,7 +2631,7 @@ const ART = (function () {
     p.innerHTML = `${def.icon} ${ev.prog}${ev.got < def.goals.length ? '/' + def.goals[ev.got] : ''}`;
   }
   function showEvent() {
-    const o = overlay(`<h2>Haftanın etkinliği</h2>${evHTML(false)}<p class="note">Her pazartesi yeni bir etkinlik başlar: Bilet Avı, Yıldız Yarışı, Büyük Araç Haftası.</p><button class="btn green" id="okE">Oyna</button>`);
+    const o = overlay(`<h2>Haftanın etkinliği</h2>${evHTML(false)}<p class="note">Her pazartesi yeni etkinlik.</p><button class="btn green" id="okE">Oyna</button>`);
     o.style.zIndex = 61;
     o.querySelector('#okE').onclick = () => o.remove();
   }
@@ -2789,7 +2805,7 @@ const ART = (function () {
           if (!playedThisLoad) { if (apply()) return; }
           else {
             let rl = 1; try { rl = JSON.parse(rem.d.maxLevel || '1'); } catch (e) {}
-            const o = overlay(`<div class="big">☁️</div><h2>Kayıtlı oyunun bulundu</h2><p>Başka bir cihazda <b>${esc(rl)}. bölüme</b> kadar gelmişsin. Oradan devam etmek ister misin?</p>
+            const o = overlay(`<div class="big">☁️</div><h2>Kayıtlı oyunun bulundu</h2><p>Başka cihazda <b>${esc(rl)}. bölümdesin</b>. Oradan devam?</p>
               <button class="btn green" id="ld">Kaldığım yerden devam et</button><button class="btn white" id="st">Bu cihazdaki oyunla devam et</button>`);
             const ok = await new Promise(r => { o.querySelector('#ld').onclick = () => r(true); o.querySelector('#st').onclick = () => r(false); });
             o.remove(); if (ok && apply()) return;
@@ -2877,7 +2893,7 @@ const ART = (function () {
       <ul class="lb" data-live="1">${html}</ul>
       <div class="nickrow"><span>Adın</span><input id="nick" maxlength="16" placeholder="Oyuncu" value="${esc(store.get('nick', ''))}"><button class="btn green" id="nickok">Kaydet</button></div>
       <p class="live">${live}</p>
-      <p class="note">Yıldız 100, bölüm 50, ödüllü araç 25 puan.</p>
+      <p class="note">Yıldız 100 · bölüm 50 · ödüllü araç 25</p>
       <button class="btn green" id="close">Kapat</button>`;
     const prev = document.querySelector('.overlay.lbo');
     if (prev) { // canlı güncelleme: grafik animasyonunu bozmadan sadece listeyi yenile
@@ -3000,8 +3016,8 @@ const ART = (function () {
     if (why.time) {
       const led = ledgerHTML(0);
       const o = overlay(`<div class="mob"><div class="bub">Nerede kaldı bu dolmuş?!</div>${angrySVG({ shirt: COLORS[0].hex, id: 'x', hair: '#5a3a22', skin: '#e0a77c' })}${angrySVG({ shirt: COLORS[1].hex, id: 'y' })}${angrySVG({ shirt: COLORS[2].hex, id: 'z', hair: '#8a5a2a' })}</div><h2>Yolcular isyan etti!</h2>
-        <div class="why">Süre doldu: ${state.qi}/${state.queue.length} yolcu gitti. Geçmek için en az dörtte üçü gitmeli.</div>${led.html}
-        ${timeAdded ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 Reklam: +15 sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>🪙 60 jeton: +15 sn</button></div>`}
+        <div class="why">Süre bitti · ${state.qi}/${state.queue.length} yolcu gitti</div>${led.html}
+        ${timeAdded ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +15 sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +15 sn</button></div>`}
         <button class="btn white" id="retry">↻ Bölümü baştan oyna</button>`);
       countKasa(o);
       o.querySelector('#retry').onclick = () => startLevel(levelNo, { banner: false });
@@ -3020,17 +3036,17 @@ const ART = (function () {
     const stuckLock = state.dock.some(d => !d);
     const rem = {}; for (let i = state.qi; i < state.queue.length; i++) rem[state.queue[i]] = (rem[state.queue[i]] || 0) + 1;
     const over = state.dock.find(d => d && (rem[d.c] || 0) < d.cap - d.filled);
-    const tip = over ? `Durakta <b>${esc(route(over.c))}</b> için ${over.cap - over.filled} boş koltuklu bir araç vardı ama o yöne sadece ${rem[over.c] || 0} kişi kalmıştı. Bu araç hiç dolamazdı. Çağırmadan önce <b>bekleyenleri say</b>, toplamı tutan araçları seç.`
-      : hasVeh ? `Otoparkta öndeki bir ${nm} aracı vardı ama durakta ona yer kalmadı. Durağa sadece <b>sıradaki yolcuların gideceği</b> yerin aracını çağırmaya çalış.`
-      : `${nm} aracı otoparkta arkada kalmıştı. Önündeki araçları erkenden çağırıp yolunu açmak gerekiyordu. Önce <b>sıranın başındaki yolculara</b> bak, sonra hangi şeridi açacağını planla.`;
+    const tip = over ? `<b>${esc(route(over.c))}</b> aracında ${over.cap - over.filled} boş koltuk vardı, ${rem[over.c] || 0} kişi kaldı. Önce <b>bekleyenleri say</b>.`
+      : hasVeh ? `${nm} aracına yer kalmadı. <b>Sıradakilerin</b> aracını çağır.`
+      : `${nm} aracı arkada kaldı. Önündekileri <b>erken gönder</b>.`;
     const freeUndo = levelNo <= 6 || undos === 0;
     const o = overlay(`<div class="big">🚧</div><h2>Durak tıkandı!</h2>
-      <div class="why"><b>Neden kaybettin?</b> ${stuckLock ? `Öndeki bütün araçlar 🔒 kilitli ve sıradaki ${g.n} yolcunun (${nm}) aracı durakta yok. Kilitler, yeterince araç yola çıkınca açılır.` : `Durağın ${state.dock.length} yeri de dolu (${parked}). Sıradaki ${g.n} yolcu ${nm} yönüne gidiyor ama durakta ${nm} aracı yok, kimse binemiyor.`}</div>
-      <div class="tipbox">💡 ${stuckLock ? 'Kilitli aracın üstündeki sayı, kaç aracın yola çıkması gerektiğini gösterir. Önce kolay dolacak araçları gönder.' : tip}</div>
+      <div class="why">${stuckLock ? `🔒 Araçlar kilitli, ${nm} aracı yok.` : `Durak dolu, ${nm} aracı yok.`}</div>
+      <div class="tipbox">💡 ${stuckLock ? 'Kilitteki sayı kadar araç gidince kilit açılır.' : tip}</div>
       ${ledgerHTML(0).html}
       <p class="near">${pct >= 50 ? 'Çok yaklaştın! ' : ''}${state.qi}/${state.queue.length} yolcu gitti.</p>
       ${history.length ? `<button class="btn green" id="undo">↶ Son 2 hamleyi geri al${freeUndo ? ' (bedava)' : ' · 📺 reklam'}</button>` : ''}
-      ${continued || stuckLock ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 Reklam: +1 yer</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>🪙 60 jeton: +1 yer</button></div>`}
+      ${continued || stuckLock ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +1 yer</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +1 yer</button></div>`}
       <button class="btn white" id="retry">↻ Bölümü baştan oyna</button>`);
     countKasa(o);
     o.querySelector('#retry').onclick = () => startLevel(levelNo, { banner: false });
@@ -3069,15 +3085,15 @@ const ART = (function () {
     tut = { lane: -1 };
     const g = groupsOf(state.queue, 0)[0];
     const nm = `<b class="c" style="background:${COLORS[g.c].hex}">${esc(route(g.c))}</b>`;
-    await coach({ target: '#queuewrap', step: '1 / 4', btn: 'Devam', html: `<b>Yolcular durakta bekliyor.</b> Her grubun altında <b>nereye gideceği</b>, köşesinde <b>kaç kişi</b> olduğu yazıyor. Sıradaki ${g.n} kişi ${nm} yönüne gidiyor.` });
-    await coach({ target: '#lot', step: '2 / 4', btn: 'Devam', html: `<b>Araçlar otoparkta sırada.</b> Tabelada güzergâhı, ortada <b>kaç kişilik</b> olduğu yazar. Rengine bak: aynı renkteki yolcular biner. Sadece en öndekilere dokunabilirsin.` });
+    await coach({ target: '#queuewrap', step: '1 / 4', btn: 'Devam', html: `<b>Yolcular bekliyor.</b> Altta <b>nereye</b>, köşede <b>kaç kişi</b>. Sıradaki ${g.n} kişi: ${nm}.` });
+    await coach({ target: '#lot', step: '2 / 4', btn: 'Devam', html: `<b>Araçlar otoparkta.</b> Sayı = <b>kaç kişilik</b>. Aynı renk biner, <b>öndekine</b> dokun.` });
     const lane = state.lanes.findIndex(l => l.length && l[0].c === g.c);
     tut.lane = lane; renderLot();
     const el = document.querySelector(`#lot .veh.front[data-lane="${lane}"]`);
     coach({ target: el, step: '3 / 4', pass: true, pad: 8, html: `${nm} rengindeki araca <b>dokun</b>, durağa gelsin!` });
   }
   async function tutorialAfterTap() {
-    await coach({ target: '#stopwrap', step: '4 / 4', btn: 'Hadi oynayalım!', html: `<b>Süper!</b> Yolcular bindi, <b>dolan araç yola çıktı.</b> Dolmayan araç durakta bekler ve bir yer kaplar.<br>🏆 <b>Hedef:</b> sıradaki herkesi yola çıkarmak.` });
+    await coach({ target: '#stopwrap', step: '4 / 4', btn: 'Hadi oynayalım!', html: `<b>Süper!</b> Dolan araç yola çıkar, dolmayan yer kaplar.<br>🏆 <b>Hedef:</b> herkesi yola çıkar.` });
     hideCoach(); tut = null; store.set('tutDone', true); render();
   }
 
@@ -3086,9 +3102,8 @@ const ART = (function () {
     const caps = [...new Set(level.lanes.flat().map(v => v.cap))].sort((x, y) => x - y);
     const c0 = level.lanes.flat()[0].c;
     const fresh = caps.filter(c => !seen.includes(c));
-    const o = overlay(`<h2>Yeni araç${fresh.length > 1 ? 'lar' : ''}: ${fresh.map(c => c + ' kişilik').join(', ')}</h2><p>Aynı renkteki yolcular her araca biner. Fark <b>kaç kişi aldığında</b>:</p>
+    const o = overlay(`<h2>Yeni araç${fresh.length > 1 ? 'lar' : ''}: ${fresh.map(c => c + ' kişilik').join(', ')}</h2><p>Fark: <b>kaç kişi aldığı</b>.</p>
       <div class="compare">${caps.map(c => `<div>${ART.vehicle({ c: c0, cap: c, id: c }, { label: route(c0) })}<b>${c} kişilik</b></div>`).join('')}</div>
-      <p style="font-size:14px">Araçların toplam koltuğu bekleyen yolcu sayısı kadar. Sırayı iyi planla, durak tıkanmasın.</p>
       <button class="btn green" id="ok">Anladım</button>`);
     o.querySelector('#ok').onclick = () => { store.set('typesSeen', [...new Set([...seen, ...caps])]); o.remove(); };
   }
@@ -3096,14 +3111,14 @@ const ART = (function () {
   function mechIntro(kind) {
     if (kind === 'depart') {
       const o = overlay(`<h2>⏱ Dolmuş beklemez!</h2><div class="compare"><div style="max-width:110px">${ART.vehicle({ c: 0, cap: 4, id: 3 }, { label: route(0), seats: 2 })}<b>2 boş koltuk</b><span>bekleyince dolmadan kalkar</span></div></div>
-        <p>Durağa gelen her aracın köşesinde bir <b>kalkış saati</b> var. Saat bitmeden dolarsa <b>bütün bilet parası</b> senin. Dolmadan kalkarsa boş koltukların parası gider ve kalan yolcular için arkadan <b>yedek araç</b> gelir.</p><button class="btn green" id="ok">Anladım</button>`);
+        <p>Saat bitmeden dolarsa <b>tüm bilet</b> senin. Dolmazsa boş koltuk parası gider, <b>yedek araç</b> gelir.</p><button class="btn green" id="ok">Anladım</button>`);
       o.querySelector('#ok').onclick = () => { store.set('departSeen', true); o.remove(); };
       return;
     }
     if (kind === 'extra' || kind === 'time') {
             const txt = kind === 'extra'
-        ? ['Dikkat: fazla araç var!', `Otoparktaki <b>her aracın yolcusu yok.</b> Kuyruğun üstündeki sayılara bak: bir yöne kaç kişi bekliyor? Kapasitelerin <b>toplamı tam o sayı</b> olacak araçları çağır.<br><br>Örnek: 7 kişi bekliyorsa <b>3 + 4</b> doğru. 8'lik minibüs çağırırsan 1 koltuk boş kalır, araç kalkmaz ve durağı tıkar.`]
-        : ['⏱ Süre başladı', `Bu bölümden itibaren her bölümün bir süresi var. Saat sen <b>düşünürken</b> akar, araçlar giderken durur. Süre biterse bölüm biter. Hızlı ve doğru hesapla!`];
+        ? ['Dikkat: fazla araç var!', `<b>Her aracın yolcusu yok.</b> Toplamı tutanı çağır: 7 kişiye <b>3 + 4</b>.`]
+        : ['⏱ Süre başladı', `Saat sen <b>düşünürken</b> akar. Biterse bölüm biter.`];
       const pic = '';
       const o = overlay(`<h2>${txt[0]}</h2>${pic}<p>${txt[1]}</p><button class="btn green" id="ok">Anladım</button>`);
       o.querySelector('#ok').onclick = () => { store.set(kind + 'Seen', true); o.remove(); };
@@ -3112,15 +3127,15 @@ const ART = (function () {
     const v = level.lanes.flat().find(x => kind === 'hidden' ? x.hidden : x.lock);
     const pic = ART.vehicle(v, kind === 'hidden' ? { hidden: true, label: '' } : { label: route(v.c), lockLeft: v.lock });
     const txt = kind === 'hidden'
-      ? ['Yeni: Gizli araç', 'Gri ve <b>?</b> işaretli araçların nereye gittiği, <b>en öne gelince</b> ortaya çıkar. Önündeki aracı çağırınca sürprizi görürsün; planını ona göre yap.']
-      : ['Yeni: Kilitli araç', `Kilitli araç, üstündeki sayı kadar araç <b>yola çıkınca</b> açılır. Örneğin <b>${v.lock}</b> yazıyorsa ${v.lock} araç dolup gitmeli. O zamana kadar şeridi tıkar, dikkat!`];
+      ? ['Yeni: Gizli araç', '<b>?</b> işaretli aracın yönü <b>en öne gelince</b> görünür.']
+      : ['Yeni: Kilitli araç', `Üstündeki sayı kadar araç <b>gidince</b> açılır.`];
     const o = overlay(`<h2>${txt[0]}</h2><div class="compare"><div style="max-width:140px">${pic}</div></div><p>${txt[1]}</p><button class="btn green" id="ok">Anladım</button>`);
     o.querySelector('#ok').onclick = () => { store.set(kind + 'Seen', true); o.remove(); };
   }
 
   function bonusIntro() {
     const v = level.lanes.flat().find(x => x.bonus);
-    const o = overlay(`<h2>⭐ Ödüllü araç</h2><p>Altın rozetli, parlayan araçları rozetteki sayı kadar <b>hamle içinde</b> doldurup yola çıkarırsan <b>+5 jeton</b> ve <b>+25 sıralama puanı</b> kazanırsın. Hamleler biterse ödül kaybolur.</p>
+    const o = overlay(`<h2>⭐ Ödüllü araç</h2><p>Rozetteki <b>hamle</b> içinde gönder: <b>+5 jeton</b>, <b>+25 puan</b>.</p>
       <div class="compare"><div class="veh bonus" style="background:none">${ART.vehicle(v, { label: route(v.c), bonusLeft: v.bonusBy })}<b>${esc(route(v.c))}</b><span>Ödüllü araç</span></div></div>
       <button class="btn green" id="ok">Süper!</button>`);
     o.querySelector('#ok').onclick = () => { store.set('bonusSeen', true); o.remove(); };
@@ -3129,7 +3144,7 @@ const ART = (function () {
   // ---- Şehir seçimi ----
   function pickCity(then) {
     let cty = countryId, sel = COUNTRIES[cty].cities.includes(cityId) ? cityId : COUNTRIES[cty].cities[0];
-    const o = overlay(`<h2>Hangi şehirdesin?</h2><p>Duraklar, güzergâhlar, sorular ve manzara şehrine göre olsun.</p>
+    const o = overlay(`<h2>Hangi şehirdesin?</h2><p>Duraklar ve sorular buna göre.</p>
       <div class="ctys">${Object.entries(COUNTRIES).map(([id, c]) => `<button class="cty${id === cty ? ' sel' : ''}" data-c="${id}">${c.flag} ${esc(c.name)}</button>`).join('')}</div>
       <div class="cities"></div>
       <button class="btn green" id="ok">Devam</button>`);
@@ -3206,7 +3221,7 @@ const ART = (function () {
     if (cityId) setTimeout(daily, FAST ? 0 : 900);
     const np = s.querySelector('#newp');
     if (np) np.onclick = () => {
-      const o = overlay(`<div class="big">🚏</div><h2>Baştan başlansın mı?</h2><p>Bu cihazdaki ilerleme (bölüm ${lv}, jetonlar, yıldızlar) silinir ve oyun 1. bölümden, öğreticiyle başlar.</p>
+      const o = overlay(`<div class="big">🚏</div><h2>Baştan başlansın mı?</h2><p>İlerleme (bölüm ${lv}) silinir, 1. bölümden başlarsın.</p>
         <button class="btn green" id="yes">Evet, 1. bölümden başla</button><button class="btn white" id="no">Vazgeç</button>`);
       o.style.zIndex = 60;
       o.querySelector('#no').onclick = () => o.remove();
@@ -3221,7 +3236,7 @@ const ART = (function () {
   $('qall').onclick = () => {
     if (!state || tut) return;
     const g = groupsOf(state.queue, state.qi);
-    const o = overlay(`<h2>Bütün sıra</h2><p>Soldan sağa, binme sırasıyla. Toplam ${state.queue.length - state.qi} yolcu.</p>
+    const o = overlay(`<h2>Bütün sıra</h2><p>Binme sırası · ${state.queue.length - state.qi} yolcu</p>
       <div class="allq">${g.map((x, i) => `<span style="background:${COLORS[x.c].hex}">${i + 1}. ${esc(route(x.c))} · ${x.n}</span>`).join('')}</div>
       <button class="btn green" id="ok">Tamam</button>`);
     o.querySelector('#ok').onclick = () => o.remove();
@@ -3232,7 +3247,7 @@ const ART = (function () {
       <div class="setrow"><span>📍 Ülke</span><button class="btn light sm" id="cty">${COUNTRIES[countryId].flag} ${esc(COUNTRIES[countryId].name)} ✎</button></div>
       <div class="setrow"><span>📳 Titreşim</span><button class="tg ${vibOn ? 'on' : ''}" id="tgV" aria-label="Titreşim"><i></i></button></div>
       <div class="setrow"><span>🔊 Ses</span><button class="tg ${muted ? '' : 'on'}" id="tgS" aria-label="Ses"><i></i></button></div>
-      <p class="note">Sessiz oynarken her hamle titreşimle hissedilir. iPhone'da titreşim iOS 18 ve sonrasında çalışır.</p>
+      <p class="note">Sessizde her hamle titreşir (iPhone: iOS 18+).</p>
       <button class="btn green" id="ok">Tamam</button>`);
     o.querySelectorAll('.seg button').forEach(b => b.onclick = () => { if (b.dataset.l === LANG) return; store.set('lang', b.dataset.l); location.reload(); });
     o.querySelector('#cty').onclick = () => { o.remove(); pickCity(() => { if (state && level) startLevel(levelNo, { banner: false }); else splash(); }); };
@@ -3258,7 +3273,7 @@ const ART = (function () {
   };
 
   renderTasksBtn();
-  window.__dd = { get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
+  window.__dd = { onWin, onLose, get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
   I18N.addNames({ Taksi: 'Taxi', Dolmuş: 'Van', Midibüs: 'Midibus', Minibüs: 'Minibus', Yedek: 'Backup', taksi: 'taxi', dolmuş: 'van', midibüs: 'midibus', minibüs: 'minibus', yedek: 'backup', 'Başka şehir': 'Other city' });
   I18N.setNames(Object.values(CITIES).flatMap(c => [c.name, ...c.routes, ...c.stops]).concat(Object.values(COUNTRIES).map(c => c.name), BOTS));
   I18N.start();
