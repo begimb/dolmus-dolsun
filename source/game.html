@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#123047">
 <title>Dolmuş Dolsun — Prototip</title>
-<meta name="claude:search" content="Dolmuş Dolsun: 100 bölümlük yolcu bindirme bulmacası. Dolan araçlar bilet parası kazandırır, dolmadan kalkanlar para kaybettirir; garajda şoför kıyafeti ve araç bakımı alınır, şehir soruları elmas verir. Telefonda oynanan yolcu bindirme bulmaca oyunu prototipi. Açılışta şehir seçimi (İstanbul, Ankara, İzmir) ve şehrin silüeti; her renk bir güzergâh (Taksim, Kadıköy gibi). Oyuncu otoparktaki taksi (3), dolmuş (4), midibüs (6) ve minibüslere (8 kişilik) dokunup durağa getirir, aynı yöne giden yolcu grupları biner. Otoparkta fazla araçlar var; bekleyenleri sayıp toplamı tutan araçları seçmek gerekir. 3. bölümden itibaren süre var. İlk bölümde öğretici, gizli ve kilitli araçlar, ödüllü araçlar, hat haritası, günlük ödül, bölüm sonunda konfeti, yıldızlar ve birikmiş kasa. Sıralamada gerçek oyuncular ve sanal rakipler birlikte; yükselince patlayan grafik. Garaj vitrini: şoför, yolcu, araç boyası ve elmasla alınan özel ürünler. Her hamlede titreşim, kaldığı yerden devam. Bölüm başında güçlendirici seçimi, haftalık dönen etkinlik, günlük çark ve ödülü ikiye katlama.">
+<meta name="claude:search" content="Dolmuş Dolsun: 100 bölümlük yolcu bindirme bulmacası. Dolan araçlar bilet parası kazandırır, dolmadan kalkanlar para kaybettirir; garajda şoför kıyafeti ve araç bakımı alınır, şehir soruları elmas verir. Telefonda oynanan yolcu bindirme bulmaca oyunu prototipi. Açılışta şehir seçimi (İstanbul, Ankara, İzmir) ve şehrin silüeti; her renk bir güzergâh (Taksim, Kadıköy gibi). Oyuncu otoparktaki 3, 4, 6 ve 8 kişilik renkli araçlara dokunup durağa getirir, aynı yöne giden yolcu grupları biner. Otoparktaki araçların toplam koltuğu bekleyen yolcu sayısına eşittir; doğru sırayla çağırmak gerekir. İlk bölümde öğretici, gizli ve kilitli araçlar, ödüllü araçlar, hat haritası, günlük ödül, bölüm sonunda konfeti, yıldızlar ve birikmiş kasa. Sıralamada gerçek oyuncular ve sanal rakipler birlikte; yükselince patlayan grafik. Garaj vitrini: şoför, yolcu, araç boyası ve elmasla alınan özel ürünler. Her hamlede titreşim, kaldığı yerden devam. Bölüm başında güçlendirici seçimi, haftalık dönen etkinlik, günlük çark ve ödülü ikiye katlama.">
 <style>
   :root {
     --sea: #10293f; --sea2: #183f5e; --road: #2a323d; --asphalt: #343e4b; --line: #f4d35e;
@@ -98,10 +98,14 @@
 
   /* Yolcu sırası */
   #queuewrap { background: var(--stop); margin: 0 12px; border-radius: 0 0 22px 22px; padding: 8px 10px 10px; }
-  .qall { border: none; background: #dfe6ee; color: #3d4756; font: inherit; font-size: 11px; font-weight: 900; letter-spacing: .5px; border-radius: 999px; padding: 3px 9px; cursor: pointer; }
+  /* Dokunma alanı 44 px; görünen hap küçük kalır, satır yüksekliği büyümesin diye negatif kenar boşluğu */
+  .qall { border: none; background: none; color: #3d4756; font: inherit; font-size: 11px; font-weight: 900; letter-spacing: .5px; padding: 12px 0; margin: -12px 0; min-height: 44px; display: flex; align-items: center; flex: none; white-space: nowrap; cursor: pointer; }
+  .qall .qpill { background: #dfe6ee; border-radius: 999px; padding: 3px 9px; }
   .allq { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 14px; max-height: 50vh; overflow: auto; }
   .allq span { color: #fff; font-weight: 900; font-size: 13px; border-radius: 8px; padding: 4px 8px; }
   .qhead { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 1px; margin-bottom: 4px; }
+  .qhead { gap: 4px; }
+  .qhead > span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #queue { display: flex; gap: 6px; align-items: flex-end; height: 80px; overflow: hidden; padding-top: 8px; }
   .grp { flex-direction: column; align-items: center !important; }
   .dest { font-size: 10px; font-weight: 900; color: #fff; background: var(--c); border-radius: 6px; padding: 1px 5px; margin-top: 2px; white-space: nowrap; max-width: 86px; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
@@ -126,7 +130,30 @@
   .btn.white { background: #fff; color: var(--ink); }
   .btn:disabled { opacity: .45; }
 
-  .overlay { position: absolute; inset: 0; background: rgba(8,20,32,.74); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 22px; }
+  .overlay { position: absolute; inset: 0; background: rgba(8,20,32,.74); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 14px; }
+  .overlay > .card { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .card.win { padding-top: 14px; overflow-x: hidden; }
+  .card.win .stars { margin: 0 0 2px; height: 62px; }
+  .card.win .stars svg { width: 50px; height: 50px; } .card.win .stars svg:nth-child(2) { width: 62px; height: 62px; margin-bottom: 8px; }
+  .card.win h2 { font-size: 24px; margin: 0 0 2px; }
+  .card .sub1 { font-size: 13px; margin: 0 0 8px; }
+  .kasa1 { display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(180deg,#ffd75a,#ffb31a); border-radius: 14px; padding: 7px 12px; font-weight: 900; color: #5a3a00; box-shadow: 0 2px 0 #c98a00; font-size: 16px; }
+  .kasa1 .k0 { opacity: .75; } .kasa1 .kd.pos { color: #17693a; } .kasa1 .kd.neg { color: #c62828; } .kasa1 .keq { opacity: .6; }
+  .kasa1 .kasaNum { font-size: 22px; }
+  details.ledd { margin: 3px 0 8px; font-size: 12px; color: #7a6f5c; text-align: left; } details.ledd summary { cursor: pointer; text-align: center; font-weight: 800; list-style: none; } details.ledd summary::-webkit-details-marker { display: none; }
+  details.ledd summary::after { content: ' ▾'; } details.ledd[open] summary::after { content: ' ▴'; } details.ledd .ledger { margin: 4px 0 0; font-size: 13px; }
+  .chips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 0 0 8px; } .chip { background: #fff1c2; color: #7a5200; border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; }
+  .rankup.hot { background: linear-gradient(90deg,#e7f6ec,#c9f0d6); box-shadow: inset 0 0 0 2px #2fb15e; }
+  .rankup .rj s { opacity: .55; font-weight: 700; } .rankup .rj b { font-size: 16px; display: inline-block; } .rankup .rj b.pop { animation: gbump .4s; }
+  .rankup em { font-style: normal; background: #2fb15e; color: #fff; border-radius: 99px; padding: 1px 8px; font-size: 13px; }
+  .evmini { font-size: 12px; font-weight: 800; color: #4a3a8a; background: #efeaff; border-radius: 99px; padding: 4px 10px; display: inline-block; margin: 0 0 6px; }
+  .nextbar { position: sticky; bottom: -18px; background: var(--paper); padding: 2px 0 2px; margin: 0 -4px -4px; }
+  .mathpop { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); z-index: 31; pointer-events: none; display: flex; flex-direction: column; align-items: center; background: #1d2b4a; color: #fff; border-radius: 18px; padding: 8px 18px 6px; box-shadow: 0 6px 0 #0d1529, 0 0 24px rgba(90,170,255,.5); animation: mathpop 1.7s cubic-bezier(.2,1.4,.4,1) forwards; white-space: nowrap; }
+  .mathpop b { font-size: 34px; letter-spacing: 1px; color: #8fe3ff; font-variant-numeric: tabular-nums; } .mathpop small { font-size: 14px; font-weight: 900; color: #ffd34d; }
+  @keyframes mathpop { 0% { transform: translateX(-50%) scale(.3); opacity: 0; } 18% { transform: translateX(-50%) scale(1.1); opacity: 1; } 80% { opacity: 1; transform: translateX(-50%) scale(1); } 100% { opacity: 0; transform: translateX(-50%) translateY(-30px); } }
+  .rcnote .upg { color: #17693a; font-weight: 900; white-space: nowrap; }
+  .lb .rk { min-width: 46px !important; width: auto !important; margin-right: 8px; }
+  @media (max-height: 640px) { .card.win .stars { height: 46px; } .card.win .stars svg { width: 38px; height: 38px; } .card.win .stars svg:nth-child(2) { width: 48px; height: 48px; } }
   .card { background: var(--paper); border-radius: 24px; padding: 22px 20px 18px; width: 100%; max-width: 350px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); animation: pop .3s cubic-bezier(.2,1.4,.4,1); position: relative; }
   @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
   .card h2 { margin: 4px 0 6px; font-size: 28px; }
@@ -313,6 +340,13 @@
   .wheel svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
   .wptr { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); z-index: 2; font-size: 30px; color: #e5484d; text-shadow: 0 2px 0 #fff, 0 3px 4px rgba(0,0,0,.4); }
   .btn.x2 { font-size: 15px; margin-bottom: 8px; }
+  .adlad { background: #fff4d6; border-radius: 16px; padding: 6px 8px 0; margin: 0 0 8px; box-shadow: inset 0 0 0 2px #ffd75a; }
+  .adsteps { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 8px; }
+  .adsteps i { font-style: normal; color: #c9a24a; font-weight: 900; }
+  .ads { flex: 1; display: flex; flex-direction: column; align-items: center; background: #fff; border-radius: 12px; padding: 4px 2px; box-shadow: inset 0 0 0 2px #eadfcc; opacity: .6; }
+  .ads small { font-size: 10px; font-weight: 800; color: #8a7b65; } .ads b { font-size: 15px; color: #8a5a00; }
+  .ads.next { opacity: 1; box-shadow: inset 0 0 0 2px #ffc21a, 0 0 10px rgba(255,194,26,.5); }
+  .ads.got { opacity: 1; background: #2fb15e; box-shadow: none; } .ads.got small, .ads.got b { color: #fff; }
   #splash .menu .btn .dot { position: static; display: inline-block; margin-left: 4px; vertical-align: 6px; }
   .setrow { display: flex; align-items: center; justify-content: space-between; background: #f4eee3; border-radius: 14px; padding: 10px 14px; margin: 0 0 8px; font-weight: 800; font-size: 16px; color: var(--ink); }
   .tg { width: 54px; height: 32px; border-radius: 16px; border: none; background: #cfc6b6; position: relative; cursor: pointer; transition: background .2s; flex: none; }
@@ -335,6 +369,35 @@
   #toasts .toast { position: static; transform: none; white-space: normal; max-width: 92%; text-align: center; }
   .driver { width: 26px; height: 26px; vertical-align: middle; margin-right: 6px; }
   .stoplabel > span:first-child { display: flex; align-items: center; }
+  /* Dar ekran (≤380 px): başlık ve sıra başlığı tek satıra sığsın */
+  @media (max-width: 380px) {
+    header { gap: 4px; padding-left: 8px; padding-right: 8px; }
+    header .iconbtn { width: 32px; height: 32px; font-size: 15px; }
+    header .coins { padding: 5px 8px 5px 5px; gap: 4px; font-size: 13px; }
+    header .coin { width: 18px; height: 18px; }
+    .title span { font-size: 11.5px; }
+    .qhead { letter-spacing: .4px; }
+    .qall .qtum { display: none; }
+  }
+  /* Kısa ekran (≤700 px): durak kutuları kısalsın, otoparkta en az 2 sıra araç görünsün */
+  @media (max-height: 700px) {
+    header { min-height: 58px; padding-bottom: 6px; }
+    header .sky { height: 58px; }
+    #lot { padding-top: 24px; }
+    .lane { gap: 6px; }
+    .veh.k3 { width: 38px !important; } .veh.k4 { width: 42px !important; } .veh.k6 { width: 44px !important; } .veh.k8 { width: 46px !important; }
+    #stopwrap { padding: 4px 8px 6px; }
+    .stoplabel { margin: 4px 4px 4px; }
+    .slot { height: 106px; }
+    .slot .veh.k3 { width: 40px !important; } .slot .veh.k4 { width: 44px !important; } .slot .veh.k6 { width: 46px !important; } .slot .veh.k8 { width: 46px !important; }
+    .slot .empty { margin-bottom: 30px; }
+    .left { font-size: 11px; padding: 1px 6px; margin-bottom: 3px; } .left b { font-size: 13px; }
+    #queuewrap { padding-top: 6px; padding-bottom: 6px; }
+    #queue { height: 68px; padding-top: 6px; }
+    .grp.first .ppl svg { width: 22px; height: 36px; margin-left: -8px; }
+    footer { padding-top: 8px; }
+    footer .btn { padding: 11px 6px; }
+  }
   .veh.sk-serit svg { filter: drop-shadow(0 0 0 #fff); }
   .veh.sk-neon svg { filter: drop-shadow(0 0 6px rgba(120,220,255,.95)) drop-shadow(0 0 2px #7fdfff); }
   .veh.sk-altin svg { filter: drop-shadow(0 0 4px #ffd34d) sepia(.25) saturate(1.3); }
@@ -343,6 +406,22 @@
   .shoptabs button.on { background: #1b4462; color: #fff; }
   .shopgrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; max-height: 46vh; overflow-y: auto; }
   .gar { position: absolute; inset: 0; z-index: 55; display: flex; flex-direction: column; background: linear-gradient(180deg, #1a1036 0, #2b1a5c 45%, #16213e 100%); color: #fff; animation: garin .25s ease-out; }
+  /* Android WebView'da garaj açıkken arkadaki oyun ekranı ve animasyonları garajın içinden sızıyordu:
+     garaj kendi katmanında, opak; arkadaki oyun gizli ve animasyonları durmuş olsun. */
+  .gar { background-color: #1a1036; isolation: isolate; transform: translateZ(0); animation: garfade .2s ease-out; }
+  @keyframes garfade { from { opacity: 0; } }
+  .gar.noanim { animation: none; }
+  #app.garopen > header, #app.garopen > #lot, #app.garopen > #evpill, #app.garopen > #stopwrap,
+  #app.garopen > #queuewrap, #app.garopen > footer, #app.garopen > #fx { visibility: hidden; }
+  #app.garopen > header *, #app.garopen > #lot *, #app.garopen > #stopwrap *, #app.garopen > #queuewrap * { animation-play-state: paused !important; }
+  .gnote { padding: 0 14px; }
+  /* Android: garajda sürekli dönen/parlayan efektler ve gölge filtreleri ekran çizimini bozuyordu; orada sade çiz */
+  html.android .gar *, html.android .gar *::before, html.android .gar *::after { animation: none !important; }
+  html.android .gar .stage .rays, html.android .gar .gi::after, html.android .gar .stage .spk { display: none; }
+  html.android .gar .stage .sv svg, html.android .gar .stage .sd svg, html.android .gar .stage .sd, html.android .gar .stage .sp { filter: none !important; }
+  html.android .gar .stage .sv.mir { visibility: hidden; }
+  html.android .gar .stage { contain: paint; }
+  html.android #app.garopen > #lot { contain: strict; }
   @keyframes garin { from { opacity: 0; transform: scale(1.03); } }
   .gtop { display: flex; align-items: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 14px 6px; }
   .gtop b { font-size: 22px; flex: 1; }
@@ -392,6 +471,25 @@
   .stage .sd.small { margin-left: -170px; bottom: 16px; }
   .stage .sp { position: absolute; left: 50%; bottom: 14px; margin-left: -160px; display: flex; gap: 2px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
   .stage .sp svg { width: 64px; height: 101px; }
+  /* Araç sekmesi: şoför solda kendi yerinde dursun, araç sağa kaysın; üst üste binmesinler */
+  .stage .sv.vv { left: auto; right: 6px; margin-left: 0; width: min(290px, calc(100% - 92px)); }
+  .stage .sd.small { left: 2px; margin-left: 0; bottom: 10px; }
+  /* Kısa ekranda vitrin küçülsün ki ürün kartlarına yer kalsın */
+  @media (max-height: 700px) {
+    .stage { height: 176px; }
+    .stage .neon { display: none; }
+    .gtag { top: 6px; right: 6px; padding: 4px 8px; font-size: 12px; }
+    .stage .sv { width: 230px; margin-left: -115px; bottom: 14px; }
+    .stage .sv.back { width: 170px; margin-left: -10px; bottom: 8px; }
+    .stage .sv.vv { width: min(196px, calc(100% - 84px)); margin-left: 0; }
+    .stage .sd { margin-left: -130px; }
+    .stage .sd svg { width: 118px; height: 118px; }
+    .stage .sd.small svg { width: 70px; height: 70px; }
+    .stage .sp svg { width: 48px; height: 76px; }
+    .gtabs { padding-top: 6px; } .gtabs button { padding: 8px 2px; }
+    .gchips { padding-top: 6px; } .gchips button { padding: 4px 12px; }
+    .gi .pv { height: 62px; } .gi .pv .driver { width: 58px; height: 58px; }
+  }
   .stage.wow { animation: wow .6s ease-out; }
   @keyframes wow { 30% { filter: brightness(1.6); transform: scale(1.02); } }
   .gtag { position: absolute; right: 10px; top: 10px; background: rgba(0,0,0,.55); border-radius: 12px; padding: 6px 10px; font-weight: 900; font-size: 14px; text-align: right; border: 2px solid var(--rc); }
@@ -488,8 +586,8 @@
   </div>
   <div id="queuewrap">
     <div class="goal"><span id="goaltxt">🎯 Hedef: herkesi yola çıkar</span><span id="timer" hidden></span><div class="bar"><i id="gbar"></i></div><span id="gtxt"></span></div>
-    <div class="qhead"><span>SIRADA BEKLEYENLER · NEREYE?</span><button id="qall" class="qall"><span id="qcount"></span> · TÜMÜ ›</button></div>
-    <div id="totals" aria-label="Yöne göre bekleyen yolcu"></div><div id="queue"></div>
+    <div class="qhead"><span>SIRADA BEKLEYENLER · NEREYE?</span><button id="qall" class="qall"><span class="qpill"><span id="qcount"></span><span class="qtum"> · TÜMÜ</span> ›</span></button></div>
+    <div id="queue"></div>
   </div>
   <footer>
     <button class="btn light" id="restart">↻ Baştan</button>
@@ -499,6 +597,7 @@
   <canvas id="fx"></canvas>
 </div>
 <script>
+if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android');
 // Dolmuş Dolsun — oyun mantığı (DOM'dan bağımsız, test edilebilir)
 // Renkler birbirinden net ayrılsın diye ton olarak uzak seçildi; renk körlüğü için her rengin bir de şekli var.
 const COLORS = [
@@ -527,8 +626,8 @@ function rng(seed) {
 }
 
 function levelParams(n) {
-  // Zorluk hızlı artar. 3. bölümden itibaren süre var, 4. bölümden itibaren otoparkta FAZLA araç var:
-  // her aracın yolcusu yok, oyuncu bekleyenleri sayıp hangi araçların toplamının tuttuğunu hesaplamalı.
+  // Zorluk hızlı artar. Begim (2026-12-19): bu tür oyunlarda toplam kapasite ihtiyaçla örtüşür;
+  // otoparkta fazla (yolcusuz) araç yok, her aracın koltukları tam dolacak kadar yolcu var.
   const hard = n >= 5 && n % 5 === 0;
   let p;
   if (n <= 2) p = { colors: 2, lanes: 3, depth: 2, caps: [4], window: 1, slots: 5, extra: 0 };
@@ -541,13 +640,14 @@ function levelParams(n) {
   else if (n <= 55) p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 4 };
   else if (n <= 80) p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 4 };
   else p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 4, slots: 5, extra: 5 };
-  if (hard) { p = { ...p, window: p.window + 1, slots: 4, extra: p.extra + 1 }; }
+  p.extra = 0;
+  if (hard) { p = { ...p, window: p.window + 1, slots: 4 }; }
   p.hidden = n >= 7 ? (n >= 60 ? 0.4 : n >= 14 ? 0.3 : 0.2) : 0;   // "?" gizli araç: öne gelene kadar güzergâhı görünmez
   p.locks = n >= 10 ? (n >= 70 ? 3 : n >= 18 ? 2 : 1) : 0;        // kilitli araç: N araç kalkınca açılır
   // Süre: hamle başına düşünme süresi (araç animasyonu sırasında saat durur)
   // Kalkış saati: durakta bekleyen her araç bu kadar düşünme süresi sonra dolmasa da kalkar (4. bölümden itibaren)
   p.depart = n < 4 ? 0 : Math.round(Math.max(12, 22 - (n - 4) * 0.4) * (hard ? 0.9 : 1));
-  p.perMove = n < 3 ? 0 : Math.max(2.2, 5 - (n - 3) * 0.15) * (hard ? 0.85 : 1);
+  p.perMove = 0; // begim (2026-12-19): bölüm süresi kaldırıldı
   p.hard = hard;
   return p;
 }
@@ -799,7 +899,7 @@ const ART = (function () {
       // damalı şerit + tepe lambası
       const cy = ry + rh * .2;
       for (let k = 0; k < Math.floor((W - 6) / 5); k++) s += `<rect x="${3 + k * 5}" y="${cy + (k % 2) * 4}" width="5" height="4" fill="#111"/><rect x="${3 + k * 5}" y="${cy + ((k + 1) % 2) * 4}" width="5" height="4" fill="#fff"/>`;
-      s += `<rect x="${W / 2 - 10}" y="${ry + rh - 4}" width="20" height="8" rx="3" fill="#ffd400" stroke="#111" stroke-width="1"/><text x="${W / 2}" y="${ry + rh + 2}" font-size="5.4" font-weight="900" text-anchor="middle" fill="#111" ${F}>TAKSİ</text>`;
+      s += `<rect x="${W / 2 - 10}" y="${ry + rh - 4}" width="20" height="8" rx="3" fill="#ffd400" stroke="#111" stroke-width="1"/>`;
     } else if (kind === 4) {
       // port bagaj rayları + sürgülü kapı çizgisi
       s += `<rect x="9" y="${ry + 1}" width="2.2" height="${rh - 2}" rx="1" fill="rgba(0,0,0,.35)"/><rect x="${W - 11.2}" y="${ry + 1}" width="2.2" height="${rh - 2}" rx="1" fill="rgba(0,0,0,.35)"/>`;
@@ -831,13 +931,10 @@ const ART = (function () {
       s += `<g transform="translate(${W - 4},${ry + 6})"><circle r="10.5" fill="#ffc61a" stroke="#fff" stroke-width="2"/>` +
         (opts.bonusLeft > 0 ? `<text y="4.3" font-size="12" font-weight="900" text-anchor="middle" fill="#5a3b00" ${F}>${opts.bonusLeft}</text>` : `<polygon points="0,-6 1.8,-1.9 6,-1.9 2.6,0.9 3.8,5.2 0,2.6 -3.8,5.2 -2.6,0.9 -6,-1.9 -1.8,-1.9" fill="#fff"/>`) + `</g>`;
     }
-    const TB = { 3: ['#111', '#ffd400'], 4: ['#fff', '#1d2430'], 6: ['#1f6fe5', '#fff'], 8: ['#1d2430', '#fff'] };
     if (seats == null) {
       const cy = ry + rh / 2 + (kind === 3 ? 4 : kind === 8 ? 10 : 2);
       s += `<circle cx="${W / 2}" cy="${cy}" r="12" fill="#fff" stroke="${col.dark}" stroke-width="2"/>`;
       s += `<text x="${W / 2}" y="${cy + 6}" font-size="17" font-weight="900" text-anchor="middle" fill="#1d2430" ${F}>${v.cap}</text>`;
-      const nm = (TYPES[v.cap] ? TYPES[v.cap].name : 'Dolmuş').toLocaleUpperCase('tr'), bw = Math.min(W - 6, nm.length * 5 + 8);
-      s += `<rect x="${W / 2 - bw / 2}" y="${cy + 14}" width="${bw}" height="9" rx="4.5" fill="${TB[kind][0]}"/><text x="${W / 2}" y="${cy + 20.6}" font-size="6.2" font-weight="900" text-anchor="middle" fill="${TB[kind][1]}" ${F} letter-spacing=".3">${nm}</text>`;
     } else {
       const rows = Math.ceil(v.cap / 2), gap = (rh - 6) / rows;
       for (let k = 0; k < v.cap; k++) {
@@ -1252,7 +1349,7 @@ const ART = (function () {
     const lockLeft = !inDock && v.lock ? Math.max(0, v.lock - (state.dep || 0)) : 0;
     const bl = bonusLeft(v);
     el.innerHTML = ART.vehicle(v, { seats: inDock ? v.filled : null, label: route(v.c), hidden: hid, lockLeft, bonusLeft: bl, upg: upg(), skin: equip.skin });
-    el.setAttribute('aria-label', hid ? 'Gizli araç' : `${route(v.c)} ${TYPES[v.cap].name}, ${v.cap} kişilik${bl ? ', ödüllü' : ''}${lockLeft ? ', kilitli' : ''}`);
+    el.setAttribute('aria-label', hid ? 'Gizli araç' : `${route(v.c)}, ${v.cap} kişilik${bl ? ', ödüllü' : ''}${lockLeft ? ', kilitli' : ''}`);
     if (bl) el.classList.add('bonus');
     if (lockLeft) el.classList.add('locked');
     return el;
@@ -1381,7 +1478,7 @@ const ART = (function () {
     for (let i = state.qi; i < state.queue.length; i++) per[state.queue[i]] = (per[state.queue[i]] || 0) + 1;
     el.innerHTML = Object.keys(per).map(c => `<span class="tot" style="--c:${COLORS[c].hex}">${esc(route(+c))}: ${per[c]}</span>`).join('');
   }
-  function render(anim) { renderTop(); renderLot(); renderDock(anim); renderQueue(); renderTotals(); renderTimer(); }
+  function render(anim) { if (!document.querySelector('.gar')) $('app').classList.remove('garopen'); renderTop(); renderLot(); renderDock(anim); renderQueue(); renderTotals(); renderTimer(); }
 
   // Saat: sadece oyuncu düşünürken akar (araç animasyonu, kartlar ve öğretici sırasında durur)
   function paused() { return busy || tut || document.hidden || document.querySelector('.overlay,#coach,.banner'); }
@@ -1438,7 +1535,7 @@ const ART = (function () {
     if (empty > 0) {
       const lens = state.lanes.map(l => l.length), li = lens.indexOf(Math.min(...lens));
       state.lanes[li].push({ id: 1000 + Math.floor(Math.random() * 1e6), c: d.c, cap: empty, spare: true });
-      toast(`⏱ ${route(d.c)} ${TYPES[d.cap].name.toLocaleLowerCase('tr')} dolmadan kalktı: ${empty} koltuk boş, −${lost} jeton`);
+      toast(`⏱ ${route(d.c)} aracı dolmadan kalktı: ${empty} koltuk boş, −${lost} jeton`);
     }
     busy = false;
     // Kalkış sonrası sıradakiler binebilir mi (başka araç boşaldıysa durum değişmez); yeni durumda kayıp kontrolü
@@ -1475,10 +1572,9 @@ const ART = (function () {
     if (p.colors > q.colors) out.push(`Yeni hat: ${route(p.colors - 1)}`);
     if (p.lanes > q.lanes) out.push('Otoparka yeni şerit');
     const newCaps = p.caps.filter(c => !q.caps.includes(c));
-    if (newCaps.length) out.push('Yeni araç: ' + newCaps.map(c => TYPES[c].name + ' ' + c).join(', '));
-    if (p.extra > q.extra && !p.hard) out.push(`Otoparkta ${p.extra} fazla araç`);
-    if (p.perMove && !q.perMove) out.push('⏱ Süre başladı');
-    if (p.hard) out.push(`Zor bölüm: durakta ${p.slots} yer, ${p.extra} fazla araç`);
+    if (newCaps.length) out.push('Yeni araç: ' + newCaps.map(c => c + ' kişilik').join(', '));
+    if (n === 3) out.push('🧮 Grubu araçlarla tam doldur: 7 = 3 + 4');
+    if (p.hard) out.push(`Zor bölüm: durakta ${p.slots} yer`);
     return out.join(' · ');
   }
 
@@ -1488,7 +1584,7 @@ const ART = (function () {
     levelNo = n; store.set('level', n); playedThisLoad = true;
     level = makeLevel(n);
     state = newState(level);
-    hintLane = -1; continued = false; busy = false; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0; shieldOn = false; boostAd = false;
+    hintLane = -1; continued = false; busy = false; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0; shieldOn = false; boostAd = false; resetMath(level.queue);
     timeLeft = level.time || 0; timeAdded = false; lastTick = performance.now();
     till = { fare: 0, lostSeats: 0, lostMoney: 0, early: 0 }; startCoins = coins; lastCount = -1; $('queuewrap').classList.remove('angry');
     document.querySelectorAll('.overlay,.banner,#coach').forEach(o => o.remove());
@@ -1521,6 +1617,27 @@ const ART = (function () {
       <div class="road">${ART.sideVan('#ffc61a', '#b07f00', route(0))}</div>`;
     $('app').appendChild(b);
     setTimeout(() => b.remove(), 1750);
+  }
+
+  // ---- Tam hesap: bir yolcu grubunu 2+ araçla, hiç boş koltuk bırakmadan taşımak (ör. 7 = 3 + 4) ----
+  let gidOf = [], gAcc = {}, vUse = {}, exactHits = 0;
+  function resetMath(q) { gidOf = []; let g = 0; q.forEach((c, i) => { if (i && q[i - 1] !== c) g++; gidOf.push(g); }); gAcc = {}; vUse = {}; exactHits = 0; }
+  function mathUndo() { const g0 = gidOf[state.qi] ?? 1e9; Object.keys(gAcc).forEach(g => { if (+g >= g0) delete gAcc[g]; }); }
+  function mathTrack(s, qi, d) {
+    const g = gidOf[qi]; if (g === undefined) return null;
+    const A = gAcc[g] || (gAcc[g] = { n: 0, veh: [] }); A.n++;
+    if (!A.veh.some(v => v.id === d.id)) A.veh.push({ id: d.id, cap: d.cap });
+    (vUse[d.id] || (vUse[d.id] = new Set())).add(g);
+    if (qi + 1 < gidOf.length && gidOf[qi + 1] === g) return null;
+    const full = v => { const x = s.dock.find(y => y && y.id === v.id); return (!x || x.filled === x.cap) && vUse[v.id].size === 1; };
+    return A.veh.length >= 2 && A.veh.every(full) ? A : null;
+  }
+  function mathFx(A) {
+    exactHits++; coins += 3; tprog('math', 1);
+    const c = document.createElement('div'); c.className = 'mathpop';
+    c.innerHTML = `<b>${A.veh.map(v => v.cap).join(' + ')} = ${A.n}</b><small>🧮 Tam hesap! +3 🪙</small>`;
+    $('app').appendChild(c); setTimeout(() => c.remove(), 1700); sfx('bonus'); buzz([20, 30, 20, 30, 50]);
+    if (!store.get('mathSeen', false)) { store.set('mathSeen', true); setTimeout(() => toast('Tam hesap: yolcu grubunu araçlarla boş koltuk bırakmadan taşıdın'), 1200 * D); }
   }
 
   function departFx(slotEl, d, combo, fare) {
@@ -1563,7 +1680,8 @@ const ART = (function () {
     await wait(300);
     for (const e of events.slice(1)) {
       if (e.type === 'board') {
-        target.dock[e.slot].filled++; target.qi++;
+        const mq = target.qi; target.dock[e.slot].filled++; const ex = mathTrack(target, mq, target.dock[e.slot]); target.qi++;
+        if (ex) mathFx(ex);
         renderDock({ bump: e.slot }); renderQueue(); sfx('board');
         await wait(90);
       } else if (e.type === 'depart') {
@@ -1694,7 +1812,7 @@ const ART = (function () {
     const view = gTab === 'gem' ? (gPrev && gPrev.cat === 'skin' ? 'car' : gPrev && gPrev.cat === 'pax' ? 'pax' : 'driver') : gTab;
     const stage = view === 'driver' ? `<div class="sv back">${van}</div><div class="sd">${driverSVG(pe, 170)}</div>`
       : view === 'pax' ? `<div class="sv back">${van}</div><div class="sp">${ppl}</div>`
-      : `<div class="sv mir">${van}</div><div class="sv">${van}</div><div class="sd small">${driverSVG(pe, 84)}</div>`;
+      : `<div class="sv mir vv">${van}</div><div class="sv vv">${van}</div><div class="sd small">${driverSVG(pe, 84)}</div>`;
     const prevIt = gPrev && SHOP[gPrev.cat].find(x => x.id === gPrev.id);
     const nameTag = prevIt ? `<div class="gtag r-${RAR(prevIt)[0]}"><small>${RAR(prevIt)[1]}</small>${esc(prevIt.name)}</div>` : '';
     let grid = '';
@@ -1725,10 +1843,11 @@ const ART = (function () {
       <div class="gtabs">${[['driver', '🧑‍✈️ Şoför'], ['pax', '🧍 Yolcu'], ['car', '🚐 Araç'], ['gem', '💎 Elmas']].map(([t, n]) => `<button data-t="${t}" class="${gTab === t ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${CATS[gTab].length > 1 ? `<div class="gchips">${CATS[gTab].map(([c, n]) => `<button data-c="${c}" class="${gCat === c ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
       <div class="ggrid${gCat === 'upg' ? ' one' : ''}">${grid}</div>${bar}
-      <p class="gnote">🪙 Jetonla: standart ürünler ve bakım · 💎 Elmasla: Elmas Vitrini'ndeki özel ürünler</p>`;
-    $('app').appendChild(g);
+      <p class="gnote">🪙 Jeton: standart ürünler · 💎 Elmas: özel ürünler</p>`;
+    if (keep) g.classList.add('noanim');
+    $('app').classList.add('garopen'); $('app').appendChild(g);
     const gg = g.querySelector('.ggrid'); gg.scrollTop = sc;
-    g.querySelector('#gx').onclick = () => { g.remove(); gPrev = null; render(); };
+    g.querySelector('#gx').onclick = () => { g.remove(); $('app').classList.remove('garopen'); gPrev = null; render(); };
     g.querySelectorAll('.gtabs button').forEach(b => b.onclick = () => showGarage(b.dataset.t));
     g.querySelectorAll('.gchips button').forEach(b => b.onclick = () => { gCat = b.dataset.c; gPrev = null; showGarage(); });
     g.querySelectorAll('.gi').forEach(b => b.onclick = () => {
@@ -1869,8 +1988,8 @@ const ART = (function () {
   // ---- Günün görevleri: her gün 3 görev ----
   const TASKS = [
     { id: 'win', text: '3 bölüm bitir', goal: 3 }, { id: 'depart', text: '25 aracı doldurup gönder', goal: 25 },
-    { id: 'mini', text: '4 minibüs doldur', goal: 4 }, { id: 'pax', text: '150 yolcu taşı', goal: 150 },
-    { id: 'three', text: '2 bölümü 3 yıldızla bitir', goal: 2 }, { id: 'noearly', text: 'Hiç araç kaçırmadan 2 bölüm bitir', goal: 2 },
+    { id: 'mini', text: '4 tane 8 kişilik araç doldur', goal: 4 }, { id: 'pax', text: '150 yolcu taşı', goal: 150 },
+    { id: 'three', text: '2 bölümü 3 yıldızla bitir', goal: 2 }, { id: 'math', text: '5 tam hesap yap (7 = 3 + 4 gibi)', goal: 5 }, { id: 'noearly', text: 'Hiç araç kaçırmadan 2 bölüm bitir', goal: 2 },
   ];
   const TREW = 15, TALL = 50;
   function loadTasks() {
@@ -1910,7 +2029,7 @@ const ART = (function () {
   const EVENTS = [
     { id: 'bilet', name: 'Bilet Avı', icon: '🎟️', kind: 'pax', unit: 'bilet', txt: 'Yola çıkan her yolcu 1 bilet', goals: [50, 150, 300, 600] },
     { id: 'yildiz', name: 'Yıldız Yarışı', icon: '⭐', kind: 'stars', unit: 'yıldız', txt: 'Bölümlerde kazandığın her yıldız sayılır', goals: [5, 15, 30, 50] },
-    { id: 'mini', name: 'Minibüs Haftası', icon: '🚐', kind: 'mini', unit: 'minibüs', txt: 'Doldurup gönderdiğin her 8 kişilik minibüs', goals: [4, 12, 25, 45] },
+    { id: 'mini', name: 'Büyük Araç Haftası', icon: '🚐', kind: 'mini', unit: 'büyük araç', txt: 'Doldurup gönderdiğin her 8 kişilik araç', goals: [4, 12, 25, 45] },
   ];
   const EV_REW = [{ c: 30 }, { c: 60, h: 1 }, { g: 3 }, { c: 150, g: 5 }];
   const rewTxt = r => [r.c ? `+${r.c} 🪙` : '', r.h ? `+${r.h} 💡` : '', r.g ? `+${r.g} 💎` : ''].filter(Boolean).join(' ');
@@ -1950,11 +2069,12 @@ const ART = (function () {
     p.innerHTML = `${def.icon} ${ev.prog}${ev.got < def.goals.length ? '/' + def.goals[ev.got] : ''}`;
   }
   function showEvent() {
-    const o = overlay(`<h2>Haftanın etkinliği</h2>${evHTML(false)}<p class="note">Her pazartesi yeni bir etkinlik başlar: Bilet Avı, Yıldız Yarışı, Minibüs Haftası.</p><button class="btn green" id="okE">Oyna</button>`);
+    const o = overlay(`<h2>Haftanın etkinliği</h2>${evHTML(false)}<p class="note">Her pazartesi yeni bir etkinlik başlar: Bilet Avı, Yıldız Yarışı, Büyük Araç Haftası.</p><button class="btn green" id="okE">Oyna</button>`);
     o.style.zIndex = 61;
     o.querySelector('#okE').onclick = () => o.remove();
   }
 
+  const AD_LADDER = [30, 50, 100];
   // ---- Bölüm başı güçlendiriciler ----
   const BOOSTS = [
     { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri', d: 'Durak bir araç fazla alır', cost: 40 },
@@ -2044,11 +2164,13 @@ const ART = (function () {
     const other = coins - known; // bonuslar, kombo, görevler, harcamalar
     if (other) rows.push([other > 0 ? 'pos' : 'neg', other > 0 ? '✨ Bonus ve görevler' : '🛒 Harcamalar', other]);
     const sg = v => (v >= 0 ? '+' : '−') + Math.abs(v);
-    return { net, strandedLoss, html: `<div class="ledger">
+    const delta = coins - startCoins;
+    return { net, strandedLoss, html: `<div class="kasa1"><span class="k0">🪙 ${startCoins}</span><span class="kd ${delta >= 0 ? 'pos' : 'neg'}">${sg(delta)}</span><span class="keq">=</span><b class="kasaNum" data-from="${startCoins}" data-to="${coins}">${startCoins}</b></div>
+      <details class="ledd"><summary>Kasa ayrıntısı</summary><div class="ledger">
       <div class="start"><span>💰 Bölüm başında kasa</span><b>${startCoins}</b></div>
       ${rows.map(r => `<div class="${r[0]}"><span>${r[1]}</span><b>${sg(r[2])}</b></div>`).join('')}
       ${till.lostSeats ? `<div class="miss"><span>⏱ Dolmadan kalkan ${till.early} araç: ${till.lostSeats} boş koltuk (kaçan gelir)</span><b>${till.lostMoney}</b></div>` : ''}
-      <div class="tot grand"><span>🪙 Toplam kasa</span><b class="kasaNum" data-from="${startCoins}" data-to="${coins}">${startCoins}</b></div></div>` };
+      <div class="tot"><span>🪙 Toplam kasa</span><b>${coins}</b></div></div></details>` };
   }
   // Toplam kasayı bölüm başı değerinden yeni değerine sayarak göster
   function countKasa(o) {
@@ -2078,7 +2200,18 @@ const ART = (function () {
   // Sanal rakipler her gün ilerler: zirve sabit kalmaz
   if (!store.get('firstPlay', 0)) store.set('firstPlay', Date.now());
   const daysIn = () => Math.floor((Date.now() - store.get('firstPlay', Date.now())) / 864e5);
-  const botScore = i => Math.round(9000 * Math.pow(1 - i / BOTS.length, 1.7)) + (i * 37) % 90 + daysIn() * (60 + (i * 53) % 240);
+  const botScore = i => Math.round(30000 * Math.pow(1 - i / BOTS.length, 2.2)) + (i * 37) % 90 + daysIn() * (60 + (i * 53) % 240);
+  // Sentetik kalabalık: ~8 bin sanal oyuncu. Yeni oyuncu 8.200. civarından başlar, ilk bölümlerde hızla yükselir,
+  // zirveye yaklaştıkça yükseliş yavaşlar. j. oyuncunun puanı K·ln(N/j) (j=1 en iyi).
+  const CROWD = 8160;
+  const crowdK = () => 1500 * (1 + daysIn() * 0.02);
+  const crowdAbove = s => Math.max(0, Math.min(CROWD, Math.ceil(CROWD * Math.exp(-s / crowdK())) - 1));
+  const crowdScore = j => crowdK() * Math.log(CROWD / j);
+  const CN1 = ['Ahmet', 'Fatma', 'Murat', 'Esra', 'Serkan', 'Gamze', 'Volkan', 'Tuğba', 'Okan', 'Merve', 'Sinan', 'Büşra', 'Cenk', 'Derya', 'Hande', 'İlker', 'Kübra', 'Levent', 'Nur', 'Ozan', 'Pınar', 'Rıza', 'Seda', 'Tamer', 'Ümran', 'Vedat', 'Yasemin', 'Zafer', 'Berna', 'Cihan'];
+  const CN2 = 'ABCÇDEFGHIİKLMNOÖPRSŞTUÜVYZ';
+  const crowdName = j => CN1[(j * 7919) % CN1.length] + ' ' + CN2[(j * 104729) % CN2.length] + '.';
+  const fmtN = n => n.toLocaleString('tr');
+  if (store.get('rankV', 0) < 2) { store.set('rankHist', []); store.set('rankV', 2); }
   function myScore() {
     const best = store.get('stars', {});
     const bon = store.get('bonusPts', {});
@@ -2137,7 +2270,16 @@ const ART = (function () {
     const r = BOTS.map((n, i) => ({ n, s: botScore(i) })).concat(realRows).concat([{ n: nick() === 'Oyuncu' ? 'Sen' : nick() + ' (sen)', s: me, me: true }]);
     return r.sort((a, b) => b.s - a.s || (a.me ? -1 : b.me ? 1 : 0));
   }
-  function myRank(score = myScore()) { return 1 + BOTS.filter((_, i) => botScore(i) > score).length + realRows.filter(r => r.s > score).length; }
+  function myRank(score = myScore()) { return 1 + BOTS.filter((_, i) => botScore(i) > score).length + realRows.filter(r => r.s > score).length + crowdAbove(score); }
+  // Tablo satırları: isimli rakipler + gerçek oyuncular + senin çevrendeki sentetik oyuncular, genel sıra numarasıyla
+  function boardRows(me) {
+    const named = allRows(me), others = named.filter(r => !r.me), rk = myRank(me), c = crowdAbove(me);
+    const g = (s, up) => 1 + others.filter(r => r.s > s).length + up + (me >= s && s !== me ? 1 : 0) + (s === me ? 1 : 0);
+    const list = named.map(r => ({ ...r, g: r.me ? rk : g(r.s, crowdAbove(r.s)) }));
+    for (let j = Math.max(1, c - 2); j <= Math.min(CROWD, c + 1); j++) { const s = crowdScore(j); list.push({ n: crowdName(j), s: Math.max(me + 1, Math.round(s)) * (s > me) || Math.min(me, Math.round(s)), g: g(s, j - 1) }); }
+    list.sort((a, b) => a.g - b.g || (a.me ? -1 : b.me ? 1 : 0));
+    return { list, rk, total: named.length + CROWD };
+  }
   // Sıralama geçmişi (grafik için)
   function logRank(r) { const h = store.get('rankHist', []); if (!h.length || h[h.length - 1].r !== r) { h.push({ t: Date.now(), r }); store.set('rankHist', h.slice(-24)); } }
   // Patlayan yükseliş grafiği: yukarı = daha iyi sıra
@@ -2146,8 +2288,8 @@ const ART = (function () {
     if (!h.length || h[h.length - 1] !== to) h.push(to);
     if (h.length < 2) h.unshift(from);
     const pts = h.slice(-10), W = 300, H = big ? 150 : 120, pad = 22;
-    const lo = Math.min(...pts), hi = Math.max(...pts), span = Math.max(1, hi - lo);
-    const X = i => pad + i * (W - pad * 2) / Math.max(1, pts.length - 1), Y = r => pad + (r - lo) / span * (H - pad * 2);
+    const L = r => Math.log(Math.max(1, r)), lo = Math.min(...pts.map(L)), hi = Math.max(...pts.map(L)), span = Math.max(.01, hi - lo);
+    const X = i => pad + i * (W - pad * 2) / Math.max(1, pts.length - 1), Y = r => pad + (L(r) - lo) / span * (H - pad * 2);
     const d = pts.map((r, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(r).toFixed(1)}`).join('');
     const ex = X(pts.length - 1), ey = Y(pts[pts.length - 1]);
     const rays = Array.from({ length: 12 }, (_, k) => { const a = k * Math.PI / 6; return `<line x1="${(ex + Math.cos(a) * 9).toFixed(1)}" y1="${(ey + Math.sin(a) * 9).toFixed(1)}" x2="${(ex + Math.cos(a) * 24).toFixed(1)}" y2="${(ey + Math.sin(a) * 24).toFixed(1)}" style="--a:${k}"/>`; }).join('');
@@ -2160,40 +2302,39 @@ const ART = (function () {
       ${pts.map((r, i) => i < pts.length - 1 ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(r).toFixed(1)}" r="3.5" class="rcdot"/>` : '').join('')}
       <g class="rcboom">${rays}${sparks}</g>
       <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="8" class="rcend"/>
-      <text x="${pad - 4}" y="${H - 4}" class="rclbl">${pts[0]}.</text>
-      <text x="${Math.min(W - 40, ex + 12).toFixed(1)}" y="${Math.max(14, ey - 10).toFixed(1)}" class="rclbl me">${to}.</text>
-    </svg>${up > 0 ? `<div class="rcpop">▲${up}</div>` : ''}</div>`;
+      <text x="${pad - 4}" y="${H - 4}" class="rclbl">${fmtN(pts[0])}.</text>
+      <text x="${(ex + 60 > W ? ex - 16 : ex + 12).toFixed(1)}" y="${Math.max(14, ey - 10).toFixed(1)}" text-anchor="${ex + 60 > W ? 'end' : 'start'}" class="rclbl me">${fmtN(to)}.</text>
+    </svg>${up > 0 ? `<div class="rcpop">▲${fmtN(up)}</div>` : ''}</div>`;
   }
   function showBoard(refresh) {
     if (refresh && !document.querySelector('.overlay.lbo')) return;
-    const me = myScore(), rk = myRank(me);
-    const rows = allRows(me);
-    const keep = new Set([0, 1, 2, rk - 3, rk - 2, rk - 1, rk, rk + 1]);
-    let html = '', last = -1;
-    rows.forEach((r, i) => {
-      if (!keep.has(i)) return;
-      if (last >= 0 && i > last + 1) html += '<li class="gap">⋯</li>';
-      const medal = ['🥇', '🥈', '🥉'][i];
-      html += `<li class="${r.me ? 'me' : ''}"><span class="rk">${medal ? `<span class="medal">${medal}</span>` : i + 1}</span><span class="nm">${esc(r.n)}${r.real ? '<i class="real">gerçek</i>' : ''}</span><span class="sc">${r.s.toLocaleString('tr')} puan</span></li>`;
-      last = i;
+    const me = myScore(), { list, rk, total } = boardRows(me);
+    const mi = list.findIndex(r => r.me);
+    let html = '', lastG = 0;
+    list.forEach((r, i) => {
+      if (!(i < 3 || (i >= mi - 3 && i <= mi + 1))) return;
+      if (lastG && r.g > lastG + 1) html += '<li class="gap">⋯</li>';
+      const medal = ['🥇', '🥈', '🥉'][r.g - 1];
+      html += `<li class="${r.me ? 'me' : ''}"><span class="rk">${medal ? `<span class="medal">${medal}</span>` : fmtN(r.g)}</span><span class="nm">${esc(r.n)}${r.real ? '<i class="real">gerçek</i>' : ''}</span><span class="sc">${fmtN(r.s)}</span></li>`;
+      lastG = r.g;
     });
-    const ahead = rows[rk - 2];
-    const msg = rk === 1 ? 'Zirvedesin! 👑' : `${esc(ahead.n)} oyuncusunu geçmek için <b>${(ahead.s - me + 1).toLocaleString('tr')} puan</b> daha.`;
-    const nReal = realRows.length, total = rows.length;
+    const ahead = list[mi - 1];
+    const msg = rk === 1 ? 'Zirvedesin! 👑' : `Öndekini geçmeye <b>${fmtN(Math.max(1, ahead.s - me + 1))} puan</b> kaldı.`;
+    const nReal = realRows.length;
     const hist = store.get('rankHist', []);
-    const best = hist.length ? Math.min(...hist.map(x => x.r)) : rk;
-    const live = netState === 'bagli' ? `🟢 ${nReal ? nReal + ' gerçek oyuncu' : 'Henüz başka gerçek oyuncu yok'} listede` : netState === 'okur' ? '👀 Sıralamayı görüyorsun; puanını eklemek için oyunun sahibi seni davet etmeli' : '⚪ Gerçek oyuncular yüklenemedi, sadece sanal rakipler';
-    const body = `<div class="big">🏆</div><h2>Sıralama</h2><p><b>${rk}.</b> sıradasın (${total} oyuncu). ${msg}</p>
-      ${hist.length > 1 ? rankChart(hist[0].r, rk, false) + `<p class="rcnote">İlk sıran <b>${hist[0].r}.</b> · en iyi sıran <b>${best}.</b></p>` : ''}
+    const lastH = hist.length ? hist[hist.length - 1].r : rk, prevR = lastH !== rk ? lastH : hist.length > 1 ? hist[hist.length - 2].r : rk, lastUp = prevR - rk;
+    const live = netState === 'bagli' ? `🟢 ${nReal ? nReal + ' gerçek oyuncu' : 'Henüz başka gerçek oyuncu yok'} listede` : netState === 'okur' ? '👀 Puanının eklenmesi için davet gerekiyor' : '⚪ Gerçek oyuncular yüklenemedi';
+    const body = `<h2>🏆 Sıralama</h2><p><b>${fmtN(rk)}.</b> sıradasın · ${fmtN(total)} oyuncu. ${msg}</p>
+      ${hist.length && prevR !== rk ? rankChart(prevR, rk, false) + `<p class="rcnote">Son oyunda: <b>${fmtN(prevR)}.</b> → <b>${fmtN(rk)}.</b>${lastUp > 0 ? ` <span class="upg">▲${fmtN(lastUp)} basamak</span>` : ''}</p>` : ''}
       <ul class="lb" data-live="1">${html}</ul>
       <div class="nickrow"><span>Adın</span><input id="nick" maxlength="16" placeholder="Oyuncu" value="${esc(store.get('nick', ''))}"><button class="btn green" id="nickok">Kaydet</button></div>
       <p class="live">${live}</p>
-      <p class="note">Puan: her yıldız 100, her biten bölüm 50, her ödüllü araç 25. Listede gerçek oyuncular ve her gün puan toplayan sanal rakipler birlikte yer alır.</p>
+      <p class="note">Yıldız 100, bölüm 50, ödüllü araç 25 puan.</p>
       <button class="btn green" id="close">Kapat</button>`;
     const prev = document.querySelector('.overlay.lbo');
     if (prev) { // canlı güncelleme: grafik animasyonunu bozmadan sadece listeyi yenile
       prev.querySelector('.lb').innerHTML = html; prev.querySelector('.live').textContent = live.replace(/<[^>]+>/g, '');
-      prev.querySelector('p').innerHTML = `<b>${rk}.</b> sıradasın (${total} oyuncu). ${msg}`; return;
+      prev.querySelector('p').innerHTML = `<b>${fmtN(rk)}.</b> sıradasın · ${fmtN(total)} oyuncu. ${msg}`; return;
     }
     const o = overlay(body); o.classList.add('lbo');
     o.querySelector('#close').onclick = () => o.remove();
@@ -2226,25 +2367,40 @@ const ART = (function () {
     renderTop();
     const led = ledgerHTML(o2.stranded || 0, [['pos', `🏁 Bölüm ödülü${stars === 3 ? ' (3 yıldız)' : ''}`, reward], ['pos', '🎁 Sandık', chest ? 100 : 0]]);
     const [title, sub] = stars === 3 ? PRAISE[levelNo % PRAISE.length] : stars === 2 ? ['Çok iyi!', 'Bir dahakine 3 yıldız senin.'] : ['Başardın!', 'Durak boşaldı, daha iyisi de olur.'];
-    const tip = stars < 3 ? `<p style="font-size:13px;margin-top:-6px">${o2.timeout ? 'Süre bitmeden herkesi göndermelisin.' : till.early ? 'Hiçbir aracı dolmadan kaçırmazsan' : continued ? 'Ek yer kullanmadan' : hintsUsed || undos ? 'İpucu ve geri alma kullanmadan' : 'Durağı tamamen doldurmadan'}${o2.timeout ? '' : ' bitirirsen 3 yıldız alırsın.'}</p>` : '';
-    const rankTxt = after < before ? `🏆 Sıralamada ${before}. → <b>${after}.</b> (▲${before - after})` : `🏆 Sıralamada ${after}. sıradasın`;
+    const up = before - after;
+    const rankTxt = up > 0 ? `<span class="rj"><s>${fmtN(before)}.</s> → <b class="rjn" data-from="${before}" data-to="${after}">${fmtN(before)}.</b></span><em>▲${fmtN(up)}</em>` : `<span class="rj"><b>${fmtN(after)}.</b> sıradasın</span>`;
+    const ev = evOpen() ? curEvent() : null;
+    const evLine = ev ? `<div class="evmini">${ev.def.icon} ${ev.def.name}: <b>${ev.ev.prog}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
+    const extras = [exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
     const o = overlay(`<div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
-      <h2>${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p>${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı, ${o2.stranded} kişi durakta kaldı.` : `${sub}<br>${esc(level.stop)} durağındaki <b>${level.queue.length} yolcu</b> yola çıktı.`}</p>${tip}${led.html}
-      ${bonusHit ? `<div class="ribbon" style="background:#fff7d6">⭐ ${bonusHit} ödüllü araç dolduruldu: +${bonusHit * 25} sıralama puanı</div><br>` : ''}
-      ${chest ? `<div class="ribbon" style="background:#ffe1f0;color:#8a1352">🎁 Sandık açıldı: +100 jeton, +2 ipucu</div><br>` : ''}
-      <button class="btn gold x2" id="x2">📺 Reklam izle: ödülü 2 katına çıkar (+${reward} 🪙)</button>
-      ${evOpen() ? evHTML(true) : ''}
-      ${after < before ? rankChart(before, after, true) : ''}
-      <button class="rankup" id="rk">${rankTxt} ›</button>
-      <button class="btn green" id="next">Sonraki bölüm ▶</button>`, 'win');
+      <h2>${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p class="sub1">${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı` : `${level.queue.length} yolcu yola çıktı`}</p>
+      ${led.html}${extras ? `<div class="chips">${extras}</div>` : ''}
+      <button class="rankup${up > 0 ? ' hot' : ''}" id="rk">🏆 ${rankTxt} ›</button>
+      <div class="adlad"><div class="adsteps">${AD_LADDER.map((v, k) => `<span class="ads" data-k="${k}"><small>${k + 1}. reklam</small><b>+${v} 🪙</b></span>`).join('<i>›</i>')}</div>
+      <button class="btn gold x2" id="x2">📺 Reklam izle: +${AD_LADDER[0]} 🪙</button></div>
+      ${evLine}
+      <div class="nextbar"><button class="btn green" id="next">Sonraki bölüm ▶</button></div>`, 'win');
     o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => s.classList.add('in'), (FAST ? 0 : 350) + i * 280));
     o.querySelector('#next').onclick = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showQuiz(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
     o.querySelector('#rk').onclick = () => showBoard();
+    // Reklam merdiveni: her reklam bir öncekinden fazla verir (+30, +50, +100)
+    let adStep = 0;
     o.querySelector('#x2').onclick = e => {
-      const b = e.currentTarget; b.disabled = true; b.textContent = 'Reklam oynuyor…';
-      setTimeout(() => { coins += reward; store.set('coins', coins); renderTop(); b.textContent = `✓ +${reward} 🪙 eklendi`; const kn = o.querySelector('.kasaNum'); if (kn) kn.textContent = coins; sfx('cash'); buzz([30, 40, 60]); }, 1000 * D);
+      const b = e.currentTarget; if (adStep >= AD_LADDER.length) return; b.disabled = true; b.textContent = 'Reklam oynuyor…';
+      setTimeout(() => {
+        const v = AD_LADDER[adStep]; coins += v; store.set('coins', coins); renderTop();
+        o.querySelector(`.ads[data-k="${adStep}"]`).classList.add('got'); adStep++;
+        const kn = o.querySelector('.kasaNum'); if (kn) kn.textContent = coins; const kd = o.querySelector('.kd'); if (kd) kd.textContent = '+' + (coins - startCoins); sfx('cash'); buzz([30, 40, 60]); toast(`+${v} jeton kasaya eklendi`);
+        if (adStep < AD_LADDER.length) { b.disabled = false; b.textContent = `📺 ${adStep + 1}. reklam: +${AD_LADDER[adStep]} 🪙`; o.querySelector(`.ads[data-k="${adStep}"]`).classList.add('next'); }
+        else b.textContent = `✓ Toplam +${AD_LADDER.reduce((a, x) => a + x, 0)} 🪙 kazandın`;
+      }, 1000 * D);
     };
-    if (after < before) setTimeout(() => { buzz([30, 40, 30, 40, 90]); }, FAST ? 0 : 1500);
+    o.querySelector('.ads[data-k="0"]').classList.add('next');
+    if (up > 0) { // sıra numarası eskisinden yenisine sayarak iner
+      const el = o.querySelector('.rjn'), t0 = performance.now() + (FAST ? 0 : 700), dur = FAST ? 1 : 1200;
+      const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / dur)); el.textContent = fmtN(Math.round(before - up * k * (2 - k))) + '.'; if (k < 1) requestAnimationFrame(step); else { el.classList.add('pop'); buzz([30, 40, 30, 40, 90]); } };
+      requestAnimationFrame(step);
+    }
     countKasa(o);
     confetti(stars); sfx('win');
   }
@@ -2295,7 +2451,7 @@ const ART = (function () {
     if (why.time) {
       const led = ledgerHTML(0);
       const o = overlay(`<div class="mob"><div class="bub">Nerede kaldı bu dolmuş?!</div>${angrySVG({ shirt: COLORS[0].hex, id: 'x', hair: '#5a3a22', skin: '#e0a77c' })}${angrySVG({ shirt: COLORS[1].hex, id: 'y' })}${angrySVG({ shirt: COLORS[2].hex, id: 'z', hair: '#8a5a2a' })}</div><h2>Yolcular isyan etti!</h2>
-        <div class="why">Süre doldu, ${state.qi}/${state.queue.length} yolcu yola çıktı. Geçmek için yolcuların en az dörtte üçünü göndermelisin.</div>${led.html}
+        <div class="why">Süre doldu: ${state.qi}/${state.queue.length} yolcu gitti. Geçmek için en az dörtte üçü gitmeli.</div>${led.html}
         ${timeAdded ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 Reklam: +15 sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>🪙 60 jeton: +15 sn</button></div>`}
         <button class="btn white" id="retry">↻ Bölümü baştan oyna</button>`);
       countKasa(o);
@@ -2315,7 +2471,7 @@ const ART = (function () {
     const stuckLock = state.dock.some(d => !d);
     const rem = {}; for (let i = state.qi; i < state.queue.length; i++) rem[state.queue[i]] = (rem[state.queue[i]] || 0) + 1;
     const over = state.dock.find(d => d && (rem[d.c] || 0) < d.cap - d.filled);
-    const tip = over ? `Durakta <b>${esc(route(over.c))}</b> için ${over.cap - over.filled} boş koltuklu bir ${TYPES[over.cap].name.toLocaleLowerCase('tr')} vardı ama o yöne sadece ${rem[over.c] || 0} kişi kalmıştı. Bu araç hiç dolamazdı. Çağırmadan önce <b>bekleyenleri say</b>, toplamı tutan araçları seç.`
+    const tip = over ? `Durakta <b>${esc(route(over.c))}</b> için ${over.cap - over.filled} boş koltuklu bir araç vardı ama o yöne sadece ${rem[over.c] || 0} kişi kalmıştı. Bu araç hiç dolamazdı. Çağırmadan önce <b>bekleyenleri say</b>, toplamı tutan araçları seç.`
       : hasVeh ? `Otoparkta öndeki bir ${nm} aracı vardı ama durakta ona yer kalmadı. Durağa sadece <b>sıradaki yolcuların gideceği</b> yerin aracını çağırmaya çalış.`
       : `${nm} aracı otoparkta arkada kalmıştı. Önündeki araçları erkenden çağırıp yolunu açmak gerekiyordu. Önce <b>sıranın başındaki yolculara</b> bak, sonra hangi şeridi açacağını planla.`;
     const freeUndo = levelNo <= 6 || undos === 0;
@@ -2323,7 +2479,7 @@ const ART = (function () {
       <div class="why"><b>Neden kaybettin?</b> ${stuckLock ? `Öndeki bütün araçlar 🔒 kilitli ve sıradaki ${g.n} yolcunun (${nm}) aracı durakta yok. Kilitler, yeterince araç yola çıkınca açılır.` : `Durağın ${state.dock.length} yeri de dolu (${parked}). Sıradaki ${g.n} yolcu ${nm} yönüne gidiyor ama durakta ${nm} aracı yok, kimse binemiyor.`}</div>
       <div class="tipbox">💡 ${stuckLock ? 'Kilitli aracın üstündeki sayı, kaç aracın yola çıkması gerektiğini gösterir. Önce kolay dolacak araçları gönder.' : tip}</div>
       ${ledgerHTML(0).html}
-      <p class="near">${pct >= 50 ? `Çok yaklaştın! ${state.qi}/${state.queue.length} yolcu yola çıktı.` : `${state.qi}/${state.queue.length} yolcu yola çıktı. Bir daha dene!`}</p>
+      <p class="near">${pct >= 50 ? 'Çok yaklaştın! ' : ''}${state.qi}/${state.queue.length} yolcu gitti.</p>
       ${history.length ? `<button class="btn green" id="undo">↶ Son 2 hamleyi geri al${freeUndo ? ' (bedava)' : ' · 📺 reklam'}</button>` : ''}
       ${continued || stuckLock ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 Reklam: +1 yer</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>🪙 60 jeton: +1 yer</button></div>`}
       <button class="btn white" id="retry">↻ Bölümü baştan oyna</button>`);
@@ -2331,7 +2487,7 @@ const ART = (function () {
     o.querySelector('#retry').onclick = () => startLevel(levelNo, { banner: false });
     const u = o.querySelector('#undo');
     if (u) u.onclick = () => {
-      const doIt = () => { const back = Math.min(2, history.length); for (let k = 1; k < back; k++) history.pop(); state = history.pop(); undos++; o.remove(); render(); toast('2 hamle geri alındı, tekrar dene!'); };
+      const doIt = () => { const back = Math.min(2, history.length); for (let k = 1; k < back; k++) history.pop(); state = history.pop(); mathUndo(); undos++; o.remove(); render(); toast('2 hamle geri alındı, tekrar dene!'); };
       if (freeUndo) doIt(); else { u.disabled = true; u.textContent = 'Reklam oynuyor…'; setTimeout(doIt, 1000 * D); }
     };
     const by = o.querySelector('#buy');
@@ -2365,11 +2521,11 @@ const ART = (function () {
     const g = groupsOf(state.queue, 0)[0];
     const nm = `<b class="c" style="background:${COLORS[g.c].hex}">${esc(route(g.c))}</b>`;
     await coach({ target: '#queuewrap', step: '1 / 4', btn: 'Devam', html: `<b>Yolcular durakta bekliyor.</b> Her grubun altında <b>nereye gideceği</b>, köşesinde <b>kaç kişi</b> olduğu yazıyor. Sıradaki ${g.n} kişi ${nm} yönüne gidiyor.` });
-    await coach({ target: '#lot', step: '2 / 4', btn: 'Devam', html: `<b>Araçlar otoparkta sırada.</b> Tabelada güzergâhı, ortada <b>kaç kişilik</b> olduğu yazar: <b>dolmuş 4</b> kişi alır. İleride taksi, midibüs ve minibüs de gelecek. Sadece en öndekilere dokunabilirsin.` });
+    await coach({ target: '#lot', step: '2 / 4', btn: 'Devam', html: `<b>Araçlar otoparkta sırada.</b> Tabelada güzergâhı, ortada <b>kaç kişilik</b> olduğu yazar. Rengine bak: aynı renkteki yolcular biner. Sadece en öndekilere dokunabilirsin.` });
     const lane = state.lanes.findIndex(l => l.length && l[0].c === g.c);
     tut.lane = lane; renderLot();
     const el = document.querySelector(`#lot .veh.front[data-lane="${lane}"]`);
-    coach({ target: el, step: '3 / 4', pass: true, pad: 8, html: `Tabelasında ${nm} yazan dolmuşa <b>dokun</b>, durağa gelsin!` });
+    coach({ target: el, step: '3 / 4', pass: true, pad: 8, html: `${nm} rengindeki araca <b>dokun</b>, durağa gelsin!` });
   }
   async function tutorialAfterTap() {
     await coach({ target: '#stopwrap', step: '4 / 4', btn: 'Hadi oynayalım!', html: `<b>Süper!</b> Yolcular bindi, <b>dolan araç yola çıktı.</b> Dolmayan araç durakta bekler ve bir yer kaplar.<br>🏆 <b>Hedef:</b> sıradaki herkesi yola çıkarmak.` });
@@ -2381,16 +2537,16 @@ const ART = (function () {
     const caps = [...new Set(level.lanes.flat().map(v => v.cap))].sort((x, y) => x - y);
     const c0 = level.lanes.flat()[0].c;
     const fresh = caps.filter(c => !seen.includes(c));
-    const o = overlay(`<h2>Yeni araç${fresh.length > 1 ? 'lar' : ''}: ${fresh.map(c => TYPES[c].name).join(', ')}</h2><p>Aynı yöne giden yolcular her araca biner. Fark <b>kaç kişi aldığında</b>:</p>
-      <div class="compare">${caps.map(c => `<div>${ART.vehicle({ c: c0, cap: c, id: c }, { label: route(c0) })}<b>${TYPES[c].name}</b><span>${c} kişilik</span></div>`).join('')}</div>
-      <p style="font-size:14px">Bir yöne kaç kişi bekliyorsa, kapasiteleri <b>toplamı o sayıyı tutan</b> araçları çağır. Örneğin 7 kişiye 3 + 4.</p>
+    const o = overlay(`<h2>Yeni araç${fresh.length > 1 ? 'lar' : ''}: ${fresh.map(c => c + ' kişilik').join(', ')}</h2><p>Aynı renkteki yolcular her araca biner. Fark <b>kaç kişi aldığında</b>:</p>
+      <div class="compare">${caps.map(c => `<div>${ART.vehicle({ c: c0, cap: c, id: c }, { label: route(c0) })}<b>${c} kişilik</b></div>`).join('')}</div>
+      <p style="font-size:14px">Araçların toplam koltuğu bekleyen yolcu sayısı kadar. Sırayı iyi planla, durak tıkanmasın.</p>
       <button class="btn green" id="ok">Anladım</button>`);
     o.querySelector('#ok').onclick = () => { store.set('typesSeen', [...new Set([...seen, ...caps])]); o.remove(); };
   }
 
   function mechIntro(kind) {
     if (kind === 'depart') {
-      const o = overlay(`<h2>⏱ Dolmuş beklemez!</h2><div class="compare"><div style="max-width:110px">${ART.vehicle({ c: 0, cap: 4, id: 3 }, { label: route(0), seats: 2 })}<b>2 boş koltuk</b><span>süre biterse kalkar</span></div></div>
+      const o = overlay(`<h2>⏱ Dolmuş beklemez!</h2><div class="compare"><div style="max-width:110px">${ART.vehicle({ c: 0, cap: 4, id: 3 }, { label: route(0), seats: 2 })}<b>2 boş koltuk</b><span>bekleyince dolmadan kalkar</span></div></div>
         <p>Durağa gelen her aracın köşesinde bir <b>kalkış saati</b> var. Saat bitmeden dolarsa <b>bütün bilet parası</b> senin. Dolmadan kalkarsa boş koltukların parası gider ve kalan yolcular için arkadan <b>yedek araç</b> gelir.</p><button class="btn green" id="ok">Anladım</button>`);
       o.querySelector('#ok').onclick = () => { store.set('departSeen', true); o.remove(); };
       return;
@@ -2415,8 +2571,8 @@ const ART = (function () {
 
   function bonusIntro() {
     const v = level.lanes.flat().find(x => x.bonus);
-    const o = overlay(`<h2>⭐ Ödüllü araç</h2><p>Altın rozetli, parlayan araçları rozetteki sayı kadar <b>hamle içinde</b> doldurup yola çıkarırsan <b>+5 jeton</b> ve <b>+25 sıralama puanı</b> kazanırsın. Süre dolarsa ödül kaybolur.</p>
-      <div class="compare"><div class="veh bonus" style="background:none">${ART.vehicle(v, { label: route(v.c), bonusLeft: v.bonusBy })}<b>${esc(route(v.c))}</b><span>Ödüllü ${TYPES[v.cap].name.toLocaleLowerCase('tr')}</span></div></div>
+    const o = overlay(`<h2>⭐ Ödüllü araç</h2><p>Altın rozetli, parlayan araçları rozetteki sayı kadar <b>hamle içinde</b> doldurup yola çıkarırsan <b>+5 jeton</b> ve <b>+25 sıralama puanı</b> kazanırsın. Hamleler biterse ödül kaybolur.</p>
+      <div class="compare"><div class="veh bonus" style="background:none">${ART.vehicle(v, { label: route(v.c), bonusLeft: v.bonusBy })}<b>${esc(route(v.c))}</b><span>Ödüllü araç</span></div></div>
       <button class="btn green" id="ok">Süper!</button>`);
     o.querySelector('#ok').onclick = () => { store.set('bonusSeen', true); o.remove(); };
   }

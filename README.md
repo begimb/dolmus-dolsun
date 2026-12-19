@@ -47,7 +47,7 @@ Play Console'da "Play App Signing" açık kalsın; anahtar kaybolursa yükleme a
 
 ## iOS: Mac'e gerek yok (GitHub'ın ücretsiz Mac makinesi)
 
-Depo herkese açık olduğu için GitHub Actions'ın macOS makineleri ücretsiz. `ios` dalına her push'ta
+Depo herkese açık olduğu için GitHub Actions'ın macOS makineleri ücretsiz. `main`'e her push'ta
 `.github/workflows/ios.yml`:
 
 1. Uygulamayı Xcode 26 ile derler, iPhone simülatöründe açar, ekran görüntüsü alır
@@ -69,17 +69,18 @@ Depo herkese açık olduğu için GitHub Actions'ın macOS makineleri ücretsiz.
    - `APPSTORE_ISSUER_ID` – aynı sayfanın üstündeki *Issuer ID*
    - `APPSTORE_KEY_P8` – indirilen `.p8` dosyasının tüm içeriği (BEGIN/END satırlarıyla)
    - `APPLE_TEAM_ID` – [Membership](https://developer.apple.com/account#MembershipDetailsCard) sayfasındaki *Team ID*
-4. Actions → *iOS derle* → *Run workflow* (dal: `ios`). 10-20 dk sonra derleme TestFlight'ta görünür;
+4. Actions → *iOS derle* → *Run workflow* (dal: `main`). 10-20 dk sonra derleme TestFlight'ta görünür;
    *TestFlight* sekmesinde kendini ve arkadaşlarını test kullanıcısı olarak ekle, iPhone'a **TestFlight**
    uygulamasından kur.
 
-## iOS: kendi Mac'inde Xcode ile (isteğe bağlı)
+## iOS (MacBook, tek komut)
 
+Nivo/Tokala ile aynı makine kilidiyle (aynı anda tek derleme). Her zaman arka planda çalıştır, yalnız `SONUÇ:` satırını oku.
 
-1. `git clone` → `npm ci` → `npx cap sync ios` (Node 24 gerekir).
-2. `npx cap open ios` → Xcode'da *App* hedefi → *Signing & Capabilities* → Team: Apple Developer hesabın.
-   Bundle ID: `com.begimb.dolmusdolsun`.
-3. Gerçek iPhone'u seçip ▶ ile dene.
-4. App Store Connect'te aynı Bundle ID ile yeni uygulama oluştur.
-5. Xcode → *Product → Archive* → *Distribute App → App Store Connect* → TestFlight'ta arkadaşlarınla paylaş,
-   sonra incelemeye gönder.
+- `scripts/ios.zsh sim` → testler, `www/` derlemesi, `cap sync ios`, simülatörde derle-kur-aç, ekran görüntüsü `shots/`.
+- `scripts/ios.zsh sim 'level=4&city=istanbul'` → yalnız ekran görüntüsü için oyunu o bölümden açar (`scripts/start_at.py`), sonra `www/`'yi temizler.
+- `scripts/ios.zsh testflight` → yalnız GitHub'daki main'in son commit'inden arşiv + TestFlight yüklemesi (takım H468N573X3).
+
+Uygulama içi eklenti `native/shim.js` (`npm run shim` → `www/native-shim.js`): iOS'ta `navigator.vibrate` olmadığı için
+titreşim desenini Capacitor Haptics ile çalar; arka plandan dönünce `AudioContext` "interrupted" kalmasın diye sesi yeniden başlatır.
+Bundle ID `com.begimb.dolmusdolsun`, yalnız iPhone, yalnız dikey.

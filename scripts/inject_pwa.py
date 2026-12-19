@@ -15,11 +15,9 @@ if 'manifest.webmanifest' not in h:
     h = h.replace('</head>', head + '</head>', 1)
     body = ("<script>if('serviceWorker' in navigator && !window.Capacitor && (location.protocol==='https:'||location.hostname==='localhost')){"
             "window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>\n")
-    # Uygulama içinde (Capacitor) titreşimi yerel Haptics eklentisine bağla: iOS'ta navigator.vibrate yok.
-    body += ("<script>(function(){var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;"
-             "var H=C.Plugins&&C.Plugins.Haptics;if(!H)return;"
-             "navigator.vibrate=function(p){try{var d=Array.isArray(p)?p[0]:p;if(!d)return true;"
-             "H.impact({style:d>=40?'HEAVY':d>=20?'MEDIUM':'LIGHT'});}catch(e){}return true;};})();</script>\n")
+    # Uygulama içinde (Capacitor): titreşim → Haptics (iOS'ta navigator.vibrate yok), arka plandan dönünce ses.
+    # Kaynağı native/shim.js; www/native-shim.js'i 'npm run shim' üretir. Tarayıcıda hiçbir şey yapmaz.
+    body += '<script src="native-shim.js"></script>\n'
     i = h.rfind('</body>')
     h = h[:i] + body + h[i:] if i >= 0 else h + body
 open(dst, 'w', encoding='utf-8').write(h)
