@@ -2069,6 +2069,14 @@ const ART = (function () {
     fly.innerHTML = `−${lost} <i class="coin"></i>`; slotEl.appendChild(fly);
   }
 
+  // Ödüllü reklam: uygulamada gerçek reklam (window.ddAds, native-shim.js), web/PWA'da eski sahte akış (1 sn bekle, ödül ver).
+  // Uygulamada ödül yalnız reklam tamamlanınca gelir; yüklenemezse ödül yok, "Reklam şu an yok" der ve onFail ile düğmeyi geri açar.
+  function playAd(o, onReward, onFail) {
+    if (!window.ddAds) { setTimeout(onReward, 1000 * D); return; }
+    window.ddAds.rewarded(() => { if (o.isConnected) onReward(); }, why => { if (why !== 'cancel') toast('Reklam şu an yok'); if (onFail) onFail(why); });
+  }
+  const adRetry = (b, txt) => () => { b.disabled = false; b.textContent = txt; };
+
   function toast(msg) {
     let box = $('toasts'); if (!box) { box = document.createElement('div'); box.id = 'toasts'; $('app').appendChild(box); }
     while (box.children.length > 2) box.firstChild.remove();
@@ -2702,8 +2710,8 @@ const ART = (function () {
     };
     o.querySelector('#bGo').onclick = () => { if (total() > gems) return; apply([...sel], false); };
     o.querySelector('#bAd').onclick = e => {
-      const b = e.currentTarget; b.disabled = true; b.textContent = 'Reklam oynuyor…';
-      setTimeout(() => { boostAd = true; const id = list[Math.floor(Math.random() * list.length)].id; toast(`Bedava: ${BOOSTS.find(x => x.id === id).name}`); apply([id], true); }, 1000 * D);
+      const b = e.currentTarget, was = b.textContent; b.disabled = true; b.textContent = 'Reklam oynuyor…';
+      playAd(o, () => { boostAd = true; const id = list[Math.floor(Math.random() * list.length)].id; toast(`Bedava: ${BOOSTS.find(x => x.id === id).name}`); const rest = [...sel].filter(x => x !== id); apply([id], true); if (rest.length) { /* seçilen diğerleri iptal */ } }, adRetry(b, was));
     };
     upd();
   }
@@ -2976,19 +2984,22 @@ const ART = (function () {
       ${evLine}
       <div class="nextbar"><button class="btn green" id="next">Sonraki bölüm ▶</button></div>`, 'win');
     o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => s.classList.add('in'), (FAST ? 0 : 350) + i * 280));
-    o.querySelector('#next').onclick = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showQuiz(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
+    const goNext = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showQuiz(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
+    // Uygulamada geçiş reklamı (sıklık kuralı native/adcap.js); kapanınca ya da gösterilmezse hemen devam
+    let going = false;
+    o.querySelector('#next').onclick = () => { if (!window.ddAds || levelNo >= MAXLV) return goNext(); if (going) return; going = true; window.ddAds.interstitialAfterLevel(levelNo).then(goNext, goNext); };
     o.querySelector('#rk').onclick = () => showBoard();
     // Reklam merdiveni: her reklam bir öncekinden fazla verir (+30, +50, +100)
     let adStep = 0;
     o.querySelector('#x2').onclick = e => {
-      const b = e.currentTarget; if (adStep >= AD_LADDER.length) return; b.disabled = true; b.textContent = 'Reklam oynuyor…';
-      setTimeout(() => {
+      const b = e.currentTarget; if (adStep >= AD_LADDER.length) return; const was = b.textContent; b.disabled = true; b.textContent = 'Reklam oynuyor…';
+      playAd(o, () => {
         const v = AD_LADDER[adStep]; coins += v; store.set('coins', coins); renderTop();
         o.querySelector(`.ads[data-k="${adStep}"]`).classList.add('got'); adStep++;
         const kn = o.querySelector('.kasaNum'); if (kn) kn.textContent = coins; const kd = o.querySelector('.kd'); if (kd) kd.textContent = '+' + (coins - startCoins); sfx('cash'); buzz([30, 40, 60]); toast(`+${v} jeton kasaya eklendi`);
         if (adStep < AD_LADDER.length) { b.disabled = false; b.textContent = `📺 ${adStep + 1}. reklam: +${AD_LADDER[adStep]} 🪙`; o.querySelector(`.ads[data-k="${adStep}"]`).classList.add('next'); }
         else b.textContent = `✓ Toplam +${AD_LADDER.reduce((a, x) => a + x, 0)} 🪙 kazandın`;
-      }, 1000 * D);
+      }, adRetry(b, was));
     };
     o.querySelector('.ads[data-k="0"]').classList.add('next');
     if (up > 0) { // sıra numarası eskisinden yenisine sayarak iner
@@ -3055,7 +3066,7 @@ const ART = (function () {
       const by = o.querySelector('#buy');
       if (by) by.onclick = () => { if (coins < 60) return; coins -= 60; store.set('coins', coins); sfx('coin'); more(); };
       const cb = o.querySelector('#cont');
-      if (cb) cb.onclick = () => { cb.disabled = true; cb.textContent = 'Reklam oynuyor…'; setTimeout(more, 1000 * D); };
+      if (cb) cb.onclick = () => { const was = cb.textContent; cb.disabled = true; cb.textContent = 'Reklam oynuyor…'; playAd(o, more, adRetry(cb, was)); };
       return;
     }
     const c = state.queue[state.qi], g = groupsOf(state.queue, state.qi)[0];
@@ -3083,14 +3094,14 @@ const ART = (function () {
     const u = o.querySelector('#undo');
     if (u) u.onclick = () => {
       const doIt = () => { const back = Math.min(2, history.length); for (let k = 1; k < back; k++) history.pop(); state = history.pop(); mathUndo(); undos++; o.remove(); render(); toast('2 hamle geri alındı, tekrar dene!'); };
-      if (freeUndo) doIt(); else { u.disabled = true; u.textContent = 'Reklam oynuyor…'; setTimeout(doIt, 1000 * D); }
+      if (freeUndo) doIt(); else { const was = u.textContent; u.disabled = true; u.textContent = 'Reklam oynuyor…'; playAd(o, doIt, adRetry(u, was)); }
     };
     const by = o.querySelector('#buy');
     if (by) by.onclick = () => { if (coins < 60) return; coins -= 60; store.set('coins', coins); o.remove(); continued = true; state.dock.push(null); state.status = 'play'; sfx('coin'); render(); toast('60 jetonla durağa 1 yer eklendi'); };
     const cb = o.querySelector('#cont');
     if (cb) cb.onclick = () => {
-      cb.disabled = true; cb.textContent = 'Reklam oynuyor…';
-      setTimeout(() => { o.remove(); continued = true; state.dock.push(null); state.status = 'play'; render(); toast('Durağa 1 yer eklendi'); }, 1000 * D);
+      const was = cb.textContent; cb.disabled = true; cb.textContent = 'Reklam oynuyor…';
+      playAd(o, () => { o.remove(); continued = true; state.dock.push(null); state.status = 'play'; render(); toast('Durağa 1 yer eklendi'); }, adRetry(cb, was));
     };
   }
 

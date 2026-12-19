@@ -2,10 +2,13 @@
 // tarayıcıda olmayan iki şeyi tamamlar:
 //  1) iOS WKWebView'de navigator.vibrate yok → Capacitor Haptics ile aynı deseni çalar.
 //  2) Uygulama arka plandan dönünce AudioContext "interrupted"/"suspended" kalır → yeniden başlatılır.
+//  3) Gerçek reklamlar (AdMob): window.ddAds (native/ads.js). Tarayıcıda tanımlanmaz, oyun sahte akışı kullanır.
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { App } from '@capacitor/app';
+import { AdMob } from '@capacitor-community/admob';
 import { pulses } from './pattern.js';
+import { createAds } from './ads.js';
 
 if (Capacitor.isNativePlatform()) {
   if (typeof navigator.vibrate !== 'function') {
@@ -25,4 +28,12 @@ if (Capacitor.isNativePlatform()) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) resumeAll(); });
   // iOS bazen kullanıcı dokunuşu olmadan devam ettirmez: dönüşten sonraki ilk dokunuşta da dene.
   window.addEventListener('pointerdown', resumeAll, { capture: true, passive: true });
+
+  try {
+    const ads = createAds({ AdMob, platform: Capacitor.getPlatform(), storage: window.localStorage, log: (...a) => console.warn('[ddAds]', ...a) });
+    window.ddAds = { rewarded: ads.rewarded, interstitialAfterLevel: ads.interstitialAfterLevel };
+    // İzin formu/ATT penceresi arayüz hazır olunca açılsın
+    const go = () => setTimeout(() => ads.start(), 1200);
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+  } catch (e) { console.warn('[ddAds] kurulamadı', e); }
 }
