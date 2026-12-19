@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#123047">
 <title>Dolmuş Dolsun</title>
-<meta name="claude:search" content="Dolmuş Dolsun: 100 bölümlük yolcu bindirme bulmacası. Dolan araçlar bilet parası kazandırır, dolmadan kalkanlar para kaybettirir; garajda şoför kıyafeti ve araç bakımı alınır, şehir soruları elmas verir. Telefonda oynanan yolcu bindirme bulmaca oyunu prototipi. Açılışta şehir seçimi (İstanbul, Ankara, İzmir) ve şehrin silüeti; her renk bir güzergâh (Taksim, Kadıköy gibi). Oyuncu otoparktaki taksi (3), dolmuş (4), midibüs (6) ve minibüslere (8 kişilik) dokunup durağa getirir, aynı yöne giden yolcu grupları biner. Otoparkta fazla araçlar var; bekleyenleri sayıp toplamı tutan araçları seçmek gerekir. 3. bölümden itibaren süre var. İlk bölümde öğretici, gizli ve kilitli araçlar, ödüllü araçlar, hat haritası, günlük ödül, bölüm sonunda konfeti, yıldızlar ve birikmiş kasa. Sıralamada gerçek oyuncular ve sanal rakipler birlikte; yükselince patlayan grafik. Garaj vitrini: şoför, yolcu, araç boyası ve elmasla alınan özel ürünler. Her hamlede titreşim, kaldığı yerden devam. Bölüm başında güçlendirici seçimi, haftalık dönen etkinlik, günlük çark ve ödülü ikiye katlama.">
+<meta name="claude:search" content="Dolmuş Dolsun: 100 bölümlük yolcu bindirme bulmacası. Dolan araçlar bilet parası kazandırır, dolmadan kalkanlar para kaybettirir; garajda şoför kıyafeti ve araç bakımı alınır, şehir soruları elmas verir. Telefonda oynanan yolcu bindirme bulmaca oyunu prototipi. Açılışta şehir seçimi (İstanbul, Ankara, İzmir) ve şehrin silüeti; her renk bir güzergâh (Taksim, Kadıköy gibi). Oyuncu otoparktaki taksi (3), dolmuş (4), midibüs (6) ve minibüslere (8 kişilik) dokunup durağa getirir, aynı yöne giden yolcu grupları biner. Otoparkta fazla araçlar var; bekleyenleri sayıp toplamı tutan araçları seçmek gerekir. İlk bölümde öğretici, gizli ve kilitli araçlar, ödüllü araçlar, hat haritası, günlük ödül, bölüm sonunda konfeti, yıldızlar ve birikmiş kasa. Sıralamada gerçek oyuncular ve sanal rakipler birlikte; yükselince patlayan grafik. Garaj vitrini: şoför, yolcu, araç boyası ve elmasla alınan özel ürünler. Her hamlede titreşim, kaldığı yerden devam. Bölüm başında güçlendirici seçimi, haftalık dönen etkinlik, günlük çark ve ödülü ikiye katlama.">
 <style>
   :root {
     --sea: #10293f; --sea2: #183f5e; --road: #2a323d; --asphalt: #343e4b; --line: #f4d35e;
@@ -144,6 +144,9 @@
   .rankup em { font-style: normal; background: #2fb15e; color: #fff; border-radius: 99px; padding: 1px 8px; font-size: 13px; }
   .evmini { font-size: 12px; font-weight: 800; color: #4a3a8a; background: #efeaff; border-radius: 99px; padding: 4px 10px; display: inline-block; margin: 0 0 6px; }
   .nextbar { position: sticky; bottom: -18px; background: var(--paper); padding: 2px 0 2px; margin: 0 -4px -4px; }
+  .mathpop { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); z-index: 31; pointer-events: none; display: flex; flex-direction: column; align-items: center; background: #1d2b4a; color: #fff; border-radius: 18px; padding: 8px 18px 6px; box-shadow: 0 6px 0 #0d1529, 0 0 24px rgba(90,170,255,.5); animation: mathpop 1.7s cubic-bezier(.2,1.4,.4,1) forwards; white-space: nowrap; }
+  .mathpop b { font-size: 34px; letter-spacing: 1px; color: #8fe3ff; font-variant-numeric: tabular-nums; } .mathpop small { font-size: 14px; font-weight: 900; color: #ffd34d; }
+  @keyframes mathpop { 0% { transform: translateX(-50%) scale(.3); opacity: 0; } 18% { transform: translateX(-50%) scale(1.1); opacity: 1; } 80% { opacity: 1; transform: translateX(-50%) scale(1); } 100% { opacity: 0; transform: translateX(-50%) translateY(-30px); } }
   .rcnote .upg { color: #17693a; font-weight: 900; white-space: nowrap; }
   .lb .rk { min-width: 46px !important; width: auto !important; margin-right: 8px; }
   @media (max-height: 640px) { .card.win .stars { height: 46px; } .card.win .stars svg { width: 38px; height: 38px; } .card.win .stars svg:nth-child(2) { width: 48px; height: 48px; } }
@@ -582,7 +585,7 @@ function levelParams(n) {
   // Süre: hamle başına düşünme süresi (araç animasyonu sırasında saat durur)
   // Kalkış saati: durakta bekleyen her araç bu kadar düşünme süresi sonra dolmasa da kalkar (4. bölümden itibaren)
   p.depart = n < 4 ? 0 : Math.round(Math.max(12, 22 - (n - 4) * 0.4) * (hard ? 0.9 : 1));
-  p.perMove = n < 3 ? 0 : Math.max(2.2, 5 - (n - 3) * 0.15) * (hard ? 0.85 : 1);
+  p.perMove = 0; // begim (2026-12-19): bölüm süresi kaldırıldı
   p.hard = hard;
   return p;
 }
@@ -1512,7 +1515,7 @@ const ART = (function () {
     const newCaps = p.caps.filter(c => !q.caps.includes(c));
     if (newCaps.length) out.push('Yeni araç: ' + newCaps.map(c => TYPES[c].name + ' ' + c).join(', '));
     if (p.extra > q.extra && !p.hard) out.push(`Otoparkta ${p.extra} fazla araç`);
-    if (p.perMove && !q.perMove) out.push('⏱ Süre başladı');
+    if (n === 3) out.push('🧮 Grubu araçlarla tam doldur: 7 = 3 + 4');
     if (p.hard) out.push(`Zor bölüm: durakta ${p.slots} yer, ${p.extra} fazla araç`);
     return out.join(' · ');
   }
@@ -1523,7 +1526,7 @@ const ART = (function () {
     levelNo = n; store.set('level', n); playedThisLoad = true;
     level = makeLevel(n);
     state = newState(level);
-    hintLane = -1; continued = false; busy = false; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0; shieldOn = false; boostAd = false;
+    hintLane = -1; continued = false; busy = false; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0; shieldOn = false; boostAd = false; resetMath(level.queue);
     timeLeft = level.time || 0; timeAdded = false; lastTick = performance.now();
     till = { fare: 0, lostSeats: 0, lostMoney: 0, early: 0 }; startCoins = coins; lastCount = -1; $('queuewrap').classList.remove('angry');
     document.querySelectorAll('.overlay,.banner,#coach').forEach(o => o.remove());
@@ -1556,6 +1559,27 @@ const ART = (function () {
       <div class="road">${ART.sideVan('#ffc61a', '#b07f00', route(0))}</div>`;
     $('app').appendChild(b);
     setTimeout(() => b.remove(), 1750);
+  }
+
+  // ---- Tam hesap: bir yolcu grubunu 2+ araçla, hiç boş koltuk bırakmadan taşımak (ör. 7 = 3 + 4) ----
+  let gidOf = [], gAcc = {}, vUse = {}, exactHits = 0;
+  function resetMath(q) { gidOf = []; let g = 0; q.forEach((c, i) => { if (i && q[i - 1] !== c) g++; gidOf.push(g); }); gAcc = {}; vUse = {}; exactHits = 0; }
+  function mathUndo() { const g0 = gidOf[state.qi] ?? 1e9; Object.keys(gAcc).forEach(g => { if (+g >= g0) delete gAcc[g]; }); }
+  function mathTrack(s, qi, d) {
+    const g = gidOf[qi]; if (g === undefined) return null;
+    const A = gAcc[g] || (gAcc[g] = { n: 0, veh: [] }); A.n++;
+    if (!A.veh.some(v => v.id === d.id)) A.veh.push({ id: d.id, cap: d.cap });
+    (vUse[d.id] || (vUse[d.id] = new Set())).add(g);
+    if (qi + 1 < gidOf.length && gidOf[qi + 1] === g) return null;
+    const full = v => { const x = s.dock.find(y => y && y.id === v.id); return (!x || x.filled === x.cap) && vUse[v.id].size === 1; };
+    return A.veh.length >= 2 && A.veh.every(full) ? A : null;
+  }
+  function mathFx(A) {
+    exactHits++; coins += 3; tprog('math', 1);
+    const c = document.createElement('div'); c.className = 'mathpop';
+    c.innerHTML = `<b>${A.veh.map(v => v.cap).join(' + ')} = ${A.n}</b><small>🧮 Tam hesap! +3 🪙</small>`;
+    $('app').appendChild(c); setTimeout(() => c.remove(), 1700); sfx('bonus'); buzz([20, 30, 20, 30, 50]);
+    if (!store.get('mathSeen', false)) { store.set('mathSeen', true); setTimeout(() => toast('Tam hesap: yolcu grubunu araçlarla boş koltuk bırakmadan taşıdın'), 1200 * D); }
   }
 
   function departFx(slotEl, d, combo, fare) {
@@ -1598,7 +1622,8 @@ const ART = (function () {
     await wait(300);
     for (const e of events.slice(1)) {
       if (e.type === 'board') {
-        target.dock[e.slot].filled++; target.qi++;
+        const mq = target.qi; target.dock[e.slot].filled++; const ex = mathTrack(target, mq, target.dock[e.slot]); target.qi++;
+        if (ex) mathFx(ex);
         renderDock({ bump: e.slot }); renderQueue(); sfx('board');
         await wait(90);
       } else if (e.type === 'depart') {
@@ -1905,7 +1930,7 @@ const ART = (function () {
   const TASKS = [
     { id: 'win', text: '3 bölüm bitir', goal: 3 }, { id: 'depart', text: '25 aracı doldurup gönder', goal: 25 },
     { id: 'mini', text: '4 minibüs doldur', goal: 4 }, { id: 'pax', text: '150 yolcu taşı', goal: 150 },
-    { id: 'three', text: '2 bölümü 3 yıldızla bitir', goal: 2 }, { id: 'noearly', text: 'Hiç araç kaçırmadan 2 bölüm bitir', goal: 2 },
+    { id: 'three', text: '2 bölümü 3 yıldızla bitir', goal: 2 }, { id: 'math', text: '5 tam hesap yap (7 = 3 + 4 gibi)', goal: 5 }, { id: 'noearly', text: 'Hiç araç kaçırmadan 2 bölüm bitir', goal: 2 },
   ];
   const TREW = 15, TALL = 50;
   function loadTasks() {
@@ -2287,7 +2312,7 @@ const ART = (function () {
     const rankTxt = up > 0 ? `<span class="rj"><s>${fmtN(before)}.</s> → <b class="rjn" data-from="${before}" data-to="${after}">${fmtN(before)}.</b></span><em>▲${fmtN(up)}</em>` : `<span class="rj"><b>${fmtN(after)}.</b> sıradasın</span>`;
     const ev = evOpen() ? curEvent() : null;
     const evLine = ev ? `<div class="evmini">${ev.def.icon} ${ev.def.name}: <b>${ev.ev.prog}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
-    const extras = [bonusHit ? `⭐ +${bonusHit * 25} puan` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
+    const extras = [exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
     const o = overlay(`<div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
       <h2>${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p class="sub1">${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı` : `${level.queue.length} yolcu yola çıktı`}</p>
       ${led.html}${extras ? `<div class="chips">${extras}</div>` : ''}
@@ -2403,7 +2428,7 @@ const ART = (function () {
     o.querySelector('#retry').onclick = () => startLevel(levelNo, { banner: false });
     const u = o.querySelector('#undo');
     if (u) u.onclick = () => {
-      const doIt = () => { const back = Math.min(2, history.length); for (let k = 1; k < back; k++) history.pop(); state = history.pop(); undos++; o.remove(); render(); toast('2 hamle geri alındı, tekrar dene!'); };
+      const doIt = () => { const back = Math.min(2, history.length); for (let k = 1; k < back; k++) history.pop(); state = history.pop(); mathUndo(); undos++; o.remove(); render(); toast('2 hamle geri alındı, tekrar dene!'); };
       if (freeUndo) doIt(); else { u.disabled = true; u.textContent = 'Reklam oynuyor…'; setTimeout(doIt, 1000 * D); }
     };
     const by = o.querySelector('#buy');
