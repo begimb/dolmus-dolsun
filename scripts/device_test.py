@@ -40,7 +40,20 @@ class Android:
     def launch(self):
         sh(['adb', 'shell', 'monkey', '-p', BUNDLE, '-c', 'android.intent.category.LAUNCHER', '1'])
 
+    def dump_log(self):
+        # Çökme olursa nedenini görebilmek için tüm logcat'i sakla
+        with open(os.path.join(self.a.out, 'logcat.txt'), 'a') as f:
+            subprocess.run(['adb', 'logcat', '-d', '-v', 'time'], stdout=f, stderr=subprocess.STDOUT, timeout=60)
+
+    def crash_lines(self):
+        p = os.path.join(self.a.out, 'logcat.txt')
+        if not os.path.exists(p):
+            return []
+        pat = re.compile(r'FATAL|AndroidRuntime|Fatal signal|crash|Renderer process|lowmemorykiller|Process com\.begimb\S* .*died|ANR in|WebView.*(gone|killed)', re.I)
+        return [l.rstrip() for l in open(p, errors='replace') if pat.search(l)][-25:]
+
     def stop(self):
+        self.dump_log()
         sh(['adb', 'shell', 'am', 'force-stop', BUNDLE])
         subprocess.run(['adb', 'logcat', '-c'], capture_output=True)  # yeniden açınca eski satırlar tekrar okunmasın
 
@@ -241,6 +254,11 @@ def main():
     safe(dev.stop)
     if stream_proc:
         stream_proc.kill()
+    if result != 'PASS' and hasattr(dev, 'crash_lines'):
+        cl = dev.crash_lines()
+        if cl:
+            print('--- logcat çökme izleri ---', *cl, sep='\n', flush=True)
+            steps.append('logcat: ' + ' | '.join(cl[-3:])[:400])
     errs = [s for s in steps if s.startswith('JS hatası')]
     if result == 'PASS' and errs:
         result = 'FAIL ' + errs[0]
