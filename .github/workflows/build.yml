@@ -31,7 +31,9 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      # Ubuntu çalıştırıcısında Android SDK hazır geliyor; eksik platformu Gradle kendisi indirir.
+      - name: Android SDK lisanslarını kabul et
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Web dosyalarını hazırla
         run: |
