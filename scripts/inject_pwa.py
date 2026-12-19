@@ -1,6 +1,9 @@
-"""Artifact'tan gelen index.html'e PWA etiketlerini ekler. Kullanım: python3 inject_pwa.py girdi.html cikti.html"""
-import re, sys
-src, dst = sys.argv[1], sys.argv[2]
+"""Artifact'tan gelen index.html'e PWA etiketlerini ekler. Kullanım: python3 inject_pwa.py girdi.html cikti.html [--autotest]
+--autotest: yalnız test derlemesi için; oyunu kendi kendine oynayan test/e2e/autotest.js'i ekler (mağaza sürümüne girmez)."""
+import os, re, shutil, sys
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+src, dst = args[0], args[1]
+autotest = '--autotest' in sys.argv
 h = open(src, encoding='utf-8').read()
 if 'manifest.webmanifest' not in h:
     h = re.sub(r'<title>.*?</title>', '<title>Crazy Riders</title>', h, count=1, flags=re.S)
@@ -24,5 +27,10 @@ if 'manifest.webmanifest' not in h:
     body += '<script src="native-shim.js"></script>\n'
     i = h.rfind('</body>')
     h = h[:i] + body + h[i:] if i >= 0 else h + body
+if autotest:
+    shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'test', 'e2e', 'autotest.js'),
+                os.path.join(os.path.dirname(os.path.abspath(dst)), 'autotest.js'))
+    i = h.rfind('</body>')
+    h = h[:i] + '<script src="autotest.js"></script>\n' + h[i:]
 open(dst, 'w', encoding='utf-8').write(h)
 print('ok', len(h))
