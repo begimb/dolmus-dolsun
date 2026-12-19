@@ -319,6 +319,9 @@
   @media (prefers-reduced-motion: reduce) { .rcline { stroke-dashoffset: 0; animation: none; } .rcfill, .rcend, .rcpop { animation: none; opacity: 1; transform: none; } .rcboom { display: none; } }
   .rcnote { font-size: 13px; margin: -2px 0 6px; color: #6b6150; }
   .lb li .real { font-style: normal; font-size: 10px; background: #2fb15e; color: #fff; border-radius: 6px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; }
+  .cloudcode { font: 900 30px/1.1 ui-monospace, Menlo, monospace; letter-spacing: 3px; color: #2f6b2f; background: #f1f8ea; border: 2px dashed #9ccb84; border-radius: 12px; padding: 10px 6px; margin: 6px 0 2px; user-select: all; -webkit-user-select: all; }
+  .cloudsub { font-size: 13px; opacity: .75; margin-top: 2px; }
+  #cin { display: block; width: 100%; box-sizing: border-box; font: 800 20px ui-monospace, Menlo, monospace; text-align: center; letter-spacing: 2px; text-transform: uppercase; padding: 10px; border-radius: 10px; border: 2px solid #e3d8c4; background: #fff; margin: 0 0 8px; }
   .nickrow { display: flex; gap: 8px; align-items: center; margin: 0 0 6px; font-weight: 800; color: #4b4336; }
   .nickrow input { flex: 1; min-width: 0; font: 700 16px inherit; font-family: inherit; padding: 8px 10px; border-radius: 10px; border: 2px solid #e3d8c4; background: #fff; }
   .nickrow .btn { width: auto; margin: 0; padding: 8px 12px; }
@@ -1695,7 +1698,8 @@ const ART = (function () {
   };
   // Bulut kaydı: giriş yapmış oyuncu başka cihazda/tarayıcıda da kaldığı yerden devam eder
   let saveHook = null, saveTimer = 0, userActed = false;
-  addEventListener('pointerdown', e => { if (e.isTrusted) userActed = true; }, true);
+  // Yalnız gerçek dokunuş sayılır (otomatik test derlemesinde test dokunuşları da)
+  addEventListener('pointerdown', e => { if (e.isTrusted || window.__ddAutotestStarted) userActed = true; }, true);
   function saveSoon() { if (!saveHook) return; clearTimeout(saveTimer); saveTimer = setTimeout(saveHook, 1500); }
   function localSnapshot() {
     const d = {};
@@ -2810,53 +2814,121 @@ const ART = (function () {
     const bon = store.get('bonusPts', {});
     return Object.values(best).reduce((a, s) => a + s * 100, 0) + Object.keys(best).length * 50 + Object.values(bon).reduce((a, b) => a + b, 0);
   }
-  // ---- Gerçek oyuncular (artifact veritabanı; giriş yapmış ve yazma izni olanlar) ----
-  let netDb = null, myId = null, realRows = [], lastPushed = -1, netState = 'yok';
+  // ---- Bulut kaydı + gerçek oyuncular ----
+  // claude.ai'de artifact veritabanı; uygulamada ve sitede Cloudflare'deki ücretsiz sunucu (bulut/worker.js).
+  // Her iki arka uç aynı küçük arayüzü verir: getSave, putSave, putScore, watchScores (+ http'de taşıma kodu).
+  const BULUT = 'https://dolmus-bulut.nivo-web.workers.dev/v1';
+  const httpCloud = !(window.claude && window.claude.use) && !params.has('nobulut') && /^(https?|capacitor):$/.test(location.protocol);
+  let net = null, myId = null, realRows = [], lastPushed = -1, netState = 'yok';
   const nick = () => store.get('nick', '') || 'Oyuncu';
+  function artifactNet(db) {
+    return {
+      kind: 'claude',
+      getSave: async () => { const s = await db.doc('data/users/' + myId + '/save').get(); return s.exists ? s.data() : null; },
+      putSave: v => db.doc('data/users/' + myId + '/save').set(v),
+      putScore: v => db.doc('scores/' + myId).set(v),
+      watchScores(cb, err) { db.collection('scores').orderBy('s', 'desc').limit(200).onSnapshot(snap => cb(snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }))), err); },
+    };
+  }
+  // Hesap anahtarı dd_ ile başlamaz: kayda girmez, "Yeni oyuncu" ile silinmez
+  const ACC = 'ddb_hesap';
+  const getAcc = () => { try { return JSON.parse(localStorage.getItem(ACC) || 'null'); } catch (e) { return null; } };
+  const setAcc = a => { try { localStorage.setItem(ACC, JSON.stringify(a)); } catch (e) {} };
+  async function api(path, { method = 'GET', body, acc = getAcc(), keepalive = false } = {}) {
+    const r = await fetch(BULUT + path, { method, keepalive, headers: { 'Content-Type': 'application/json', ...(acc ? { Authorization: 'Bearer ' + acc.id + '.' + acc.gizli } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) { const e = new Error((j && j.hata) || 'HTTP ' + r.status); e.status = r.status; throw e; }
+    return j;
+  }
+  async function httpNet() {
+    let acc = getAcc();
+    if (!acc || !acc.id || !acc.gizli) { acc = await api('/hesap', { method: 'POST', acc: null }); setAcc(acc); }
+    myId = acc.id;
+    return {
+      kind: 'http',
+      getSave: () => api('/kayit'),
+      putSave: (v, keepalive) => api('/kayit', { method: 'PUT', body: v, keepalive }),
+      putScore: v => api('/skor', { method: 'PUT', body: v }),
+      watchScores(cb, err) {
+        const pull = () => api('/skorlar', { acc: null }).then(cb, err);
+        pull(); setInterval(() => { if (!document.hidden) pull(); }, 120000);
+      },
+    };
+  }
+  // Buluttaki kayıt bu cihazdakinden yeniyse yükle (force: taşıma kodundan sonra sormadan)
+  async function pullSave(force) {
+    const rem = await net.getSave(), locT = store.get('saveT', 0);
+    if (!rem || !rem.d || (!force && +rem.t <= locT)) return false;
+    const apply = () => {
+      Object.entries(rem.d).forEach(([k, v]) => { try { localStorage.setItem('dd_' + k, v); } catch (e) {} });
+      try { localStorage.setItem('dd_saveT', JSON.stringify(+rem.t)); } catch (e) {}
+      if (store.get('saveT', 0) === +rem.t) { location.reload(); return true; }
+    };
+    if (force || !playedThisLoad) return !!apply();
+    let rl = 1; try { rl = JSON.parse(rem.d.maxLevel || '1'); } catch (e) {}
+    const o = overlay(`<div class="big">☁️</div><h2>Kayıtlı oyunun bulundu</h2><p>Başka cihazda <b>${esc(rl)}. bölümdesin</b>. Oradan devam?</p>
+      <button class="btn green" id="ld">Kaldığım yerden devam et</button><button class="btn white" id="st">Bu cihazdaki oyunla devam et</button>`);
+    const ok = await new Promise(r => { o.querySelector('#ld').onclick = () => r(true); o.querySelector('#st').onclick = () => r(false); });
+    o.remove(); return ok && !!apply();
+  }
   (async () => {
     try {
-      const c = window.claude; if (!c || !c.use) return;
-      const [db, u] = await Promise.all([c.use('db'), c.use('user')]);
-      if (!db || !u) return;
-      myId = await u.id(); if (!myId) return;
-      netDb = db; netState = 'bekliyor';
-      // Kaldığı yerden devam: buluttaki kayıt bu cihazdakinden yeniyse onu yükle
-      const saveRef = db.doc('data/users/' + myId + '/save');
-      try {
-        const snap = await saveRef.get();
-        const rem = snap.exists ? snap.data() : null, locT = store.get('saveT', 0);
-        const apply = () => {
-          Object.entries(rem.d).forEach(([k, v]) => { try { localStorage.setItem('dd_' + k, v); } catch (e) {} });
-          try { localStorage.setItem('dd_saveT', JSON.stringify(+rem.t)); } catch (e) {}
-          if (store.get('saveT', 0) === +rem.t) { location.reload(); return true; }
-        };
-        if (rem && rem.d && +rem.t > locT) {
-          if (!playedThisLoad) { if (apply()) return; }
-          else {
-            let rl = 1; try { rl = JSON.parse(rem.d.maxLevel || '1'); } catch (e) {}
-            const o = overlay(`<div class="big">☁️</div><h2>Kayıtlı oyunun bulundu</h2><p>Başka cihazda <b>${esc(rl)}. bölümdesin</b>. Oradan devam?</p>
-              <button class="btn green" id="ld">Kaldığım yerden devam et</button><button class="btn white" id="st">Bu cihazdaki oyunla devam et</button>`);
-            const ok = await new Promise(r => { o.querySelector('#ld').onclick = () => r(true); o.querySelector('#st').onclick = () => r(false); });
-            o.remove(); if (ok && apply()) return;
-          }
-        }
-      } catch (e) {}
+      if (params.has('nobulut')) return;
+      const c = window.claude;
+      if (c && c.use) {
+        const [db, u] = await Promise.all([c.use('db'), c.use('user')]);
+        if (!db || !u) return;
+        myId = await u.id(); if (!myId) return;
+        net = artifactNet(db);
+      } else if (httpCloud && window.fetch) {
+        net = await httpNet();
+      } else return;
+      netState = 'bekliyor';
+      try { if (await pullSave(false)) return; } catch (e) {}
       let saving = Promise.resolve();
-      saveHook = () => { saving = saving.then(() => saveRef.set({ t: store.get('saveT', Date.now()), d: localSnapshot() })).catch(() => {}); };
+      const snap = () => ({ t: store.get('saveT', Date.now()), d: localSnapshot() });
+      saveHook = () => { saving = saving.then(() => net.putSave(snap())).catch(() => {}); };
+      // Uygulama arka plana atılınca bekleyen kaydı hemen gönder
+      addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) { clearTimeout(saveTimer); saveTimer = 0; if (net.kind === 'http') net.putSave(snap(), true).catch(() => {}); else saveHook(); } });
       if (store.get('saveT', 0)) saveSoon();
-      db.collection('scores').orderBy('s', 'desc').limit(200).onSnapshot(snap => {
+      net.watchScores(rows => {
         netState = 'bagli';
-        realRows = snap.docs.filter(d => d.id !== myId).map(d => { const x = d.data() || {}; return { n: String(x.n || 'Oyuncu').slice(0, 16), s: Math.max(0, Math.round(+x.s || 0)), real: true }; });
+        realRows = rows.filter(x => x.id !== myId).map(x => ({ n: String(x.n || 'Oyuncu').slice(0, 16), s: Math.max(0, Math.round(+x.s || 0)), real: true }));
         if (document.querySelector('.overlay.lbo') && document.activeElement?.id !== 'nick') showBoard(true);
-      }, () => { netState = 'yok'; });
+      }, () => { if (netState !== 'bagli') netState = 'yok'; });
       pushScore();
-    } catch (e) {}
+    } catch (e) { netState = 'yok'; }
   })();
   async function pushScore() {
-    if (!netDb || !myId) return;
+    if (!net || !myId) return;
     const sc = myScore(); if (sc === lastPushed) return; lastPushed = sc;
-    try { await netDb.doc('scores/' + myId).set({ n: nick().slice(0, 16), s: sc, lv: store.get('maxLevel', 1), t: Date.now() }); }
+    try { await net.putScore({ n: nick().slice(0, 16), s: sc, lv: store.get('maxLevel', 1), t: Date.now() }); }
     catch (e) { if (e && e.code === 'invalid_argument') netState = 'okur'; lastPushed = -1; }
+  }
+  // Başka cihaza taşıma: bu cihazın kodunu göster ya da diğer cihazın kodunu gir
+  function showCloud() {
+    if (!net || net.kind !== 'http') { toast('Bulut kaydı şu an bağlı değil. İnternetini kontrol et.'); return; }
+    const o = overlay(`<div class="big">☁️</div><h2>Kaydın bulutta</h2><p>İlerlemen otomatik kaydediliyor. Başka telefonda devam etmek için orada bu kodu gir.</p>
+      <div class="cloudcode" id="ccode">…</div><p class="cloudsub" id="cexp"></p>
+      <p><b>Başka cihazın kodu sende mi?</b></p><input id="cin" maxlength="9" placeholder="ABCD-2345" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="btn green" id="cuse">Bu kodla devam et</button><button class="btn white" id="cno">Kapat</button>`);
+    o.style.zIndex = 60;
+    o.querySelector('#cno').onclick = () => o.remove();
+    saveHook && saveHook();
+    api('/kod', { method: 'POST' }).then(k => {
+      o.querySelector('#ccode').textContent = k.kod.slice(0, 4) + '-' + k.kod.slice(4);
+      o.querySelector('#cexp').textContent = '24 saat geçerli, bir kez kullanılır.';
+    }, () => { o.querySelector('#ccode').textContent = '—'; o.querySelector('#cexp').textContent = 'Kod alınamadı. İnternetini kontrol et.'; });
+    o.querySelector('#cuse').onclick = async () => {
+      const kod = o.querySelector('#cin').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (kod.length !== 8) { toast('Kod 8 harf/rakam olmalı'); return; }
+      const b = o.querySelector('#cuse'); b.disabled = true;
+      try {
+        const acc = await api('/kod/kullan', { method: 'POST', body: { kod }, acc: null });
+        setAcc(acc); myId = acc.id; lastPushed = -1;
+        if (!(await pullSave(true))) { toast('Hesap bağlandı. O cihazda henüz kayıt yok.'); o.remove(); pushScore(); }
+      } catch (e) { b.disabled = false; toast(e.status === 404 ? 'Kod bulunamadı ya da süresi doldu' : 'Bağlanamadı. İnternetini kontrol et.'); }
+    };
   }
   // Sanal rakipler + gerçek oyuncular, puana göre tek liste
   function allRows(me = myScore()) {
@@ -3237,7 +3309,7 @@ const ART = (function () {
       ${cityId ? `<button class="citytag" id="chcity">${COUNTRIES[countryId].flag} ${esc(city().name)} ✎</button>` : ''}</div>
       <div class="menu"><button class="btn green" id="play">▶ Oyna${lv > 1 ? ' · Bölüm ' + lv : ''}</button>
       <div style="display:flex;gap:8px"><button class="btn light sm" id="how">❔ Nasıl?</button><button class="btn light sm" id="map">🗺️ Harita</button><button class="btn light sm" id="sbrank">🏆 Sıralama</button></div>
-      <div style="display:flex;gap:8px"><button class="btn light sm" id="sbwheel">🎡 Günlük çark<i class="dot wdot"></i></button>${evOpen() ? `<button class="btn light sm" id="sbev">${curEvent().def.icon} ${curEvent().def.name}</button>` : ''}</div>${lv > 1 ? '<button class="newplayer" id="newp">↺ Yeni oyuncu · 1. bölümden başla</button>' : ''}</div>`;
+      <div style="display:flex;gap:8px"><button class="btn light sm" id="sbwheel">🎡 Günlük çark<i class="dot wdot"></i></button>${evOpen() ? `<button class="btn light sm" id="sbev">${curEvent().def.icon} ${curEvent().def.name}</button>` : ''}</div>${httpCloud ? '<button class="newplayer" id="cloudb">☁️ Başka cihazda devam et</button>' : ''}${lv > 1 ? '<button class="newplayer" id="newp">↺ Yeni oyuncu · 1. bölümden başla</button>' : ''}</div>`;
     $('app').appendChild(s);
     const go = (tutorial) => {
       const run = () => { s.classList.add('fadeout'); setTimeout(() => { s.remove(); startLevel(tutorial ? 1 : store.get('level', 1), { tutorial }); }, FAST ? 0 : 330); };
@@ -3251,6 +3323,7 @@ const ART = (function () {
     renderWheelDot();
     s.querySelector('#map').onclick = () => { if (!cityId) pickCity(showMap); else showMap(); };
     if (cityId) setTimeout(daily, FAST ? 0 : 900);
+    const cb = s.querySelector('#cloudb'); if (cb) cb.onclick = showCloud;
     const np = s.querySelector('#newp');
     if (np) np.onclick = () => {
       const o = overlay(`<div class="big">🚏</div><h2>Baştan başlansın mı?</h2><p>İlerleme (bölüm ${lv}) silinir, 1. bölümden başlarsın.</p>
