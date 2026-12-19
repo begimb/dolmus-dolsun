@@ -313,6 +313,13 @@
   .wheel svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
   .wptr { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); z-index: 2; font-size: 30px; color: #e5484d; text-shadow: 0 2px 0 #fff, 0 3px 4px rgba(0,0,0,.4); }
   .btn.x2 { font-size: 15px; margin-bottom: 8px; }
+  .adlad { background: #fff4d6; border-radius: 16px; padding: 8px 8px 2px; margin: 0 0 10px; box-shadow: inset 0 0 0 2px #ffd75a; }
+  .adsteps { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 8px; }
+  .adsteps i { font-style: normal; color: #c9a24a; font-weight: 900; }
+  .ads { flex: 1; display: flex; flex-direction: column; align-items: center; background: #fff; border-radius: 12px; padding: 4px 2px; box-shadow: inset 0 0 0 2px #eadfcc; opacity: .6; }
+  .ads small { font-size: 10px; font-weight: 800; color: #8a7b65; } .ads b { font-size: 15px; color: #8a5a00; }
+  .ads.next { opacity: 1; box-shadow: inset 0 0 0 2px #ffc21a, 0 0 10px rgba(255,194,26,.5); }
+  .ads.got { opacity: 1; background: #2fb15e; box-shadow: none; } .ads.got small, .ads.got b { color: #fff; }
   #splash .menu .btn .dot { position: static; display: inline-block; margin-left: 4px; vertical-align: 6px; }
   .setrow { display: flex; align-items: center; justify-content: space-between; background: #f4eee3; border-radius: 14px; padding: 10px 14px; margin: 0 0 8px; font-weight: 800; font-size: 16px; color: var(--ink); }
   .tg { width: 54px; height: 32px; border-radius: 16px; border: none; background: #cfc6b6; position: relative; cursor: pointer; transition: background .2s; flex: none; }
@@ -1955,6 +1962,7 @@ const ART = (function () {
     o.querySelector('#okE').onclick = () => o.remove();
   }
 
+  const AD_LADDER = [30, 50, 100];
   // ---- Bölüm başı güçlendiriciler ----
   const BOOSTS = [
     { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri', d: 'Durak bir araç fazla alır', cost: 40 },
@@ -2232,7 +2240,8 @@ const ART = (function () {
       <h2>${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p>${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı, ${o2.stranded} kişi durakta kaldı.` : `${sub}<br>${esc(level.stop)} durağındaki <b>${level.queue.length} yolcu</b> yola çıktı.`}</p>${tip}${led.html}
       ${bonusHit ? `<div class="ribbon" style="background:#fff7d6">⭐ ${bonusHit} ödüllü araç dolduruldu: +${bonusHit * 25} sıralama puanı</div><br>` : ''}
       ${chest ? `<div class="ribbon" style="background:#ffe1f0;color:#8a1352">🎁 Sandık açıldı: +100 jeton, +2 ipucu</div><br>` : ''}
-      <button class="btn gold x2" id="x2">📺 Reklam izle: ödülü 2 katına çıkar (+${reward} 🪙)</button>
+      <div class="adlad"><div class="adsteps">${AD_LADDER.map((v, k) => `<span class="ads" data-k="${k}"><small>${k + 1}. reklam</small><b>+${v} 🪙</b></span>`).join('<i>›</i>')}</div>
+      <button class="btn gold x2" id="x2">📺 Reklam izle: +${AD_LADDER[0]} 🪙</button></div>
       ${evOpen() ? evHTML(true) : ''}
       ${after < before ? rankChart(before, after, true) : ''}
       <button class="rankup" id="rk">${rankTxt} ›</button>
@@ -2240,10 +2249,19 @@ const ART = (function () {
     o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => s.classList.add('in'), (FAST ? 0 : 350) + i * 280));
     o.querySelector('#next').onclick = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showQuiz(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
     o.querySelector('#rk').onclick = () => showBoard();
+    // Reklam merdiveni: her reklam bir öncekinden fazla verir (+30, +50, +100)
+    let adStep = 0;
     o.querySelector('#x2').onclick = e => {
-      const b = e.currentTarget; b.disabled = true; b.textContent = 'Reklam oynuyor…';
-      setTimeout(() => { coins += reward; store.set('coins', coins); renderTop(); b.textContent = `✓ +${reward} 🪙 eklendi`; const kn = o.querySelector('.kasaNum'); if (kn) kn.textContent = coins; sfx('cash'); buzz([30, 40, 60]); }, 1000 * D);
+      const b = e.currentTarget; if (adStep >= AD_LADDER.length) return; b.disabled = true; b.textContent = 'Reklam oynuyor…';
+      setTimeout(() => {
+        const v = AD_LADDER[adStep]; coins += v; store.set('coins', coins); renderTop();
+        o.querySelector(`.ads[data-k="${adStep}"]`).classList.add('got'); adStep++;
+        const kn = o.querySelector('.kasaNum'); if (kn) kn.textContent = coins; sfx('cash'); buzz([30, 40, 60]); toast(`+${v} jeton kasaya eklendi`);
+        if (adStep < AD_LADDER.length) { b.disabled = false; b.textContent = `📺 ${adStep + 1}. reklam: +${AD_LADDER[adStep]} 🪙`; o.querySelector(`.ads[data-k="${adStep}"]`).classList.add('next'); }
+        else b.textContent = `✓ Toplam +${AD_LADDER.reduce((a, x) => a + x, 0)} 🪙 kazandın`;
+      }, 1000 * D);
     };
+    o.querySelector('.ads[data-k="0"]').classList.add('next');
     if (after < before) setTimeout(() => { buzz([30, 40, 30, 40, 90]); }, FAST ? 0 : 1500);
     countKasa(o);
     confetti(stars); sfx('win');
