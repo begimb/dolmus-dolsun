@@ -8,9 +8,11 @@ Durum: `YAPILACAK` · `SÜRÜYOR` · `BEGİM'DE` (YK onayı/hesabı gerekir) · 
 | SÜRÜYOR | iPhone + Android testlerini otomatikleştir | test-ajani (ayrı thread kuruyor) | Actions'ta emülatör/simülatör testleri yeşil |
 | SÜRÜYOR | iOS TestFlight | urun-gelistirici / Mac'teki Atlas | TestFlight'ta sürüm |
 | BEGİM'DE | Google Play geliştirici hesabı (25 USD, bir kez) | Begim | Hesap açık |
-| YAPILACAK | "24 YOLCU · TÜMÜ" düğmesi 20 px yüksek, parmakla zor basılır (≥44 px) | gorsel-kontrol-ajani → urun-gelistirici | Görsel kontrolde küçük hedef yok |
+| YAPILACAK | Küçük telefonda (360×640) otopark basık, yalnız ön sıra görünüyor [yüksek] — rapor 2026-12-19 | urun-gelistirici → gorsel-kontrol-ajani | 360×640'ta en az 2 sıra araç görünüyor |
+| YAPILACAK | "51 YOLCU · TÜMÜ ›" 20 px yüksek ve küçük telefonda kırılıyor; başlık "Bölüm 4 · Ü..." kesik [orta] | urun-gelistirici → gorsel-kontrol-ajani | Küçük hedef yok, tek satır |
 | YAPILACAK | Ücretsiz analitik ekle (Firebase/GameAnalytics): kurulum, ilk bölüm bitirme, D1/D7, reklam izleme olayları | urun-gelistirici | Olaylar test cihazında görünüyor |
-| YAPILACAK | App Store + Google Play mağaza sayfası taslağı (TR/EN) | oyuncu-kazanim-ajani | Başlık, alt başlık, anahtar kelime, açıklama, 6 görüntü sırası hazır |
+| BİTTİ | App Store + Google Play mağaza sayfası taslağı (TR/EN) — `studio/magaza/dolmus-dolsun.md` | oyuncu-kazanim-ajani | Hazır (19.12) |
+| YAPILACAK | Mağaza için 6 ekran görüntüsü (taslaktaki sıra) | urun-gelistirici | 6.7" ve 6.5" boyutlarında görüntüler |
 | YAPILACAK | Reklam yerleşimi ve ağ seçimi önerisi (AdMob/AppLovin, Capacitor) | reklam-maksimizasyon-ajani | Öneri + gelir senaryosu + kurulum iş listesi |
 | YAPILACAK | 2 haftalık lansman içerik takvimi + 5 kısa video senaryosu | pazarlama-ajani | Takvim hazır, görüntüler oyundan |
 | YAPILACAK | Stüdyo gider envanteri (Nivo altyapısı dahil) | finans-ajani | Finans dokümanı Bütçe bölümünde açık soru kalmadı |

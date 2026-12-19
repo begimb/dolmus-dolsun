@@ -36,6 +36,9 @@ Atlas Stüdyo, Begim'in oyun ve uygulamalarını geliştiren, test eden, büyüt
 - **Begim'in (YK) onayı gerekir:** para harcama (abonelik, reklam bütçesi, hesap ücreti), mağazaya gönderme/yayınlama, dışarıya mesaj/e-posta/sosyal medya paylaşımı, fiyat değiştirme, main'e birleştirme (ürün deposunun kuralı izin vermiyorsa), sağlık ürününde alarm/doz mantığı.
 - Begim'in genel tercihi: "Onay beklemeden ilerle, kendin yapabildiğini benden isteme, test etmeden bitti deme, önce ücretsiz yolu seç." Yukarıdaki onay listesi dışında her şeyi Atlas ilerletir.
 
+## Dolmuş Dolsun kod kaynağı
+19.12.2026'dan beri oyunun asıl kaynağı bu depodaki `source/game.html`. Değişiklik dalda yapılır, test edilir, PR ile main'e girer; claude.ai prototip artifact'ı gerekirse main'den yayınlanır.
+
 ## Gizlilik
 - Bu depo herkese açık. Bütçe, gelir, kullanıcı verisi, anahtar, şifre buraya yazılmaz.
 - Finans kaydı: özel Claude Doc **"Atlas Stüdyo – Finans (YK)"** — https://claude.ai/artifact/AgjQUxDdj2tRbtnvKnsg5i
