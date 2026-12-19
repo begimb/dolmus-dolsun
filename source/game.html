@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#123047">
 <title>Dolmuş Dolsun — Prototip</title>
-<meta name="claude:search" content="Dolmuş Dolsun: 100 bölümlük yolcu bindirme bulmacası. Dolan araçlar bilet parası kazandırır, dolmadan kalkanlar para kaybettirir; garajda şoför kıyafeti ve araç bakımı alınır, şehir soruları elmas verir. Telefonda oynanan yolcu bindirme bulmaca oyunu prototipi. Açılışta şehir seçimi (İstanbul, Ankara, İzmir) ve şehrin silüeti; her renk bir güzergâh (Taksim, Kadıköy gibi). Oyuncu otoparktaki taksi (3), dolmuş (4), midibüs (6) ve minibüslere (8 kişilik) dokunup durağa getirir, aynı yöne giden yolcu grupları biner. Otoparkta fazla araçlar var; bekleyenleri sayıp toplamı tutan araçları seçmek gerekir. 3. bölümden itibaren süre var. İlk bölümde öğretici, gizli ve kilitli araçlar, ödüllü araçlar, hat haritası, günlük ödül, bölüm sonunda konfeti, yıldızlar ve birikmiş kasa. Sıralamada gerçek oyuncular ve sanal rakipler birlikte; yükselince patlayan grafik. Garaj vitrini: şoför, yolcu, araç boyası ve elmasla alınan özel ürünler. Her hamlede titreşim, kaldığı yerden devam.">
+<meta name="claude:search" content="Dolmuş Dolsun: 100 bölümlük yolcu bindirme bulmacası. Dolan araçlar bilet parası kazandırır, dolmadan kalkanlar para kaybettirir; garajda şoför kıyafeti ve araç bakımı alınır, şehir soruları elmas verir. Telefonda oynanan yolcu bindirme bulmaca oyunu prototipi. Açılışta şehir seçimi (İstanbul, Ankara, İzmir) ve şehrin silüeti; her renk bir güzergâh (Taksim, Kadıköy gibi). Oyuncu otoparktaki taksi (3), dolmuş (4), midibüs (6) ve minibüslere (8 kişilik) dokunup durağa getirir, aynı yöne giden yolcu grupları biner. Otoparkta fazla araçlar var; bekleyenleri sayıp toplamı tutan araçları seçmek gerekir. 3. bölümden itibaren süre var. İlk bölümde öğretici, gizli ve kilitli araçlar, ödüllü araçlar, hat haritası, günlük ödül, bölüm sonunda konfeti, yıldızlar ve birikmiş kasa. Sıralamada gerçek oyuncular ve sanal rakipler birlikte; yükselince patlayan grafik. Garaj vitrini: şoför, yolcu, araç boyası ve elmasla alınan özel ürünler. Her hamlede titreşim, kaldığı yerden devam. Bölüm başında güçlendirici seçimi, haftalık dönen etkinlik, günlük çark ve ödülü ikiye katlama.">
 <style>
   :root {
     --sea: #10293f; --sea2: #183f5e; --road: #2a323d; --asphalt: #343e4b; --line: #f4d35e;
@@ -292,6 +292,28 @@
   .nickrow input { flex: 1; min-width: 0; font: 700 16px inherit; font-family: inherit; padding: 8px 10px; border-radius: 10px; border: 2px solid #e3d8c4; background: #fff; }
   .nickrow .btn { width: auto; margin: 0; padding: 8px 12px; }
   .live { font-size: 12px; font-weight: 700; color: #6b6150; margin: 0 0 4px; }
+  .evpill { position: absolute; z-index: 5; left: 112px; top: 82px; border: none; border-radius: 99px; padding: 4px 10px; font: 900 13px/1.2 inherit; font-family: inherit; color: #3b2a00; background: linear-gradient(180deg, #ffe27a, #ffc21a); box-shadow: 0 2px 0 #b98800, 0 0 10px rgba(255,194,26,.5); cursor: pointer; }
+  .evcard { background: linear-gradient(160deg, #2a1d5c, #3d2a85); color: #fff; border-radius: 16px; padding: 12px 14px 10px; margin: 0 0 12px; text-align: left; box-shadow: 0 4px 0 #1b1240; }
+  .evcard.sm { padding: 9px 12px 8px; margin: 0 0 8px; }
+  .evcard .evh { display: flex; justify-content: space-between; align-items: center; font-size: 16px; }
+  .evcard .evh small { background: rgba(255,255,255,.15); border-radius: 99px; padding: 2px 8px; font-size: 11px; font-weight: 800; }
+  .evcard p { font-size: 13px; color: #d9d0ff; margin: 6px 0 4px; }
+  .evtrack { position: relative; height: 12px; background: rgba(255,255,255,.15); border-radius: 99px; margin: 20px 10px 20px; }
+  .evtrack > i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ffc21a, #ff7a1a); border-radius: 99px; }
+  .evtrack .ms { position: absolute; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
+  .evtrack .ms b { width: 26px; height: 26px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+  .evtrack .ms.ok b { background: #2fb15e; color: #fff; }
+  .evtrack .ms small { position: absolute; top: 28px; font-size: 10px; font-weight: 800; color: #d9d0ff; }
+  .evnow { font-size: 12px; font-weight: 800; color: #ffe27a; }
+  .boosts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+  .bst { border: none; border-radius: 14px; background: #f4eee3; padding: 10px 4px 8px; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; box-shadow: inset 0 0 0 2px #e3d8c4; color: var(--ink); }
+  .bst .bi { font-size: 30px; line-height: 1.1; } .bst b { font-size: 13px; line-height: 1.15; } .bst small { font-size: 11px; color: #7a6f5c; line-height: 1.2; } .bst em { font-style: normal; font-weight: 900; font-size: 14px; color: #8a5a00; }
+  .bst.on { background: #fff4c2; box-shadow: inset 0 0 0 3px #ffc21a, 0 0 12px rgba(255,194,26,.6); transform: translateY(-2px); }
+  .wheel { position: relative; width: 250px; height: 250px; margin: 4px auto 12px; }
+  .wheel svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
+  .wptr { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); z-index: 2; font-size: 30px; color: #e5484d; text-shadow: 0 2px 0 #fff, 0 3px 4px rgba(0,0,0,.4); }
+  .btn.x2 { font-size: 15px; margin-bottom: 8px; }
+  #splash .menu .btn .dot { position: static; display: inline-block; margin-left: 4px; vertical-align: 6px; }
   .setrow { display: flex; align-items: center; justify-content: space-between; background: #f4eee3; border-radius: 14px; padding: 10px 14px; margin: 0 0 8px; font-weight: 800; font-size: 16px; color: var(--ink); }
   .tg { width: 54px; height: 32px; border-radius: 16px; border: none; background: #cfc6b6; position: relative; cursor: pointer; transition: background .2s; flex: none; }
   .tg i { position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .2s; }
@@ -459,6 +481,7 @@
     <div class="coins"><i class="coin"></i><span id="coins">0</span><span class="gem">💎<span id="gems">0</span></span></div>
   </header>
   <div id="lot"><div class="lotlabel">OTOPARK</div><div class="lotlabel r">ÖNDEKİNE DOKUN ↓</div></div>
+  <button id="evpill" class="evpill" hidden></button>
   <div id="stopwrap">
     <div class="stoplabel"><span><span id="drv"></span>🚏 DURAK</span><span class="free" id="slotinfo"></span></div>
     <div id="dock"></div>
@@ -1465,7 +1488,7 @@ const ART = (function () {
     levelNo = n; store.set('level', n); playedThisLoad = true;
     level = makeLevel(n);
     state = newState(level);
-    hintLane = -1; continued = false; busy = false; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0;
+    hintLane = -1; continued = false; busy = false; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0; shieldOn = false; boostAd = false;
     timeLeft = level.time || 0; timeAdded = false; lastTick = performance.now();
     till = { fare: 0, lostSeats: 0, lostMoney: 0, early: 0 }; startCoins = coins; lastCount = -1; $('queuewrap').classList.remove('angry');
     document.querySelectorAll('.overlay,.banner,#coach').forEach(o => o.remove());
@@ -1485,6 +1508,8 @@ const ART = (function () {
     else if (level.lanes.flat().some(v => v.bonus) && !store.get('bonusSeen', false)) introTimer = setTimeout(bonusIntro, FAST ? 0 : 1700);
     else if (level.lanes.flat().some(v => v.hidden) && !store.get('hiddenSeen', false)) introTimer = setTimeout(() => mechIntro('hidden'), FAST ? 0 : 1700);
     else if (level.lanes.flat().some(v => v.lock) && !store.get('lockSeen', false)) introTimer = setTimeout(() => mechIntro('lock'), FAST ? 0 : 1700);
+    else if (n >= 4 && !params.has('noboost')) introTimer = setTimeout(boostPick, FAST ? 0 : 1700);
+    renderEvPill();
   }
 
   function banner() {
@@ -1860,6 +1885,7 @@ const ART = (function () {
   }
   let tasks;
   function tprog(id, n) {
+    if (id === 'pax' || id === 'mini') evProg(id, n);
     if (!tasks) return;
     let ch = false;
     tasks.list.forEach(tk => { if (tk.id !== id || tk.done) return; const def = TASKS.find(x => x.id === id); tk.prog = Math.min(def.goal, tk.prog + n); ch = true; if (tk.prog >= def.goal) { tk.done = true; coins += TREW; toast(`✅ Görev tamam: ${def.text} · +${TREW} jeton`); } });
@@ -1870,14 +1896,141 @@ const ART = (function () {
   function renderTasksBtn() {
     const b = $('tasksBtn'); if (!b || !tasks) return;
     const n = tasks.list.filter(x => x.done).length;
-    b.innerHTML = n === 3 ? '✅' : '📅' + (tasks.seen ? '' : '<i class="dot"></i>');
+    b.innerHTML = (n === 3 ? '✅' : '📅') + ((!tasks.seen && n < 3) || wheelReady() ? '<i class="dot"></i>' : '');
   }
   function showTasks() {
     tasks.seen = true; store.set('tasks', tasks); renderTasksBtn();
     const rows = tasks.list.map(tk => { const d = TASKS.find(x => x.id === tk.id); return `<div class="task${tk.done ? ' ok' : ''}"><div class="row"><span>${d.text}</span><span>${tk.prog}/${d.goal} · +${TREW} 🪙</span></div><div class="tbar"><i style="width:${100 * tk.prog / d.goal}%"></i></div></div>`; }).join('');
-    const o = overlay(`<h2>📅 Günün görevleri</h2><div class="tasks">${rows}</div><p class="note">${tasks.bonus ? 'Bugünün ödülünü aldın, yarın yeni görevler gelecek.' : `Üçünü de bitir: +${TALL} jeton ve +3 💎`}</p><button class="btn green" id="okT">Oyna</button>`);
+    const o = overlay(`${evOpen() ? evHTML(false) : ''}<h2>📅 Günün görevleri</h2><div class="tasks">${rows}</div><p class="note">${tasks.bonus ? 'Bugünün ödülünü aldın, yarın yeni görevler gelecek.' : `Üçünü de bitir: +${TALL} jeton ve +3 💎`}</p><button class="btn gold" id="whT">🎡 Günlük çark${wheelReady() ? ' · bugün bedava!' : ''}</button><button class="btn green" id="okT">Oyna</button>`);
+    o.querySelector('#whT').onclick = () => { o.remove(); showWheel(); };
     o.querySelector('#okT').onclick = () => o.remove();
   }
+
+  // ---- Haftalık dönen etkinlik: her hafta başka bir yarış, kilometre taşlarında ödül ----
+  const EVENTS = [
+    { id: 'bilet', name: 'Bilet Avı', icon: '🎟️', kind: 'pax', unit: 'bilet', txt: 'Yola çıkan her yolcu 1 bilet', goals: [50, 150, 300, 600] },
+    { id: 'yildiz', name: 'Yıldız Yarışı', icon: '⭐', kind: 'stars', unit: 'yıldız', txt: 'Bölümlerde kazandığın her yıldız sayılır', goals: [5, 15, 30, 50] },
+    { id: 'mini', name: 'Minibüs Haftası', icon: '🚐', kind: 'mini', unit: 'minibüs', txt: 'Doldurup gönderdiğin her 8 kişilik minibüs', goals: [4, 12, 25, 45] },
+  ];
+  const EV_REW = [{ c: 30 }, { c: 60, h: 1 }, { g: 3 }, { c: 150, g: 5 }];
+  const rewTxt = r => [r.c ? `+${r.c} 🪙` : '', r.h ? `+${r.h} 💡` : '', r.g ? `+${r.g} 💎` : ''].filter(Boolean).join(' ');
+  const weekNo = () => Math.floor((Date.now() / 864e5 + 3) / 7); // pazartesi başlar
+  function curEvent() {
+    const wk = weekNo(), def = EVENTS[wk % EVENTS.length];
+    let ev = store.get('event', null);
+    if (!ev || ev.wk !== wk) { ev = { wk, id: def.id, prog: 0, got: 0 }; store.set('event', ev); }
+    const end = new Date((wk + 1) * 7 * 864e5 - 3 * 864e5), left = Math.max(0, Math.ceil((end - Date.now()) / 864e5));
+    return { ev, def, left };
+  }
+  const evOpen = () => store.get('maxLevel', 1) >= 5;
+  function evProg(kind, n) {
+    if (!evOpen()) return;
+    const { ev, def } = curEvent(); if (def.kind !== kind) return;
+    ev.prog += n;
+    while (ev.got < def.goals.length && ev.prog >= def.goals[ev.got]) {
+      const r = EV_REW[ev.got]; coins += r.c || 0; gems += r.g || 0; hints += r.h || 0;
+      store.set('gems', gems); store.set('hints', hints); store.set('coins', coins);
+      const step = ev.got + 1; setTimeout(() => { toast(`${def.icon} ${def.name}: ${step}. hedef tamam! ${rewTxt(r)}`); buzz([30, 40, 60]); }, 1200 * D);
+      ev.got++;
+    }
+    store.set('event', ev); renderEvPill();
+  }
+  function evHTML(compact) {
+    const { ev, def, left } = curEvent(), top = def.goals[def.goals.length - 1];
+    const pct = Math.min(100, 100 * ev.prog / top);
+    return `<div class="evcard${compact ? ' sm' : ''}"><div class="evh"><span>${def.icon} <b>${def.name}</b></span><small>${left} gün kaldı</small></div>
+      ${compact ? '' : `<p>${def.txt}. Hedeflere ulaştıkça ödül otomatik gelir.</p>`}
+      <div class="evtrack"><i style="width:${pct}%"></i>${def.goals.map((g, k) => `<span class="ms${ev.got > k ? ' ok' : ''}" style="left:${100 * g / top}%"><b>${ev.got > k ? '✓' : '🎁'}</b><small>${g}</small></span>`).join('')}</div>
+      <div class="evnow">${ev.prog} ${def.unit}${ev.got < def.goals.length ? ` · sonraki ödül ${def.goals[ev.got]}'de: ${rewTxt(EV_REW[ev.got])}` : ' · bütün ödüller alındı!'}</div></div>`;
+  }
+  function renderEvPill() {
+    const p = $('evpill'); if (!p) return;
+    if (!evOpen() || !state) { p.hidden = true; return; }
+    const { ev, def } = curEvent(); p.hidden = false;
+    p.innerHTML = `${def.icon} ${ev.prog}${ev.got < def.goals.length ? '/' + def.goals[ev.got] : ''}`;
+  }
+  function showEvent() {
+    const o = overlay(`<h2>Haftanın etkinliği</h2>${evHTML(false)}<p class="note">Her pazartesi yeni bir etkinlik başlar: Bilet Avı, Yıldız Yarışı, Minibüs Haftası.</p><button class="btn green" id="okE">Oyna</button>`);
+    o.style.zIndex = 61;
+    o.querySelector('#okE').onclick = () => o.remove();
+  }
+
+  // ---- Bölüm başı güçlendiriciler ----
+  const BOOSTS = [
+    { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri', d: 'Durak bir araç fazla alır', cost: 40 },
+    { id: 'sure', icon: '⏱️', name: '+20 saniye', d: 'Süre 20 saniye uzar', cost: 30, timed: true },
+    { id: 'kalkan', icon: '🛡️', name: 'Kalkan', d: 'Durak tıkanınca bir kez kurtarır', cost: 50 },
+  ];
+  let shieldOn = false, boostAd = false;
+  function boostPick() {
+    const list = BOOSTS.filter(b => !b.timed || level.time);
+    const sel = new Set();
+    const o = overlay(`<div class="big">🚀</div><h2>Bölüme hazırlan</h2><p>Bölüm ${levelNo} · ${esc(level.stop)}. İstersen güçlendirici al, istersen direkt başla.</p>
+      <div class="boosts">${list.map(b => `<button class="bst" data-b="${b.id}"><span class="bi">${b.icon}</span><b>${b.name}</b><small>${b.d}</small><em>${b.cost} 🪙</em></button>`).join('')}</div>
+      <button class="btn gold" id="bAd" ${boostAd ? 'disabled' : ''}>📺 Reklam izle: 1 güçlendirici bedava</button>
+      <button class="btn green" id="bGo">Başla ▶</button>`);
+    o.classList.add('bpick');
+    const total = () => [...sel].reduce((a, id) => a + BOOSTS.find(b => b.id === id).cost, 0);
+    const upd = () => {
+      o.querySelectorAll('.bst').forEach(x => x.classList.toggle('on', sel.has(x.dataset.b)));
+      const t = total(); const go = o.querySelector('#bGo');
+      go.textContent = t ? `${t} 🪙 öde ve başla ▶` : 'Güçlendiricisiz başla ▶'; go.disabled = t > coins;
+    };
+    o.querySelectorAll('.bst').forEach(x => x.onclick = () => { sel.has(x.dataset.b) ? sel.delete(x.dataset.b) : sel.add(x.dataset.b); sfx('tap'); upd(); });
+    const apply = (ids, free) => {
+      ids.forEach(id => {
+        if (id === 'yer') state.dock.push(null);
+        if (id === 'sure') timeLeft += 20;
+        if (id === 'kalkan') shieldOn = true;
+      });
+      if (!free) { coins -= total(); store.set('coins', coins); startCoins = coins; }
+      o.remove(); render(); renderTop();
+      if (ids.length) { sfx('cash'); toast(ids.map(id => BOOSTS.find(b => b.id === id).icon).join(' ') + ' güçlendirici hazır!'); }
+    };
+    o.querySelector('#bGo').onclick = () => { if (total() > coins) return; apply([...sel], false); };
+    o.querySelector('#bAd').onclick = e => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = 'Reklam oynuyor…';
+      setTimeout(() => { boostAd = true; const id = list[Math.floor(Math.random() * list.length)].id; toast(`Bedava: ${BOOSTS.find(x => x.id === id).name}`); const rest = [...sel].filter(x => x !== id); apply([id], true); if (rest.length) { /* seçilen diğerleri iptal */ } }, 1000 * D);
+    };
+    upd();
+  }
+
+  // ---- Günlük çark ----
+  const WHEEL = [{ c: 20 }, { c: 50 }, { h: 1 }, { g: 2 }, { c: 100 }, { c: 30 }, { g: 5 }, { h: 1 }];
+  const WCOL = ['#ffc61a', '#3e8bff', '#2fb15e', '#39c4f2', '#ff7a1a', '#e5484d', '#8b3ff0', '#22a447'];
+  const todayS = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  const wheelReady = () => store.get('wheelDate', '') !== todayS();
+  function showWheel() {
+    const n = WHEEL.length, R = 100;
+    const seg = WHEEL.map((w, i) => {
+      const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2, am = (a0 + a1) / 2;
+      const p = (a, r) => `${(R + Math.cos(a) * r).toFixed(1)},${(R + Math.sin(a) * r).toFixed(1)}`;
+      const lbl = w.c ? `${w.c}🪙` : w.g ? `${w.g}💎` : `${w.h}💡`;
+      return `<path d="M${R},${R} L${p(a0, 96)} A96,96 0 0 1 ${p(a1, 96)} Z" fill="${WCOL[i]}" stroke="#fff" stroke-width="2"/><text x="${p(am, 64).split(',')[0]}" y="${p(am, 64).split(',')[1]}" font-size="15" font-weight="900" fill="#fff" text-anchor="middle" dominant-baseline="middle" transform="rotate(${(am * 180 / Math.PI + 90).toFixed(1)} ${p(am, 64).replace(',', ' ')})" style="paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:3px">${lbl}</text>`;
+    }).join('');
+    const ready = wheelReady();
+    const o = overlay(`<h2>🎡 Günlük çark</h2><p>${ready ? 'Günde bir kez bedava çevir!' : 'Bugünkü çarkı çevirdin. Yarın yine gel!'}</p>
+      <div class="wheel"><div class="wptr">▼</div><svg viewBox="0 0 200 200" id="wsv"><circle cx="100" cy="100" r="99" fill="#1d2430"/>${seg}<circle cx="100" cy="100" r="16" fill="#fff" stroke="#ffc61a" stroke-width="4"/></svg></div>
+      <button class="btn gold" id="wSpin" ${ready ? '' : 'disabled'}>${ready ? 'Çevir!' : 'Yarın tekrar'}</button><button class="btn white" id="wX">Kapat</button>`);
+    o.style.zIndex = 61;
+    o.querySelector('#wX').onclick = () => o.remove();
+    o.querySelector('#wSpin').onclick = e => {
+      if (!wheelReady()) return; e.currentTarget.disabled = true;
+      store.set('wheelDate', todayS());
+      const k = Math.random() < .06 ? 6 : [0, 1, 2, 3, 4, 5, 7][Math.floor(Math.random() * 7)];
+      const turns = 5 * 360 + (360 - (k + .5) * 360 / n);
+      const sv = o.querySelector('#wsv'); sv.style.transition = `transform ${FAST ? 0 : 3.2}s cubic-bezier(.15,.85,.25,1)`; sv.style.transform = `rotate(${turns}deg)`;
+      let ticks = 0; const tk = setInterval(() => { if (++ticks > 14) clearInterval(tk); buzz(8); }, 200);
+      setTimeout(() => {
+        const w = WHEEL[k]; coins += w.c || 0; gems += w.g || 0; hints += w.h || 0;
+        store.set('coins', coins); store.set('gems', gems); store.set('hints', hints); if (level) renderTop(); renderWheelDot(); renderTasksBtn();
+        if (w.g) gemBurst(w.g); else { sfx('cash'); buzz([30, 40, 80]); }
+        o.querySelector('p').innerHTML = `<b>Kazandın: ${rewTxt(w)}</b>`;
+        o.querySelector('#wSpin').textContent = 'Yarın tekrar';
+      }, FAST ? 50 : 3300);
+    };
+  }
+  function renderWheelDot() { document.querySelectorAll('.wdot').forEach(d => d.hidden = !wheelReady()); }
 
   // ---- Kasa (bölüm sonu hesap) ----
   // Bölüm sonu hesabı: bölüm başındaki kasa + bu bölümün hareketleri = birikmiş toplam kasa (coins)
@@ -2058,7 +2211,7 @@ const ART = (function () {
     if (hintsUsed > 0 || undos > 0) stars--;
     if (continued || o2.timeout) stars = 1;
     stars = Math.max(1, stars);
-    tprog('win', 1); if (stars === 3) tprog('three', 1); if (!till.early) tprog('noearly', 1);
+    tprog('win', 1); if (stars === 3) tprog('three', 1); if (!till.early) tprog('noearly', 1); evProg('stars', stars);
     const reward = (level.hard ? 40 : 20) + (stars === 3 ? 10 : 0);
     coins += reward; store.set('coins', coins);
     const before = myRank();
@@ -2079,12 +2232,18 @@ const ART = (function () {
       <h2>${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p>${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı, ${o2.stranded} kişi durakta kaldı.` : `${sub}<br>${esc(level.stop)} durağındaki <b>${level.queue.length} yolcu</b> yola çıktı.`}</p>${tip}${led.html}
       ${bonusHit ? `<div class="ribbon" style="background:#fff7d6">⭐ ${bonusHit} ödüllü araç dolduruldu: +${bonusHit * 25} sıralama puanı</div><br>` : ''}
       ${chest ? `<div class="ribbon" style="background:#ffe1f0;color:#8a1352">🎁 Sandık açıldı: +100 jeton, +2 ipucu</div><br>` : ''}
+      <button class="btn gold x2" id="x2">📺 Reklam izle: ödülü 2 katına çıkar (+${reward} 🪙)</button>
+      ${evOpen() ? evHTML(true) : ''}
       ${after < before ? rankChart(before, after, true) : ''}
       <button class="rankup" id="rk">${rankTxt} ›</button>
       <button class="btn green" id="next">Sonraki bölüm ▶</button>`, 'win');
     o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => s.classList.add('in'), (FAST ? 0 : 350) + i * 280));
     o.querySelector('#next').onclick = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showQuiz(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
     o.querySelector('#rk').onclick = () => showBoard();
+    o.querySelector('#x2').onclick = e => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = 'Reklam oynuyor…';
+      setTimeout(() => { coins += reward; store.set('coins', coins); renderTop(); b.textContent = `✓ +${reward} 🪙 eklendi`; const kn = o.querySelector('.kasaNum'); if (kn) kn.textContent = coins; sfx('cash'); buzz([30, 40, 60]); }, 1000 * D);
+    };
     if (after < before) setTimeout(() => { buzz([30, 40, 30, 40, 90]); }, FAST ? 0 : 1500);
     countKasa(o);
     confetti(stars); sfx('win');
@@ -2127,6 +2286,10 @@ const ART = (function () {
   }
 
   function onLose(why = {}) {
+    if (!why.time && shieldOn && !state.dock.some(d => !d)) {
+      shieldOn = false; state.dock.push(null); state.status = 'play'; render(); sfx('bonus'); buzz([40, 40, 40]);
+      toast('🛡️ Kalkan devreye girdi: durağa 1 yer eklendi!'); return;
+    }
     store.set('coins', coins); sfx('lose'); if (!tut) hideCoach();
     $('queuewrap').classList.remove('angry');
     if (why.time) {
@@ -2315,7 +2478,8 @@ const ART = (function () {
     s.innerHTML = `<div class="scene">${ART.splashScene(cityId || 'istanbul')}<div class="logo"><div class="tag">🚏 ${cityId && cityId !== 'diger' ? esc(CITIES[cityId].name.toLocaleUpperCase('tr')) + ' HATLARI' : 'ŞEHİR HATLARI'}</div><h1>Dolmuş<span>Dolsun!</span></h1><p>Yolcuları doğru araca bindir, durağı boşalt.</p></div>
       ${cityId ? `<button class="citytag" id="chcity">📍 ${esc(city().name)} ✎</button>` : ''}</div>
       <div class="menu"><button class="btn green" id="play">▶ Oyna${lv > 1 ? ' · Bölüm ' + lv : ''}</button>
-      <div style="display:flex;gap:8px"><button class="btn light sm" id="how">❔ Nasıl?</button><button class="btn light sm" id="map">🗺️ Harita</button><button class="btn light sm" id="sbrank">🏆 Sıralama</button></div>${lv > 1 ? '<button class="newplayer" id="newp">↺ Yeni oyuncu · 1. bölümden başla</button>' : ''}</div>`;
+      <div style="display:flex;gap:8px"><button class="btn light sm" id="how">❔ Nasıl?</button><button class="btn light sm" id="map">🗺️ Harita</button><button class="btn light sm" id="sbrank">🏆 Sıralama</button></div>
+      <div style="display:flex;gap:8px"><button class="btn light sm" id="sbwheel">🎡 Günlük çark<i class="dot wdot"></i></button>${evOpen() ? `<button class="btn light sm" id="sbev">${curEvent().def.icon} ${curEvent().def.name}</button>` : ''}</div>${lv > 1 ? '<button class="newplayer" id="newp">↺ Yeni oyuncu · 1. bölümden başla</button>' : ''}</div>`;
     $('app').appendChild(s);
     const go = (tutorial) => {
       const run = () => { s.classList.add('fadeout'); setTimeout(() => { s.remove(); startLevel(tutorial ? 1 : store.get('level', 1), { tutorial }); }, FAST ? 0 : 330); };
@@ -2324,6 +2488,9 @@ const ART = (function () {
     s.querySelector('#play').onclick = () => go(false);
     s.querySelector('#how').onclick = () => go(true);
     s.querySelector('#sbrank').onclick = showBoard;
+    s.querySelector('#sbwheel').onclick = showWheel;
+    const sbe = s.querySelector('#sbev'); if (sbe) sbe.onclick = showEvent;
+    renderWheelDot();
     s.querySelector('#map').onclick = () => { if (!cityId) pickCity(showMap); else showMap(); };
     if (cityId) setTimeout(daily, FAST ? 0 : 900);
     const np = s.querySelector('#newp');
@@ -2362,6 +2529,8 @@ const ART = (function () {
   $('rank').onclick = () => { if (!busy && !tut) showBoard(); };
   $('garage').onclick = () => { if (!busy && !tut) showGarage(); };
   $('tasksBtn').onclick = () => { if (!busy && !tut) showTasks(); };
+  $('evpill').onclick = () => { if (!busy && !tut) showEvent(); };
+  renderWheelDot();
   tasks = loadTasks();
   $('restart').onclick = () => { if (!busy && !tut) startLevel(levelNo, { banner: false }); };
   $('hint').onclick = () => {
