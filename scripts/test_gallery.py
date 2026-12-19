@@ -23,6 +23,8 @@ for title, folder, env in groups:
     if os.path.exists(os.path.join(d, 'sonuc.json')):
         info = json.load(open(os.path.join(d, 'sonuc.json')))
     res = icon.get(os.environ.get(env, ''), os.environ.get(env, '?'))
+    if info.get('result'):  # cihaz testinin kendi sonucu daha kesin
+        res = '✅ geçti' if info['result'] == 'PASS' else '❌ hata'
     md.append(f"| {title} | {res} | {info.get('device', '')} | {str(info.get('seconds', '')) + ' sn' if info else ''} |")
     shots = sorted(glob.glob(os.path.join(d, '*.png')))
     if not shots:
