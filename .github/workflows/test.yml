@@ -45,11 +45,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Android 14: yazılım GPU'su konuk sistemde (swiftshader_indirect + Vulkan bu imajda WebView açılınca emülatörü düşürüyor)
+          # Android 14: yazılım GPU'su konuk sistemde, 6 GB bellek (swiftshader_indirect ile API 33/34/35'te WebView açılınca emülatör düşüyor; 4 GB'ta bir kez yeniden başladı)
           - { api: 34, gpu: ' -gpu guest', target: google_apis, ram: 6144M }
-          # Android 13 ve 15 denemesi: Vulkan kapalı swiftshader
-          - { api: 33, gpu: ' -feature -Vulkan', target: google_apis, ram: 4096M }
-          - { api: 35, gpu: ' -feature -Vulkan', target: google_apis, ram: 4096M }
           # Android 11: eski telefonlar için
           - { api: 30, gpu: '', target: google_apis, ram: 4096M }
     steps:

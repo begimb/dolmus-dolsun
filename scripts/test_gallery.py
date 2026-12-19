@@ -9,8 +9,6 @@ os.makedirs(out, exist_ok=True)
 groups = [  # (başlık, klasör, sonuç ortam değişkeni)
     ('📱 iPhone simülatörü (gerçek uygulama)', 'ekran-iphone', 'SONUC_IPHONE'),
     ('🤖 Android 14 emülatörü (gerçek uygulama)', 'ekran-android-34', 'SONUC_ANDROID'),
-    ('🤖 Android 15 emülatörü (gerçek uygulama)', 'ekran-android-35', 'SONUC_ANDROID'),
-    ('🤖 Android 13 emülatörü (gerçek uygulama)', 'ekran-android-33', 'SONUC_ANDROID'),
     ('🤖 Android 11 emülatörü (gerçek uygulama)', 'ekran-android-30', 'SONUC_ANDROID'),
     ('🧭 Tarayıcı · iPhone Safari (WebKit)', 'ekran-web/iphone', 'SONUC_WEB'),
     ('🧭 Tarayıcı · Android Chrome', 'ekran-web/android', 'SONUC_WEB'),
@@ -39,7 +37,11 @@ for title, folder, env in groups:
     cells = []
     for p in shots:
         name = os.path.splitext(os.path.basename(p))[0]
-        im = Image.open(p).convert('RGB')
+        try:
+            im = Image.open(p).convert('RGB')
+        except Exception:
+            cells.append(f'<td align="center">(görüntü bozuk)<br><sub>{name}</sub></td>')
+            continue
         im.thumbnail((360, 800))
         rel = f'{slug}/{name}.jpg'
         im.save(os.path.join(out, rel), quality=78)

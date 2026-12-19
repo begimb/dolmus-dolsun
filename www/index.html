@@ -1211,7 +1211,8 @@ const ART = (function () {
   };
   // Bulut kaydı: giriş yapmış oyuncu başka cihazda/tarayıcıda da kaldığı yerden devam eder
   let saveHook = null, saveTimer = 0, userActed = false;
-  addEventListener('pointerdown', e => { if (e.isTrusted) userActed = true; }, true);
+  // Yalnız gerçek dokunuş sayılır (otomatik test derlemesinde test dokunuşları da)
+  addEventListener('pointerdown', e => { if (e.isTrusted || window.__ddAutotestStarted) userActed = true; }, true);
   function saveSoon() { if (!saveHook) return; clearTimeout(saveTimer); saveTimer = setTimeout(saveHook, 1500); }
   function localSnapshot() {
     const d = {};
