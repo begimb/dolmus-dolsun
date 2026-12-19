@@ -1,0 +1,118 @@
+// Dolmuş Dolsun bulut kaydı – Cloudflare Worker + D1 (ücretsiz katman)
+// Hesap: cihaz ilk açılışta {id, gizli} alır; gizli yalnız cihazda durur, sunucuda SHA-256 özeti saklanır.
+// Başka cihaza taşıma: 24 saat geçerli 8 karakterlik kod.
+const KOD_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const KOD_SURE = 24 * 3600 * 1000;
+const MAKS_KAYIT = 256 * 1024;
+const MAKS_SKOR = 1000000;
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+  'Access-Control-Max-Age': '86400',
+};
+const json = (v, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });
+const hata = (status, mesaj) => json({ hata: mesaj }, status);
+
+function rastgele(n, abc) {
+  const b = crypto.getRandomValues(new Uint8Array(n));
+  let s = '';
+  for (const x of b) s += abc[x % abc.length];
+  return s;
+}
+async function ozet(s) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function anahtarVer(db, id) {
+  const gizli = rastgele(40, 'abcdefghijklmnopqrstuvwxyz0123456789');
+  await db.prepare('INSERT INTO anahtar (ozet, id, olusturma) VALUES (?, ?, ?)').bind(await ozet(gizli), id, Date.now()).run();
+  return { id, gizli };
+}
+async function kimlik(req, db) {
+  const m = /^Bearer ([0-9a-f-]{36})\.([a-z0-9]{40})$/.exec(req.headers.get('Authorization') || '');
+  if (!m) return null;
+  const r = await db.prepare('SELECT id FROM anahtar WHERE ozet = ?').bind(await ozet(m[2])).first();
+  return r && r.id === m[1] ? m[1] : null;
+}
+async function govde(req) {
+  const txt = await req.text();
+  if (txt.length > MAKS_KAYIT) throw new Error('büyük');
+  return JSON.parse(txt || '{}');
+}
+
+export default {
+  async fetch(req, env) {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    const db = env.DB, yol = new URL(req.url).pathname.replace(/\/+$/, '');
+    try {
+      if (yol === '' || yol === '/v1') return json({ ad: 'dolmus-bulut', surum: 1 });
+
+      if (yol === '/v1/hesap' && req.method === 'POST') return json(await anahtarVer(db, crypto.randomUUID()));
+
+      if (yol === '/v1/skorlar' && req.method === 'GET') {
+        const { results } = await db.prepare('SELECT id, n, s, lv FROM skor ORDER BY s DESC LIMIT 200').all();
+        return json(results);
+      }
+
+      if (yol === '/v1/kod/kullan' && req.method === 'POST') {
+        const b = await govde(req);
+        const kod = String(b.kod || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (kod.length !== 8) return hata(400, 'kod 8 karakter olmalı');
+        const r = await db.prepare('SELECT id, bitis FROM kod WHERE kod = ?').bind(kod).first();
+        if (!r || r.bitis < Date.now()) return hata(404, 'kod bulunamadı ya da süresi doldu');
+        // Kod tek kullanımlık; yeni cihaz aynı hesaba kendi anahtarıyla bağlanır, eski cihaz çalışmaya devam eder
+        await db.prepare('DELETE FROM kod WHERE kod = ?').bind(kod).run();
+        return json(await anahtarVer(db, r.id));
+      }
+
+      const id = await kimlik(req, db);
+      if (!id) return hata(401, 'giriş gerekli');
+
+      if (yol === '/v1/kayit') {
+        if (req.method === 'GET') {
+          const r = await db.prepare('SELECT t, d FROM kayit WHERE id = ?').bind(id).first();
+          return json(r ? { t: r.t, d: JSON.parse(r.d) } : null);
+        }
+        if (req.method === 'PUT') {
+          const b = await govde(req);
+          const t = Math.round(+b.t || 0);
+          if (!t || !b.d || typeof b.d !== 'object' || Array.isArray(b.d)) return hata(400, 'geçersiz kayıt');
+          for (const [k, v] of Object.entries(b.d)) if (typeof k !== 'string' || typeof v !== 'string') return hata(400, 'geçersiz kayıt');
+          // Yalnız daha yeni kayıt eskisinin üstüne yazar
+          await db.prepare('INSERT INTO kayit (id, t, d, guncelleme) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(id) DO UPDATE SET t = ?2, d = ?3, guncelleme = ?4 WHERE excluded.t >= kayit.t')
+            .bind(id, t, JSON.stringify(b.d), Date.now()).run();
+          return json({ tamam: true });
+        }
+      }
+
+      if (yol === '/v1/skor' && req.method === 'PUT') {
+        const b = await govde(req);
+        const n = String(b.n || 'Oyuncu').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16) || 'Oyuncu';
+        const s = Math.max(0, Math.min(MAKS_SKOR, Math.round(+b.s || 0)));
+        const lv = Math.max(1, Math.min(10000, Math.round(+b.lv || 1)));
+        await db.prepare('INSERT INTO skor (id, n, s, lv, t) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(id) DO UPDATE SET n = ?2, s = ?3, lv = ?4, t = ?5')
+          .bind(id, n, s, lv, Date.now()).run();
+        return json({ tamam: true });
+      }
+
+      // Hesabı ve tüm verisini sil (bu hesaba bağlı tüm cihazlar için)
+      if (yol === '/v1/hesap' && req.method === 'DELETE') {
+        await db.batch(['kayit', 'skor', 'kod', 'anahtar'].map(t => db.prepare(`DELETE FROM ${t} WHERE id = ?`).bind(id)));
+        return json({ tamam: true });
+      }
+
+      if (yol === '/v1/kod' && req.method === 'POST') {
+        await db.prepare('DELETE FROM kod WHERE id = ? OR bitis < ?').bind(id, Date.now()).run();
+        const kod = rastgele(8, KOD_ABC), bitis = Date.now() + KOD_SURE;
+        await db.prepare('INSERT INTO kod (kod, id, bitis) VALUES (?, ?, ?)').bind(kod, id, bitis).run();
+        return json({ kod, bitis });
+      }
+
+      return hata(404, 'yok');
+    } catch (e) {
+      return hata(400, 'istek okunamadı');
+    }
+  },
+};
