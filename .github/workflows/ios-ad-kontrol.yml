@@ -1,0 +1,61 @@
+name: iOS uygulama adı kontrolü
+
+# Geçici: dile göre uygulama adının (tr: Dolmuş Dolsun, diğer: Crazy Riders) iOS derlemesinde doğru çıktığını doğrular.
+on:
+  push:
+    branches: [uygulama-adi]
+  workflow_dispatch:
+
+jobs:
+  ad:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Web dosyalarını hazırla
+        run: |
+          npm ci
+          npm run build
+          npx cap sync ios
+      - name: Simülatör için derle
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 20
+      - name: Paketteki adları kontrol et
+        run: |
+          APP=build/Build/Products/Debug-iphonesimulator/App.app
+          ls "$APP" | grep lproj
+          plutil -p "$APP/Info.plist" | grep -E "CFBundleDisplayName|CFBundleDevelopmentRegion"
+          plutil -p "$APP/en.lproj/InfoPlist.strings"
+          plutil -p "$APP/tr.lproj/InfoPlist.strings"
+          plutil -p "$APP/tr.lproj/InfoPlist.strings" | grep -q '"CFBundleDisplayName" => "Dolmuş Dolsun"'
+          plutil -p "$APP/en.lproj/InfoPlist.strings" | grep -q '"CFBundleDisplayName" => "Crazy Riders"'
+          echo "ADLAR DOĞRU"
+      - name: Simülatörde Türkçe ve İngilizce ana ekran
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          ios=[(k,v) for k,v in d.items() if 'iOS' in k]
+          ios.sort(key=lambda kv:[int(x) for x in kv[0].split('iOS-')[1].split('-')])
+          for k,v in reversed(ios):
+              ph=[x for x in v if x['name'].startswith('iPhone')]
+              if ph: print(ph[0]['udid']); break")
+          mkdir -p shots
+          for L in tr en; do
+            xcrun simctl shutdown "$UDID" 2>/dev/null || true
+            plutil -replace AppleLanguages -json "[\"$L\"]" ~/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Preferences/.GlobalPreferences.plist 2>/dev/null || true
+            xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$L"
+            xcrun simctl shutdown "$UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
+            sleep 6
+            # Ana ekranın son sayfasına git (yeni uygulama orada)
+            xcrun simctl io "$UDID" screenshot shots/ana-$L.png
+            sips -s format jpeg -s formatOptions 55 -Z 700 shots/ana-$L.png --out shots/ana-$L.jpg >/dev/null
+            echo "=== SHOT ana-$L.jpg ==="; base64 -i shots/ana-$L.jpg | tr -d '\n'; echo; echo "=== END ==="
+          done
