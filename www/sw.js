@@ -1,5 +1,5 @@
 // Dolmuş Dolsun service worker: oyunu internetsiz de açar.
-const VERSION = 'dd-v10';
+const VERSION = 'dd-v12';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './manifest-tr.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png',
   './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './indir.html', './native-shim.js'];
