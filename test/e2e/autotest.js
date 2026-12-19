@@ -189,6 +189,29 @@
     check(JSON.parse(localStorage.getItem('dd_level')) === exp.level, 'aynı bölümden devam');
     await sleep(2200);
     await shot('devam-bolum-' + exp.level);
+
+    // Bulut kaydı: uygulama sunucuya ulaşıp ilerlemeyi yazmış olmalı (iPhone/Android WebView'de ağ + CORS)
+    if (!window.__ddShot && !new URLSearchParams(location.search).has('nobulut')) {
+      log('STEP bulut');
+      const B = 'https://dolmus-bulut.nivo-web.workers.dev/v1';
+      const acc = await until(() => JSON.parse(localStorage.getItem('ddb_hesap') || 'null'), 'bulut hesabı', 30000);
+      const auth = { Authorization: 'Bearer ' + acc.id + '.' + acc.gizli };
+      let rem = null;
+      for (let i = 0; i < 20; i++) {
+        rem = await fetch(B + '/kayit', { headers: auth }).then(r => r.json()).catch(() => null);
+        if (rem && rem.d && JSON.parse(rem.d.level || '0') === exp.level) break;
+        await sleep(1500);
+      }
+      check(rem && rem.d && JSON.parse(rem.d.level || '0') === exp.level, `bulutta ${exp.level}. bölüm kaydı olmalı (bulunan: ${rem && rem.d ? rem.d.level : 'yok'})`);
+      click($('#home'), 'ana ekran');
+      await until(() => $('#splash #cloudb'), 'Başka cihazda devam et düğmesi');
+      for (let i = 0; i < 5 && dismissExtras(); i++) await sleep(500);
+      click($('#splash #cloudb'), 'Başka cihazda devam et');
+      await until(() => /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(($('#ccode') || {}).textContent || ''), 'taşıma kodu', 30000);
+      await shot('bulut-kod');
+      // Test hesabını sil: gerçek sıralamada görünmesin
+      await fetch(B + '/hesap', { method: 'DELETE', headers: auth }).catch(() => {});
+    }
     localStorage.removeItem(PHASE_KEY);
   }
 
