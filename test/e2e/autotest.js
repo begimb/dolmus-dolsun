@@ -37,7 +37,9 @@
     const n = String(++shotNo).padStart(2, '0') + '-' + name;
     if (window.__ddShot) { await sleep(400); await window.__ddShot(n); return; }
     if (driverOk) {
-      await sleep(600); // animasyonlar otursun
+      // Emülatörde WebView yazılımla çizer ve ekrana geç yansır: iki kare çizilmesini bekle, sonra biraz daha
+      const raf = () => new Promise(r => requestAnimationFrame(() => r()));
+      await sleep(400); await raf(); await raf(); await sleep(1600);
       log('SHOTX ' + n);
       if (await req('/shot?n=' + encodeURIComponent(n), 300000)) return;
       log('JSERROR sürücü ekran görüntüsünü alamadı: ' + n);
