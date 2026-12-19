@@ -79,6 +79,8 @@
     }
     for (const o of [...document.querySelectorAll('.overlay')].reverse()) {
       if (o.querySelector('#next') || o.querySelector('#retry') || o.querySelector('.cities')) continue;
+      const ch = o.querySelector('button.chest:not(:disabled):not(.open)');
+      if (ch && o.querySelector('.key.on')) { click(ch, 'hazine sandığı'); return 'chest'; }
       const opt = o.querySelector('.opt:not([disabled])');
       if (opt) { click(opt, 'bilgi yarışması şıkkı'); return 'quiz'; }
       const b = o.querySelector('#ok, #okE, #okT, #close, .card .btn.green');

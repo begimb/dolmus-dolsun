@@ -612,6 +612,25 @@
   .opt { border: 2px solid #eadfcc; background: #fff; border-radius: 14px; padding: 12px; font: inherit; font-weight: 800; font-size: 16px; color: var(--ink); cursor: pointer; text-align: left; }
   .opt.right { border-color: #2fae62; background: #e7f6ec; } .opt.wrong { border-color: #e8262d; background: #fdecec; }
   .quizhead { font-size: 12px; font-weight: 900; color: #8a7a5c; letter-spacing: .5px; }
+  .chestcard .chh { margin: 4px 0 2px; font-size: 22px; } .chsub { margin: 0 0 6px; font-size: 13px; }
+  .keys { display: flex; justify-content: center; gap: 8px; margin: 2px 0 8px; } .key { font-size: 26px; filter: grayscale(1) opacity(.3); transition: .3s; } .key.on { filter: drop-shadow(0 2px 4px rgba(168,123,0,.6)); animation: keyb 1.6s ease-in-out infinite; }
+  @keyframes keyb { 50% { transform: translateY(-3px) rotate(-8deg); } }
+  .chests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .chest { position: relative; border: none; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #fff6d0, #f1e2bf); padding: 6px 4px 2px; cursor: pointer; aspect-ratio: 1 / .86; box-shadow: 0 3px 0 #d8c39a; }
+  .chest svg { width: 100%; height: 100%; display: block; } .chest:not(.open):not(:disabled):active { transform: scale(.94); }
+  .chest:not(.open):not(:disabled) svg { animation: chwig 2.4s ease-in-out infinite; } .chest:nth-child(3n+2) svg { animation-delay: -.8s; } .chest:nth-child(3n) svg { animation-delay: -1.6s; }
+  @keyframes chwig { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-5deg); } 90% { transform: rotate(5deg); } 95% { transform: rotate(-3deg); } }
+  .chest.open { background: radial-gradient(circle at 50% 30%, #fff3b0, #f4dfa6); animation: chpop .4s cubic-bezier(.2,1.6,.4,1); }
+  .chest.grand { background: radial-gradient(circle at 50% 30%, #fff, #ffd34d); box-shadow: 0 0 0 3px #ffc61a, 0 0 24px rgba(255,198,26,.9); }
+  .chest.reveal { opacity: .75; box-shadow: 0 0 0 2px #ffc61a; } .chest:disabled:not(.open):not(.reveal) { opacity: .55; }
+  @keyframes chpop { 0% { transform: scale(.8); } }
+  .chin { position: absolute; left: 0; right: 0; top: 4px; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 15px; color: #5a3a00; animation: chup .5s ease-out; }
+  .chin b { font-size: 18px; }
+  .chin.cv { left: 50%; right: auto; top: 6px; transform: translateX(-50%); background: #fff; border-radius: 999px; padding: 1px 9px; box-shadow: 0 2px 6px rgba(0,0,0,.25); white-space: nowrap; animation: chup2 .5s ease-out; }
+  @keyframes chup2 { from { transform: translate(-50%, 16px); opacity: 0; } } .chico { font-size: 30px; } .chpv { width: 58px; height: 46px; display: flex; align-items: center; justify-content: center; } .chpv svg { max-width: 100%; max-height: 100%; }
+  @keyframes chup { from { transform: translateY(16px); opacity: 0; } }
+  .chres { margin: 10px 0 8px; font-size: 15px; }
+  .qdots { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 6px; } .qdots i { width: 12px; height: 12px; border-radius: 50%; background: #eadfcc; } .qdots i.cur { background: #ffc61a; } .qdots i.ok { background: #2fae62; } .streak { font-size: 12px; font-weight: 900; color: #c2410c; margin-left: 4px; } .chq { margin-top: 10px; } .chq > b { display: block; font-size: 15px; } .chqq { margin: 6px 0 8px; font-weight: 800; font-size: 16px; }
   .tasks { text-align: left; margin: 0 0 6px; }
   .task { padding: 9px 0; border-bottom: 1px solid #eadfcc; }
   .task:last-child { border-bottom: none; }
@@ -779,6 +798,9 @@ const I18N = (function () {
 window.__i18nMiss = I18N.miss;
 </script>
 <script>
+Object.assign(I18N.D, {"{n} 🪙": "{0} 🪙", "{n} sn ⏱": "{0} s ⏱", "{n} 💡": "{0} 💡", "{n} 🛡️": "{0} 🛡️", "💸 Yolcu bahşiş bıraktı! {n} 🪙": "💸 A rider left a tip! {0} 🪙", "🎉 {n} 🪙": "🎉 {0} 🪙", "Doğru! {n} 🪙 · Bir soru daha": "Correct! {0} 🪙 · One more question", "{n} 🗝️ · {n} 💎 · 🔥 {n} seri. Bir sandık seç.": "{0} 🗝️ · {1} 💎 · 🔥 {2} streak. Pick a chest.", "💎 Elmas sandığı! {n} 💎": "💎 Gem chest! {0} 💎", "Büyük ödül bu sefer kaçtı. {n} 🪙": "The grand prize got away this time. {0} 🪙", "🎉 Büyük ödül senin! {n} 🪙": "🎉 The grand prize is yours! {0} 🪙"});
+Object.assign(I18N.D, {"Büyük ödül:": "Grand prize:", "· Elmas sandığı:": "· Gem chest:", "· Diğerleri jeton": "· Others: coins", "🔑 3 soruyu arka arkaya bil, 1 anahtar kazan!": "🔑 Get 3 questions right in a row, win 1 key!", "🔥 {n} seri": "🔥 {0} streak", "Doğru! +{n} 🪙 · Bir soru daha": "Correct! +{0} 🪙 · One more question", "Üçü de doğru!": "All three correct!", "+{n} 🗝️ · +{n} 💎 · 🔥 {n} seri. Bir sandık seç.": "+{0} 🗝️ · +{1} 💎 · 🔥 {2} streak. Pick a chest.", "💎 Elmas sandığı! +{n} 💎": "💎 Gem chest! +{0} 💎"});
+Object.assign(I18N.D, {"🗝️ HAZİNE DURAĞI": "🗝️ TREASURE STOP", "Anahtarla sandık aç!": "Open chests with your keys!", "Bir sandıkta büyük ödül var:": "One chest holds the grand prize:", ". Diğerlerinde jeton.": ". The others have coins.", "Sandık {n}": "Chest {0}", "🎉 Büyük ödül senin!": "🎉 The grand prize is yours!", "Büyük ödül senin!": "The grand prize is yours!", "Büyük ödül bu sefer kaçtı.": "The grand prize got away this time.", "+{n} 🪙": "+{0} 🪙", "Sonraki bölüm ▶": "Next level ▶", "🔑 Soruyu bil, 1 anahtar kazan!": "🔑 Answer right, win 1 key!", "Doğru!": "Correct!", "+{n} 🗝️ · +{n} 💎 Bir sandık daha seç.": "+{0} 🗝️ · +{1} 💎 Pick one more chest.", "🎉 {r} senin oldu ve takıldı!": "🎉 {0} is yours and equipped!", "🎉 +{n} 🪙": "🎉 +{0} 🪙"});
 Object.assign(I18N.D, {"Öndekini geçmeye": "You need", "Harika!": "Awesome!", "Efsane!": "Legendary!", "Başardın!": "You did it!"});
 Object.assign(I18N.D, {"Sıra": "Rank", "Görev": "Tasks", "📍 Sıran": "📍 Your rank", "{n} oyuncu içinde": "out of {0} players", "⭐ Puanın": "⭐ Your points", "Puan artınca sıran yükselir": "More points, higher rank", "Oyuncu": "Player", "Puan": "Points", "Puan nasıl gelir: her ⭐ yıldız {n} · biten bölüm {n} · ödüllü araç {n}": "How to earn points: each ⭐ star {0} · finished level {1} · reward vehicle {2}", "🏆 Sıran:": "🏆 Rank:"});
 Object.assign(I18N.D, {"{r}, {n} kişilik, ödüllü, kilitli": "{0}, {1} seats, reward, locked", "Yeni araçlar: {n} kişilik, {n} kişilik, {n} kişilik": "New vehicles: {0} seats, {1} seats, {2} seats", "Sürpriz yolcu!": "Surprise rider!", "Elmas kazan": "Earn gems", "Reklam izle": "Watch an ad", "Günlük hediye": "Daily gift", "Hazır": "Ready", "Yarın": "Tomorrow", "Durak sorusu": "Stop quiz", "{n} bölümde bir": "Every {0} levels", "Görevler": "Tasks", "Hepsi bitince": "When all done", "Elinde: {n}": "You have: {0}", "Paket": "Bundle", "🪙 Jeton: görünüm (+% bilet), bakım · 💎 Elmas: güçlendirici, ipucu": "🪙 Coins: looks (+% fares), upgrades · 💎 Gems: boosters, hints", "Korna": "Horn", "⭐ Stil:": "⭐ Style:", "· 🔧 Bakım:": "· 🔧 Upgrade:", "· 🎫 Bilet": "· 🎫 Fares", "Klasik korna": "Classic horn", "Bonus yok": "No bonus", "+%{n} bilet": "+{0}% fares", "Çift bip": "Double beep", "Kuş cıvıltısı": "Birdsong", "Tren düdüğü": "Train whistle", "Vapur düdüğü": "Ferry horn", "Zafer borusu": "Victory trumpet", "Davul-zurna": "Drum & pipe", "Uzay lazeri": "Space laser", "Neşeli melodi": "Happy tune", "Aracın kendi sesi": "The vehicle's own sound", "Kısa ve kibar": "Short and polite", "Sabah seferi neşesi": "Morning ride cheer", "Çuf çuf, kalkıyoruz": "Choo choo, we're off", "Boğaz havası": "Bosphorus vibes", "Her kalkış bir tören": "Every departure is a ceremony", "Düğün konvoyu gibi": "Like a wedding convoy", "Pıv pıv, ışık hızında": "Pew pew, light speed", "Bütün mahalle duysun": "Let the whole block hear", "💸 Yolcu bahşiş bıraktı! +{n} 🪙": "💸 A rider left a tip! +{0} 🪙", "+{n} sn ⏱": "+{0} s ⏱", "+{n} 💡": "+{0} 💡", "+{n} 🛡️": "+{0} 🛡️", "Reklam oynuyor…": "Ad playing…"});
@@ -3028,9 +3050,87 @@ const ART = (function () {
     }, FAST ? 0 : 1500);
     setTimeout(() => { fx.remove(); done && done(); }, FAST ? 50 : 3200);
   }
+  function quizQ(k = 0) { const list = QUIZ[cityId] || QUIZ.diger; return list[(Math.floor(levelNo / 3 - 1) * 3 + k) % list.length]; }
+  // ---- Hazine durağı (Damla'nın fikri, 2026-12-19): her 3 bölümde 3x3 sandık, 3 anahtar.
+  // Bir sandıkta büyük ödül (yeni görünüm ürünü), diğerlerinde jeton. Büyük ödül çıkmadıysa soruyu bilen 1 anahtar daha alır.
+  function chestSVG(open) {
+    return `<svg viewBox="0 0 100 86" aria-hidden="true">
+      ${open ? '<path d="M14 36 L22 4 Q50 -4 78 4 L86 36Z" fill="#8a4b1c"/><path d="M20 30 L26 8 Q50 2 74 8 L80 30Z" fill="#3a1d08"/>' : ''}
+      <rect x="10" y="38" width="80" height="44" rx="6" fill="#a0581f"/><rect x="10" y="38" width="80" height="44" rx="6" fill="url(#chw)" opacity=".35"/>
+      <path d="M10 52 H90 M10 68 H90" stroke="#7a3f12" stroke-width="2"/>
+      <rect x="22" y="38" width="8" height="44" fill="#ffc61a"/><rect x="70" y="38" width="8" height="44" fill="#ffc61a"/>
+      ${open ? '' : '<path d="M10 40 Q10 14 50 12 Q90 14 90 40Z" fill="#b8652a"/><path d="M22 40 Q22 18 30 16 L30 40Z M70 16 Q78 18 78 40 L70 40Z" fill="#ffc61a"/><rect x="8" y="36" width="84" height="7" rx="3" fill="#ffc61a"/>'}
+      <rect x="42" y="${open ? 40 : 34}" width="16" height="18" rx="3" fill="#ffd34d" stroke="#a87b00" stroke-width="2"/><circle cx="50" cy="${open ? 47 : 41}" r="3" fill="#5a3a00"/>
+      <defs><linearGradient id="chw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient></defs></svg>`;
+  }
+  function pickPrize() {
+    const pool = [];
+    Object.keys(SHOP).forEach(c => SHOP[c].forEach(it => { if (it.cost >= 600 && it.cost <= 3000 && !owned.includes(c + ':' + it.id)) pool.push({ c, it }); }));
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  }
+  function prizePv(p) {
+    if (!p) return `<div class="chico">💰</div>`;
+    const { c, it } = p, vc = COLORS[1];
+    return c === 'horn' ? `<div class="chico">${it.icon}</div>` : c === 'skin' ? `<div class="chpv">${ART.showVan({ color: vc.hex, dark: vc.dark, skin: it.id, upg: upg(), label: route(1) })}</div>`
+      : c === 'pax' ? `<div class="chpv">${ART.person(0, 2, it.id)}</div>` : `<div class="chpv">${driverSVG({ ...equip, [c]: it.id }, 60)}</div>`;
+  }
+  function showChests(after) {
+    const prize = pickPrize(), grand = Math.floor(Math.random() * 9), gemJ = (grand + 1 + Math.floor(Math.random() * 8)) % 9, GEMJ = 20;
+    const COINV = [10, 15, 20, 20, 25, 30, 40, 50];
+    const val = Array.from({ length: 9 }, () => COINV[Math.floor(Math.random() * COINV.length)]);
+    let keys = 3, found = false, rounds = 0, qn = 0, streak = 0, gone = false, got = 0;
+    const o = overlay(`<div class="quizhead">🗝️ HAZİNE DURAĞI</div><h2 class="chh">Anahtarla sandık aç!</h2>
+      <p class="chsub">Büyük ödül: ${prize ? `<b>${esc(prize.it.name)}</b>` : '<b>300 🪙</b>'} · Elmas sandığı: <b>${GEMJ} 💎</b> · Diğerleri jeton</p>
+      <div class="keys"></div><div class="chests">${val.map((_, i) => `<button class="chest" data-i="${i}" aria-label="Sandık ${i + 1}">${chestSVG(false)}</button>`).join('')}</div><div class="chfoot"></div>`, 'chestcard');
+    const card = o.querySelector('.card'), foot = o.querySelector('.chfoot');
+    const drawKeys = () => { o.querySelector('.keys').innerHTML = Array.from({ length: Math.max(3, keys) }, (_, k) => `<span class="key${k < keys ? ' on' : ''}">🗝️</span>`).join(''); };
+    const go = () => { if (gone) return; gone = true; o.remove(); after(); };
+    const finish = () => {
+      o.querySelectorAll('.chest:not(.open)').forEach(b => { b.disabled = true; const i = +b.dataset.i; if (i === grand || i === gemJ) { b.classList.add('reveal'); b.innerHTML = chestSVG(true) + `<div class="chin${i === grand ? '' : ' cv'}">${i === grand ? prizePv(prize) : `<b>${GEMJ}</b>💎`}</div>`; } });
+      foot.innerHTML = `<p class="chres">${found ? '🎉 <b>Büyük ödül senin!</b>' : 'Büyük ödül bu sefer kaçtı.'} +${got} 🪙</p><button class="btn green" id="chestGo">Sonraki bölüm ▶</button>`;
+      foot.querySelector('#chestGo').onclick = go;
+    };
+    // Arka arkaya 3 soruyu bilen 1 anahtar alır; seri uzadıkça her doğru daha çok jeton verir (begim/Damla)
+    const offerQuiz = (step = 0) => {
+      if (step === 0) rounds++;
+      const q = quizQ(qn++);
+      foot.innerHTML = `<div class="chq"><b>🔑 3 soruyu arka arkaya bil, 1 anahtar kazan!</b><div class="qdots">${[0, 1, 2].map(k => `<i class="${k < step ? 'ok' : k === step ? 'cur' : ''}"></i>`).join('')}${streak > 1 ? `<span class="streak">🔥 ${streak} seri</span>` : ''}</div><p class="chqq">${esc(q[0])}</p><div class="opts">${q[1].map((a, i) => `<button class="opt" data-i="${i}">${esc(a)}</button>`).join('')}</div></div>`;
+      foot.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        const ok = +b.dataset.i === q[2];
+        foot.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.i === q[2]) x.classList.add('right'); });
+        if (!ok) { b.classList.add('wrong'); streak = 0; sfx('no'); setTimeout(finish, 1300 * D); return; }
+        streak++; const bonus = 10 * streak; coins += bonus; got += bonus; store.set('coins', coins); renderTop(); sfx('coin'); buzz([20, 30, 20]);
+        if (step < 2) { toast(`Doğru! +${bonus} 🪙 · Bir soru daha`); setTimeout(() => offerQuiz(step + 1), 900 * D); return; }
+        keys++; gems += GEM_REWARD; store.set('gems', gems); renderTop(); drawKeys(); sfx('bonus'); buzz([30, 40, 60]);
+        setTimeout(() => { foot.innerHTML = `<p class="chres"><b>Üçü de doğru!</b> +1 🗝️ · +${GEM_REWARD} 💎 · 🔥 ${streak} seri. Bir sandık seç.</p>`; }, 900 * D);
+      });
+    };
+    o.querySelectorAll('.chest').forEach(b => b.onclick = () => {
+      if (keys <= 0 || b.classList.contains('open') || gone) return;
+      keys--; drawKeys();
+      const i = +b.dataset.i;
+      b.classList.add('open'); b.disabled = true;
+      if (i === gemJ) {
+        gems += GEMJ; store.set('gems', gems); renderTop();
+        b.classList.add('grand'); b.innerHTML = chestSVG(true) + `<div class="chin cv"><b>${GEMJ}</b>💎</div>`;
+        sfx('bonus'); buzz([30, 40, 30, 40, 120]); toast(`💎 Elmas sandığı! +${GEMJ} 💎`);
+      } else if (i === grand && !found) {
+        found = true;
+        if (prize) { const k = prize.c + ':' + prize.it.id; owned.push(k); equip[prize.c] = prize.it.id; store.set('owned', owned); store.set('equip', equip); }
+        else { coins += 300; got += 300; store.set('coins', coins); }
+        b.classList.add('grand'); b.innerHTML = chestSVG(true) + `<div class="chin">${prizePv(prize)}</div>`;
+        sfx('win'); buzz([40, 60, 40, 60, 140]); confetti(3); renderTop();
+        toast(prize ? `🎉 ${prize.it.name} senin oldu ve takıldı!` : '🎉 +300 🪙');
+      } else {
+        coins += val[i]; got += val[i]; store.set('coins', coins); renderTop();
+        b.innerHTML = chestSVG(true) + `<div class="chin cv"><b>+${val[i]}</b>🪙</div>`; sfx('coin');
+      }
+      if (keys === 0) setTimeout(() => (!found && rounds < 2 ? offerQuiz() : finish()), 700 * D);
+    });
+    drawKeys();
+  }
   function showQuiz(after) {
-    const list = QUIZ[cityId] || QUIZ.diger;
-    const q = list[Math.floor(levelNo / 3 - 1) % list.length];
+    const q = quizQ();
     const o = overlay(`<div class="quizhead">${esc(city().name.toLocaleUpperCase(UPL))} SORUSU · BİLENE ${GEM_REWARD} 💎</div><h2 style="font-size:21px;margin:10px 0 14px">${esc(q[0])}</h2><div class="opts">${q[1].map((a, i) => `<button class="opt" data-i="${i}">${esc(a)}</button>`).join('')}</div>`);
     o.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       const ok = +b.dataset.i === q[2];
@@ -3515,7 +3615,7 @@ const ART = (function () {
       ${evLine}
       <div class="nextbar"><button class="btn green" id="next">Sonraki bölüm ▶</button></div>`, 'win');
     o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => s.classList.add('in'), (FAST ? 0 : 350) + i * 280));
-    const goNext = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showQuiz(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
+    const goNext = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showChests(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
     // Uygulamada geçiş reklamı (sıklık kuralı native/adcap.js); kapanınca ya da gösterilmezse hemen devam
     let going = false;
     o.querySelector('#next').onclick = () => { if (!window.ddAds || levelNo >= MAXLV) return goNext(); if (going) return; going = true; window.ddAds.interstitialAfterLevel(levelNo).then(goNext, goNext); };
@@ -3853,7 +3953,7 @@ const ART = (function () {
   };
 
   renderTasksBtn();
-  window.__dd = { surprise, setGift(v) { giftAt = v; renderQueue(); }, onWin, onLose, get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
+  window.__dd = { showChests, quizQ, surprise, setGift(v) { giftAt = v; renderQueue(); }, onWin, onLose, get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
   I18N.addNames({ Taksi: 'Taxi', Dolmuş: 'Van', Midibüs: 'Midibus', Minibüs: 'Minibus', Yedek: 'Backup', taksi: 'taxi', dolmuş: 'van', midibüs: 'midibus', minibüs: 'minibus', yedek: 'backup', 'Başka şehir': 'Other city' });
   I18N.setNames(Object.values(CITIES).flatMap(c => [c.name, ...c.routes, ...c.stops]).concat(Object.values(COUNTRIES).map(c => c.name), BOTS));
   I18N.start();
