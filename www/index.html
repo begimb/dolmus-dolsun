@@ -2487,7 +2487,7 @@ const ART = (function () {
 
   function mechIntro(kind) {
     if (kind === 'depart') {
-      const o = overlay(`<h2>⏱ Dolmuş beklemez!</h2><div class="compare"><div style="max-width:110px">${ART.vehicle({ c: 0, cap: 4, id: 3 }, { label: route(0), seats: 2 })}<b>2 boş koltuk</b><span>süre biterse kalkar</span></div></div>
+      const o = overlay(`<h2>⏱ Dolmuş beklemez!</h2><div class="compare"><div style="max-width:110px">${ART.vehicle({ c: 0, cap: 4, id: 3 }, { label: route(0), seats: 2 })}<b>2 boş koltuk</b><span>bekleyince dolmadan kalkar</span></div></div>
         <p>Durağa gelen her aracın köşesinde bir <b>kalkış saati</b> var. Saat bitmeden dolarsa <b>bütün bilet parası</b> senin. Dolmadan kalkarsa boş koltukların parası gider ve kalan yolcular için arkadan <b>yedek araç</b> gelir.</p><button class="btn green" id="ok">Anladım</button>`);
       o.querySelector('#ok').onclick = () => { store.set('departSeen', true); o.remove(); };
       return;
@@ -2512,7 +2512,7 @@ const ART = (function () {
 
   function bonusIntro() {
     const v = level.lanes.flat().find(x => x.bonus);
-    const o = overlay(`<h2>⭐ Ödüllü araç</h2><p>Altın rozetli, parlayan araçları rozetteki sayı kadar <b>hamle içinde</b> doldurup yola çıkarırsan <b>+5 jeton</b> ve <b>+25 sıralama puanı</b> kazanırsın. Süre dolarsa ödül kaybolur.</p>
+    const o = overlay(`<h2>⭐ Ödüllü araç</h2><p>Altın rozetli, parlayan araçları rozetteki sayı kadar <b>hamle içinde</b> doldurup yola çıkarırsan <b>+5 jeton</b> ve <b>+25 sıralama puanı</b> kazanırsın. Hamleler biterse ödül kaybolur.</p>
       <div class="compare"><div class="veh bonus" style="background:none">${ART.vehicle(v, { label: route(v.c), bonusLeft: v.bonusBy })}<b>${esc(route(v.c))}</b><span>Ödüllü ${TYPES[v.cap].name.toLocaleLowerCase('tr')}</span></div></div>
       <button class="btn green" id="ok">Süper!</button>`);
     o.querySelector('#ok').onclick = () => { store.set('bonusSeen', true); o.remove(); };
