@@ -56,3 +56,19 @@ Nivo/Tokala ile aynı makine kilidiyle (aynı anda tek derleme). Her zaman arka 
 Uygulama içi eklenti `native/shim.js` (`npm run shim` → `www/native-shim.js`): iOS'ta `navigator.vibrate` olmadığı için
 titreşim desenini Capacitor Haptics ile çalar; arka plandan dönünce `AudioContext` "interrupted" kalmasın diye sesi yeniden başlatır.
 Bundle ID `com.begimb.dolmusdolsun`, yalnız iPhone, yalnız dikey.
+
+## Reklamlar (AdMob)
+
+Uygulamada (Android/iOS) gerçek AdMob reklamları `@capacitor-community/admob` 9.1.0 ile gelir; web/PWA'da reklam yok,
+oyun eski sahte akışı (1 sn bekle, ödül ver) kullanır.
+
+- `native/ads.js` – izin akışı (UMP, iOS'ta ardından ATT), ödüllü + geçiş reklamını önceden yükler, `window.ddAds`'i kurar.
+  Ödül yalnız eklentinin "ödül kazanıldı" olayından sonra, reklam kapanınca verilir. Yüklenemezse oyuncu "Reklam şu an yok" görür, ödül yok.
+- `native/adcap.js` – geçiş reklamı sıklığı: ilk 8 bölümde yok, en az 3 bölümde bir, en az 120 sn arayla, günde en fazla 6,
+  son 60 sn içinde ödüllü izlendiyse yok, kayıp ekranında asla. Sayaçlar `localStorage` `dd_adcap`.
+- Uygulama kimlikleri: `android/app/src/main/res/values/strings.xml` (`admob_app_id`) ve `ios/App/App/Info.plist` (`GADApplicationIdentifier`).
+- Kontrol: `npm test` (adcap + ads birim testleri), `node scripts/reklam_web_kontrol.mjs` (tarayıcıda sahte akış + uygulama yolu).
+
+**Gerçek reklamlara geçiş:** `native/ads.js` içinde `export const ADS_LIVE = false;` → `true`, sonra `npm run shim`, `npx cap sync`.
+`false` iken reklam birimlerimiz yerine Google test reklamları gösterilir (kendi reklamına tıklamak hesabı kapattırabilir;
+mağazaya göndermeden önce açın). Yayından önce: AdMob'da UMP/GDPR mesajı, `app-ads.txt`, Google'ın tam SKAdNetwork listesi (Info.plist).

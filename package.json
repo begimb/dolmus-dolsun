@@ -20,11 +20,12 @@
   },
   "homepage": "https://github.com/begimb/dolmus-dolsun#readme",
   "dependencies": {
+    "@capacitor-community/admob": "9.1.0",
     "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
-    "@capacitor/ios": "^9.2.0",
-    "@capacitor/app": "^9.0.2"
+    "@capacitor/ios": "^9.2.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
