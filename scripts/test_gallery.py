@@ -9,6 +9,8 @@ os.makedirs(out, exist_ok=True)
 groups = [  # (başlık, klasör, sonuç ortam değişkeni)
     ('📱 iPhone simülatörü (gerçek uygulama)', 'ekran-iphone', 'SONUC_IPHONE'),
     ('🤖 Android 14 emülatörü (gerçek uygulama)', 'ekran-android-34', 'SONUC_ANDROID'),
+    ('🤖 Android 15 emülatörü (gerçek uygulama)', 'ekran-android-35', 'SONUC_ANDROID'),
+    ('🤖 Android 13 emülatörü (gerçek uygulama)', 'ekran-android-33', 'SONUC_ANDROID'),
     ('🤖 Android 11 emülatörü (gerçek uygulama)', 'ekran-android-30', 'SONUC_ANDROID'),
     ('🧭 Tarayıcı · iPhone Safari (WebKit)', 'ekran-web/iphone', 'SONUC_WEB'),
     ('🧭 Tarayıcı · Android Chrome', 'ekran-web/android', 'SONUC_WEB'),
