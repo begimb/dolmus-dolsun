@@ -2576,6 +2576,6 @@ const ART = (function () {
 })();
 </script>
 <script>if('serviceWorker' in navigator && !window.Capacitor && (location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
-<script>(function(){var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;var H=C.Plugins&&C.Plugins.Haptics;if(!H)return;navigator.vibrate=function(p){try{var d=Array.isArray(p)?p[0]:p;if(!d)return true;H.impact({style:d>=40?'HEAVY':d>=20?'MEDIUM':'LIGHT'});}catch(e){}return true;};})();</script>
+<script src="native-shim.js"></script>
 </body>
 </html>

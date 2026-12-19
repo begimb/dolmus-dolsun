@@ -3,3 +3,5 @@ node_modules/
 *.keystore
 *.jks
 /test-output/
+shots/
+build/
