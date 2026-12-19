@@ -100,6 +100,12 @@ jobs:
           python3 scripts/inject_pwa.py source/game.html www/index.html
           npx cap sync ios
 
+      - name: En yeni Xcode'u seç
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          sudo xcode-select -s "$X" && xcodebuild -version
+
       - name: Arşivle ve TestFlight'a yükle
         if: steps.check.outputs.ok == 'true'
         run: |
