@@ -18,6 +18,14 @@ export const IDS = {
   ios: { rewarded: 'ca-app-pub-2412456517134353/7298093286', interstitial: 'ca-app-pub-2412456517134353/8955981851' },
 };
 
+// Google'ın herkese açık örnek birimleri. ADS_LIVE=false iken bunlar istenir: eklenti, cihaz "test cihazı"
+// sayıldığında (her emülatör/simülatör) isTesting'e bakmadan bizim adId'yi gönderir; onaylanmamış gerçek
+// birimler de HttpError 400 verir. Örnek birimler her cihazda test reklamı döndürür.
+export const TEST_IDS = {
+  android: { rewarded: 'ca-app-pub-3940256099942544/5224354917', interstitial: 'ca-app-pub-3940256099942544/1033173712' },
+  ios: { rewarded: 'ca-app-pub-3940256099942544/1712485313', interstitial: 'ca-app-pub-3940256099942544/4411468910' },
+};
+
 // Eklentinin olay adları (RewardAdPluginEvents / InterstitialAdPluginEvents ile aynı).
 export const EV = {
   rewLoaded: 'onRewardedVideoAdLoaded', rewFailedToLoad: 'onRewardedVideoAdFailedToLoad', rewReward: 'onRewardedVideoAdReward',
@@ -26,7 +34,7 @@ export const EV = {
 };
 
 export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () => Date.now(), loadWaitMs = 8000, stuckMs = 90000, log = () => {} }) {
-  const ids = IDS[platform === 'ios' ? 'ios' : 'android'];
+  const ids = (live ? IDS : TEST_IDS)[platform === 'ios' ? 'ios' : 'android'];
   const isTesting = !live;
   let npa = false;
   let ready = Promise.resolve(false);
