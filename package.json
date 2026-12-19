@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test test/*.test.js",
+    "shim": "esbuild native/shim.js --bundle --format=iife --target=safari15 --minify --outfile=www/native-shim.js",
+    "build": "python3 scripts/inject_pwa.py source/game.html www/index.html && npm run shim"
   },
   "repository": {
     "type": "git",
@@ -21,10 +23,12 @@
     "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
-    "@capacitor/ios": "^9.2.0"
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/app": "^9.0.2"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^9.2.0"
+    "@capacitor/cli": "^9.2.0",
+    "esbuild": "^0.28.2"
   }
 }

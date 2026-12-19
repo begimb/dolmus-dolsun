@@ -45,12 +45,14 @@ base64 -w0 upload.jks   # çıktıyı ANDROID_KEYSTORE_BASE64'e yapıştır
 
 Play Console'da "Play App Signing" açık kalsın; anahtar kaybolursa yükleme anahtarı sıfırlanabilir.
 
-## iOS (Mac + Xcode)
+## iOS (MacBook, tek komut)
 
-1. `git clone` → `npm ci` → `npx cap sync ios` (Node 24 gerekir).
-2. `npx cap open ios` → Xcode'da *App* hedefi → *Signing & Capabilities* → Team: Apple Developer hesabın.
-   Bundle ID: `com.begimb.dolmusdolsun`.
-3. Gerçek iPhone'u seçip ▶ ile dene.
-4. App Store Connect'te aynı Bundle ID ile yeni uygulama oluştur.
-5. Xcode → *Product → Archive* → *Distribute App → App Store Connect* → TestFlight'ta arkadaşlarınla paylaş,
-   sonra incelemeye gönder.
+Nivo/Tokala ile aynı makine kilidiyle (aynı anda tek derleme). Her zaman arka planda çalıştır, yalnız `SONUÇ:` satırını oku.
+
+- `scripts/ios.zsh sim` → testler, `www/` derlemesi, `cap sync ios`, simülatörde derle-kur-aç, ekran görüntüsü `shots/`.
+- `scripts/ios.zsh sim 'level=4&city=istanbul'` → yalnız ekran görüntüsü için oyunu o bölümden açar (`scripts/start_at.py`), sonra `www/`'yi temizler.
+- `scripts/ios.zsh testflight` → yalnız GitHub'daki main'in son commit'inden arşiv + TestFlight yüklemesi (takım H468N573X3).
+
+Uygulama içi eklenti `native/shim.js` (`npm run shim` → `www/native-shim.js`): iOS'ta `navigator.vibrate` olmadığı için
+titreşim desenini Capacitor Haptics ile çalar; arka plandan dönünce `AudioContext` "interrupted" kalmasın diye sesi yeniden başlatır.
+Bundle ID `com.begimb.dolmusdolsun`, yalnız iPhone, yalnız dikey.
