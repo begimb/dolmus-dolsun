@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#123047">
 <title>Dolmuş Dolsun</title>
-<meta name="claude:search" content="Dolmuş Dolsun: 100 bölümlük yolcu bindirme bulmacası. Dolan araçlar bilet parası kazandırır, dolmadan kalkanlar para kaybettirir; garajda şoför kıyafeti ve araç bakımı alınır, şehir soruları elmas verir. Telefonda oynanan yolcu bindirme bulmaca oyunu prototipi. Açılışta şehir seçimi (İstanbul, Ankara, İzmir) ve şehrin silüeti; her renk bir güzergâh (Taksim, Kadıköy gibi). Oyuncu otoparktaki taksi (3), dolmuş (4), midibüs (6) ve minibüslere (8 kişilik) dokunup durağa getirir, aynı yöne giden yolcu grupları biner. Otoparkta fazla araçlar var; bekleyenleri sayıp toplamı tutan araçları seçmek gerekir. İlk bölümde öğretici, gizli ve kilitli araçlar, ödüllü araçlar, hat haritası, günlük ödül, bölüm sonunda konfeti, yıldızlar ve birikmiş kasa. Sıralamada gerçek oyuncular ve sanal rakipler birlikte; yükselince patlayan grafik. Garaj vitrini: şoför, yolcu, araç boyası ve elmasla alınan özel ürünler. Her hamlede titreşim, kaldığı yerden devam. Bölüm başında güçlendirici seçimi, haftalık dönen etkinlik, günlük çark ve ödülü ikiye katlama.">
+<meta name="claude:search" content="Dolmuş Dolsun: 100 bölümlük yolcu bindirme bulmacası. Dolan araçlar bilet parası kazandırır, dolmadan kalkanlar para kaybettirir; garajda şoför kıyafeti ve araç bakımı alınır, şehir soruları elmas verir. Telefonda oynanan yolcu bindirme bulmaca oyunu prototipi. Açılışta şehir seçimi (İstanbul, Ankara, İzmir) ve şehrin silüeti; her renk bir güzergâh (Taksim, Kadıköy gibi). Oyuncu otoparktaki 3, 4, 6 ve 8 kişilik renkli araçlara dokunup durağa getirir, aynı yöne giden yolcu grupları biner. Otoparktaki araçların toplam koltuğu bekleyen yolcu sayısına eşittir; doğru sırayla çağırmak gerekir. İlk bölümde öğretici, gizli ve kilitli araçlar, ödüllü araçlar, hat haritası, günlük ödül, bölüm sonunda konfeti, yıldızlar ve birikmiş kasa. Sıralamada gerçek oyuncular ve sanal rakipler birlikte; yükselince patlayan grafik. Garaj vitrini: şoför, yolcu, araç boyası ve elmasla alınan özel ürünler. Her hamlede titreşim, kaldığı yerden devam. Bölüm başında güçlendirici seçimi, haftalık dönen etkinlik, günlük çark ve ödülü ikiye katlama.">
 <style>
   :root {
     --sea: #10293f; --sea2: #183f5e; --road: #2a323d; --asphalt: #343e4b; --line: #f4d35e;
@@ -455,6 +455,25 @@
   .stage .sd.small { margin-left: -170px; bottom: 16px; }
   .stage .sp { position: absolute; left: 50%; bottom: 14px; margin-left: -160px; display: flex; gap: 2px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
   .stage .sp svg { width: 64px; height: 101px; }
+  /* Araç sekmesi: şoför solda kendi yerinde dursun, araç sağa kaysın; üst üste binmesinler */
+  .stage .sv.vv { left: auto; right: 6px; margin-left: 0; width: min(290px, calc(100% - 92px)); }
+  .stage .sd.small { left: 2px; margin-left: 0; bottom: 10px; }
+  /* Kısa ekranda vitrin küçülsün ki ürün kartlarına yer kalsın */
+  @media (max-height: 700px) {
+    .stage { height: 176px; }
+    .stage .neon { display: none; }
+    .gtag { top: 6px; right: 6px; padding: 4px 8px; font-size: 12px; }
+    .stage .sv { width: 230px; margin-left: -115px; bottom: 14px; }
+    .stage .sv.back { width: 170px; margin-left: -10px; bottom: 8px; }
+    .stage .sv.vv { width: min(196px, calc(100% - 84px)); margin-left: 0; }
+    .stage .sd { margin-left: -130px; }
+    .stage .sd svg { width: 118px; height: 118px; }
+    .stage .sd.small svg { width: 70px; height: 70px; }
+    .stage .sp svg { width: 48px; height: 76px; }
+    .gtabs { padding-top: 6px; } .gtabs button { padding: 8px 2px; }
+    .gchips { padding-top: 6px; } .gchips button { padding: 4px 12px; }
+    .gi .pv { height: 62px; } .gi .pv .driver { width: 58px; height: 58px; }
+  }
   .stage.wow { animation: wow .6s ease-out; }
   @keyframes wow { 30% { filter: brightness(1.6); transform: scale(1.02); } }
   .gtag { position: absolute; right: 10px; top: 10px; background: rgba(0,0,0,.55); border-radius: 12px; padding: 6px 10px; font-weight: 900; font-size: 14px; text-align: right; border: 2px solid var(--rc); }
@@ -560,7 +579,7 @@
   <div id="queuewrap">
     <div class="goal"><span id="goaltxt">🎯 Hedef: herkesi yola çıkar</span><span id="timer" hidden></span><div class="bar"><i id="gbar"></i></div><span id="gtxt"></span></div>
     <div class="qhead"><span>SIRADA BEKLEYENLER · NEREYE?</span><button id="qall" class="qall"><span class="qpill"><span id="qcount"></span><span class="qtum"> · TÜMÜ</span> ›</span></button></div>
-    <div id="totals" aria-label="Yöne göre bekleyen yolcu"></div><div id="queue"></div>
+    <div id="queue"></div>
   </div>
   <footer>
     <button class="btn light" id="restart">↻ Baştan</button>
@@ -598,8 +617,8 @@ function rng(seed) {
 }
 
 function levelParams(n) {
-  // Zorluk hızlı artar. 3. bölümden itibaren süre var, 4. bölümden itibaren otoparkta FAZLA araç var:
-  // her aracın yolcusu yok, oyuncu bekleyenleri sayıp hangi araçların toplamının tuttuğunu hesaplamalı.
+  // Zorluk hızlı artar. Begim (2026-12-19): bu tür oyunlarda toplam kapasite ihtiyaçla örtüşür;
+  // otoparkta fazla (yolcusuz) araç yok, her aracın koltukları tam dolacak kadar yolcu var.
   const hard = n >= 5 && n % 5 === 0;
   let p;
   if (n <= 2) p = { colors: 2, lanes: 3, depth: 2, caps: [4], window: 1, slots: 5, extra: 0 };
@@ -612,7 +631,8 @@ function levelParams(n) {
   else if (n <= 55) p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 4 };
   else if (n <= 80) p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 4 };
   else p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 4, slots: 5, extra: 5 };
-  if (hard) { p = { ...p, window: p.window + 1, slots: 4, extra: p.extra + 1 }; }
+  p.extra = 0;
+  if (hard) { p = { ...p, window: p.window + 1, slots: 4 }; }
   p.hidden = n >= 7 ? (n >= 60 ? 0.4 : n >= 14 ? 0.3 : 0.2) : 0;   // "?" gizli araç: öne gelene kadar güzergâhı görünmez
   p.locks = n >= 10 ? (n >= 70 ? 3 : n >= 18 ? 2 : 1) : 0;        // kilitli araç: N araç kalkınca açılır
   // Süre: hamle başına düşünme süresi (araç animasyonu sırasında saat durur)
@@ -870,7 +890,7 @@ const ART = (function () {
       // damalı şerit + tepe lambası
       const cy = ry + rh * .2;
       for (let k = 0; k < Math.floor((W - 6) / 5); k++) s += `<rect x="${3 + k * 5}" y="${cy + (k % 2) * 4}" width="5" height="4" fill="#111"/><rect x="${3 + k * 5}" y="${cy + ((k + 1) % 2) * 4}" width="5" height="4" fill="#fff"/>`;
-      s += `<rect x="${W / 2 - 10}" y="${ry + rh - 4}" width="20" height="8" rx="3" fill="#ffd400" stroke="#111" stroke-width="1"/><text x="${W / 2}" y="${ry + rh + 2}" font-size="5.4" font-weight="900" text-anchor="middle" fill="#111" ${F}>TAKSİ</text>`;
+      s += `<rect x="${W / 2 - 10}" y="${ry + rh - 4}" width="20" height="8" rx="3" fill="#ffd400" stroke="#111" stroke-width="1"/>`;
     } else if (kind === 4) {
       // port bagaj rayları + sürgülü kapı çizgisi
       s += `<rect x="9" y="${ry + 1}" width="2.2" height="${rh - 2}" rx="1" fill="rgba(0,0,0,.35)"/><rect x="${W - 11.2}" y="${ry + 1}" width="2.2" height="${rh - 2}" rx="1" fill="rgba(0,0,0,.35)"/>`;
@@ -902,13 +922,10 @@ const ART = (function () {
       s += `<g transform="translate(${W - 4},${ry + 6})"><circle r="10.5" fill="#ffc61a" stroke="#fff" stroke-width="2"/>` +
         (opts.bonusLeft > 0 ? `<text y="4.3" font-size="12" font-weight="900" text-anchor="middle" fill="#5a3b00" ${F}>${opts.bonusLeft}</text>` : `<polygon points="0,-6 1.8,-1.9 6,-1.9 2.6,0.9 3.8,5.2 0,2.6 -3.8,5.2 -2.6,0.9 -6,-1.9 -1.8,-1.9" fill="#fff"/>`) + `</g>`;
     }
-    const TB = { 3: ['#111', '#ffd400'], 4: ['#fff', '#1d2430'], 6: ['#1f6fe5', '#fff'], 8: ['#1d2430', '#fff'] };
     if (seats == null) {
       const cy = ry + rh / 2 + (kind === 3 ? 4 : kind === 8 ? 10 : 2);
       s += `<circle cx="${W / 2}" cy="${cy}" r="12" fill="#fff" stroke="${col.dark}" stroke-width="2"/>`;
       s += `<text x="${W / 2}" y="${cy + 6}" font-size="17" font-weight="900" text-anchor="middle" fill="#1d2430" ${F}>${v.cap}</text>`;
-      const nm = (TYPES[v.cap] ? TYPES[v.cap].name : 'Dolmuş').toLocaleUpperCase('tr'), bw = Math.min(W - 6, nm.length * 5 + 8);
-      s += `<rect x="${W / 2 - bw / 2}" y="${cy + 14}" width="${bw}" height="9" rx="4.5" fill="${TB[kind][0]}"/><text x="${W / 2}" y="${cy + 20.6}" font-size="6.2" font-weight="900" text-anchor="middle" fill="${TB[kind][1]}" ${F} letter-spacing=".3">${nm}</text>`;
     } else {
       const rows = Math.ceil(v.cap / 2), gap = (rh - 6) / rows;
       for (let k = 0; k < v.cap; k++) {
@@ -1323,7 +1340,7 @@ const ART = (function () {
     const lockLeft = !inDock && v.lock ? Math.max(0, v.lock - (state.dep || 0)) : 0;
     const bl = bonusLeft(v);
     el.innerHTML = ART.vehicle(v, { seats: inDock ? v.filled : null, label: route(v.c), hidden: hid, lockLeft, bonusLeft: bl, upg: upg(), skin: equip.skin });
-    el.setAttribute('aria-label', hid ? 'Gizli araç' : `${route(v.c)} ${TYPES[v.cap].name}, ${v.cap} kişilik${bl ? ', ödüllü' : ''}${lockLeft ? ', kilitli' : ''}`);
+    el.setAttribute('aria-label', hid ? 'Gizli araç' : `${route(v.c)}, ${v.cap} kişilik${bl ? ', ödüllü' : ''}${lockLeft ? ', kilitli' : ''}`);
     if (bl) el.classList.add('bonus');
     if (lockLeft) el.classList.add('locked');
     return el;
@@ -1509,7 +1526,7 @@ const ART = (function () {
     if (empty > 0) {
       const lens = state.lanes.map(l => l.length), li = lens.indexOf(Math.min(...lens));
       state.lanes[li].push({ id: 1000 + Math.floor(Math.random() * 1e6), c: d.c, cap: empty, spare: true });
-      toast(`⏱ ${route(d.c)} ${TYPES[d.cap].name.toLocaleLowerCase('tr')} dolmadan kalktı: ${empty} koltuk boş, −${lost} jeton`);
+      toast(`⏱ ${route(d.c)} aracı dolmadan kalktı: ${empty} koltuk boş, −${lost} jeton`);
     }
     busy = false;
     // Kalkış sonrası sıradakiler binebilir mi (başka araç boşaldıysa durum değişmez); yeni durumda kayıp kontrolü
@@ -1546,10 +1563,9 @@ const ART = (function () {
     if (p.colors > q.colors) out.push(`Yeni hat: ${route(p.colors - 1)}`);
     if (p.lanes > q.lanes) out.push('Otoparka yeni şerit');
     const newCaps = p.caps.filter(c => !q.caps.includes(c));
-    if (newCaps.length) out.push('Yeni araç: ' + newCaps.map(c => TYPES[c].name + ' ' + c).join(', '));
-    if (p.extra > q.extra && !p.hard) out.push(`Otoparkta ${p.extra} fazla araç`);
+    if (newCaps.length) out.push('Yeni araç: ' + newCaps.map(c => c + ' kişilik').join(', '));
     if (n === 3) out.push('🧮 Grubu araçlarla tam doldur: 7 = 3 + 4');
-    if (p.hard) out.push(`Zor bölüm: durakta ${p.slots} yer, ${p.extra} fazla araç`);
+    if (p.hard) out.push(`Zor bölüm: durakta ${p.slots} yer`);
     return out.join(' · ');
   }
 
@@ -1787,7 +1803,7 @@ const ART = (function () {
     const view = gTab === 'gem' ? (gPrev && gPrev.cat === 'skin' ? 'car' : gPrev && gPrev.cat === 'pax' ? 'pax' : 'driver') : gTab;
     const stage = view === 'driver' ? `<div class="sv back">${van}</div><div class="sd">${driverSVG(pe, 170)}</div>`
       : view === 'pax' ? `<div class="sv back">${van}</div><div class="sp">${ppl}</div>`
-      : `<div class="sv mir">${van}</div><div class="sv">${van}</div><div class="sd small">${driverSVG(pe, 84)}</div>`;
+      : `<div class="sv mir vv">${van}</div><div class="sv vv">${van}</div><div class="sd small">${driverSVG(pe, 84)}</div>`;
     const prevIt = gPrev && SHOP[gPrev.cat].find(x => x.id === gPrev.id);
     const nameTag = prevIt ? `<div class="gtag r-${RAR(prevIt)[0]}"><small>${RAR(prevIt)[1]}</small>${esc(prevIt.name)}</div>` : '';
     let grid = '';
@@ -1962,7 +1978,7 @@ const ART = (function () {
   // ---- Günün görevleri: her gün 3 görev ----
   const TASKS = [
     { id: 'win', text: '3 bölüm bitir', goal: 3 }, { id: 'depart', text: '25 aracı doldurup gönder', goal: 25 },
-    { id: 'mini', text: '4 minibüs doldur', goal: 4 }, { id: 'pax', text: '150 yolcu taşı', goal: 150 },
+    { id: 'mini', text: '4 tane 8 kişilik araç doldur', goal: 4 }, { id: 'pax', text: '150 yolcu taşı', goal: 150 },
     { id: 'three', text: '2 bölümü 3 yıldızla bitir', goal: 2 }, { id: 'math', text: '5 tam hesap yap (7 = 3 + 4 gibi)', goal: 5 }, { id: 'noearly', text: 'Hiç araç kaçırmadan 2 bölüm bitir', goal: 2 },
   ];
   const TREW = 15, TALL = 50;
@@ -2003,7 +2019,7 @@ const ART = (function () {
   const EVENTS = [
     { id: 'bilet', name: 'Bilet Avı', icon: '🎟️', kind: 'pax', unit: 'bilet', txt: 'Yola çıkan her yolcu 1 bilet', goals: [50, 150, 300, 600] },
     { id: 'yildiz', name: 'Yıldız Yarışı', icon: '⭐', kind: 'stars', unit: 'yıldız', txt: 'Bölümlerde kazandığın her yıldız sayılır', goals: [5, 15, 30, 50] },
-    { id: 'mini', name: 'Minibüs Haftası', icon: '🚐', kind: 'mini', unit: 'minibüs', txt: 'Doldurup gönderdiğin her 8 kişilik minibüs', goals: [4, 12, 25, 45] },
+    { id: 'mini', name: 'Büyük Araç Haftası', icon: '🚐', kind: 'mini', unit: 'büyük araç', txt: 'Doldurup gönderdiğin her 8 kişilik araç', goals: [4, 12, 25, 45] },
   ];
   const EV_REW = [{ c: 30 }, { c: 60, h: 1 }, { g: 3 }, { c: 150, g: 5 }];
   const rewTxt = r => [r.c ? `+${r.c} 🪙` : '', r.h ? `+${r.h} 💡` : '', r.g ? `+${r.g} 💎` : ''].filter(Boolean).join(' ');
@@ -2043,7 +2059,7 @@ const ART = (function () {
     p.innerHTML = `${def.icon} ${ev.prog}${ev.got < def.goals.length ? '/' + def.goals[ev.got] : ''}`;
   }
   function showEvent() {
-    const o = overlay(`<h2>Haftanın etkinliği</h2>${evHTML(false)}<p class="note">Her pazartesi yeni bir etkinlik başlar: Bilet Avı, Yıldız Yarışı, Minibüs Haftası.</p><button class="btn green" id="okE">Oyna</button>`);
+    const o = overlay(`<h2>Haftanın etkinliği</h2>${evHTML(false)}<p class="note">Her pazartesi yeni bir etkinlik başlar: Bilet Avı, Yıldız Yarışı, Büyük Araç Haftası.</p><button class="btn green" id="okE">Oyna</button>`);
     o.style.zIndex = 61;
     o.querySelector('#okE').onclick = () => o.remove();
   }
@@ -2445,7 +2461,7 @@ const ART = (function () {
     const stuckLock = state.dock.some(d => !d);
     const rem = {}; for (let i = state.qi; i < state.queue.length; i++) rem[state.queue[i]] = (rem[state.queue[i]] || 0) + 1;
     const over = state.dock.find(d => d && (rem[d.c] || 0) < d.cap - d.filled);
-    const tip = over ? `Durakta <b>${esc(route(over.c))}</b> için ${over.cap - over.filled} boş koltuklu bir ${TYPES[over.cap].name.toLocaleLowerCase('tr')} vardı ama o yöne sadece ${rem[over.c] || 0} kişi kalmıştı. Bu araç hiç dolamazdı. Çağırmadan önce <b>bekleyenleri say</b>, toplamı tutan araçları seç.`
+    const tip = over ? `Durakta <b>${esc(route(over.c))}</b> için ${over.cap - over.filled} boş koltuklu bir araç vardı ama o yöne sadece ${rem[over.c] || 0} kişi kalmıştı. Bu araç hiç dolamazdı. Çağırmadan önce <b>bekleyenleri say</b>, toplamı tutan araçları seç.`
       : hasVeh ? `Otoparkta öndeki bir ${nm} aracı vardı ama durakta ona yer kalmadı. Durağa sadece <b>sıradaki yolcuların gideceği</b> yerin aracını çağırmaya çalış.`
       : `${nm} aracı otoparkta arkada kalmıştı. Önündeki araçları erkenden çağırıp yolunu açmak gerekiyordu. Önce <b>sıranın başındaki yolculara</b> bak, sonra hangi şeridi açacağını planla.`;
     const freeUndo = levelNo <= 6 || undos === 0;
@@ -2495,11 +2511,11 @@ const ART = (function () {
     const g = groupsOf(state.queue, 0)[0];
     const nm = `<b class="c" style="background:${COLORS[g.c].hex}">${esc(route(g.c))}</b>`;
     await coach({ target: '#queuewrap', step: '1 / 4', btn: 'Devam', html: `<b>Yolcular durakta bekliyor.</b> Her grubun altında <b>nereye gideceği</b>, köşesinde <b>kaç kişi</b> olduğu yazıyor. Sıradaki ${g.n} kişi ${nm} yönüne gidiyor.` });
-    await coach({ target: '#lot', step: '2 / 4', btn: 'Devam', html: `<b>Araçlar otoparkta sırada.</b> Tabelada güzergâhı, ortada <b>kaç kişilik</b> olduğu yazar: <b>dolmuş 4</b> kişi alır. İleride taksi, midibüs ve minibüs de gelecek. Sadece en öndekilere dokunabilirsin.` });
+    await coach({ target: '#lot', step: '2 / 4', btn: 'Devam', html: `<b>Araçlar otoparkta sırada.</b> Tabelada güzergâhı, ortada <b>kaç kişilik</b> olduğu yazar. Rengine bak: aynı renkteki yolcular biner. Sadece en öndekilere dokunabilirsin.` });
     const lane = state.lanes.findIndex(l => l.length && l[0].c === g.c);
     tut.lane = lane; renderLot();
     const el = document.querySelector(`#lot .veh.front[data-lane="${lane}"]`);
-    coach({ target: el, step: '3 / 4', pass: true, pad: 8, html: `Tabelasında ${nm} yazan dolmuşa <b>dokun</b>, durağa gelsin!` });
+    coach({ target: el, step: '3 / 4', pass: true, pad: 8, html: `${nm} rengindeki araca <b>dokun</b>, durağa gelsin!` });
   }
   async function tutorialAfterTap() {
     await coach({ target: '#stopwrap', step: '4 / 4', btn: 'Hadi oynayalım!', html: `<b>Süper!</b> Yolcular bindi, <b>dolan araç yola çıktı.</b> Dolmayan araç durakta bekler ve bir yer kaplar.<br>🏆 <b>Hedef:</b> sıradaki herkesi yola çıkarmak.` });
@@ -2511,9 +2527,9 @@ const ART = (function () {
     const caps = [...new Set(level.lanes.flat().map(v => v.cap))].sort((x, y) => x - y);
     const c0 = level.lanes.flat()[0].c;
     const fresh = caps.filter(c => !seen.includes(c));
-    const o = overlay(`<h2>Yeni araç${fresh.length > 1 ? 'lar' : ''}: ${fresh.map(c => TYPES[c].name).join(', ')}</h2><p>Aynı yöne giden yolcular her araca biner. Fark <b>kaç kişi aldığında</b>:</p>
-      <div class="compare">${caps.map(c => `<div>${ART.vehicle({ c: c0, cap: c, id: c }, { label: route(c0) })}<b>${TYPES[c].name}</b><span>${c} kişilik</span></div>`).join('')}</div>
-      <p style="font-size:14px">Bir yöne kaç kişi bekliyorsa, kapasiteleri <b>toplamı o sayıyı tutan</b> araçları çağır. Örneğin 7 kişiye 3 + 4.</p>
+    const o = overlay(`<h2>Yeni araç${fresh.length > 1 ? 'lar' : ''}: ${fresh.map(c => c + ' kişilik').join(', ')}</h2><p>Aynı renkteki yolcular her araca biner. Fark <b>kaç kişi aldığında</b>:</p>
+      <div class="compare">${caps.map(c => `<div>${ART.vehicle({ c: c0, cap: c, id: c }, { label: route(c0) })}<b>${c} kişilik</b></div>`).join('')}</div>
+      <p style="font-size:14px">Araçların toplam koltuğu bekleyen yolcu sayısı kadar. Sırayı iyi planla, durak tıkanmasın.</p>
       <button class="btn green" id="ok">Anladım</button>`);
     o.querySelector('#ok').onclick = () => { store.set('typesSeen', [...new Set([...seen, ...caps])]); o.remove(); };
   }
@@ -2546,7 +2562,7 @@ const ART = (function () {
   function bonusIntro() {
     const v = level.lanes.flat().find(x => x.bonus);
     const o = overlay(`<h2>⭐ Ödüllü araç</h2><p>Altın rozetli, parlayan araçları rozetteki sayı kadar <b>hamle içinde</b> doldurup yola çıkarırsan <b>+5 jeton</b> ve <b>+25 sıralama puanı</b> kazanırsın. Hamleler biterse ödül kaybolur.</p>
-      <div class="compare"><div class="veh bonus" style="background:none">${ART.vehicle(v, { label: route(v.c), bonusLeft: v.bonusBy })}<b>${esc(route(v.c))}</b><span>Ödüllü ${TYPES[v.cap].name.toLocaleLowerCase('tr')}</span></div></div>
+      <div class="compare"><div class="veh bonus" style="background:none">${ART.vehicle(v, { label: route(v.c), bonusLeft: v.bonusBy })}<b>${esc(route(v.c))}</b><span>Ödüllü araç</span></div></div>
       <button class="btn green" id="ok">Süper!</button>`);
     o.querySelector('#ok').onclick = () => { store.set('bonusSeen', true); o.remove(); };
   }
