@@ -38,9 +38,16 @@ jobs:
         with: { name: ekran-web, path: shots/web/ }
 
   android:
-    name: Android emülatörü
+    name: Android emülatörü (API ${{ matrix.api }}${{ matrix.gpu }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 34, gpu: ' -feature -Vulkan', target: google_apis }
+          - { api: 30, gpu: '', target: google_apis }
+          - { api: 34, gpu: ' -gpu guest', target: google_apis }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,19 +69,19 @@ jobs:
       - name: Emülatörde oyna
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
-          target: google_apis
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
           arch: x86_64
           profile: pixel_6
           cores: 3
           ram-size: 4096M
           heap-size: 512M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+          emulator-options: -no-window ${{ contains(matrix.gpu, '-gpu') && '' || '-gpu swiftshader_indirect' }} ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot -camera-back none
           script: python3 scripts/device_test.py android --app test.apk --out shots/android
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: ekran-android, path: shots/android/ }
+        with: { name: 'ekran-android-${{ matrix.api }}${{ strategy.job-index }}', path: shots/android/ }
       - name: Hata olursa makine durumu
         if: failure()
         run: free -m; sudo dmesg | grep -iE "oom|killed|qemu" | tail -20 || true
