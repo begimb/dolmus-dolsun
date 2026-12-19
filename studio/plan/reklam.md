@@ -33,11 +33,11 @@ Koddaki 6 reklam noktasının hepsi sahte (`setTimeout` ile 1 sn bekleyip ödül
 ## Kurulum iş listesi (urun-gelistirici)
 1. [Begim] AdMob hesabı, Android + iOS uygulamaları, ödüllü ve geçiş reklam birimi kimlikleri.
 2. [Begim] UMP izin mesajı ve ATT metni; `app-ads.txt` siteye.
-3. `npm i @capacitor-community/admob@9.1.0`, `npx cap sync`.
-4. Manifest/Info.plist kimlikleri, `NSUserTrackingUsageDescription`; gerçek kimlikler gelene kadar Google test kimlikleri.
-5. `native/shim.js`: `showRewarded(onReward)`, `showInterstitial()`; web'de sahte akış yedek.
-6. 6 `setTimeout` noktası: ödül yalnız "reklam tamamlandı" olayında; reklam yoksa düğme gizli.
-7. Geçiş reklamı sıklık sınırlayıcısı (`localStorage` sayaçları).
+3. [yapıldı, atlas/admob] `npm i @capacitor-community/admob@9.1.0`, `npx cap sync`.
+4. [yapıldı, atlas/admob] Manifest/Info.plist kimlikleri, `NSUserTrackingUsageDescription`; gerçek kimlikler gelene kadar Google test kimlikleri.
+5. [yapıldı, atlas/admob: `native/ads.js`, `window.ddAds`] `native/shim.js`: `showRewarded(onReward)`, `showInterstitial()`; web'de sahte akış yedek.
+6. [yapıldı, atlas/admob; reklam yoksa "Reklam şu an yok" + düğme geri açılır] 6 `setTimeout` noktası: ödül yalnız "reklam tamamlandı" olayında; reklam yoksa düğme gizli.
+7. [yapıldı, atlas/admob: `native/adcap.js`] Geçiş reklamı sıklık sınırlayıcısı (`localStorage` sayaçları).
 8. Ekonomi ayarları: devam fiyatı, merdiven, çark.
 9. Analitik: gösterim başına gelir kaydı.
 10. [Begim] Gerçek kimlikler, TestFlight + Android dahili test.

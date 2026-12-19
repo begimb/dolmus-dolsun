@@ -1,7 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Dolmuş Dolsun</string>
-    <string name="title_activity_main">Dolmuş Dolsun</string>
+    <string name="app_name">Crazy Riders</string>
+    <string name="title_activity_main">Crazy Riders</string>
     <string name="package_name">com.begimb.dolmusdolsun</string>
     <string name="custom_url_scheme">com.begimb.dolmusdolsun</string>
+    <string name="admob_app_id">ca-app-pub-2412456517134353~8774826482</string>
 </resources>

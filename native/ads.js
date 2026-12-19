@@ -1,0 +1,122 @@
+// Uygulama içi reklamlar (AdMob, @capacitor-community/admob). shim.js yalnız uygulamada (Capacitor) çağırır;
+// tarayıcıda/PWA'da window.ddAds tanımlanmaz ve oyun eski sahte reklam akışını kullanır.
+//
+// window.ddAds = {
+//   rewarded(onReward, onFail)  → ödül YALNIZ eklentinin "Rewarded" olayından sonra (reklam kapanınca) verilir.
+//                                 onFail(neden): 'unavailable' (yüklenemedi/gösterilemedi), 'cancel' (yarıda kapatıldı), 'busy'.
+//   interstitialAfterLevel(n)   → Promise<boolean>; sıklık kuralı (adcap.js) izin verirse geçiş reklamı gösterir,
+//                                 reklam kapanınca (ya da gösterilmezse hemen) çözülür.
+// }
+//
+// GERÇEK REKLAMLARA GEÇİŞ: ADS_LIVE = true yapın (README "Reklamlar"). false iken Google test reklamları gelir.
+import * as cap from './adcap.js';
+
+export const ADS_LIVE = false;
+
+export const IDS = {
+  android: { rewarded: 'ca-app-pub-2412456517134353/1587114958', interstitial: 'ca-app-pub-2412456517134353/2853607939' },
+  ios: { rewarded: 'ca-app-pub-2412456517134353/7298093286', interstitial: 'ca-app-pub-2412456517134353/8955981851' },
+};
+
+// Eklentinin olay adları (RewardAdPluginEvents / InterstitialAdPluginEvents ile aynı).
+export const EV = {
+  rewLoaded: 'onRewardedVideoAdLoaded', rewFailedToLoad: 'onRewardedVideoAdFailedToLoad', rewReward: 'onRewardedVideoAdReward',
+  rewDismissed: 'onRewardedVideoAdDismissed', rewFailedToShow: 'onRewardedVideoAdFailedToShow',
+  intShowed: 'interstitialAdShowed', intDismissed: 'interstitialAdDismissed', intFailedToShow: 'interstitialAdFailedToShow',
+};
+
+export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () => Date.now(), loadWaitMs = 8000, stuckMs = 90000, log = () => {} }) {
+  const ids = IDS[platform === 'ios' ? 'ios' : 'android'];
+  const isTesting = !live;
+  let npa = false;
+  let ready = Promise.resolve(false);
+  const loaded = { rew: false, int: false };
+  const loading = { rew: null, int: null };
+  let rew = null; // ekrandaki/yüklenen ödüllü reklam oturumu
+  let intFinish = null; // ekrandaki geçiş reklamı bitince
+
+  const wait = ms => new Promise(r => setTimeout(() => r(false), ms));
+
+  function prep(k) {
+    if (loaded[k]) return Promise.resolve(true);
+    if (!loading[k]) {
+      const opts = { adId: k === 'rew' ? ids.rewarded : ids.interstitial, isTesting, npa };
+      loading[k] = (k === 'rew' ? AdMob.prepareRewardVideoAd(opts) : AdMob.prepareInterstitial(opts))
+        .then(() => { loaded[k] = true; return true; }, e => { log('reklam yüklenemedi', k, e && e.message); return false; })
+        .finally(() => { loading[k] = null; });
+    }
+    return loading[k];
+  }
+
+  function bumpCap(fn) { cap.save(storage, fn(cap.load(storage))); }
+
+  async function init() {
+    // 1) UMP izin akışı (her açılışta)
+    let consent = null;
+    try {
+      consent = await AdMob.requestConsentInfo();
+      if (consent.isConsentFormAvailable && consent.status === 'REQUIRED') consent = await AdMob.showConsentForm();
+    } catch (e) { log('izin bilgisi alınamadı', e && e.message); }
+    if (consent && !consent.canRequestAds) return false;
+    if (!consent) npa = true; // izin durumu bilinmiyor: kişiselleştirilmemiş reklam iste
+    // 2) iOS ATT: UMP'nin IDFA mesajı göstermediyse biz soralım
+    if (platform === 'ios') {
+      try { const t = await AdMob.trackingAuthorizationStatus(); if (t.status === 'notDetermined') await AdMob.requestTrackingAuthorization(); } catch (e) { log('ATT', e && e.message); }
+    }
+    // 3) SDK + olaylar + önceden yükleme
+    await AdMob.initialize({ maxAdContentRating: 'General' });
+    await Promise.all([
+      AdMob.addListener(EV.rewReward, () => { if (rew) { rew.got = true; bumpCap(s => cap.noteRewarded(s, now())); } }),
+      AdMob.addListener(EV.rewDismissed, () => { loaded.rew = false; if (rew) rew.finish(rew.got ? 'ok' : 'cancel'); prep('rew'); }),
+      AdMob.addListener(EV.rewFailedToShow, () => { loaded.rew = false; if (rew) rew.finish(rew.got ? 'ok' : 'unavailable'); prep('rew'); }),
+      AdMob.addListener(EV.intShowed, () => bumpCap(s => cap.noteShown(s, now()))),
+      AdMob.addListener(EV.intDismissed, () => { loaded.int = false; if (intFinish) intFinish(true); prep('int'); }),
+      AdMob.addListener(EV.intFailedToShow, () => { loaded.int = false; if (intFinish) intFinish(false); prep('int'); }),
+    ]);
+    prep('rew'); prep('int');
+    return true;
+  }
+
+  function start() { ready = init().catch(e => { log('reklam başlatılamadı', e && e.message); return false; }); return ready; }
+
+  function rewarded(onReward, onFail) {
+    const fail = why => { if (onFail) try { onFail(why); } catch (e) { log(e); } };
+    if (rew || intFinish) { fail('busy'); return; }
+    const s = rew = { got: false, done: false, timer: 0 };
+    s.finish = res => {
+      if (s.done) return;
+      s.done = true; clearTimeout(s.timer); if (rew === s) rew = null;
+      if (res === 'ok' && s.got) onReward(); else fail(res === 'ok' ? 'cancel' : res);
+    };
+    (async () => {
+      if (!(await ready)) return s.finish('unavailable');
+      if (!(await Promise.race([prep('rew'), wait(loadWaitMs)]))) return s.finish('unavailable');
+      if (s.done) return;
+      try {
+        await AdMob.showRewardVideoAd();
+        // Ödül olayla geldi; reklam kapanınca (Dismissed) verilir. Kapanma olayı kaybolursa takılı kalmasın:
+        s.timer = setTimeout(() => s.finish('ok'), stuckMs);
+      } catch (e) {
+        const cancelled = e && e.code === 'REWARDED_AD_CANCELLED';
+        s.finish(cancelled ? 'cancel' : 'unavailable');
+        if (!cancelled) { loaded.rew = false; prep('rew'); }
+      }
+    })();
+  }
+
+  function interstitialAfterLevel(levelNo, { lost = false } = {}) {
+    const st = cap.noteLevelDone(cap.load(storage));
+    cap.save(storage, st);
+    if (!loaded.int) { prep('int'); return Promise.resolve(false); }
+    if (rew || intFinish || !cap.canShow(st, { levelNo, now: now(), lost })) return Promise.resolve(false);
+    return new Promise(resolve => {
+      let timer = 0;
+      const fin = shown => { if (intFinish !== fin) return; intFinish = null; clearTimeout(timer); resolve(shown); };
+      intFinish = fin;
+      timer = setTimeout(() => fin(true), stuckMs);
+      AdMob.showInterstitial().catch(() => { loaded.int = false; fin(false); prep('int'); });
+    });
+  }
+
+  return { start, rewarded, interstitialAfterLevel };
+}
