@@ -38,15 +38,17 @@ jobs:
         with: { name: ekran-web, path: shots/web/ }
 
   android:
-    name: Android emülatörü (API ${{ matrix.api }}${{ matrix.gpu }})
+    name: Android emülatörü (API ${{ matrix.api }} ${{ matrix.target }}${{ matrix.gpu }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          # Android 14: yazılım GPU'su konuk sistemde, 6 GB bellek (swiftshader_indirect ile API 33/34/35'te WebView açılınca emülatör düşüyor; 4 GB'ta bir kez yeniden başladı)
-          - { api: 34, gpu: ' -gpu guest', target: google_apis, ram: 6144M }
+          # Android 14, ucuz telefon ekranı (720x1600): yazılım GPU'su konukta. 1080p'de emülatör garajda zaman zaman yeniden başlıyordu.
+          - { api: 34, gpu: ' -gpu guest -skin 720x1600', target: google_apis, ram: 6144M }
+          # Android 14, Google'ın test cihazı imajı (ATD) denemesi
+          - { api: 34, gpu: ' -feature -Vulkan', target: aosp_atd, ram: 4096M }
           # Android 11: eski telefonlar için
           - { api: 30, gpu: '', target: google_apis, ram: 4096M }
     steps:
@@ -89,7 +91,9 @@ jobs:
           script: python3 scripts/device_test.py android --app test.apk --out shots/android
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'ekran-android-${{ matrix.api }}', path: shots/android/ }
+        with:
+          name: ekran-android-${{ matrix.api }}${{ matrix.target == 'aosp_atd' && '-atd' || '' }}
+          path: shots/android/
       - name: Hata olursa makine durumu
         if: failure()
         run: free -m; sudo dmesg | grep -iE "oom|killed|qemu" | tail -20 || true
