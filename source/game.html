@@ -1925,6 +1925,7 @@ const ART = (function () {
   let levelNo = +(params.get('level') || store.get('level', 1));
   let coins = store.get('coins', 0);
   let hints = store.get('hints', 3);
+  let tapQ = []; // sıraya alınmış dokunuşlar (aşağıda onTap)
   let level, state, busy = false, hintLane = -1, continued = false, hintsUsed = 0, peak = 0;
   let tut = null, history = [], undos = 0, bonusHit = 0; let introTimer = 0;
   let timeLeft = 0, lastTick = 0, timeAdded = false;
@@ -2280,6 +2281,7 @@ const ART = (function () {
       toast(`⏱ ${route(d.c)} aracı dolmadan kalktı: ${empty} koltuk boş, −${lost} jeton`);
     }
     busy = false;
+    if (state.status !== 'play') tapQ = []; else setTimeout(drainTaps, 0);
     // Kalkış sonrası sıradakiler binebilir mi (başka araç boşaldıysa durum değişmez); yeni durumda kayıp kontrolü
     if (!state.dock.some(x => x) && !state.lanes.some(l => l.length && !locked(state, l[0])) && state.qi < state.queue.length) state.status = 'lose';
     render(); renderTop();
@@ -2335,7 +2337,7 @@ const ART = (function () {
     levelNo = n; store.set('level', n); playedThisLoad = true;
     level = makeLevel(n);
     state = newState(level);
-    hintLane = -1; continued = false; busy = false; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0; shieldOn = false; boostAd = false; resetMath(level.queue);
+    hintLane = -1; continued = false; busy = false; tapQ = []; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0; shieldOn = false; boostAd = false; resetMath(level.queue);
     timeLeft = level.time || 0; timeAdded = false; lastTick = performance.now();
     giftAt = !FAST && !params.has('nosurprise') && n >= 4 && Math.random() < .5 ? Math.floor(level.queue.length * (.3 + Math.random() * .5)) : -1;
     till = { fare: 0, lostSeats: 0, lostMoney: 0, early: 0 }; startCoins = coins; lastCount = -1; $('queuewrap').classList.remove('angry');
@@ -2430,8 +2432,18 @@ const ART = (function () {
     [-12, 0, 12].forEach((dx, k) => { const p = document.createElement('i'); p.className = 'puff'; p.style.setProperty('--dx', dx * 1.6 + 'px'); p.style.animationDelay = (.3 + k * .08) + 's'; slotEl.appendChild(p); });
   }
 
+  // Arka arkaya hızlı dokunuşlar (begim/Tuğçe): animasyon sürerken gelen dokunuşlar sıraya alınır, sıra varken animasyonlar kısalır
+  const qf = () => (tapQ.length ? .45 : 1);
+  function drainTaps() {
+    while (tapQ.length && !busy && !tut && state.status === 'play') {
+      const nx = tapQ.shift();
+      if (canTap(state, nx)) { onTap(nx); return; }
+    }
+    tapQ = [];
+  }
   async function onTap(lane) {
-    if (busy || !canTap(state, lane)) return;
+    if (busy) { if (!tut && state.status === 'play' && tapQ.length < 5) { tapQ.push(lane); buzz(HAP.tap); } return; }
+    if (!canTap(state, lane)) return;
     if (tut && tut.lane !== lane) return;
     busy = true; hintLane = -1;
     history.push(snap());
@@ -2447,16 +2459,16 @@ const ART = (function () {
     target.dock[slot] = { ...v, filled: 0, wait: level.depart || null };
     const wasTut = !!tut; if (tut) { tut.lane = -1; hideCoach(); }
     render({ arrive: slot });
-    await wait(300);
+    await wait(260 * qf());
     for (const e of events.slice(1)) {
       if (e.type === 'board') {
         const mq = target.qi; target.dock[e.slot].filled++; const ex = mathTrack(target, mq, target.dock[e.slot]); target.qi++;
         if (ex) mathFx(ex);
         if (mq === giftAt) { giftAt = -1; surprise(); }
         renderDock({ bump: e.slot }); renderQueue(); sfx('board');
-        await wait(90);
+        await wait(80 * qf());
       } else if (e.type === 'depart') {
-        await wait(120);
+        await wait(100 * qf());
         combo++;
         const dv = target.dock[e.slot];
         dv.bonusWon = dv.bonus && target.taps <= dv.bonusBy;
@@ -2464,7 +2476,7 @@ const ART = (function () {
         renderDock({ depart: e.slot, combo, fare });
         const hk = dv.cap <= 3 ? 3 : dv.cap <= 4 ? 4 : dv.cap <= 6 ? 6 : 8;
         sfx(dv.bonusWon ? 'bonus' : equip.horn && equip.horn !== 'klasik' ? 'hk:' + equip.horn : 'horn' + hk, combo); setTimeout(() => sfx('cash'), 380 * D);
-        await wait(900);
+        await wait(760 * qf());
         coins += fare; till.fare += fare;
         if (dv.bonusWon) { coins += 5; bonusHit++; }
         if (combo > 1) coins += combo - 1;
@@ -2488,8 +2500,9 @@ const ART = (function () {
       if (free === 1) toast('Dikkat: durakta tek yer kaldı!');
       else if (arrived && arrived.c !== state.queue[state.qi]) toast(`${route(arrived.c)} yolcusu sırada değil, araç durakta bekleyecek`);
     }
-    if (state.status === 'win') onWin();
-    else if (state.status === 'lose') onLose();
+    if (state.status === 'win') { tapQ = []; onWin(); }
+    else if (state.status === 'lose') { tapQ = []; onLose(); }
+    else drainTaps();
   }
 
   function overlay(html, cls = '') {
