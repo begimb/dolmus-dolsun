@@ -419,6 +419,7 @@
   #app.garopen > #queuewrap, #app.garopen > footer, #app.garopen > #fx { visibility: hidden; }
   #app.garopen > header *, #app.garopen > #lot *, #app.garopen > #stopwrap *, #app.garopen > #queuewrap * { animation-play-state: paused !important; }
   .gnote { padding: 0 14px; }
+  .ggrid { padding-bottom: 16px; }
   /* Android: garajda sürekli dönen/parlayan efektler ve gölge filtreleri ekran çizimini bozuyordu; orada sade çiz */
   html.android .gar *, html.android .gar *::before, html.android .gar *::after { animation: none !important; }
   html.android .gar .stage .rays, html.android .gar .gi::after, html.android .gar .stage .spk { display: none; }
@@ -2381,6 +2382,7 @@ const ART = (function () {
     if (keep) g.classList.add('noanim');
     $('app').classList.add('garopen'); $('app').appendChild(g);
     const gg = g.querySelector('.ggrid'); gg.scrollTop = sc;
+    const gsel = g.querySelector('.gi.sel'); if (gsel) gsel.scrollIntoView({ block: 'nearest' });
     g.querySelector('#gx').onclick = () => { g.remove(); $('app').classList.remove('garopen'); gPrev = null; render(); };
     g.querySelectorAll('.gtabs button').forEach(b => b.onclick = () => showGarage(b.dataset.t));
     g.querySelectorAll('.gchips button').forEach(b => b.onclick = () => { gCat = b.dataset.c; gPrev = null; showGarage(); });
