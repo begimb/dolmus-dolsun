@@ -410,6 +410,22 @@
   .shoptabs button.on { background: #1b4462; color: #fff; }
   .shopgrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; max-height: 46vh; overflow-y: auto; }
   .gar { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 55; display: flex; flex-direction: column; background: linear-gradient(180deg, #1a1036 0, #2b1a5c 45%, #16213e 100%); color: #fff; animation: garin .25s ease-out; }
+  /* Android WebView'da garaj açıkken arkadaki oyun ekranı ve animasyonları garajın içinden sızıyordu:
+     garaj kendi katmanında, opak; arkadaki oyun gizli ve animasyonları durmuş olsun. */
+  .gar { background-color: #1a1036; isolation: isolate; transform: translateZ(0); animation: garfade .2s ease-out; }
+  @keyframes garfade { from { opacity: 0; } }
+  .gar.noanim { animation: none; }
+  #app.garopen > header, #app.garopen > #lot, #app.garopen > #evpill, #app.garopen > #stopwrap,
+  #app.garopen > #queuewrap, #app.garopen > footer, #app.garopen > #fx { visibility: hidden; }
+  #app.garopen > header *, #app.garopen > #lot *, #app.garopen > #stopwrap *, #app.garopen > #queuewrap * { animation-play-state: paused !important; }
+  .gnote { padding: 0 14px; }
+  /* Android: garajda sürekli dönen/parlayan efektler ve gölge filtreleri ekran çizimini bozuyordu; orada sade çiz */
+  html.android .gar *, html.android .gar *::before, html.android .gar *::after { animation: none !important; }
+  html.android .gar .stage .rays, html.android .gar .gi::after, html.android .gar .stage .spk { display: none; }
+  html.android .gar .stage .sv svg, html.android .gar .stage .sd svg, html.android .gar .stage .sd, html.android .gar .stage .sp { filter: none !important; }
+  html.android .gar .stage .sv.mir { visibility: hidden; }
+  html.android .gar .stage { contain: paint; }
+  html.android #app.garopen > #lot { contain: strict; }
   @keyframes garin { from { opacity: 0; transform: scale(1.03); } }
   .gtop { display: flex; align-items: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 14px 6px; }
   .gtop b { font-size: 22px; flex: 1; }
@@ -585,6 +601,22 @@
   #queuewrap::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background-color: #f2c94c;
     background-image: radial-gradient(rgba(150,105,0,.45) 1.1px, transparent 1.6px); background-size: 5px 5px; }
   .grp .ppl svg { filter: drop-shadow(0 2px 1px rgba(0,0,0,.18)); }
+
+  /* iPhone: kartlar çentik ve ana ekran çubuğunun altına girmesin (begim: "iOS'ta ekrana sığmıyor") */
+  .overlay { padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); }
+  .setrow .btn.light { background: #ece4d4; color: var(--ink); }
+  .why, .tipbox { text-align: center; }
+  @media (max-height: 760px) {
+    .card { padding: 16px 16px 14px; }
+    .card h2 { font-size: 24px; margin: 2px 0 4px; }
+    .card p { font-size: 14px; margin-bottom: 10px; }
+    .big { font-size: 38px; }
+    .mob { height: 110px; }
+    .why, .tipbox { padding: 8px 10px; font-size: 13.5px; }
+    .lb { margin: 6px 0 8px; } .lb li { padding: 5px 10px; font-size: 14px; }
+    .rchart svg { max-height: 86px; }
+    .nickrow { margin-bottom: 4px; } .lbo .note { display: none; }
+  }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -625,6 +657,7 @@
   <canvas id="fx"></canvas>
 </div>
 <script>
+if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android');
 // ---- Dil (begim 2026-12-19): oyun Türkçe yazılır; English seçilince ekrandaki metinler sözlükle çevrilir ----
 const LANG = (() => { try { const v = JSON.parse(localStorage.getItem('dd_lang')); if (v === 'tr' || v === 'en') return v; } catch (e) {} return (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en'; })();
 let UPL = (() => { try { const c = JSON.parse(localStorage.getItem('dd_country')), ci = JSON.parse(localStorage.getItem('dd_city')); if (c) return c === 'tr' ? 'tr' : 'en'; if (['istanbul', 'ankara', 'izmir', 'diger'].includes(ci)) return 'tr'; } catch (e) {} return (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en'; })();
@@ -675,6 +708,7 @@ const I18N = (function () {
 window.__i18nMiss = I18N.miss;
 </script>
 <script>
+Object.assign(I18N.D, {"Yeni: Gizli araç": "New: Hidden vehicle", "Yeni: Kilitli araç": "New: Locked vehicle", "Yolcular bekliyor.": "Riders are waiting.", "Altta": "Below:", "nereye": "where to", ", köşede": ", corner:", "kaç kişi": "how many", ". Sıradaki {n} kişi:": ". Next {0} riders:", "Araçlar otoparkta.": "Vehicles in the lot.", "Sayı =": "Number =", "kaç kişilik": "seats", ". Aynı renk biner,": ". Same color boards,", "öndekine": "the front one", "dokun.": "tap.", "rengindeki araca": "vehicle,", "Dolan araç yola çıkar, dolmayan yer kaplar.": "Full vehicles leave, others take a spot.", "herkesi yola çıkar.": "send everyone off.", "Durak dolu,": "Stop is full, no", "aracı yok.": "vehicle.", "🔒 Araçlar kilitli,": "🔒 Vehicles locked, no", "Kilitteki sayı kadar araç gidince kilit açılır.": "The lock opens after that many vehicles leave.", "aracında {n} boş koltuk vardı, {n} kişi kaldı. Önce": "had {0} empty seats, only {1} riders left. First", "bekleyenleri say": "count the riders", "aracına yer kalmadı.": "vehicle had no room.", "Sıradakilerin": "Call the vehicle for the", "aracını çağır.": "next riders.", "aracı arkada kaldı. Önündekileri": "vehicle got stuck behind. Send the front ones", "erken gönder": "early", "O da dolarsa bölüm biter.": "If it fills, the level ends.", "Süre bitti · {n}/{n} yolcu gitti": "Time's up · {0}/{1} riders sent", "📺 {n} sn": "📺 +{0} s", "{n} 🪙 · {n} sn": "{0} 🪙 · +{1} s", "📺 {n} yer": "📺 +{0} spot", "{n} 🪙 · {n} yer": "{0} 🪙 · +{1} spot", "Fark:": "The difference:", "kaç kişi aldığı": "how many seats", "Yeni araç: {n} kişilik": "New vehicle: {0} seats", "Yeni araçlar: {n} kişilik, {n} kişilik": "New vehicles: {0} seats, {1} seats", "{n} kişilik": "{0} seats", "Saat bitmeden dolarsa": "Fill it before the clock runs out:", "tüm bilet": "all fares", "senin. Dolmazsa boş koltuk parası gider,": "are yours. If not, empty seats cost you and a", "yedek araç": "backup vehicle", "gelir.": "comes.", "Her aracın yolcusu yok.": "Not every vehicle has riders.", "Toplamı tutanı çağır: {n} kişiye": "Call the ones that add up: for {0} riders", "Saat sen": "The clock runs while you", "düşünürken": "think", "akar. Biterse bölüm biter.": ". When it ends, so does the level.", "işaretli aracın yönü": "vehicles show their route", "en öne gelince": "when they reach the front", "görünür.": ".", "Üstündeki sayı kadar araç": "Opens after as many vehicles as the number", "gidince": "leave", "açılır.": ".", "Rozetteki": "Send it within the badge's", "hamle": "moves", "içinde gönder:": ":", "Her pazartesi yeni etkinlik.": "New event every Monday.", "Yıldız {n} · bölüm {n} · ödüllü araç {n}": "Star {0} · level {1} · reward vehicle {2}", "Sessizde her hamle titreşir (iPhone: iOS {n}+).": "On silent, every move vibrates (iPhone: iOS {0}+).", "Duraklar ve sorular buna göre.": "Stops and questions follow it.", "İlerleme (bölüm {n}) silinir, {n} bölümden başlarsın.": "Progress (level {0}) is erased, you start from level {1}.", "Tam hesap: boş koltuk yok!": "Perfect fit: no empty seats!", "Başka cihazda": "On another device you're at", "{n} bölümdesin": "level {0}", "Oradan devam?": "Continue from there?", "Binme sırası · {n} yolcu": "Boarding order · {0} riders", "Bilet geliri": "Fares", "Ödüllü araç": "Reward vehicle", "Büyük Araç Haftası": "Big Vehicle Week", "🚐 Büyük Araç Haftası": "🚐 Big Vehicle Week", "🚐 Büyük Araç Haftası:": "🚐 Big Vehicle Week:", "🚐 Büyük Araç Haftası: {n} hedef tamam! {n} 🪙": "🚐 Big Vehicle Week: goal {0} done! {1} 🪙", "Doldurup gönderdiğin her {n} kişilik araç.": "Every {0}-seat vehicle you fill and send.", "{n} büyük araç · sonraki ödül {n}'de: {n} 🪙 {n} 💡": "{0} big vehicles · next reward at {1}: {2} 🪙 {3} 💡", "{n} tane {n} kişilik araç doldur": "Fill {0} vehicles with {1} seats", "{r}, {n} kişilik": "{0}, {1} seats", "{r}, {n} kişilik, kilitli": "{0}, {1} seats, locked", "{r}, {n} kişilik, ödüllü": "{0}, {1} seats, reward", "{r} aracı dolmadan kalktı: {n} koltuk boş, −{n} jeton": "⏱ {0} left before full: {1} empty seats, −{2} coins", "⏱ {r} aracı dolmadan kalktı: {n} koltuk boş, −{n} jeton": "⏱ {0} left before full: {1} empty seats, −{2} coins", "🪙 Jeton: görünüm, bakım · 💎 Elmas: güçlendirici, ipucu": "🪙 Coins: looks, upgrades · 💎 Gems: boosters, hints", "Zor bölüm: durakta {n} yer": "Hard level: {0} spots at the stop", "Yeni araç: {n} kişilik, {n} kişilik": "New vehicles: {0} seats, {1} seats"});
 // English sözlüğü (Türkçe metin → İngilizce). {n} sayı, {r} yer/araç adı; çeviride {0},{1}… sırayla yerine konur.
 Object.assign(I18N.D, {"150 yolcu taşı": "Carry 150 riders", "{n} yolcu taşı": "Carry {0} riders", "2 bölümü 3 yıldızla bitir": "Finish 2 levels with 3 stars", "2 hamle geri alındı, tekrar dene!": "2 moves undone, try again!", "{n} hamle geri alındı, tekrar dene!": "{0} moves undone, try again!", "25 aracı doldurup gönder": "Fill and send 25 vehicles", "{n} aracı doldurup gönder": "Fill and send {0} vehicles", "3 bölüm bitir": "Finish 3 levels", "4 minibüs doldur": "Fill 4 minibuses", "{n} {r} doldur": "Fill {0} {1}es", "{n} tam hesap yap ({n} = {n} + {n} gibi)": "Make {0} perfect fits (like {1} = {2} + {3})", "5 tam hesap yap (7 = 3 + 4 gibi)": "Make 5 perfect fits (like 7 = 3 + 4)", "60 jetonla durağa 1 yer eklendi": "1 spot added to the stop for 60 coins", "{n} jetonla durağa {n} yer eklendi": "{1} spot added to the stop for {0} coins", "70lerin krem tavanı": "A 70s cream roof", "Akşam trafiği": "Evening rush", "Sabah işe gidiş": "Morning commute", "Öğle arası": "Lunch break", "Gece seferleri": "Night rides", "Altın çerçeve, bilet geliri +%50": "Gold trim, fares +50%", "Lüks paket, bilet geliri +%75": "Luxury pack, fares +75%", "Krom tampon, bilet geliri +%25": "Chrome bumper, fares +25%", "Araçlar yükseltildi! Bilet geliri arttı": "Vehicles upgraded! Fares went up", "Asfaltın kralı": "King of the asphalt", "Bantlı, formalı, antrenmana": "Headbands and jerseys, off to practice", "Başka şehir": "Other city", "Beyefendi şoför": "The gentleman driver", "Bilet Avı": "Ticket Hunt", "Yıldız Yarışı": "Star Race", "Minibüs Haftası": "Minibus Week", "Buradan çıkış yok, geri al ya da baştan dene": "No way out from here, undo or restart", "Bölüm başında durağa 1 yer ekler": "Adds 1 spot to the stop at level start", "Bölümlerde kazandığın her yıldız sayılır": "Every star you earn in levels counts", "Yola çıkan her yolcu 1 bilet": "Every rider sent off is 1 ticket", "Doldurup gönderdiğin her 8 kişilik minibüs": "Every 8-seat minibus you fill and send", "Dolmuş": "Van", "Midibüs": "Midibus", "minibüs": "minibus", "yıldız": "stars", "bilet": "tickets", "Durak bir araç fazla alır": "The stop holds one more vehicle", "Durağa 1 yer eklendi": "1 spot added to the stop", "Durağa {n} yer eklendi": "{0} spot added to the stop", "Ekstra durak yeri": "Extra stop spot", "Ekstra durak yeri ×3": "Extra stop spot ×3", "Kalkan": "Shield", "+20 saniye": "+20 seconds", "{n} saniye": "{0} seconds", "Süre 20 saniye uzar": "Adds 20 seconds", "Süre {n} saniye uzar": "Adds {0} seconds", "Entel şoför": "The intellectual driver", "Eski taksi havası": "Old taxi vibes", "Eski İstanbul havası": "Old Istanbul vibes", "Fabrika çıkışı": "Factory fresh", "Gece kulübü dolmuşu": "The nightclub van", "Gece seferlerinde görün": "Be seen on night rides", "Geleceğin dolmuşu": "The van of the future", "Gökyüzü tavanda": "The sky on your roof", "Hasır şapka ve fotoğraf makinesi": "Straw hats and cameras", "Her günkü yolcular": "Everyday riders", "Her güçlendiriciden 3 tane ve 5 ipucu": "3 of every booster and 5 hints", "Hipster şoför": "The hipster driver", "Hiç araç kaçırmadan 2 bölüm bitir": "Finish 2 levels without a vehicle leaving early", "Hızlı ve öfkeli": "Fast and furious", "Kem gözlere şiş": "Wards off the evil eye", "Kibar ve düzgün": "Neat and polite", "Klasik dolmuşçu kasketi": "The classic driver's cap", "Kravatlı, çantalı, toplantıya geç": "Ties and briefcases, late for a meeting", "Lüksün son noktası": "The peak of luxury", "Maç günü seferi": "Match day ride", "Net görüş": "Clear sight", "Pist gibi şehir": "The city is your racetrack", "Ponponlu, sıcacık": "Cozy, with a pom-pom", "Sabah koşusundan direksiyona": "From the morning jog to the wheel", "Sadece efsane şoförlere": "Only for legendary drivers", "Sahil hattı tatili": "Coastal route holiday", "Sahneye çıkar gibi": "Like stepping on stage", "Saçlar rüzgârda": "Hair in the wind", "Sinekkaydı tıraş": "Clean shave", "Sivri ve iddialı": "Sharp and bold", "Sonraki 5 bölümde bilet geliri iki katı": "Double fares for the next 5 levels", "Tarihi yarımada turu": "Old city tour", "Trafikte görünmez ol": "Vanish in traffic", "Vahşi batı hattı": "Wild West route", "Vapur kaptanından hediye": "A gift from the ferry captain", "Yolda müzik şart": "Music is a must on the road", "Çantalı, şapkalı, okul yolunda": "Backpacks and caps, on the way to school", "Çift beyaz şerit": "Double white stripes", "Çift bilet · 5 bölüm": "Double fares · 5 levels", "Önlüklü, kepli, mutfağa yetiş": "Aprons and hats, rushing to the kitchen", "Öğle güneşine karşı": "For the midday sun", "Üç günlük sefer yorgunu": "Tired after three days of rides", "İpucun kalmadı. Elmas dükkânından ipucu alabilirsin": "You're out of hints. You can buy more in the gem shop", "İşbaşı kıyafeti": "Work uniform", "🛡️ Kalkan devreye girdi: durağa 1 yer eklendi!": "🛡️ Shield activated: 1 spot added to the stop!", "🛡️ Kalkan devreye girdi: durağa {n} yer eklendi!": "🛡️ Shield activated: {0} spot added to the stop!", "Yeterli jetonun yok": "Not enough coins", "Yeterli elmasın yok ({n} 💎 gerekir). Elmas, durak sorularından ve görevlerden gelir.": "Not enough gems ({0} 💎 needed). Gems come from stop questions and tasks.", "{r} senin oldu!": "{0} is yours!", "güçlendirici hazır!": "booster ready!", "Bedava: {r}": "Free: {0}", "Reklam oynuyor…": "Ad playing…", "+{n} jeton kasaya eklendi": "+{0} coins added to the till", "{n} jeton kasaya eklendi": "{0} coins added to the till", "Adın kaydedildi: {r}": "Name saved: {0}", "Ad silindi": "Name removed", "Kazandın: {n} 🪙": "You won: {0} 🪙", "Kazandın: {n} 💎": "You won: {0} 💎", "Kazandın: {n} 💡": "You won: {0} 💡", "Envanterden kullan ve başla ▶": "Use from inventory and start ▶", "Güçlendiricisiz başla ▶": "Start without boosters ▶", "{n} 💎 öde ve başla ▶": "Pay {0} 💎 and start ▶", "Elinde {n}": "You have {0}", "Bölüme hazırlan": "Get ready for the level", "İstersen güçlendirici seç.": "Pick a booster if you like.", "📺 Reklam izle: 1 güçlendirici bedava": "📺 Watch an ad: 1 free booster", "📺 Reklam izle: {n} güçlendirici bedava": "📺 Watch an ad: {0} free booster", "Başla ▶": "Start ▶"});
 Object.assign(I18N.D, {"Kız Kulesi hangi ilçenin açığında?": "The Maiden's Tower lies off which district?", "Dolmabahçe Sarayı hangi ilçede?": "Which district is Dolmabahçe Palace in?", "Mısır Çarşısı hangi semtte?": "Which neighborhood is the Spice Bazaar in?", "Karaköy ile Eminönü'nü bağlayan köprü hangisi?": "Which bridge connects Karaköy and Eminönü?", "Unkapanı Köprüsü": "Unkapanı Bridge", "Galata Köprüsü": "Galata Bridge", "Haliç Köprüsü": "Golden Horn Bridge", "Taksim Meydanı'ndaki ünlü anıtın adı?": "What is the famous monument in Taksim Square called?", "Cumhuriyet Anıtı": "Republic Monument", "Zafer Anıtı": "Victory Monument", "Barış Anıtı": "Peace Monument", "Rumeli Hisarı hangi ilçede?": "Which district is Rumeli Fortress in?", "Moda semti hangi ilçede?": "Which district is the Moda neighborhood in?", "Balat hangi suyun kıyısında?": "Balat lies on the shore of which water?", "Haliç": "Golden Horn", "Marmara Denizi": "Sea of Marmara", "Karadeniz": "Black Sea", "Bostancı iskelesinden vapurla hangi adalara gidilir?": "Which islands can you reach by ferry from Bostancı pier?", "Prens Adaları": "Princes' Islands", "Cihangir hangi ilçede?": "Which district is Cihangir in?", "Ortaköy Camii hangi köprünün hemen yanında?": "Ortaköy Mosque stands right next to which bridge?", "Fatih Sultan Mehmet Köprüsü": "Fatih Sultan Mehmet Bridge", "15 Temmuz Şehitler Köprüsü": "15 July Martyrs Bridge", "Kuzguncuk hangi ilçede?": "Which district is Kuzguncuk in?", "Anıtkabir kimin anıt mezarı?": "Whose mausoleum is Anıtkabir?", "Ankara hangi yıl başkent oldu?": "In which year did Ankara become the capital?", "Ankara Kalesi hangi ilçede?": "Which district is Ankara Castle in?", "Tunalı Hilmi Caddesi hangi ilçede?": "Which district is Tunalı Hilmi Street in?", "Atakule hangi ilçede?": "Which district is Atakule in?", "Ankara'nın adını taşıyan uzun tüylü kedi cinsi hangisi?": "Which long-haired cat breed is named after Ankara?", "Van kedisi": "Van cat", "Ankara kedisi": "Angora cat", "Tekir": "Tabby", "Gençlik Parkı hangi semte yakındır?": "Youth Park is close to which neighborhood?", "TBMM'nin bugünkü binası hangi şehirde?": "Which city is Türkiye's parliament building in today?", "İzmir Saat Kulesi hangi meydanda?": "Which square is the İzmir Clock Tower in?", "Konak Meydanı": "Konak Square", "Gündoğdu Meydanı": "Gündoğdu Square", "Cumhuriyet Meydanı": "Republic Square", "Kemeraltı Çarşısı hangi ilçede?": "Which district is Kemeraltı Bazaar in?", "İzmir'in deniz kıyısındaki ünlü yürüyüş yolu?": "İzmir's famous seaside promenade?", "Bağdat Caddesi": "Bağdat Avenue", "Moda Sahili": "Moda Shore", "İzmir hangi denizin kıyısında?": "Which sea is İzmir on?", "Akdeniz": "Mediterranean Sea", "Ege Denizi": "Aegean Sea", "İzmir'e özgü, kahvaltıda yenen yuvarlak hamur işi?": "The round pastry eaten at breakfast that İzmir is famous for?", "Poğaça": "Poğaça (bun)", "Açma": "Açma (roll)", "Ege Üniversitesi hangi ilçede?": "Which district is Ege University in?", "Tarihi Asansör hangi ilçede?": "Which district is the Historic Elevator in?", "Karşıyaka ile Konak arasında denizden ne ile gidilir?": "How do you cross the sea between Karşıyaka and Konak?", "Vapur": "Ferry", "Teleferik": "Cable car", "Tren": "Train", "Türkiye'nin başkenti hangisi?": "What is the capital of Türkiye?", "Türkiye'nin en kalabalık şehri hangisi?": "What is Türkiye's most populous city?", "Dolmuş adını nereden alır?": "Where does the dolmuş get its name?", "Dolunca kalkmasından": "It leaves when it's full", "Durak sayısından": "From its number of stops", "Rengi sarı olduğundan": "Because it's yellow", "Türkiye kaç coğrafi bölgeye ayrılır?": "How many geographic regions does Türkiye have?", "Türkiye'nin en yüksek dağı hangisi?": "What is Türkiye's highest mountain?", "Ağrı Dağı": "Mount Ararat", "Kapadokya hangi bölgededir?": "Which region is Cappadocia in?", "İç Anadolu": "Central Anatolia", "Ege": "Aegean", "Özgürlük Heykeli hangi şehrin limanında?": "The Statue of Liberty stands in which city's harbor?", "Central Park hangi semtte?": "Which borough is Central Park in?", "New York taksilerinin meşhur rengi nedir?": "What is the famous color of New York taxis?", "Sarı": "Yellow", "Siyah": "Black", "Yeşil": "Green", "Brooklyn Köprüsü Brooklyn'i hangi semte bağlar?": "The Brooklyn Bridge connects Brooklyn to which borough?", "Times Square hangi semtte?": "Which borough is Times Square in?", "Coney Island hangi semtte?": "Which borough is Coney Island in?", "Ünlü Hollywood yazısı neyin üstünde?": "Where is the famous Hollywood sign?", "Bir tepenin": "On a hill", "Bir binanın": "On a building", "Bir köprünün": "On a bridge", "Los Angeles hangi okyanusun kıyısında?": "Which ocean is Los Angeles on?", "Atlas Okyanusu": "Atlantic Ocean", "Büyük Okyanus": "Pacific Ocean", "Hint Okyanusu": "Indian Ocean", "Walk of Fame yıldızları nerede?": "Where are the Walk of Fame stars?", "Santa Monica'nın ünlü yapısı hangisi?": "What is Santa Monica's famous landmark?", "İskele": "The pier", "Kale": "The castle", "Kule": "The tower", "Los Angeles hangi eyalette?": "Which state is Los Angeles in?", "Teksas": "Texas", "Kaliforniya": "California", "Rose Bowl stadı hangi semtte?": "Which neighborhood is the Rose Bowl stadium in?", "Big Ben hangi binanın saat kulesi?": "Big Ben is the clock tower of which building?", "Parlamento": "Parliament", "Buckingham Sarayı": "Buckingham Palace", "Londra'nın içinden geçen nehir hangisi?": "Which river flows through London?", "Tamesis (Thames)": "Thames", "Ren": "Rhine", "Londra'nın ünlü iki katlı otobüsleri ne renk?": "What color are London's famous double-decker buses?", "Kırmızı": "Red", "Mavi": "Blue", "Sıfır boylamı (Greenwich) hangi semtte?": "Which area is the prime meridian in?", "Londra metrosunun halk arasındaki adı?": "What do locals call the London Underground?", "Kraliyet ailesinin Londra'daki sarayı hangisi?": "Which is the royal family's palace in London?", "Versay Sarayı": "Palace of Versailles", "Topkapı Sarayı": "Topkapı Palace", "Berlin'in simgesi olan kapı hangisi?": "Which gate is the symbol of Berlin?", "Brandenburg Kapısı": "Brandenburg Gate", "Zafer Takı": "Arc de Triomphe", "İştar Kapısı": "Ishtar Gate", "Berlin Duvarı hangi yıl yıkıldı?": "In which year did the Berlin Wall fall?", "Berlin'in içinden geçen nehir hangisi?": "Which river flows through Berlin?", "Tuna": "Danube", "Alexanderplatz'taki yüksek kule ne kulesi?": "What kind of tower is the tall tower at Alexanderplatz?", "Televizyon": "Television", "Saat": "Clock", "Su": "Water", "Berlin'de en çok Türk nüfusun yaşadığı semtlerden biri?": "One of Berlin's districts with the largest Turkish community?", "Almanya'nın başkenti hangisi?": "What is the capital of Germany?", "Münih": "Munich", "Eyfel Kulesi hangi şehirde?": "Which city is the Eiffel Tower in?", "Marsilya": "Marseille", "Paris'in içinden geçen nehir hangisi?": "Which river flows through Paris?", "Sen Nehri": "Seine", "Mona Lisa tablosu hangi müzede?": "Which museum holds the Mona Lisa?", "Sacré-Cœur Bazilikası hangi tepede?": "Which hill is the Sacré-Cœur Basilica on?", "Zafer Takı hangi caddenin ucunda?": "The Arc de Triomphe stands at the end of which avenue?", "İstiklal Caddesi": "İstiklal Avenue", "Paris metrosunun ilk hattı hangi yıl açıldı?": "In which year did the first Paris metro line open?", "Dünyanın en kalabalık şehri hangisi?": "What is the world's most populous city?", "Roma": "Rome", "Hangi araç en çok yolcu taşır?": "Which vehicle carries the most riders?", "Minibüs": "Minibus", "Taksi": "Taxi", "Bisiklet": "Bicycle", "Kırmızı ışıkta ne yapılır?": "What do you do at a red light?", "Durulur": "Stop", "Hızlanılır": "Speed up", "Korna çalınır": "Honk", "Yaya geçidinin diğer adı nedir?": "What's another name for a pedestrian crossing?", "Zebra geçidi": "Zebra crossing", "Kaplan yolu": "Tiger path", "Fil köprüsü": "Elephant bridge", "Haritada kuzey hangi yöndedir?": "Which way is north on a map?", "Yukarı": "Up", "Aşağı": "Down", "Sol": "Left", "Dünyanın en uzun metro ağı hangi şehirde?": "Which city has the world's longest metro network?", "Şanghay": "Shanghai", "Atina": "Athens", "Ege Üniversitesi": "Ege University"});
@@ -1963,7 +1997,7 @@ const ART = (function () {
     for (let i = state.qi; i < state.queue.length; i++) per[state.queue[i]] = (per[state.queue[i]] || 0) + 1;
     el.innerHTML = Object.keys(per).map(c => `<span class="tot" style="--c:${COLORS[c].hex}">${esc(route(+c))}: ${per[c]}</span>`).join('');
   }
-  function render(anim) { renderTop(); renderLot(); renderDock(anim); renderQueue(); renderTotals(); renderTimer(); }
+  function render(anim) { if (!document.querySelector('.gar')) $('app').classList.remove('garopen'); renderTop(); renderLot(); renderDock(anim); renderQueue(); renderTotals(); renderTimer(); }
 
   // Saat: sadece oyuncu düşünürken akar (araç animasyonu, kartlar ve öğretici sırasında durur)
   function paused() { return busy || tut || document.hidden || document.querySelector('.overlay,#coach,.banner,.gar,.gemfx'); }
@@ -2020,7 +2054,6 @@ const ART = (function () {
     if (empty > 0) {
       const lens = state.lanes.map(l => l.length), li = lens.indexOf(Math.min(...lens));
       state.lanes[li].push({ id: 1000 + Math.floor(Math.random() * 1e6), c: d.c, cap: empty, spare: true });
-    if (p.perMove && !q.perMove) out.push('⏱ Süre başladı');
       toast(`⏱ ${route(d.c)} aracı dolmadan kalktı: ${empty} koltuk boş, −${lost} jeton`);
     }
     busy = false;
@@ -2060,6 +2093,7 @@ const ART = (function () {
     const newCaps = p.caps.filter(c => !q.caps.includes(c));
     if (newCaps.length) out.push('Yeni araç: ' + newCaps.map(c => c + ' kişilik').join(', '));
     if (n === 3) out.push('🧮 Grubu araçlarla tam doldur: 7 = 3 + 4');
+    if (p.perMove && !q.perMove) out.push('⏱ Süre başladı');
     if (p.hard) out.push(`Zor bölüm: durakta ${p.slots} yer`);
     return out.join(' · ');
   }
@@ -2123,7 +2157,7 @@ const ART = (function () {
     const c = document.createElement('div'); c.className = 'mathpop';
     c.innerHTML = `<b>${A.veh.map(v => v.cap).join(' + ')} = ${A.n}</b><small>🧮 Tam hesap! +3 🪙</small>`;
     $('app').appendChild(c); setTimeout(() => c.remove(), 1700); sfx('bonus'); buzz([20, 30, 20, 30, 50]);
-    if (!store.get('mathSeen', false)) { store.set('mathSeen', true); setTimeout(() => toast('Tam hesap: yolcu grubunu araçlarla boş koltuk bırakmadan taşıdın'), 1200 * D); }
+    if (!store.get('mathSeen', false)) { store.set('mathSeen', true); setTimeout(() => toast('Tam hesap: boş koltuk yok!'), 1200 * D); }
   }
 
   function departFx(slotEl, d, combo, fare) {
@@ -2194,7 +2228,7 @@ const ART = (function () {
     if (wasTut) tutorialAfterTap();
     else if (state.status === 'play' && state.dock.filter(d => !d).length === 1 && !store.get('loseTipSeen', false)) {
       store.set('loseTipSeen', true);
-      coach({ target: '#stopwrap', step: 'Önemli', btn: 'Anladım', html: `🚧 <b>Durakta tek yer kaldı!</b> Bu yer de dolar ve sıradaki yolcuların aracı durakta olmazsa <b>durak tıkanır, bölüm biter.</b> Şimdi sıradaki yolcuların gideceği yerin aracını çağır. Kaybedersen son hamleleri geri alabilirsin.` }).then(hideCoach);
+      coach({ target: '#stopwrap', step: 'Önemli', btn: 'Anladım', html: `🚧 <b>Durakta tek yer kaldı!</b> O da dolarsa bölüm biter. <b>Sıradakilerin</b> aracını çağır.` }).then(hideCoach);
     }
     else if (state.status === 'play' && levelNo <= 6) {
       const free = state.dock.filter(d => !d).length;
@@ -2315,7 +2349,7 @@ const ART = (function () {
     if (gCat === 'upg') {
       const u = upg(), nx = UPG[u + 1];
       grid = `<div class="upgfull"><b>Bakım seviyesi ${u} / 4</b><div class="lvbar">${[1, 2, 3, 4].map(k => `<i class="${k <= u ? 'on' : ''}"></i>`).join('')}</div>
-        <p>Bilet geliri koltuk başına <b>×${fareMul().toFixed(2)}</b>. Her seviye aracın görünüşünü de değiştirir: krom tampon, altın jantlar, altın tavan çıtası.</p>
+        <p>Bilet geliri <b>×${fareMul().toFixed(2)}</b></p>
         ${nx ? `<button class="btn gold" id="doUpg">Seviye ${u + 1}: ${nx.txt} · ${nx.cost} 🪙</button>` : '<p><b>En üst seviyedesin!</b></p>'}</div>`;
     } else if (gTab === 'gem') {
       const inv = [['🅿️', binv.yer], ['🛡️', binv.kalkan], ['⏱️', binv.sure], ['💡', hints], ['🎫', binv.cift]].map(([i, n]) => `<span>${i} ${n}</span>`).join('');
@@ -2343,10 +2377,11 @@ const ART = (function () {
       <div class="gtabs">${[['driver', '🧑‍✈️ Şoför'], ['pax', '🧍 Yolcu'], ['car', '🚐 Araç'], ['gem', '💎 Elmas']].map(([t, n]) => `<button data-t="${t}" class="${gTab === t ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${CATS[gTab].length > 1 ? `<div class="gchips">${CATS[gTab].map(([c, n]) => `<button data-c="${c}" class="${gCat === c ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
       <div class="ggrid${gCat === 'upg' ? ' one' : ''}">${grid}</div>${bar}
-      <p class="gnote">🪙 Jeton: görünüm ve bakım · 💎 Elmas: güçlendirici, ipucu, çift bilet</p>`;
-    $('app').appendChild(g);
+      <p class="gnote">🪙 Jeton: görünüm, bakım · 💎 Elmas: güçlendirici, ipucu</p>`;
+    if (keep) g.classList.add('noanim');
+    $('app').classList.add('garopen'); $('app').appendChild(g);
     const gg = g.querySelector('.ggrid'); gg.scrollTop = sc;
-    g.querySelector('#gx').onclick = () => { g.remove(); gPrev = null; render(); };
+    g.querySelector('#gx').onclick = () => { g.remove(); $('app').classList.remove('garopen'); gPrev = null; render(); };
     g.querySelectorAll('.gtabs button').forEach(b => b.onclick = () => showGarage(b.dataset.t));
     g.querySelectorAll('.gchips button').forEach(b => b.onclick = () => { gCat = b.dataset.c; gPrev = null; showGarage(); });
     g.querySelectorAll('.gshop').forEach(b => b.onclick = () => {
@@ -2612,7 +2647,7 @@ const ART = (function () {
     const { ev, def, left } = curEvent(), top = def.goals[def.goals.length - 1];
     const pct = Math.min(100, 100 * ev.prog / top);
     return `<div class="evcard${compact ? ' sm' : ''}"><div class="evh"><span>${def.icon} <b>${def.name}</b></span><small>${left} gün kaldı</small></div>
-      ${compact ? '' : `<p>${def.txt}. Hedeflere ulaştıkça ödül otomatik gelir.</p>`}
+      ${compact ? '' : `<p>${def.txt}.</p>`}
       <div class="evtrack"><i style="width:${pct}%"></i>${def.goals.map((g, k) => `<span class="ms${ev.got > k ? ' ok' : ''}" style="left:${100 * g / top}%"><b>${ev.got > k ? '✓' : '🎁'}</b><small>${g}</small></span>`).join('')}</div>
       <div class="evnow">${ev.prog} ${def.unit}${ev.got < def.goals.length ? ` · sonraki ödül ${def.goals[ev.got]}'de: ${rewTxt(EV_REW[ev.got])}` : ' · bütün ödüller alındı!'}</div></div>`;
   }
@@ -2623,7 +2658,7 @@ const ART = (function () {
     p.innerHTML = `${def.icon} ${ev.prog}${ev.got < def.goals.length ? '/' + def.goals[ev.got] : ''}`;
   }
   function showEvent() {
-    const o = overlay(`<h2>Haftanın etkinliği</h2>${evHTML(false)}<p class="note">Her pazartesi yeni bir etkinlik başlar: Bilet Avı, Yıldız Yarışı, Büyük Araç Haftası.</p><button class="btn green" id="okE">Oyna</button>`);
+    const o = overlay(`<h2>Haftanın etkinliği</h2>${evHTML(false)}<p class="note">Her pazartesi yeni etkinlik.</p><button class="btn green" id="okE">Oyna</button>`);
     o.style.zIndex = 61;
     o.querySelector('#okE').onclick = () => o.remove();
   }
@@ -2797,7 +2832,7 @@ const ART = (function () {
           if (!playedThisLoad) { if (apply()) return; }
           else {
             let rl = 1; try { rl = JSON.parse(rem.d.maxLevel || '1'); } catch (e) {}
-            const o = overlay(`<div class="big">☁️</div><h2>Kayıtlı oyunun bulundu</h2><p>Başka bir cihazda <b>${esc(rl)}. bölüme</b> kadar gelmişsin. Oradan devam etmek ister misin?</p>
+            const o = overlay(`<div class="big">☁️</div><h2>Kayıtlı oyunun bulundu</h2><p>Başka cihazda <b>${esc(rl)}. bölümdesin</b>. Oradan devam?</p>
               <button class="btn green" id="ld">Kaldığım yerden devam et</button><button class="btn white" id="st">Bu cihazdaki oyunla devam et</button>`);
             const ok = await new Promise(r => { o.querySelector('#ld').onclick = () => r(true); o.querySelector('#st').onclick = () => r(false); });
             o.remove(); if (ok && apply()) return;
@@ -2885,7 +2920,7 @@ const ART = (function () {
       <ul class="lb" data-live="1">${html}</ul>
       <div class="nickrow"><span>Adın</span><input id="nick" maxlength="16" placeholder="Oyuncu" value="${esc(store.get('nick', ''))}"><button class="btn green" id="nickok">Kaydet</button></div>
       <p class="live">${live}</p>
-      <p class="note">Yıldız 100, bölüm 50, ödüllü araç 25 puan.</p>
+      <p class="note">Yıldız 100 · bölüm 50 · ödüllü araç 25</p>
       <button class="btn green" id="close">Kapat</button>`;
     const prev = document.querySelector('.overlay.lbo');
     if (prev) { // canlı güncelleme: grafik animasyonunu bozmadan sadece listeyi yenile
@@ -3008,8 +3043,8 @@ const ART = (function () {
     if (why.time) {
       const led = ledgerHTML(0);
       const o = overlay(`<div class="mob"><div class="bub">Nerede kaldı bu dolmuş?!</div>${angrySVG({ shirt: COLORS[0].hex, id: 'x', hair: '#5a3a22', skin: '#e0a77c' })}${angrySVG({ shirt: COLORS[1].hex, id: 'y' })}${angrySVG({ shirt: COLORS[2].hex, id: 'z', hair: '#8a5a2a' })}</div><h2>Yolcular isyan etti!</h2>
-        <div class="why">Süre doldu: ${state.qi}/${state.queue.length} yolcu gitti. Geçmek için en az dörtte üçü gitmeli.</div>${led.html}
-        ${timeAdded ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 Reklam: +15 sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>🪙 60 jeton: +15 sn</button></div>`}
+        <div class="why">Süre bitti · ${state.qi}/${state.queue.length} yolcu gitti</div>${led.html}
+        ${timeAdded ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +15 sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +15 sn</button></div>`}
         <button class="btn white" id="retry">↻ Bölümü baştan oyna</button>`);
       countKasa(o);
       o.querySelector('#retry').onclick = () => startLevel(levelNo, { banner: false });
@@ -3028,17 +3063,17 @@ const ART = (function () {
     const stuckLock = state.dock.some(d => !d);
     const rem = {}; for (let i = state.qi; i < state.queue.length; i++) rem[state.queue[i]] = (rem[state.queue[i]] || 0) + 1;
     const over = state.dock.find(d => d && (rem[d.c] || 0) < d.cap - d.filled);
-    const tip = over ? `Durakta <b>${esc(route(over.c))}</b> için ${over.cap - over.filled} boş koltuklu bir araç vardı ama o yöne sadece ${rem[over.c] || 0} kişi kalmıştı. Bu araç hiç dolamazdı. Çağırmadan önce <b>bekleyenleri say</b>, toplamı tutan araçları seç.`
-      : hasVeh ? `Otoparkta öndeki bir ${nm} aracı vardı ama durakta ona yer kalmadı. Durağa sadece <b>sıradaki yolcuların gideceği</b> yerin aracını çağırmaya çalış.`
-      : `${nm} aracı otoparkta arkada kalmıştı. Önündeki araçları erkenden çağırıp yolunu açmak gerekiyordu. Önce <b>sıranın başındaki yolculara</b> bak, sonra hangi şeridi açacağını planla.`;
+    const tip = over ? `<b>${esc(route(over.c))}</b> aracında ${over.cap - over.filled} boş koltuk vardı, ${rem[over.c] || 0} kişi kaldı. Önce <b>bekleyenleri say</b>.`
+      : hasVeh ? `${nm} aracına yer kalmadı. <b>Sıradakilerin</b> aracını çağır.`
+      : `${nm} aracı arkada kaldı. Önündekileri <b>erken gönder</b>.`;
     const freeUndo = levelNo <= 6 || undos === 0;
     const o = overlay(`<div class="big">🚧</div><h2>Durak tıkandı!</h2>
-      <div class="why"><b>Neden kaybettin?</b> ${stuckLock ? `Öndeki bütün araçlar 🔒 kilitli ve sıradaki ${g.n} yolcunun (${nm}) aracı durakta yok. Kilitler, yeterince araç yola çıkınca açılır.` : `Durağın ${state.dock.length} yeri de dolu (${parked}). Sıradaki ${g.n} yolcu ${nm} yönüne gidiyor ama durakta ${nm} aracı yok, kimse binemiyor.`}</div>
-      <div class="tipbox">💡 ${stuckLock ? 'Kilitli aracın üstündeki sayı, kaç aracın yola çıkması gerektiğini gösterir. Önce kolay dolacak araçları gönder.' : tip}</div>
+      <div class="why">${stuckLock ? `🔒 Araçlar kilitli, ${nm} aracı yok.` : `Durak dolu, ${nm} aracı yok.`}</div>
+      <div class="tipbox">💡 ${stuckLock ? 'Kilitteki sayı kadar araç gidince kilit açılır.' : tip}</div>
       ${ledgerHTML(0).html}
       <p class="near">${pct >= 50 ? 'Çok yaklaştın! ' : ''}${state.qi}/${state.queue.length} yolcu gitti.</p>
       ${history.length ? `<button class="btn green" id="undo">↶ Son 2 hamleyi geri al${freeUndo ? ' (bedava)' : ' · 📺 reklam'}</button>` : ''}
-      ${continued || stuckLock ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 Reklam: +1 yer</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>🪙 60 jeton: +1 yer</button></div>`}
+      ${continued || stuckLock ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +1 yer</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +1 yer</button></div>`}
       <button class="btn white" id="retry">↻ Bölümü baştan oyna</button>`);
     countKasa(o);
     o.querySelector('#retry').onclick = () => startLevel(levelNo, { banner: false });
@@ -3077,15 +3112,15 @@ const ART = (function () {
     tut = { lane: -1 };
     const g = groupsOf(state.queue, 0)[0];
     const nm = `<b class="c" style="background:${COLORS[g.c].hex}">${esc(route(g.c))}</b>`;
-    await coach({ target: '#queuewrap', step: '1 / 4', btn: 'Devam', html: `<b>Yolcular durakta bekliyor.</b> Her grubun altında <b>nereye gideceği</b>, köşesinde <b>kaç kişi</b> olduğu yazıyor. Sıradaki ${g.n} kişi ${nm} yönüne gidiyor.` });
-    await coach({ target: '#lot', step: '2 / 4', btn: 'Devam', html: `<b>Araçlar otoparkta sırada.</b> Tabelada güzergâhı, ortada <b>kaç kişilik</b> olduğu yazar. Rengine bak: aynı renkteki yolcular biner. Sadece en öndekilere dokunabilirsin.` });
+    await coach({ target: '#queuewrap', step: '1 / 4', btn: 'Devam', html: `<b>Yolcular bekliyor.</b> Altta <b>nereye</b>, köşede <b>kaç kişi</b>. Sıradaki ${g.n} kişi: ${nm}.` });
+    await coach({ target: '#lot', step: '2 / 4', btn: 'Devam', html: `<b>Araçlar otoparkta.</b> Sayı = <b>kaç kişilik</b>. Aynı renk biner, <b>öndekine</b> dokun.` });
     const lane = state.lanes.findIndex(l => l.length && l[0].c === g.c);
     tut.lane = lane; renderLot();
     const el = document.querySelector(`#lot .veh.front[data-lane="${lane}"]`);
     coach({ target: el, step: '3 / 4', pass: true, pad: 8, html: `${nm} rengindeki araca <b>dokun</b>, durağa gelsin!` });
   }
   async function tutorialAfterTap() {
-    await coach({ target: '#stopwrap', step: '4 / 4', btn: 'Hadi oynayalım!', html: `<b>Süper!</b> Yolcular bindi, <b>dolan araç yola çıktı.</b> Dolmayan araç durakta bekler ve bir yer kaplar.<br>🏆 <b>Hedef:</b> sıradaki herkesi yola çıkarmak.` });
+    await coach({ target: '#stopwrap', step: '4 / 4', btn: 'Hadi oynayalım!', html: `<b>Süper!</b> Dolan araç yola çıkar, dolmayan yer kaplar.<br>🏆 <b>Hedef:</b> herkesi yola çıkar.` });
     hideCoach(); tut = null; store.set('tutDone', true); render();
   }
 
@@ -3094,9 +3129,8 @@ const ART = (function () {
     const caps = [...new Set(level.lanes.flat().map(v => v.cap))].sort((x, y) => x - y);
     const c0 = level.lanes.flat()[0].c;
     const fresh = caps.filter(c => !seen.includes(c));
-    const o = overlay(`<h2>Yeni araç${fresh.length > 1 ? 'lar' : ''}: ${fresh.map(c => c + ' kişilik').join(', ')}</h2><p>Aynı renkteki yolcular her araca biner. Fark <b>kaç kişi aldığında</b>:</p>
+    const o = overlay(`<h2>Yeni araç${fresh.length > 1 ? 'lar' : ''}: ${fresh.map(c => c + ' kişilik').join(', ')}</h2><p>Fark: <b>kaç kişi aldığı</b>.</p>
       <div class="compare">${caps.map(c => `<div>${ART.vehicle({ c: c0, cap: c, id: c }, { label: route(c0) })}<b>${c} kişilik</b></div>`).join('')}</div>
-      <p style="font-size:14px">Araçların toplam koltuğu bekleyen yolcu sayısı kadar. Sırayı iyi planla, durak tıkanmasın.</p>
       <button class="btn green" id="ok">Anladım</button>`);
     o.querySelector('#ok').onclick = () => { store.set('typesSeen', [...new Set([...seen, ...caps])]); o.remove(); };
   }
@@ -3104,14 +3138,14 @@ const ART = (function () {
   function mechIntro(kind) {
     if (kind === 'depart') {
       const o = overlay(`<h2>⏱ Dolmuş beklemez!</h2><div class="compare"><div style="max-width:110px">${ART.vehicle({ c: 0, cap: 4, id: 3 }, { label: route(0), seats: 2 })}<b>2 boş koltuk</b><span>bekleyince dolmadan kalkar</span></div></div>
-        <p>Durağa gelen her aracın köşesinde bir <b>kalkış saati</b> var. Saat bitmeden dolarsa <b>bütün bilet parası</b> senin. Dolmadan kalkarsa boş koltukların parası gider ve kalan yolcular için arkadan <b>yedek araç</b> gelir.</p><button class="btn green" id="ok">Anladım</button>`);
+        <p>Saat bitmeden dolarsa <b>tüm bilet</b> senin. Dolmazsa boş koltuk parası gider, <b>yedek araç</b> gelir.</p><button class="btn green" id="ok">Anladım</button>`);
       o.querySelector('#ok').onclick = () => { store.set('departSeen', true); o.remove(); };
       return;
     }
     if (kind === 'extra' || kind === 'time') {
             const txt = kind === 'extra'
-        ? ['Dikkat: fazla araç var!', `Otoparktaki <b>her aracın yolcusu yok.</b> Kuyruğun üstündeki sayılara bak: bir yöne kaç kişi bekliyor? Kapasitelerin <b>toplamı tam o sayı</b> olacak araçları çağır.<br><br>Örnek: 7 kişi bekliyorsa <b>3 + 4</b> doğru. 8'lik minibüs çağırırsan 1 koltuk boş kalır, araç kalkmaz ve durağı tıkar.`]
-        : ['⏱ Süre başladı', `Bu bölümden itibaren her bölümün bir süresi var. Saat sen <b>düşünürken</b> akar, araçlar giderken durur. Süre biterse bölüm biter. Hızlı ve doğru hesapla!`];
+        ? ['Dikkat: fazla araç var!', `<b>Her aracın yolcusu yok.</b> Toplamı tutanı çağır: 7 kişiye <b>3 + 4</b>.`]
+        : ['⏱ Süre başladı', `Saat sen <b>düşünürken</b> akar. Biterse bölüm biter.`];
       const pic = '';
       const o = overlay(`<h2>${txt[0]}</h2>${pic}<p>${txt[1]}</p><button class="btn green" id="ok">Anladım</button>`);
       o.querySelector('#ok').onclick = () => { store.set(kind + 'Seen', true); o.remove(); };
@@ -3120,15 +3154,15 @@ const ART = (function () {
     const v = level.lanes.flat().find(x => kind === 'hidden' ? x.hidden : x.lock);
     const pic = ART.vehicle(v, kind === 'hidden' ? { hidden: true, label: '' } : { label: route(v.c), lockLeft: v.lock });
     const txt = kind === 'hidden'
-      ? ['Yeni: Gizli araç', 'Gri ve <b>?</b> işaretli araçların nereye gittiği, <b>en öne gelince</b> ortaya çıkar. Önündeki aracı çağırınca sürprizi görürsün; planını ona göre yap.']
-      : ['Yeni: Kilitli araç', `Kilitli araç, üstündeki sayı kadar araç <b>yola çıkınca</b> açılır. Örneğin <b>${v.lock}</b> yazıyorsa ${v.lock} araç dolup gitmeli. O zamana kadar şeridi tıkar, dikkat!`];
+      ? ['Yeni: Gizli araç', '<b>?</b> işaretli aracın yönü <b>en öne gelince</b> görünür.']
+      : ['Yeni: Kilitli araç', `Üstündeki sayı kadar araç <b>gidince</b> açılır.`];
     const o = overlay(`<h2>${txt[0]}</h2><div class="compare"><div style="max-width:140px">${pic}</div></div><p>${txt[1]}</p><button class="btn green" id="ok">Anladım</button>`);
     o.querySelector('#ok').onclick = () => { store.set(kind + 'Seen', true); o.remove(); };
   }
 
   function bonusIntro() {
     const v = level.lanes.flat().find(x => x.bonus);
-    const o = overlay(`<h2>⭐ Ödüllü araç</h2><p>Altın rozetli, parlayan araçları rozetteki sayı kadar <b>hamle içinde</b> doldurup yola çıkarırsan <b>+5 jeton</b> ve <b>+25 sıralama puanı</b> kazanırsın. Hamleler biterse ödül kaybolur.</p>
+    const o = overlay(`<h2>⭐ Ödüllü araç</h2><p>Rozetteki <b>hamle</b> içinde gönder: <b>+5 jeton</b>, <b>+25 puan</b>.</p>
       <div class="compare"><div class="veh bonus" style="background:none">${ART.vehicle(v, { label: route(v.c), bonusLeft: v.bonusBy })}<b>${esc(route(v.c))}</b><span>Ödüllü araç</span></div></div>
       <button class="btn green" id="ok">Süper!</button>`);
     o.querySelector('#ok').onclick = () => { store.set('bonusSeen', true); o.remove(); };
@@ -3137,7 +3171,7 @@ const ART = (function () {
   // ---- Şehir seçimi ----
   function pickCity(then) {
     let cty = countryId, sel = COUNTRIES[cty].cities.includes(cityId) ? cityId : COUNTRIES[cty].cities[0];
-    const o = overlay(`<h2>Hangi şehirdesin?</h2><p>Duraklar, güzergâhlar, sorular ve manzara şehrine göre olsun.</p>
+    const o = overlay(`<h2>Hangi şehirdesin?</h2><p>Duraklar ve sorular buna göre.</p>
       <div class="ctys">${Object.entries(COUNTRIES).map(([id, c]) => `<button class="cty${id === cty ? ' sel' : ''}" data-c="${id}">${c.flag} ${esc(c.name)}</button>`).join('')}</div>
       <div class="cities"></div>
       <button class="btn green" id="ok">Devam</button>`);
@@ -3214,7 +3248,7 @@ const ART = (function () {
     if (cityId) setTimeout(daily, FAST ? 0 : 900);
     const np = s.querySelector('#newp');
     if (np) np.onclick = () => {
-      const o = overlay(`<div class="big">🚏</div><h2>Baştan başlansın mı?</h2><p>Bu cihazdaki ilerleme (bölüm ${lv}, jetonlar, yıldızlar) silinir ve oyun 1. bölümden, öğreticiyle başlar.</p>
+      const o = overlay(`<div class="big">🚏</div><h2>Baştan başlansın mı?</h2><p>İlerleme (bölüm ${lv}) silinir, 1. bölümden başlarsın.</p>
         <button class="btn green" id="yes">Evet, 1. bölümden başla</button><button class="btn white" id="no">Vazgeç</button>`);
       o.style.zIndex = 60;
       o.querySelector('#no').onclick = () => o.remove();
@@ -3229,7 +3263,7 @@ const ART = (function () {
   $('qall').onclick = () => {
     if (!state || tut) return;
     const g = groupsOf(state.queue, state.qi);
-    const o = overlay(`<h2>Bütün sıra</h2><p>Soldan sağa, binme sırasıyla. Toplam ${state.queue.length - state.qi} yolcu.</p>
+    const o = overlay(`<h2>Bütün sıra</h2><p>Binme sırası · ${state.queue.length - state.qi} yolcu</p>
       <div class="allq">${g.map((x, i) => `<span style="background:${COLORS[x.c].hex}">${i + 1}. ${esc(route(x.c))} · ${x.n}</span>`).join('')}</div>
       <button class="btn green" id="ok">Tamam</button>`);
     o.querySelector('#ok').onclick = () => o.remove();
@@ -3240,7 +3274,7 @@ const ART = (function () {
       <div class="setrow"><span>📍 Ülke</span><button class="btn light sm" id="cty">${COUNTRIES[countryId].flag} ${esc(COUNTRIES[countryId].name)} ✎</button></div>
       <div class="setrow"><span>📳 Titreşim</span><button class="tg ${vibOn ? 'on' : ''}" id="tgV" aria-label="Titreşim"><i></i></button></div>
       <div class="setrow"><span>🔊 Ses</span><button class="tg ${muted ? '' : 'on'}" id="tgS" aria-label="Ses"><i></i></button></div>
-      <p class="note">Sessiz oynarken her hamle titreşimle hissedilir. iPhone'da titreşim iOS 18 ve sonrasında çalışır.</p>
+      <p class="note">Sessizde her hamle titreşir (iPhone: iOS 18+).</p>
       <button class="btn green" id="ok">Tamam</button>`);
     o.querySelectorAll('.seg button').forEach(b => b.onclick = () => { if (b.dataset.l === LANG) return; store.set('lang', b.dataset.l); location.reload(); });
     o.querySelector('#cty').onclick = () => { o.remove(); pickCity(() => { if (state && level) startLevel(levelNo, { banner: false }); else splash(); }); };
@@ -3266,7 +3300,7 @@ const ART = (function () {
   };
 
   renderTasksBtn();
-  window.__dd = { get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
+  window.__dd = { onWin, onLose, get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
   I18N.addNames({ Taksi: 'Taxi', Dolmuş: 'Van', Midibüs: 'Midibus', Minibüs: 'Minibus', Yedek: 'Backup', taksi: 'taxi', dolmuş: 'van', midibüs: 'midibus', minibüs: 'minibus', yedek: 'backup', 'Başka şehir': 'Other city' });
   I18N.setNames(Object.values(CITIES).flatMap(c => [c.name, ...c.routes, ...c.stops]).concat(Object.values(COUNTRIES).map(c => c.name), BOTS));
   I18N.start();
