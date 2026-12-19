@@ -36,7 +36,8 @@ if (!canli) {
 const browser = await chromium.launch();
 const istekler = [];
 async function cihaz(ad, profil) {
-  const ctx = await browser.newContext({ ...profil, serviceWorkers: 'block' });
+  // Oyun dile göre çevrilir (I18N); bu test Türkçe yazıları denetler
+  const ctx = await browser.newContext({ ...profil, locale: 'tr-TR', serviceWorkers: 'block' });
   if (mf) await ctx.route(BULUT + '/**', async route => {
     const q = route.request();
     const res = await mf.dispatchFetch(q.url(), { method: q.method(), headers: q.headers(), body: ['GET', 'HEAD'].includes(q.method()) ? undefined : q.postData() });
