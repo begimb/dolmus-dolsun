@@ -443,6 +443,9 @@
   @media (prefers-reduced-motion: reduce) { .mob svg, .mob .steam, .mob .fist { animation: none !important; } }
   .gemhead { grid-column: 1 / -1; background: linear-gradient(135deg, #0f6fb8, #39d5ff); color: #fff; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.35; box-shadow: 0 0 16px rgba(57,213,255,.35); }
   .gemhead b { font-size: 16px; display: block; }
+  .ginv { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; font-weight: 800; } .ginv span { background: rgba(255,255,255,.2); border-radius: 99px; padding: 2px 8px; }
+  .gi.gshop { color: #fff; } .gi.gshop .gico { font-size: 40px; height: 74px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 4px 8px rgba(57,213,255,.6)); }
+  .gi.gshop small { color: #bfefff !important; font-size: 11px; line-height: 1.25; } .gi.gshop b { color: #fff; } .gi.gshop .rb { background: #59dcff; color: #06304f; }
   .gi.gemc { background: linear-gradient(160deg, #0c3d66, #13213f 60%, #0a2a4a) !important; box-shadow: inset 0 0 0 2px #59dcff, 0 0 14px rgba(57,213,255,.35) !important; position: relative; overflow: hidden; }
   .gi.gemc::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(180,240,255,.35) 50%, transparent 65%); transform: translateX(-120%); animation: gshine 3.2s infinite; pointer-events: none; }
   @keyframes gshine { 60%, 100% { transform: translateX(120%); } }
@@ -590,27 +593,28 @@ function rng(seed) {
 }
 
 function levelParams(n) {
-  // Zorluk hızlı artar. 3. bölümden itibaren süre var, 4. bölümden itibaren otoparkta FAZLA araç var:
+  // Zorluk hızlı artar. 11. bölümden itibaren süre var, 4. bölümden itibaren otoparkta FAZLA araç var:
   // her aracın yolcusu yok, oyuncu bekleyenleri sayıp hangi araçların toplamının tuttuğunu hesaplamalı.
   const hard = n >= 5 && n % 5 === 0;
   let p;
   if (n <= 2) p = { colors: 2, lanes: 3, depth: 2, caps: [4], window: 1, slots: 5, extra: 0 };
   else if (n === 3) p = { colors: 3, lanes: 3, depth: 2, caps: [3, 4], window: 1, slots: 5, extra: 0 };
   else if (n <= 6) p = { colors: 3, lanes: 4, depth: 3, caps: [3, 4, 8], window: 2, slots: 5, extra: 1 };
-  else if (n <= 9) p = { colors: 4, lanes: 4, depth: 3, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 2 };
-  else if (n <= 14) p = { colors: 4, lanes: 5, depth: 3, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 2 };
-  else if (n <= 20) p = { colors: 5, lanes: 5, depth: 3, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 3 };
-  else if (n <= 35) p = { colors: 6, lanes: 5, depth: 4, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 3 };
-  else if (n <= 55) p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 4 };
-  else if (n <= 80) p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 4 };
-  else p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 4, slots: 5, extra: 5 };
-  if (hard) { p = { ...p, window: p.window + 1, slots: 4, extra: p.extra + 1 }; }
+  else if (n <= 9) p = { colors: 4, lanes: 4, depth: 3, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 3 };
+  else if (n <= 14) p = { colors: 4, lanes: 5, depth: 3, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 3 };
+  else if (n <= 20) p = { colors: 5, lanes: 5, depth: 3, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 4 };
+  else if (n <= 35) p = { colors: 6, lanes: 5, depth: 4, caps: [3, 4, 6, 8], window: 4, slots: 5, extra: 4 };
+  else if (n <= 55) p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 4, slots: 5, extra: 5 };
+  else if (n <= 80) p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 4, slots: 5, extra: 5 };
+  else p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 4, slots: 5, extra: 6 };
+  if (hard) { p = { ...p, window: Math.min(4, p.window + 1), slots: Math.min(p.slots, 4), extra: p.extra + 1 }; }
   p.hidden = n >= 7 ? (n >= 60 ? 0.4 : n >= 14 ? 0.3 : 0.2) : 0;   // "?" gizli araç: öne gelene kadar güzergâhı görünmez
   p.locks = n >= 10 ? (n >= 70 ? 3 : n >= 18 ? 2 : 1) : 0;        // kilitli araç: N araç kalkınca açılır
   // Süre: hamle başına düşünme süresi (araç animasyonu sırasında saat durur)
   // Kalkış saati: durakta bekleyen her araç bu kadar düşünme süresi sonra dolmasa da kalkar (4. bölümden itibaren)
   p.depart = n < 4 ? 0 : Math.round(Math.max(12, 22 - (n - 4) * 0.4) * (hard ? 0.9 : 1));
-  p.perMove = 0; // begim (2026-12-19): bölüm süresi kaldırıldı
+  // Süre (begim 2026-12-19): ilk 10 bölüm süresiz; 11. bölümden itibaren hamle başına 6 sn'den 2,5 sn'ye iner
+  p.perMove = n < 11 ? 0 : Math.max(2.5, 6 - (n - 11) * 0.05) * (hard ? 0.85 : 1);
   p.hard = hard;
   return p;
 }
@@ -618,9 +622,9 @@ function levelParams(n) {
 // Hedef zorluk: "normal oyuncu" (çoğunlukla sıradaki yolcunun aracını çağıran) bu oranda kaybetsin
 function targetLoss(n) {
   if (n <= 2) return 0;
-  if (n === 3) return 0.1;
-  if (n >= 5 && n % 5 === 0) return 0.62;
-  return Math.min(0.55, 0.28 + (n - 4) * 0.025);
+  if (n === 3) return 0.15;
+  if (n >= 5 && n % 5 === 0) return 0.7;
+  return Math.min(0.63, 0.35 + (n - 4) * 0.025);
 }
 
 function shuffle(arr, r) {
@@ -947,6 +951,8 @@ const ART = (function () {
     else if (pack === 'turist') s += `<rect x="8.6" y="21" width="6.8" height="4.6" rx="1.2" fill="#1d2430"/><circle cx="12" cy="23.3" r="1.6" fill="#7fb6ff" stroke="#fff" stroke-width=".6"/><path d="M8.6 21 Q7 18 9 16.6 M15.4 21 Q17 18 15 16.6" stroke="#1d2430" stroke-width=".7" fill="none"/>`;
     else if (pack === 'taraftar') s += `<path d="M6.5 17.5 Q12 21 17.5 17.5 L17.5 20 Q12 23.5 6.5 20Z" fill="#fff"/>${[7.5, 10.5, 13.5, 16].map(x => `<rect x="${x}" y="17.8" width="1.6" height="4" fill="${col.dark}"/>`).join('')}<rect x="14" y="20" width="2.6" height="8" fill="#fff"/><rect x="14" y="22" width="2.6" height="1.6" fill="${col.dark}"/><rect x="14" y="25" width="2.6" height="1.6" fill="${col.dark}"/>`;
     else if (pack === 'ogrenci') s += `<path d="M7 17.4 L7.6 28 M17 17.4 L16.4 28" stroke="#d96b00" stroke-width="1.4"/>`;
+    else if (pack === 'sporcu') s += `<rect x="9.6" y="20" width="4.8" height="5.4" rx="1" fill="#fff" opacity=".9"/><text x="12" y="24.6" font-size="4.4" font-weight="900" text-anchor="middle" fill="${col.dark}">${seed % 9 + 1}</text>`;
+    else if (pack === 'sef') s += `<path d="M7 19 L17 19 L17.6 29.6 L6.4 29.6Z" fill="#fff"/><path d="M8.6 19 Q12 17.4 15.4 19" stroke="#ddd" stroke-width=".7" fill="none"/><circle cx="12" cy="21.5" r=".6" fill="#999"/><circle cx="12" cy="24" r=".6" fill="#999"/>`;
     else if (pack === 'kahraman') s += `<circle cx="12" cy="23.5" r="3" fill="#ffd34d" stroke="#d98a00" stroke-width=".6"/><path d="M12 21.6 L12.7 23 L14.2 23.1 L13 24 L13.4 25.5 L12 24.7 L10.6 25.5 L11 24 L9.8 23.1 L11.3 23Z" fill="#d62f35"/>`;
     else if (seed % 3 === 1) s += `<rect x="16.4" y="21" width="4.6" height="6" rx="1.5" fill="#7a4a2a"/>`;
     // kafa
@@ -963,6 +969,8 @@ const ART = (function () {
     // profil başlıkları (yüz üstü)
     if (pack === 'turist') s += `<ellipse cx="12" cy="6.2" rx="9.6" ry="2.2" fill="#e9c77b"/><path d="M7 6.2 Q7 1.6 12 1.6 Q17 1.6 17 6.2Z" fill="#f2d58e"/><rect x="7" y="4.6" width="10" height="1.4" fill="#e5484d"/>`;
     else if (pack === 'ogrenci') s += `<path d="M5.4 8 Q5.6 3.2 12 3.2 Q18.4 3.2 18.6 8Z" fill="#ff8a1a"/><path d="M12 7.6 L21 8.4 L20 9.6 L12 9Z" fill="#d96b00"/>`;
+    else if (pack === 'sporcu') s += `<rect x="5.4" y="5.6" width="13.2" height="2.2" rx="1" fill="#fff"/><rect x="5.4" y="6.3" width="13.2" height=".8" fill="${col.hex}"/>`;
+    else if (pack === 'sef') s += `<rect x="6.6" y="4.4" width="10.8" height="3" rx=".6" fill="#fff" stroke="#ddd" stroke-width=".5"/><circle cx="8.4" cy="2.6" r="2.6" fill="#fff"/><circle cx="12" cy="1.6" r="2.9" fill="#fff"/><circle cx="15.6" cy="2.6" r="2.6" fill="#fff"/>`;
     else if (pack === 'taraftar') s += `<rect x="7.6" y="12.4" width="1.6" height="1" fill="${col.hex}"/><rect x="14.8" y="12.4" width="1.6" height="1" fill="${col.hex}"/>`;
     else if (pack === 'kahraman') s += `<path d="M5.6 9.4 Q12 7.4 18.4 9.4 L18 12.2 Q15 11.2 12 12.4 Q9 11.2 6 12.2Z" fill="#111"/><ellipse cx="9.7" cy="10.6" rx="1.2" ry=".9" fill="#fff"/><ellipse cx="14.3" cy="10.6" rx="1.2" ry=".9" fill="#fff"/>`;
     else if (pack === 'isinsani' && style !== 3) s += `<rect x="6.8" y="9.6" width="4.2" height="2.8" rx="1" fill="none" stroke="#1d2430" stroke-width=".7"/><rect x="13" y="9.6" width="4.2" height="2.8" rx="1" fill="none" stroke="#1d2430" stroke-width=".7"/><path d="M11 10.6 L13 10.6" stroke="#1d2430" stroke-width=".7"/>`;
@@ -984,6 +992,9 @@ const ART = (function () {
       RB.forEach((c, i) => { s += `<rect x="2.5" y="${ry + rh * .62 + i * 2}" width="${W - 5}" height="2" fill="${c}"/>`; });
     } else if (skin === 'neon') s += `<rect x="1" y="0" width="${W - 2}" height="${H - 2}" rx="10" fill="none" stroke="#7ffcff" stroke-width="1.4" opacity=".9"/>`;
     else if (skin === 'altin') s += `<rect x="1" y="0" width="${W - 2}" height="${H - 2}" rx="10" fill="none" stroke="#ffd34d" stroke-width="2.4"/><rect x="4" y="${H - 5}" width="${W - 8}" height="3" rx="1.5" fill="#ffd34d"/>`;
+    else if (skin === 'damali') for (let i = 0; i * 4 < W - 6; i++) s += `<rect x="${3 + i * 4}" y="${ry + rh * .55 + (i % 2) * 3}" width="4" height="3" fill="#111"/><rect x="${3 + i * 4}" y="${ry + rh * .55 + ((i + 1) % 2) * 3}" width="4" height="3" fill="#fff"/>`;
+    else if (skin === 'retro') s += `<rect x="3" y="${ry}" width="${W - 6}" height="${rh}" rx="6" fill="#f3e6c8" opacity=".9"/><rect x="3" y="${ry + rh - 2}" width="${W - 6}" height="2" fill="#c9a46a"/>`;
+    else if (skin === 'kamuflaj') { const K = ['#3f5a2a', '#6b7d3a', '#2a3a1c']; for (let i = 0; i < 10; i++) s += `<ellipse cx="${5 + (i * 23) % (W - 10)}" cy="${4 + (i * 17) % (H - 10)}" rx="${4 + i % 3 * 1.5}" ry="${2.5 + i % 2 * 1.4}" fill="${K[i % 3]}" opacity=".75" transform="rotate(${i * 37} ${5 + (i * 23) % (W - 10)} ${4 + (i * 17) % (H - 10)})"/>`; }
     else if (skin === 'yildiz') for (let i = 0; i < 9; i++) s += `<path d="M${8 + (i * 17) % (W - 14)} ${ry + 4 + (i * 11) % (rh - 6)} l1 2.2 2.4.2-1.8 1.6.6 2.4-2.2-1.3-2.2 1.3.6-2.4-1.8-1.6 2.4-.2z" fill="#fff" opacity=".9"/>`;
     return s;
   }
@@ -1015,6 +1026,9 @@ const ART = (function () {
     // boya desenleri
     if (skin === 'serit') s += `<rect x="5" y="31" width="121" height="3" fill="#fff"/><rect x="5" y="36" width="121" height="2" fill="#fff"/>`;
     if (skin === 'gokkusagi') s += `<path d="M5 30 L124 30 L126 37 L5 37Z" fill="url(#svr)"/>`;
+    if (skin === 'damali') for (let i = 0; i < 30; i++) s += `<rect x="${5 + i * 4}" y="${31 + (i % 2) * 3}" width="4" height="3" fill="#111"/><rect x="${5 + i * 4}" y="${31 + ((i + 1) % 2) * 3}" width="4" height="3" fill="#fff"/>`;
+    if (skin === 'retro') s += `<path d="M5 28 L5 17 Q5 7 15 7 L90 7 Q99 7 104 13 L115 28Z" fill="#f3e6c8"/><path d="M5 28 L115 28" stroke="#c9a46a" stroke-width="1.6"/>`;
+    if (skin === 'kamuflaj') { const K = ['#3f5a2a', '#6b7d3a', '#2a3a1c', '#8a8a4a']; for (let i = 0; i < 26; i++) s += `<ellipse cx="${10 + (i * 29) % 112}" cy="${11 + (i * 13) % 34}" rx="${5 + i % 3 * 2}" ry="${3 + i % 2 * 1.5}" fill="${K[i % 4]}" opacity=".8" transform="rotate(${i * 41} ${10 + (i * 29) % 112} ${11 + (i * 13) % 34})"/>`; }
     if (skin === 'alev') s += `<path d="M128 43 Q112 39 102 43 Q106 35 94 31 Q98 39 86 39 Q92 33 80 27 Q82 37 68 39 Q76 45 66 49 L124 49 Q128 47 128 43Z" fill="#ff7a1a" stroke="#ffd34d" stroke-width="1.4"/><path d="M124 45 Q112 42 104 45 Q106 40 98 37 Q100 43 90 43 Q94 46 86 48 L122 48Z" fill="#ffd34d"/>`;
     if (skin === 'yildiz') { s += `<path d="${body}" fill="#1b1f5e" opacity=".55"/>`; for (let i = 0; i < 18; i++) s += `<circle cx="${10 + (i * 23) % 112}" cy="${11 + (i * 7) % 32}" r="${i % 3 ? .8 : 1.5}" fill="#fff"/>`; s += `<path d="M30 40 l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#ffd34d"/>`; }
     // parlaklık
@@ -1209,30 +1223,50 @@ const ART = (function () {
   const fareOf = cap => (TYPES[cap] ? TYPES[cap].fare : 2);
   const upg = () => store.get('upg', 1);                       // araç bakım seviyesi 1-4
   const fareMul = () => 1 + (upg() - 1) * 0.25;               // her seviye bilet gelirini %25 artırır
+  // Garaj (begim 2026-12-19): jetonla görünüm ve bakım, elmasla güçlendirici/ipucu/çift bilet. İkisi üst üste binmez.
   const SHOP = {
     hat: [{ id: 'kasket', name: 'Kasket', cost: 0, d: 'Klasik dolmuşçu kasketi' }, { id: 'yok', name: 'Şapkasız', cost: 0, d: 'Saçlar rüzgârda' },
-      { id: 'bere', name: 'Kırmızı bere', cost: 120, d: 'Ponponlu, sıcacık' }, { id: 'bandana', name: 'Puantiyeli bandana', cost: 180, d: 'Yaz seferleri için' },
-      { id: 'fotr', name: 'Fötr şapka', cost: 320, d: 'Eski İstanbul havası' }, { id: 'kaptan', name: 'Kaptan şapkası', gem: 15, d: 'Vapur kaptanından hediye' },
-      { id: 'kulaklik', name: 'Pembe kulaklık', gem: 25, d: 'Yolda müzik şart' }, { id: 'tac', name: 'Hatların kralı tacı', gem: 60, d: 'Sadece efsane şoförlere' }],
-    face: [{ id: 'yok', name: 'Bıyıksız', cost: 0, d: 'Sinekkaydı tıraş' }, { id: 'ince', name: 'İnce bıyık', cost: 90, d: 'Kibar ve düzgün' },
-      { id: 'pala', name: 'Pala bıyık', cost: 260, d: 'Efsane dolmuşçu bıyığı' }, { id: 'sakal', name: 'Gür sakal', gem: 18, d: 'Hipster şoför' }],
-    eyes: [{ id: 'yok', name: 'Gözlüksüz', cost: 0, d: 'Net görüş' }, { id: 'gunes', name: 'Güneş gözlüğü', cost: 80, d: 'Öğle güneşine karşı' },
-      { id: 'yuvarlak', name: 'Yuvarlak gözlük', gem: 8, d: 'Entel şoför' }, { id: 'pilot', name: 'Altın pilot gözlüğü', cost: 380, d: 'Yolun pilotu sensin' },
-      { id: 'vizor', name: 'Neon vizör', gem: 40, d: 'Geleceğin dolmuşu' }],
-    top: [{ id: 'gomlek', name: 'Mavi gömlek', cost: 0, d: 'İşbaşı kıyafeti' }, { id: 'yelek', name: 'Reflektörlü yelek', cost: 150, d: 'Gece seferlerinde görün' },
-      { id: 'hawaii', name: 'Havai gömlek', cost: 280, d: 'Sahil hattı tatili' }, { id: 'takim', name: 'Takım elbise', cost: 450, d: 'VIP transfer' },
-      { id: 'ceket', name: 'Deri ceket', gem: 20, d: 'Asfaltın kralı' }, { id: 'forma', name: 'Sarı-lacivert forma', gem: 25, d: 'Maç günü seferi' },
-      { id: 'altin', name: 'Pullu altın ceket', gem: 70, d: 'Sahneye çıkar gibi' }],
-    pax: [{ id: 'klasik', name: 'Şehirliler', cost: 0, d: 'Her günkü yolcular' }, { id: 'ogrenci', name: 'Öğrenciler', cost: 150, d: 'Çantalı, şapkalı, okul yolunda' },
-      { id: 'isinsani', name: 'İş insanları', cost: 300, d: 'Kravatlı, çantalı, toplantıya geç' }, { id: 'taraftar', name: 'Taraftarlar', cost: 400, d: 'Atkılı, maç yolunda' },
-      { id: 'turist', name: 'Turistler', gem: 15, d: 'Hasır şapka ve fotoğraf makinesi' }, { id: 'kahraman', name: 'Süper kahramanlar', gem: 45, d: 'Pelerinli, maskeli yolcular' }],
-    skin: [{ id: 'klasik', name: 'Klasik boya', cost: 0, d: 'Fabrika çıkışı' }, { id: 'serit', name: 'Yarış şeridi', cost: 200, d: 'Çift beyaz şerit' },
-      { id: 'nazar', name: 'Nazar boncuklu', cost: 240, d: 'Kem gözlere şiş' }, { id: 'alev', name: 'Alev desenli', cost: 420, d: 'Hızlı ve öfkeli' },
-      { id: 'gokkusagi', name: 'Gökkuşağı şeridi', gem: 18, d: 'Rengârenk hat' }, { id: 'neon', name: 'Neon alt ışık', gem: 25, d: 'Gece kulübü dolmuşu' },
-      { id: 'yildiz', name: 'Yıldızlı gece', gem: 35, d: 'Gökyüzü tavanda' }, { id: 'altin', name: 'Altın kaplama', gem: 50, d: 'Lüksün son noktası' }],
+      { id: 'bere', name: 'Kırmızı bere', cost: 360, d: 'Ponponlu, sıcacık' }, { id: 'bandana', name: 'Puantiyeli bandana', cost: 540, d: 'Yaz seferleri için' },
+      { id: 'fes', name: 'Püsküllü fes', cost: 700, d: 'Tarihi yarımada turu' }, { id: 'fotr', name: 'Fötr şapka', cost: 960, d: 'Eski İstanbul havası' },
+      { id: 'kovboy', name: 'Kovboy şapkası', cost: 1200, d: 'Vahşi batı hattı' }, { id: 'kaptan', name: 'Kaptan şapkası', cost: 1500, d: 'Vapur kaptanından hediye' },
+      { id: 'kulaklik', name: 'Pembe kulaklık', cost: 1800, d: 'Yolda müzik şart' }, { id: 'kask', name: 'Yarış kaskı', cost: 2200, d: 'Pist gibi şehir' },
+      { id: 'tac', name: 'Hatların kralı tacı', cost: 4000, d: 'Sadece efsane şoförlere' }],
+    face: [{ id: 'yok', name: 'Bıyıksız', cost: 0, d: 'Sinekkaydı tıraş' }, { id: 'ince', name: 'İnce bıyık', cost: 270, d: 'Kibar ve düzgün' },
+      { id: 'kirli', name: 'Kirli sakal', cost: 450, d: 'Üç günlük sefer yorgunu' }, { id: 'pala', name: 'Pala bıyık', cost: 780, d: 'Efsane dolmuşçu bıyığı' },
+      { id: 'keci', name: 'Keçi sakalı', cost: 900, d: 'Sivri ve iddialı' }, { id: 'sakal', name: 'Gür sakal', cost: 1300, d: 'Hipster şoför' }],
+    eyes: [{ id: 'yok', name: 'Gözlüksüz', cost: 0, d: 'Net görüş' }, { id: 'gunes', name: 'Güneş gözlüğü', cost: 240, d: 'Öğle güneşine karşı' },
+      { id: 'yuvarlak', name: 'Yuvarlak gözlük', cost: 600, d: 'Entel şoför' }, { id: 'kalp', name: 'Kalp gözlük', cost: 850, d: 'Yolcularına âşık' },
+      { id: 'pilot', name: 'Altın pilot gözlüğü', cost: 1140, d: 'Yolun pilotu sensin' }, { id: 'monokl', name: 'Altın monokl', cost: 1500, d: 'Beyefendi şoför' },
+      { id: 'vizor', name: 'Neon vizör', cost: 2600, d: 'Geleceğin dolmuşu' }],
+    top: [{ id: 'gomlek', name: 'Mavi gömlek', cost: 0, d: 'İşbaşı kıyafeti' }, { id: 'yelek', name: 'Reflektörlü yelek', cost: 450, d: 'Gece seferlerinde görün' },
+      { id: 'hawaii', name: 'Havai gömlek', cost: 840, d: 'Sahil hattı tatili' }, { id: 'kazak', name: 'Balıkçı kazak', cost: 900, d: 'Karadeniz rüzgârına karşı' },
+      { id: 'esofman', name: 'Eşofman', cost: 1100, d: 'Sabah koşusundan direksiyona' }, { id: 'takim', name: 'Takım elbise', cost: 1350, d: 'VIP transfer' },
+      { id: 'ceket', name: 'Deri ceket', cost: 1500, d: 'Asfaltın kralı' }, { id: 'forma', name: 'Sarı-lacivert forma', cost: 1800, d: 'Maç günü seferi' },
+      { id: 'smokin', name: 'Smokin', cost: 2400, d: 'Gala gecesi servisi' }, { id: 'altin', name: 'Pullu altın ceket', cost: 4500, d: 'Sahneye çıkar gibi' }],
+    pax: [{ id: 'klasik', name: 'Şehirliler', cost: 0, d: 'Her günkü yolcular' }, { id: 'ogrenci', name: 'Öğrenciler', cost: 450, d: 'Çantalı, şapkalı, okul yolunda' },
+      { id: 'isinsani', name: 'İş insanları', cost: 900, d: 'Kravatlı, çantalı, toplantıya geç' }, { id: 'taraftar', name: 'Taraftarlar', cost: 1200, d: 'Atkılı, maç yolunda' },
+      { id: 'sporcu', name: 'Sporcular', cost: 1500, d: 'Bantlı, formalı, antrenmana' }, { id: 'turist', name: 'Turistler', cost: 1600, d: 'Hasır şapka ve fotoğraf makinesi' },
+      { id: 'sef', name: 'Aşçılar', cost: 2000, d: 'Önlüklü, kepli, mutfağa yetiş' }, { id: 'kahraman', name: 'Süper kahramanlar', cost: 3500, d: 'Pelerinli, maskeli yolcular' }],
+    skin: [{ id: 'klasik', name: 'Klasik boya', cost: 0, d: 'Fabrika çıkışı' }, { id: 'serit', name: 'Yarış şeridi', cost: 600, d: 'Çift beyaz şerit' },
+      { id: 'nazar', name: 'Nazar boncuklu', cost: 720, d: 'Kem gözlere şiş' }, { id: 'damali', name: 'Damalı bant', cost: 900, d: 'Eski taksi havası' },
+      { id: 'alev', name: 'Alev desenli', cost: 1260, d: 'Hızlı ve öfkeli' }, { id: 'retro', name: 'Retro iki renk', cost: 1500, d: '70lerin krem tavanı' },
+      { id: 'gokkusagi', name: 'Gökkuşağı şeridi', cost: 1600, d: 'Rengârenk hat' }, { id: 'kamuflaj', name: 'Kamuflaj', cost: 1900, d: 'Trafikte görünmez ol' },
+      { id: 'neon', name: 'Neon alt ışık', cost: 2400, d: 'Gece kulübü dolmuşu' }, { id: 'yildiz', name: 'Yıldızlı gece', cost: 3000, d: 'Gökyüzü tavanda' },
+      { id: 'altin', name: 'Altın kaplama', cost: 4500, d: 'Lüksün son noktası' }],
   };
+  // Elmas dükkânı: sadece elmasla alınır, görünüm ürünü yoktur
+  const GEMSHOP = [
+    { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri ×3', d: 'Bölüm başında durağa 1 yer ekler', gem: 9, give: { yer: 3 } },
+    { id: 'kalkan', icon: '🛡️', name: 'Kalkan ×3', d: 'Durak tıkanınca bir kez kurtarır', gem: 12, give: { kalkan: 3 } },
+    { id: 'sure', icon: '⏱️', name: '+20 saniye ×3', d: 'Süreli bölümlerde zamanı uzatır', gem: 8, give: { sure: 3 } },
+    { id: 'ipucu', icon: '💡', name: '5 ipucu', d: 'Takılınca doğru hamleyi gösterir', gem: 8, give: { hint: 5 } },
+    { id: 'cift', icon: '🎫', name: 'Çift bilet · 5 bölüm', d: 'Sonraki 5 bölümde bilet geliri iki katı', gem: 20, give: { cift: 5 } },
+    { id: 'mega', icon: '🎁', name: 'Süper paket', d: 'Her güçlendiriciden 3 tane ve 5 ipucu', gem: 30, give: { yer: 3, kalkan: 3, sure: 3, hint: 5 } },
+  ];
+  let binv = { yer: 0, kalkan: 0, sure: 0, cift: 0, ...store.get('binv', {}) };
+  const ciftX = () => (binv.cift > 0 ? 2 : 1);
 
-  const UPG = [null, null, { cost: 250, txt: 'Krom tampon, bilet geliri +%25' }, { cost: 600, txt: 'Altın çerçeve, bilet geliri +%50' }, { cost: 1200, gem: 30, txt: 'Lüks paket, bilet geliri +%75' }];
+  const UPG = [null, null, { cost: 750, txt: 'Krom tampon, bilet geliri +%25' }, { cost: 1800, txt: 'Altın çerçeve, bilet geliri +%50' }, { cost: 3600, txt: 'Lüks paket, bilet geliri +%75' }];
   let owned = store.get('owned', ['hat:kasket', 'hat:yok', 'eyes:yok', 'top:gomlek', 'skin:klasik']);
   ['face:yok', 'pax:klasik'].forEach(k => { if (!owned.includes(k)) owned.push(k); });
   let equip = { hat: 'kasket', face: 'yok', eyes: 'yok', top: 'gomlek', skin: 'klasik', pax: 'klasik', ...store.get('equip', {}) };
@@ -1447,7 +1481,7 @@ const ART = (function () {
   function render(anim) { renderTop(); renderLot(); renderDock(anim); renderQueue(); renderTotals(); renderTimer(); }
 
   // Saat: sadece oyuncu düşünürken akar (araç animasyonu, kartlar ve öğretici sırasında durur)
-  function paused() { return busy || tut || document.hidden || document.querySelector('.overlay,#coach,.banner'); }
+  function paused() { return busy || tut || document.hidden || document.querySelector('.overlay,#coach,.banner,.gar,.gemfx'); }
   setInterval(() => {
     const now = performance.now(), dt = (now - lastTick) / 1000; lastTick = now;
     if (!level || !state || state.status !== 'play' || paused()) return;
@@ -1541,6 +1575,7 @@ const ART = (function () {
     if (newCaps.length) out.push('Yeni araç: ' + newCaps.map(c => TYPES[c].name + ' ' + c).join(', '));
     if (p.extra > q.extra && !p.hard) out.push(`Otoparkta ${p.extra} fazla araç`);
     if (n === 3) out.push('🧮 Grubu araçlarla tam doldur: 7 = 3 + 4');
+    if (p.perMove && !q.perMove) out.push('⏱ Süre başladı');
     if (p.hard) out.push(`Zor bölüm: durakta ${p.slots} yer, ${p.extra} fazla araç`);
     return out.join(' · ');
   }
@@ -1656,7 +1691,7 @@ const ART = (function () {
         combo++;
         const dv = target.dock[e.slot];
         dv.bonusWon = dv.bonus && target.taps <= dv.bonusBy;
-        const fare = Math.round(dv.cap * fareOf(dv.cap) * fareMul());
+        const fare = Math.round(dv.cap * fareOf(dv.cap) * fareMul() * ciftX());
         renderDock({ depart: e.slot, combo, fare });
         const hk = dv.cap <= 3 ? 3 : dv.cap <= 4 ? 4 : dv.cap <= 6 ? 6 : 8;
         sfx(dv.bonusWon ? 'bonus' : 'horn' + hk, combo); setTimeout(() => sfx('cash'), 380 * D);
@@ -1713,6 +1748,9 @@ const ART = (function () {
       forma: () => `<path d="${torso}" fill="#ffc61a"/><g fill="#1b2f6b"><rect x="22" y="74" width="8" height="26"/><rect x="38" y="71" width="8" height="29"/><rect x="54" y="71" width="8" height="29"/><rect x="70" y="74" width="8" height="26"/></g><path d="M42 70 Q50 78 58 70" fill="none" stroke="#1b2f6b" stroke-width="4"/>`,
       takim: () => `<path d="${torso}" fill="#1f2a44"/><path d="M42 70 L50 100 L58 70 L54 69 L50 76 L46 69Z" fill="#fff"/><path d="M48 76 L52 76 L54 92 L50 97 L46 92Z" fill="#e5484d"/><path d="M40 70 L50 100 L36 84Z M60 70 L50 100 L64 84Z" fill="#141c30"/><rect x="66" y="80" width="8" height="3" rx="1" fill="#fff"/>`,
       hawaii: () => `<path d="${torso}" fill="#14b8a6"/>${[[24, 84], [36, 94], [66, 82], [76, 94], [56, 92], [30, 76]].map(([x, y], i) => `<g transform="translate(${x},${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse rx="2.4" ry="4" transform="rotate(${a}) translate(0,-3.5)" fill="${i % 2 ? '#ff5fa2' : '#ffd34d'}"/>`).join('')}<circle r="1.6" fill="#fff"/></g>`).join('')}<path d="M40 70 L50 82 L60 70 L56 68 L50 74 L44 68Z" fill="#0d8a7c"/>`,
+      kazak: () => `<path d="${torso}" fill="#1f7a74"/>${[78, 86, 94].map(y => `<path d="M12 ${y} ${Array.from({ length: 13 }, (_, i) => `L${14 + i * 6} ${y + (i % 2 ? 3 : -1)}`).join(' ')}" stroke="#e9f6f4" stroke-width="1.6" fill="none" opacity=".75"/>`).join('')}<path d="M38 72 Q50 64 62 72 L60 78 Q50 72 40 78Z" fill="#185f5a"/><path d="M40 74 Q50 69 60 74" stroke="#2b958d" stroke-width="1.4" fill="none"/>`,
+      esofman: () => `<path d="${torso}" fill="#d62f35"/><path d="M20 100 Q21 80 34 74 M80 100 Q79 80 66 74" stroke="#fff" stroke-width="3" fill="none"/><path d="M24 100 Q25 82 36 76 M76 100 Q75 82 64 76" stroke="#fff" stroke-width="1.5" fill="none" opacity=".8"/><rect x="48.6" y="72" width="2.8" height="28" fill="#a81f25"/><circle cx="50" cy="74" r="2" fill="#e9eef3"/><path d="M42 70 Q50 76 58 70" stroke="#a81f25" stroke-width="3" fill="none"/>`,
+      smokin: () => `<path d="${torso}" fill="#14161c"/><path d="M42 70 L50 100 L58 70 L54 69 L50 76 L46 69Z" fill="#fff"/><path d="M40 70 L50 100 L35 83Z M60 70 L50 100 L65 83Z" fill="#2a2d36"/><path d="M40 70 L50 100 L35 83Z M60 70 L50 100 L65 83Z" fill="url(#dtsh)" opacity=".6"/><path d="M43 74 L50 77 L57 74 L57 80 L50 77 L43 80Z" fill="#111"/><circle cx="50" cy="77" r="1.6" fill="#2a2a2a"/>${[84, 90, 96].map(y => `<circle cx="50" cy="${y}" r="1" fill="#222"/>`).join('')}<path d="M66 80 L72 78 L70 84Z" fill="#e5484d"/>`,
       altin: () => `<path d="${torso}" fill="url(#dgold)"/><path d="M42 70 L50 100 L58 70Z" fill="#1d2430"/>${Array.from({ length: 22 }, (_, i) => `<circle cx="${16 + (i * 37) % 70}" cy="${76 + (i * 13) % 22}" r="${i % 3 ? .9 : 1.5}" fill="#fff" opacity=".85"/>`).join('')}<path d="M40 70 L50 100 L34 84Z M60 70 L50 100 L66 84Z" fill="#d99a00"/>`,
     };
     P.push((TOPS[eq.top] || TOPS.gomlek)());
@@ -1734,6 +1772,8 @@ const ART = (function () {
       yok: '',
       ince: `<path d="M41 53.5 Q46 51 50 53 Q54 51 59 53.5 Q54 54.5 50 54 Q46 54.5 41 53.5Z" fill="${hair}"/>`,
       pala: `<path d="M50 52 Q44 50 39 53 Q35 56 32 53 Q34 59 40 57 Q46 56 50 54 Q54 56 60 57 Q66 59 68 53 Q65 56 61 53 Q56 50 50 52Z" fill="${hair}"/>`,
+      kirli: `<path d="M32 47 Q32 64 50 66 Q68 64 68 47 Q66 58 58 59 Q50 57 42 59 Q34 58 32 47Z" fill="${hair}" opacity=".28"/>${Array.from({ length: 34 }, (_, i) => `<circle cx="${34 + (i * 29) % 32}" cy="${52 + (i * 13) % 13}" r=".55" fill="${hair}" opacity=".55"/>`).join('')}`,
+      keci: `<path d="M44 59 Q50 63 56 59 Q55 66 50 71 Q45 66 44 59Z" fill="${hair}"/><path d="M42 53.5 Q50 51 58 53.5 Q54 55 50 54 Q46 55 42 53.5Z" fill="${hair}"/>`,
       sakal: `<path d="M31 46 Q31 66 50 67 Q69 66 69 46 Q66 58 58 58 Q50 55 42 58 Q34 58 31 46Z" fill="${hair}"/><path d="M42 53 Q50 50 58 53 Q50 55 42 53Z" fill="${hair}"/>`,
     };
     P.push(`<path d="M42.5 55.5 Q50 63.5 57.5 55.5 Q50 57.5 42.5 55.5Z" fill="#7a2222"/><path d="M44 56 Q50 57.6 56 56 L55.4 57.4 Q50 58.6 44.6 57.4Z" fill="#fff"/><path d="M46.5 60.2 Q50 61.6 53.5 60.2 Q50 59 46.5 60.2Z" fill="#e86a6a"/><path d="M41.5 55 Q42.5 54.6 43.2 55.6 M58.5 55 Q57.5 54.6 56.8 55.6" stroke="#b9825c" stroke-width=".9" fill="none" stroke-linecap="round"/>`);
@@ -1743,6 +1783,8 @@ const ART = (function () {
       gunes: `<path d="M33 37 L47 37 Q48 45 41 46 Q34 45 33 37Z M53 37 L67 37 Q66 45 59 46 Q52 45 53 37Z" fill="#111"/><rect x="46" y="37.5" width="8" height="2" fill="#111"/><path d="M35 39 L40 39" stroke="#fff" stroke-width="1.2" opacity=".6"/><path d="M55 39 L60 39" stroke="#fff" stroke-width="1.2" opacity=".6"/>`,
       yuvarlak: `<circle cx="42" cy="41" r="6.2" fill="rgba(200,230,255,.25)" stroke="#7a5a2a" stroke-width="1.8"/><circle cx="58" cy="41" r="6.2" fill="rgba(200,230,255,.25)" stroke="#7a5a2a" stroke-width="1.8"/><path d="M48 40 Q50 38.5 52 40" stroke="#7a5a2a" stroke-width="1.6" fill="none"/>`,
       pilot: `<path d="M33 36 L47.5 36 Q48 47 40 47.5 Q33 46 33 36Z M52.5 36 L67 36 Q67 46 60 47.5 Q52 47 52.5 36Z" fill="url(#dlens)" stroke="url(#dgold)" stroke-width="1.6"/><path d="M47.5 37 Q50 35 52.5 37" stroke="url(#dgold)" stroke-width="1.6" fill="none"/><path d="M35 38 L39 38" stroke="#fff" stroke-width="1.3" opacity=".7"/>`,
+      kalp: `${[42, 58].map(x => `<path d="M${x} 47 Q${x - 9} 41 ${x - 6.5} 36.5 Q${x - 3.5} 33.5 ${x} 37.5 Q${x + 3.5} 33.5 ${x + 6.5} 36.5 Q${x + 9} 41 ${x} 47Z" fill="#ff4f8b" opacity=".92" stroke="#c21d5c" stroke-width="1.2"/><path d="M${x - 5} 38 Q${x - 3.5} 36.5 ${x - 2} 38" stroke="#fff" stroke-width="1.1" fill="none" opacity=".8"/>`).join('')}<path d="M48 39 Q50 37.5 52 39" stroke="#c21d5c" stroke-width="1.5" fill="none"/>`,
+      monokl: `<circle cx="58" cy="41.5" r="6.6" fill="rgba(220,240,255,.28)" stroke="url(#dgold)" stroke-width="2"/><path d="M61 46 Q66 60 62 72" stroke="url(#dgold)" stroke-width=".9" fill="none"/><path d="M55 38.5 L58 37.6" stroke="#fff" stroke-width="1.2" opacity=".8"/>`,
       vizor: `<rect x="29" y="35" width="42" height="11" rx="5.5" fill="#00e5ff" opacity=".85"/><rect x="29" y="35" width="42" height="11" rx="5.5" fill="none" stroke="#7ffcff" stroke-width="1.5"/><rect x="33" y="37" width="12" height="2" rx="1" fill="#fff" opacity=".8"/>`,
     };
     P.push(EYES[eq.eyes] || '');
@@ -1752,6 +1794,9 @@ const ART = (function () {
       bere: `<path d="M27 31 Q22 12 50 11 Q78 12 73 31 Q50 25 27 31Z" fill="#e5484d"/><path d="M27 31 Q50 25 73 31" stroke="#b02a30" stroke-width="2.5" fill="none"/><circle cx="50" cy="10" r="4" fill="#fff"/>`,
       kaptan: `<path d="M26 28 Q25 11 50 10 Q75 11 74 28Z" fill="#fff"/><rect x="25" y="25" width="50" height="7" rx="2" fill="#1b2f6b"/><path d="M27 32 Q50 28 73 32 Q60 38 27 34Z" fill="#111"/><circle cx="50" cy="20" r="4.5" fill="url(#dgold)"/><path d="M36 26 Q50 23 64 26" stroke="url(#dgold)" stroke-width="1.4" fill="none"/>`,
       fotr: `<ellipse cx="50" cy="29" rx="30" ry="5" fill="#5a3b26"/><path d="M33 29 Q32 10 50 12 Q68 10 67 29Z" fill="#6e4a30"/><path d="M42 13 Q50 18 58 13" stroke="#4a2f1d" stroke-width="2" fill="none"/><rect x="33" y="23" width="34" height="5" fill="#1d2430"/>`,
+      fes: `<path d="M33 30 L36 9 Q50 5 64 9 L67 30 Q50 26 33 30Z" fill="#c8102e"/><path d="M33 30 L36 9 Q50 5 64 9 L67 30 Q50 26 33 30Z" fill="url(#dtsh)"/><ellipse cx="50" cy="8.6" rx="14" ry="3" fill="#a50d25"/><path d="M50 7 Q60 8 63 16 L64 25" stroke="#1d2430" stroke-width="1.4" fill="none"/><path d="M62 24 L66 24 L65.4 31 L62.6 31Z" fill="#1d2430"/>`,
+      kovboy: `<path d="M18 30 Q22 34 50 34 Q78 34 82 30 Q86 26 80 25 Q74 30 50 30 Q26 30 20 25 Q14 26 18 30Z" fill="#8a5a2b"/><path d="M31 29 Q30 12 40 10 Q45 14 50 12 Q55 14 60 10 Q70 12 69 29 Q50 26 31 29Z" fill="#a0692f"/><path d="M31 25 Q50 22 69 25 L69 29 Q50 26 31 29Z" fill="#4a2f17"/><path d="M50 13 L50 22" stroke="#7a4a1d" stroke-width="1.5"/>`,
+      kask: `<path d="M26 40 Q24 10 50 9 Q76 10 74 40 L74 44 L26 44Z" fill="#1f6fe5"/><path d="M26 40 Q24 10 50 9 Q76 10 74 40" fill="url(#dtsh)"/><path d="M50 9 L50 44" stroke="#fff" stroke-width="4"/><path d="M50 9 L50 44" stroke="#e5484d" stroke-width="1.6"/><path d="M28 34 Q50 30 72 34 L71 40 Q50 36 29 40Z" fill="#14181f" opacity=".85"/><path d="M31 35.5 L42 34.5" stroke="#9fd8ff" stroke-width="1.4" opacity=".8"/>`,
       bandana: `<path d="M29 32 Q27 14 50 13 Q73 14 71 32 Q50 27 29 32Z" fill="#d62f35"/>${[[38, 20], [50, 18], [62, 21], [44, 26], [57, 27], [33, 27], [67, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join('')}<path d="M71 31 L80 36 L76 40 Z" fill="#d62f35"/>`,
       kulaklik: `<path d="M28 44 Q26 14 50 14 Q74 14 72 44" stroke="#1d2430" stroke-width="5" fill="none"/><rect x="22" y="38" width="10" height="16" rx="5" fill="#ff4fae"/><rect x="68" y="38" width="10" height="16" rx="5" fill="#ff4fae"/><rect x="24" y="41" width="3" height="10" rx="1.5" fill="#fff" opacity=".5"/>`,
       tac: `<path d="M29 30 L31 12 L40 21 L50 8 L60 21 L69 12 L71 30Z" fill="url(#dgold)" stroke="#b87a00" stroke-width="1.2"/><rect x="29" y="26" width="42" height="6" rx="2" fill="url(#dgold)" stroke="#b87a00" stroke-width="1"/><circle cx="50" cy="29" r="2.4" fill="#e8262d"/><circle cx="40" cy="29" r="1.8" fill="#1f6fe5"/><circle cx="60" cy="29" r="1.8" fill="#22a447"/><circle cx="50" cy="8" r="2" fill="#fff"/>`,
@@ -1761,12 +1806,12 @@ const ART = (function () {
   }
 
   // ---- Garaj: tam ekran vitrin. Şoför, yolcu profilleri, araç boyaları ve bakım ----
-  const RAR = it => it.gem ? (it.gem >= 40 ? ['leg', 'Efsane'] : ['epic', 'Epik']) : it.cost >= 250 ? ['rare', 'Nadir'] : it.cost ? ['com', 'Sıradan'] : ['std', 'Standart'];
+  const RAR = it => it.cost >= 3000 ? ['leg', 'Efsane'] : it.cost >= 1500 ? ['epic', 'Epik'] : it.cost >= 700 ? ['rare', 'Nadir'] : it.cost ? ['com', 'Sıradan'] : ['std', 'Standart'];
   const price = it => it.gem ? it.gem + ' 💎' : it.cost ? it.cost + ' 🪙' : 'Ücretsiz';
   const CATS = { driver: [['hat', 'Şapka'], ['face', 'Bıyık'], ['eyes', 'Gözlük'], ['top', 'Kıyafet']], pax: [['pax', 'Yolcular']], car: [['skin', 'Boya'], ['upg', 'Bakım']], gem: [['gem', 'Elmas']] };
   const CATN = { hat: 'Şapka', face: 'Bıyık', eyes: 'Gözlük', top: 'Kıyafet', pax: 'Yolcu', skin: 'Boya' };
   // Jetonla alınanlar normal sekmelerde; elmasla alınanlar sadece Elmas Vitrini'nde
-  const shopList = cat => cat === 'gem' ? Object.keys(CATN).flatMap(c => SHOP[c].filter(it => it.gem).map(it => ({ it, c }))) : SHOP[cat].filter(it => !it.gem).map(it => ({ it, c: cat }));
+  const shopList = cat => SHOP[cat].map(it => ({ it, c: cat }));
   let gTab = 'driver', gCat = 'hat', gPrev = null;
   function showGarage(tab, cat) {
     if (tab) { gTab = tab; gCat = cat || CATS[tab][0][0]; gPrev = null; }
@@ -1776,7 +1821,7 @@ const ART = (function () {
     const vc = COLORS[1];
     const van = ART.showVan({ color: vc.hex, dark: vc.dark, skin: pe.skin, upg: upg(), label: route(1) });
     const ppl = [3, 0, 4].map((c, i) => ART.person(c, i + 5, pe.pax)).join('');
-    const view = gTab === 'gem' ? (gPrev && gPrev.cat === 'skin' ? 'car' : gPrev && gPrev.cat === 'pax' ? 'pax' : 'driver') : gTab;
+    const view = gTab === 'gem' ? 'driver' : gTab;
     const stage = view === 'driver' ? `<div class="sv back">${van}</div><div class="sd">${driverSVG(pe, 170)}</div>`
       : view === 'pax' ? `<div class="sv back">${van}</div><div class="sp">${ppl}</div>`
       : `<div class="sv mir">${van}</div><div class="sv">${van}</div><div class="sd small">${driverSVG(pe, 84)}</div>`;
@@ -1787,9 +1832,13 @@ const ART = (function () {
       const u = upg(), nx = UPG[u + 1];
       grid = `<div class="upgfull"><b>Bakım seviyesi ${u} / 4</b><div class="lvbar">${[1, 2, 3, 4].map(k => `<i class="${k <= u ? 'on' : ''}"></i>`).join('')}</div>
         <p>Bilet geliri koltuk başına <b>×${fareMul().toFixed(2)}</b>. Her seviye aracın görünüşünü de değiştirir: krom tampon, altın jantlar, altın tavan çıtası.</p>
-        ${nx ? `<button class="btn gold" id="doUpg">Seviye ${u + 1}: ${nx.txt} · ${nx.cost} 🪙${nx.gem ? ' + ' + nx.gem + ' 💎' : ''}</button>` : '<p><b>En üst seviyedesin!</b></p>'}</div>`;
+        ${nx ? `<button class="btn gold" id="doUpg">Seviye ${u + 1}: ${nx.txt} · ${nx.cost} 🪙</button>` : '<p><b>En üst seviyedesin!</b></p>'}</div>`;
+    } else if (gTab === 'gem') {
+      const inv = [['🅿️', binv.yer], ['🛡️', binv.kalkan], ['⏱️', binv.sure], ['💡', hints], ['🎫', binv.cift]].map(([i, n]) => `<span>${i} ${n}</span>`).join('');
+      grid = `<div class="gemhead">💎 <b>Elmas dükkânı</b><span>Elmasla güçlendirici, ipucu ve çift bilet alınır. Görünüm ürünleri jetonla alınır.</span><div class="ginv">Elinde: ${inv}</div></div>`
+        + GEMSHOP.map(it => `<button class="gi gemc gshop" data-g="${it.id}"><span class="rb">${it.gem} 💎</span><div class="gico">${it.icon}</div><b>${esc(it.name)}</b><small>${esc(it.d)}</small></button>`).join('');
     } else {
-      grid = (gTab === 'gem' ? `<div class="gemhead">💎 <b>Elmas Vitrini</b><span>Bu ürünler sadece elmasla alınır. Elmas, durak sorularını doğru bilince kazanılır.</span></div>` : '') + shopList(gCat).map(({ it, c }) => {
+      grid = shopList(gCat).map(({ it, c }) => {
         const key = c + ':' + it.id, has = owned.includes(key), on = equip[c] === it.id, sel = gPrev && gPrev.cat === c && gPrev.id === it.id;
         const [rk, rn] = RAR(it);
         const tmp = { ...equip, [c]: it.id };
@@ -1801,7 +1850,7 @@ const ART = (function () {
     let bar = '';
     if (prevIt) {
       const key = gPrev.cat + ':' + gPrev.id, has = owned.includes(key);
-      const can = prevIt.gem ? gems >= prevIt.gem : coins >= (prevIt.cost || 0);
+      const can = coins >= (prevIt.cost || 0);
       bar = `<div class="gbar"><div><b>${esc(prevIt.name)}</b><small>${esc(prevIt.d || '')}</small></div>${has ? '<button class="btn green" id="gEq">Kullan</button>' : `<button class="btn gold" id="gBuy" ${can ? '' : 'disabled'}>${can ? 'Satın al · ' : 'Yetersiz · '}${price(prevIt)}</button>`}</div>`;
     }
     const g = document.createElement('div'); g.className = 'gar';
@@ -1810,13 +1859,20 @@ const ART = (function () {
       <div class="gtabs">${[['driver', '🧑‍✈️ Şoför'], ['pax', '🧍 Yolcu'], ['car', '🚐 Araç'], ['gem', '💎 Elmas']].map(([t, n]) => `<button data-t="${t}" class="${gTab === t ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${CATS[gTab].length > 1 ? `<div class="gchips">${CATS[gTab].map(([c, n]) => `<button data-c="${c}" class="${gCat === c ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
       <div class="ggrid${gCat === 'upg' ? ' one' : ''}">${grid}</div>${bar}
-      <p class="gnote">🪙 Jetonla: standart ürünler ve bakım · 💎 Elmasla: Elmas Vitrini'ndeki özel ürünler</p>`;
+      <p class="gnote">🪙 Jeton: görünüm ve bakım · 💎 Elmas: güçlendirici, ipucu, çift bilet</p>`;
     $('app').appendChild(g);
     const gg = g.querySelector('.ggrid'); gg.scrollTop = sc;
     g.querySelector('#gx').onclick = () => { g.remove(); gPrev = null; render(); };
     g.querySelectorAll('.gtabs button').forEach(b => b.onclick = () => showGarage(b.dataset.t));
     g.querySelectorAll('.gchips button').forEach(b => b.onclick = () => { gCat = b.dataset.c; gPrev = null; showGarage(); });
-    g.querySelectorAll('.gi').forEach(b => b.onclick = () => {
+    g.querySelectorAll('.gshop').forEach(b => b.onclick = () => {
+      const it = GEMSHOP.find(x => x.id === b.dataset.g);
+      if (gems < it.gem) { toast(`Yeterli elmasın yok (${it.gem} 💎 gerekir). Elmas, durak sorularından ve görevlerden gelir.`); sfx('no'); return; }
+      gems -= it.gem; store.set('gems', gems);
+      Object.entries(it.give).forEach(([k, n]) => { if (k === 'hint') { hints += n; store.set('hints', hints); } else binv[k] = (binv[k] || 0) + n; });
+      store.set('binv', binv); sfx('cash'); buzz([30, 40, 60]); toast(`${it.icon} ${it.name} alındı!`); renderTop(); showGarage();
+    });
+    g.querySelectorAll('.gi:not(.gshop)').forEach(b => b.onclick = () => {
       const [cat, id] = b.dataset.k.split(':');
       if (owned.includes(b.dataset.k)) { equip[cat] = id; store.set('equip', equip); gPrev = null; sfx('tap'); renderTop(); showGarage(); return; }
       gPrev = { cat, id }; sfx('tap'); showGarage();
@@ -1824,8 +1880,8 @@ const ART = (function () {
     const bb = g.querySelector('#gBuy');
     if (bb) bb.onclick = () => {
       const it = prevIt;
-      if (it.gem ? gems < it.gem : coins < it.cost) { toast(it.gem ? 'Yeterli elmasın yok' : 'Yeterli jetonun yok'); sfx('no'); return; }
-      if (it.gem) gems -= it.gem; else coins -= it.cost;
+      if (coins < it.cost) { toast('Yeterli jetonun yok'); sfx('no'); return; }
+      coins -= it.cost;
       const key = gPrev.cat + ':' + gPrev.id;
       owned.push(key); equip[gPrev.cat] = gPrev.id;
       store.set('owned', owned); store.set('equip', equip); store.set('coins', coins); store.set('gems', gems);
@@ -1837,8 +1893,8 @@ const ART = (function () {
     const du = g.querySelector('#doUpg');
     if (du) du.onclick = () => {
       const nx = UPG[upg() + 1];
-      if (coins < nx.cost || gems < (nx.gem || 0)) { toast('Yeterli jeton/elmas yok'); sfx('no'); return; }
-      coins -= nx.cost; gems -= nx.gem || 0; store.set('coins', coins); store.set('gems', gems); store.set('upg', upg() + 1);
+      if (coins < nx.cost) { toast('Yeterli jetonun yok'); sfx('no'); return; }
+      coins -= nx.cost; store.set('coins', coins); store.set('upg', upg() + 1);
       sfx('cash'); toast('Araçlar yükseltildi! Bilet geliri arttı'); renderTop(); showGarage();
     };
   }
@@ -2043,40 +2099,41 @@ const ART = (function () {
   const AD_LADDER = [30, 50, 100];
   // ---- Bölüm başı güçlendiriciler ----
   const BOOSTS = [
-    { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri', d: 'Durak bir araç fazla alır', cost: 40 },
-    { id: 'sure', icon: '⏱️', name: '+20 saniye', d: 'Süre 20 saniye uzar', cost: 30, timed: true },
-    { id: 'kalkan', icon: '🛡️', name: 'Kalkan', d: 'Durak tıkanınca bir kez kurtarır', cost: 50 },
+    { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri', d: 'Durak bir araç fazla alır', gem: 4 },
+    { id: 'sure', icon: '⏱️', name: '+20 saniye', d: 'Süre 20 saniye uzar', gem: 3, timed: true },
+    { id: 'kalkan', icon: '🛡️', name: 'Kalkan', d: 'Durak tıkanınca bir kez kurtarır', gem: 5 },
   ];
   let shieldOn = false, boostAd = false;
+  // Güçlendiriciler elmasla alınır; Elmas dükkânından alınanlar envanterden bedava kullanılır
   function boostPick() {
     const list = BOOSTS.filter(b => !b.timed || level.time);
     const sel = new Set();
-    const o = overlay(`<div class="big">🚀</div><h2>Bölüme hazırlan</h2><p>Bölüm ${levelNo} · ${esc(level.stop)}. İstersen güçlendirici al, istersen direkt başla.</p>
-      <div class="boosts">${list.map(b => `<button class="bst" data-b="${b.id}"><span class="bi">${b.icon}</span><b>${b.name}</b><small>${b.d}</small><em>${b.cost} 🪙</em></button>`).join('')}</div>
+    const o = overlay(`<div class="big">🚀</div><h2>Bölüme hazırlan</h2><p>Bölüm ${levelNo} · ${esc(level.stop)}. İstersen güçlendirici seç.</p>
+      <div class="boosts">${list.map(b => `<button class="bst" data-b="${b.id}"><span class="bi">${b.icon}</span><b>${b.name}</b><small>${b.d}</small><em>${binv[b.id] > 0 ? `Elinde ${binv[b.id]}` : b.gem + ' 💎'}</em></button>`).join('')}</div>
       <button class="btn gold" id="bAd" ${boostAd ? 'disabled' : ''}>📺 Reklam izle: 1 güçlendirici bedava</button>
       <button class="btn green" id="bGo">Başla ▶</button>`);
     o.classList.add('bpick');
-    const total = () => [...sel].reduce((a, id) => a + BOOSTS.find(b => b.id === id).cost, 0);
+    const total = () => [...sel].reduce((a, id) => a + (binv[id] > 0 ? 0 : BOOSTS.find(b => b.id === id).gem), 0);
     const upd = () => {
       o.querySelectorAll('.bst').forEach(x => x.classList.toggle('on', sel.has(x.dataset.b)));
-      const t = total(); const go = o.querySelector('#bGo');
-      go.textContent = t ? `${t} 🪙 öde ve başla ▶` : 'Güçlendiricisiz başla ▶'; go.disabled = t > coins;
+      const t = total(), go = o.querySelector('#bGo');
+      go.textContent = t ? `${t} 💎 öde ve başla ▶` : sel.size ? 'Envanterden kullan ve başla ▶' : 'Güçlendiricisiz başla ▶'; go.disabled = t > gems;
     };
     o.querySelectorAll('.bst').forEach(x => x.onclick = () => { sel.has(x.dataset.b) ? sel.delete(x.dataset.b) : sel.add(x.dataset.b); sfx('tap'); upd(); });
     const apply = (ids, free) => {
+      if (!free) { gems -= total(); ids.forEach(id => { if (binv[id] > 0) binv[id]--; }); store.set('gems', gems); store.set('binv', binv); }
       ids.forEach(id => {
         if (id === 'yer') state.dock.push(null);
         if (id === 'sure') timeLeft += 20;
         if (id === 'kalkan') shieldOn = true;
       });
-      if (!free) { coins -= total(); store.set('coins', coins); startCoins = coins; }
       o.remove(); render(); renderTop();
       if (ids.length) { sfx('cash'); toast(ids.map(id => BOOSTS.find(b => b.id === id).icon).join(' ') + ' güçlendirici hazır!'); }
     };
-    o.querySelector('#bGo').onclick = () => { if (total() > coins) return; apply([...sel], false); };
+    o.querySelector('#bGo').onclick = () => { if (total() > gems) return; apply([...sel], false); };
     o.querySelector('#bAd').onclick = e => {
       const b = e.currentTarget; b.disabled = true; b.textContent = 'Reklam oynuyor…';
-      setTimeout(() => { boostAd = true; const id = list[Math.floor(Math.random() * list.length)].id; toast(`Bedava: ${BOOSTS.find(x => x.id === id).name}`); const rest = [...sel].filter(x => x !== id); apply([id], true); if (rest.length) { /* seçilen diğerleri iptal */ } }, 1000 * D);
+      setTimeout(() => { boostAd = true; const id = list[Math.floor(Math.random() * list.length)].id; toast(`Bedava: ${BOOSTS.find(x => x.id === id).name}`); apply([id], true); }, 1000 * D);
     };
     upd();
   }
@@ -2320,6 +2377,7 @@ const ART = (function () {
     stars = Math.max(1, stars);
     tprog('win', 1); if (stars === 3) tprog('three', 1); if (!till.early) tprog('noearly', 1); evProg('stars', stars);
     const reward = (level.hard ? 40 : 20) + (stars === 3 ? 10 : 0);
+    const ciftOn = binv.cift > 0; if (ciftOn) { binv.cift--; store.set('binv', binv); }
     coins += reward; store.set('coins', coins);
     const before = myRank();
     const best = store.get('stars', {}); best[levelNo] = Math.max(best[levelNo] || 0, stars); store.set('stars', best);
@@ -2337,7 +2395,7 @@ const ART = (function () {
     const rankTxt = up > 0 ? `<span class="rj"><s>${fmtN(before)}.</s> → <b class="rjn" data-from="${before}" data-to="${after}">${fmtN(before)}.</b></span><em>▲${fmtN(up)}</em>` : `<span class="rj"><b>${fmtN(after)}.</b> sıradasın</span>`;
     const ev = evOpen() ? curEvent() : null;
     const evLine = ev ? `<div class="evmini">${ev.def.icon} ${ev.def.name}: <b>${ev.ev.prog}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
-    const extras = [exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
+    const extras = [ciftOn ? `🎫 Çift bilet (${binv.cift} kaldı)` : '', exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
     const o = overlay(`<div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
       <h2>${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p class="sub1">${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı` : `${level.queue.length} yolcu yola çıktı`}</p>
       ${led.html}${extras ? `<div class="chips">${extras}</div>` : ''}
