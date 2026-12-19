@@ -45,9 +45,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 34, gpu: ' -feature -Vulkan', target: google_apis }
-          - { api: 30, gpu: '', target: google_apis }
+          # Android 14: yazılım GPU'su konuk sistemde (swiftshader_indirect bu ayarda WebView açılınca emülatörü düşürüyor)
           - { api: 34, gpu: ' -gpu guest', target: google_apis }
+          # Android 11: eski telefonlar için
+          - { api: 30, gpu: '', target: google_apis }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -81,7 +82,7 @@ jobs:
           script: python3 scripts/device_test.py android --app test.apk --out shots/android
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'ekran-android-${{ matrix.api }}${{ strategy.job-index }}', path: shots/android/ }
+        with: { name: 'ekran-android-${{ matrix.api }}', path: shots/android/ }
       - name: Hata olursa makine durumu
         if: failure()
         run: free -m; sudo dmesg | grep -iE "oom|killed|qemu" | tail -20 || true

@@ -31,13 +31,14 @@ class Android:
         sh(['adb', 'logcat', '-c'])
 
     def stream(self):
-        return subprocess.Popen(['adb', 'logcat', '-v', 'raw'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+        return subprocess.Popen(['adb', 'logcat', '-v', 'raw', '-T', '1'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
 
     def launch(self):
         sh(['adb', 'shell', 'monkey', '-p', BUNDLE, '-c', 'android.intent.category.LAUNCHER', '1'])
 
     def stop(self):
         sh(['adb', 'shell', 'am', 'force-stop', BUNDLE])
+        subprocess.run(['adb', 'logcat', '-c'], capture_output=True)  # yeniden açınca eski satırlar tekrar okunmasın
 
     def shot(self, path):
         # Emülatörde görüntüyü bilgisayar tarafı alır (cihaz içindeki screencap yazılım GPU'da emülatörü kilitleyebiliyor).
