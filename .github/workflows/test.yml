@@ -1,0 +1,122 @@
+name: Oyun testleri (iPhone + Android)
+
+# Her güncellemede oyunu iPhone simülatöründe ve Android emülatöründe baştan sona oynatır:
+# açılış → şehir seçimi → öğretici → bölüm 1 → bölüm sonu → bölüm 2 → garaj → uygulamayı kapat/aç → kaldığı yerden devam.
+# Senaryo: test/e2e/autotest.js · Sürücü: scripts/device_test.py · Hepsi GitHub'ın ücretsiz makinelerinde (herkese açık depo).
+# Ekran görüntüleri "test-ekranlari" dalında galeri olarak durur.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tarayici:
+    name: Tarayıcı (iPhone Safari + Android Chrome boyutu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Oyunu oynat
+        run: |
+          python3 scripts/inject_pwa.py source/game.html www/index.html --autotest
+          node test/e2e/web.mjs shots/web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ekran-web, path: shots/web/ }
+
+  android:
+    name: Android emülatörü
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Emülatör hızlandırmasını (KVM) aç
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test APK'sını derle
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          npm ci
+          python3 scripts/inject_pwa.py source/game.html www/index.html --autotest
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/*.apk ../test.apk
+      - name: Emülatörde oyna
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: python3 scripts/device_test.py android --app test.apk --out shots/android
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ekran-android, path: shots/android/ }
+
+  iphone:
+    name: iPhone simülatörü
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - name: Test uygulamasını derle
+        run: |
+          npm ci
+          python3 scripts/inject_pwa.py source/game.html www/index.html --autotest
+          npx cap sync ios
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 20
+          test -d build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Simülatörde oyna
+        run: python3 scripts/device_test.py ios --app build/Build/Products/Debug-iphonesimulator/App.app --out shots/iphone
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ekran-iphone, path: shots/iphone/ }
+
+  rapor:
+    name: Ekran görüntüsü galerisi
+    needs: [tarayici, android, iphone]
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: gelen }
+      - name: Galeriyi "test-ekranlari" dalına yaz
+        env:
+          SONUC_WEB: ${{ needs.tarayici.result }}
+          SONUC_ANDROID: ${{ needs.android.result }}
+          SONUC_IPHONE: ${{ needs.iphone.result }}
+        run: |
+          pip install -q pillow
+          python3 scripts/test_gallery.py gelen galeri "${{ github.sha }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          cat galeri/README.md >> "$GITHUB_STEP_SUMMARY"
+          cd galeri
+          git init -q -b test-ekranlari
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Test ekranları ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" test-ekranlari:test-ekranlari

@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Dolmuş Dolsun cihaz testi sürücüsü: test derlemesini iPhone simülatöründe ya da Android emülatöründe açar,
+oyunun içindeki test/e2e/autotest.js'in konsol işaretlerini dinler, istenen anlarda ekran görüntüsü alır,
+uygulamayı kapatıp yeniden açar (kaldığı yerden devam) ve sonucu yazar.
+
+  python3 scripts/device_test.py android --app dolmus-dolsun.apk --out shots/android
+  python3 scripts/device_test.py ios --app build/.../App.app --out shots/iphone [--udid UDID]
+
+Uygulama 'python3 scripts/inject_pwa.py source/game.html www/index.html --autotest' ile hazırlanmış olmalı.
+Başarılıysa 0, değilse 1 ile çıkar. Ekran görüntüleri ve log.txt --out klasörüne yazılır.
+"""
+import argparse, json, os, queue, re, subprocess, sys, threading, time
+
+BUNDLE = 'com.begimb.dolmusdolsun'
+STEP_TIMEOUT = 180   # bu kadar saniye yeni işaret gelmezse takıldı say
+TOTAL_TIMEOUT = 1200
+
+
+def sh(cmd, **kw):
+    return subprocess.run(cmd, check=True, text=True, capture_output=True, **kw).stdout
+
+
+class Android:
+    def __init__(self, a):
+        self.a = a
+
+    def install(self):
+        sh(['adb', 'wait-for-device'])
+        subprocess.run(['adb', 'uninstall', BUNDLE], capture_output=True)
+        sh(['adb', 'install', '-r', self.a.app])
+        sh(['adb', 'logcat', '-c'])
+
+    def stream(self):
+        return subprocess.Popen(['adb', 'logcat', '-v', 'raw'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+
+    def launch(self):
+        sh(['adb', 'shell', 'monkey', '-p', BUNDLE, '-c', 'android.intent.category.LAUNCHER', '1'])
+
+    def stop(self):
+        sh(['adb', 'shell', 'am', 'force-stop', BUNDLE])
+
+    def shot(self, path):
+        with open(path, 'wb') as f:
+            subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=f, check=True)
+
+    def info(self):
+        return 'Android ' + sh(['adb', 'shell', 'getprop', 'ro.build.version.release']).strip() + ' · ' + sh(['adb', 'shell', 'getprop', 'ro.product.model']).strip()
+
+
+class IOS:
+    def __init__(self, a):
+        self.a = a
+        self.udid = a.udid or self.pick()
+        self.proc = None
+
+    @staticmethod
+    def pick():
+        d = json.loads(sh(['xcrun', 'simctl', 'list', 'devices', 'available', '-j']))['devices']
+        rt = sorted((k for k in d if 'iOS' in k), key=lambda k: [int(x) for x in re.findall(r'\d+', k.split('iOS')[-1])])
+        for k in reversed(rt):
+            ph = [x for x in d[k] if x['name'].startswith('iPhone') and 'Pro Max' not in x['name']] or [x for x in d[k] if x['name'].startswith('iPhone')]
+            if ph:
+                return ph[0]['udid']
+        sys.exit('iPhone simülatörü bulunamadı')
+
+    def install(self):
+        subprocess.run(['xcrun', 'simctl', 'boot', self.udid], capture_output=True)
+        sh(['xcrun', 'simctl', 'bootstatus', self.udid, '-b'])
+        subprocess.run(['xcrun', 'simctl', 'uninstall', self.udid, BUNDLE], capture_output=True)
+        sh(['xcrun', 'simctl', 'install', self.udid, self.a.app])
+
+    def stream(self):
+        return None  # uygulamanın konsolu launch() ile açılır
+
+    def launch(self):
+        # --console-pty: uygulamanın stdout'u (Capacitor'un "⚡️ [log]" satırları) satır satır gelir
+        self.proc = subprocess.Popen(['xcrun', 'simctl', 'launch', '--console-pty', '--terminate-running-process', self.udid, BUNDLE],
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+        return self.proc
+
+    def stop(self):
+        subprocess.run(['xcrun', 'simctl', 'terminate', self.udid, BUNDLE], capture_output=True)
+        if self.proc:
+            self.proc.kill()
+
+    def shot(self, path):
+        sh(['xcrun', 'simctl', 'io', self.udid, 'screenshot', path])
+
+    def info(self):
+        d = json.loads(sh(['xcrun', 'simctl', 'list', 'devices', '-j']))['devices']
+        for k, v in d.items():
+            for x in v:
+                if x['udid'] == self.udid:
+                    return x['name'] + ' · ' + k.split('.')[-1].replace('-', ' ', 1).replace('-', '.')
+        return self.udid
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('platform', choices=['android', 'ios'])
+    p.add_argument('--app', required=True)
+    p.add_argument('--out', required=True)
+    p.add_argument('--udid')
+    a = p.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    dev = Android(a) if a.platform == 'android' else IOS(a)
+    dev.install()
+    lines = queue.Queue()
+    logf = open(os.path.join(a.out, 'log.txt'), 'w')
+
+    def pump(proc):
+        for ln in proc.stdout:
+            if 'DDTEST' in ln:
+                lines.put(ln[ln.index('DDTEST'):].strip().strip('"'))
+            if 'DDTEST' in ln or 'Capacitor' in ln or 'chromium' in ln.lower():
+                logf.write(ln); logf.flush()
+
+    def start():
+        s = dev.stream()
+        if s:
+            threading.Thread(target=pump, args=(s,), daemon=True).start()
+        pr = dev.launch()
+        if pr:
+            threading.Thread(target=pump, args=(pr,), daemon=True).start()
+        return s
+
+    stream_proc = start()
+    shots, steps, result, t0, relaunched = [], [], None, time.time(), False
+    print('Cihaz:', dev.info(), flush=True)
+    while result is None:
+        try:
+            m = lines.get(timeout=STEP_TIMEOUT)
+        except queue.Empty:
+            result = f'FAIL {STEP_TIMEOUT} sn boyunca ilerleme yok (son adım: {steps[-1] if steps else "uygulama açılmadı"})'
+            try:
+                dev.shot(os.path.join(a.out, '99-takildi.png')); shots.append('99-takildi')
+            except Exception:
+                pass
+            break
+        print(m[:300], flush=True)
+        if time.time() - t0 > TOTAL_TIMEOUT:
+            result = 'FAIL toplam süre aşıldı'
+        elif m.startswith('DDTEST SHOT '):
+            n = re.sub(r'[^\w.-]', '_', m.split(' ', 2)[2])
+            dev.shot(os.path.join(a.out, n + '.png')); shots.append(n)
+        elif m.startswith('DDTEST STEP '):
+            steps.append(m.split(' ', 2)[2])
+        elif m.startswith('DDTEST RELAUNCH'):
+            if relaunched:
+                result = 'FAIL ikinci kez yeniden açma istendi'
+                break
+            relaunched = True
+            dev.stop()
+            time.sleep(3)
+            if stream_proc:
+                stream_proc.kill()
+                while not lines.empty():
+                    lines.get_nowait()
+            stream_proc = start()
+        elif m.startswith('DDTEST PASS'):
+            result = 'PASS'
+        elif m.startswith('DDTEST FAIL'):
+            result = m[len('DDTEST '):]
+        elif m.startswith('DDTEST JSERROR'):
+            steps.append('JS hatası: ' + m[15:])
+    time.sleep(2.5)  # hata ekran görüntüsü alınabilsin
+    while not lines.empty():
+        m = lines.get_nowait()
+        if m.startswith('DDTEST SHOT '):
+            n = re.sub(r'[^\w.-]', '_', m.split(' ', 2)[2]); dev.shot(os.path.join(a.out, n + '.png')); shots.append(n)
+    dev.stop()
+    if stream_proc:
+        stream_proc.kill()
+    errs = [s for s in steps if s.startswith('JS hatası')]
+    if result == 'PASS' and errs:
+        result = 'FAIL ' + errs[0]
+    summary = {'platform': a.platform, 'device': dev.info(), 'result': result, 'steps': steps, 'shots': shots, 'seconds': round(time.time() - t0)}
+    json.dump(summary, open(os.path.join(a.out, 'sonuc.json'), 'w'), ensure_ascii=False, indent=1)
+    print('SONUÇ:', result, '·', len(shots), 'ekran görüntüsü', flush=True)
+    sys.exit(0 if result == 'PASS' else 1)
+
+
+if __name__ == '__main__':
+    main()
