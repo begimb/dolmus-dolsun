@@ -406,6 +406,15 @@
   .shoptabs button.on { background: #1b4462; color: #fff; }
   .shopgrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; max-height: 46vh; overflow-y: auto; }
   .gar { position: absolute; inset: 0; z-index: 55; display: flex; flex-direction: column; background: linear-gradient(180deg, #1a1036 0, #2b1a5c 45%, #16213e 100%); color: #fff; animation: garin .25s ease-out; }
+  /* Android WebView'da garaj açıkken arkadaki oyun ekranı ve animasyonları garajın içinden sızıyordu:
+     garaj kendi katmanında, opak; arkadaki oyun gizli ve animasyonları durmuş olsun. */
+  .gar { background-color: #1a1036; isolation: isolate; transform: translateZ(0); animation: garfade .2s ease-out; }
+  @keyframes garfade { from { opacity: 0; } }
+  .gar.noanim { animation: none; }
+  #app.garopen > header, #app.garopen > #lot, #app.garopen > #evpill, #app.garopen > #stopwrap,
+  #app.garopen > #queuewrap, #app.garopen > footer, #app.garopen > #fx { visibility: hidden; }
+  #app.garopen > header *, #app.garopen > #lot *, #app.garopen > #stopwrap *, #app.garopen > #queuewrap * { animation-play-state: paused !important; }
+  .gnote { padding: 0 14px; }
   @keyframes garin { from { opacity: 0; transform: scale(1.03); } }
   .gtop { display: flex; align-items: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 14px 6px; }
   .gtop b { font-size: 22px; flex: 1; }
@@ -1469,7 +1478,7 @@ const ART = (function () {
     for (let i = state.qi; i < state.queue.length; i++) per[state.queue[i]] = (per[state.queue[i]] || 0) + 1;
     el.innerHTML = Object.keys(per).map(c => `<span class="tot" style="--c:${COLORS[c].hex}">${esc(route(+c))}: ${per[c]}</span>`).join('');
   }
-  function render(anim) { renderTop(); renderLot(); renderDock(anim); renderQueue(); renderTotals(); renderTimer(); }
+  function render(anim) { if (!document.querySelector('.gar')) $('app').classList.remove('garopen'); renderTop(); renderLot(); renderDock(anim); renderQueue(); renderTotals(); renderTimer(); }
 
   // Saat: sadece oyuncu düşünürken akar (araç animasyonu, kartlar ve öğretici sırasında durur)
   function paused() { return busy || tut || document.hidden || document.querySelector('.overlay,#coach,.banner'); }
@@ -1834,10 +1843,11 @@ const ART = (function () {
       <div class="gtabs">${[['driver', '🧑‍✈️ Şoför'], ['pax', '🧍 Yolcu'], ['car', '🚐 Araç'], ['gem', '💎 Elmas']].map(([t, n]) => `<button data-t="${t}" class="${gTab === t ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${CATS[gTab].length > 1 ? `<div class="gchips">${CATS[gTab].map(([c, n]) => `<button data-c="${c}" class="${gCat === c ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
       <div class="ggrid${gCat === 'upg' ? ' one' : ''}">${grid}</div>${bar}
-      <p class="gnote">🪙 Jetonla: standart ürünler ve bakım · 💎 Elmasla: Elmas Vitrini'ndeki özel ürünler</p>`;
-    $('app').appendChild(g);
+      <p class="gnote">🪙 Jeton: standart ürünler · 💎 Elmas: özel ürünler</p>`;
+    if (keep) g.classList.add('noanim');
+    $('app').classList.add('garopen'); $('app').appendChild(g);
     const gg = g.querySelector('.ggrid'); gg.scrollTop = sc;
-    g.querySelector('#gx').onclick = () => { g.remove(); gPrev = null; render(); };
+    g.querySelector('#gx').onclick = () => { g.remove(); $('app').classList.remove('garopen'); gPrev = null; render(); };
     g.querySelectorAll('.gtabs button').forEach(b => b.onclick = () => showGarage(b.dataset.t));
     g.querySelectorAll('.gchips button').forEach(b => b.onclick = () => { gCat = b.dataset.c; gPrev = null; showGarage(); });
     g.querySelectorAll('.gi').forEach(b => b.onclick = () => {
