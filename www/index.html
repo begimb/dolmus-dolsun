@@ -543,6 +543,55 @@
   .gtag.r-std { --rc: #9aa4b1; } .gtag.r-com { --rc: #4fd18b; } .gtag.r-rare { --rc: #4aa8ff; } .gtag.r-epic { --rc: #c07bff; } .gtag.r-leg { --rc: #ffc61a; }
   .gbar { display: flex; align-items: center; gap: 10px; margin: 0 10px 6px; padding: 10px 12px; background: rgba(255,255,255,.12); border-radius: 16px; }
   .gbar > div { flex: 1; text-align: left; } .gbar small { display: block; opacity: .75; font-size: 12px; }
+  /* Garaj: fiyat ve fayda net (begim 2026-12-19) */
+  .gi .perk { display: block; font-style: normal; font-size: 10.5px; font-weight: 900; color: #7be3a4; margin-top: 1px; }
+  .gi .perk.none { color: rgba(255,255,255,.45); }
+  .gi small.pp { display: inline-block; background: linear-gradient(#ffe27a, #ffc61a); color: #3b2a00; border-radius: 999px; padding: 2px 9px; margin-top: 4px; box-shadow: 0 2px 0 #a87b00; }
+  .gi .hpv { font-size: 46px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+  .gsum { margin: 8px 10px 0; padding: 6px 10px; border-radius: 12px; background: rgba(123,227,164,.14); border: 1px solid rgba(123,227,164,.35); font-size: 12.5px; font-weight: 700; text-align: center; }
+  .gsum b { color: #7be3a4; }
+  .gi.gshop .gp { display: inline-flex; align-items: center; gap: 3px; margin-top: 6px; background: linear-gradient(#bff6ff, #59dcff); color: #06304f; font-weight: 900; font-size: 13px; border-radius: 999px; padding: 2px 10px 2px 6px; box-shadow: 0 2px 0 #0a7fd0; }
+  .gi.gshop.cant .gp { opacity: .55; }
+  .gi.gshop .rb { text-transform: none; letter-spacing: 0; font-size: 10px; }
+  .gearn { grid-column: 1 / -1; background: linear-gradient(135deg, #2a1a6e, #4b2fb0); border-radius: 14px; padding: 8px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+  .gearn > b { display: flex; align-items: center; gap: 6px; font-size: 15px; margin: 0 0 6px 4px; }
+  .gerow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .ge { display: flex; flex-direction: column; align-items: center; gap: 1px; border: none; border-radius: 12px; padding: 6px 2px; background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: 10.5px; font-weight: 800; line-height: 1.15; text-align: center; }
+  button.ge { background: linear-gradient(#39d5ff, #0f6fb8); box-shadow: 0 3px 0 #0a4a80; cursor: pointer; }
+  button.ge:disabled { background: rgba(255,255,255,.12); box-shadow: none; opacity: .7; }
+  .ge > span { font-size: 20px; } .ge em { font-style: normal; font-size: 13px; font-weight: 900; color: #fff3b0; } .ge i { font-style: normal; font-size: 9.5px; opacity: .8; }
+  .gvault { position: absolute; left: 0; right: 0; bottom: 16px; height: 150px; z-index: 2; }
+  .gvault i { position: absolute; transform: translateX(-50%) rotate(var(--r)); filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)) drop-shadow(0 0 12px rgba(89,220,255,.5)); animation: gfloat 3s ease-in-out infinite; }
+  .gvault i:nth-child(2n) { animation-delay: -1.2s; } .gvault i:nth-child(3n) { animation-delay: -2s; }
+  .gvault svg { display: block; }
+  @keyframes gfloat { 50% { transform: translateX(-50%) rotate(var(--r)) translateY(-6px); } }
+  .gcount { position: absolute; right: 12px; top: 10px; z-index: 4; display: flex; align-items: center; gap: 4px; background: rgba(6,24,44,.7); border: 2px solid #59dcff; border-radius: 999px; padding: 3px 12px 3px 6px; font-size: 20px; box-shadow: 0 0 14px rgba(57,213,255,.5); }
+  /* Son 10 saniye: kırmızı nabız, sallanan saat */
+  #app.hurry::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 32; box-shadow: inset 0 0 50px 12px rgba(255,40,40,.6); animation: hurry 1s ease-in-out infinite; }
+  #app.hurry3::after { box-shadow: inset 0 0 80px 24px rgba(255,20,20,.8); animation-duration: .5s; }
+  @keyframes hurry { 50% { opacity: .2; } }
+  #app.hurry #timer { animation: tshake .5s infinite; font-size: 15px; box-shadow: 0 0 0 3px rgba(255,255,255,.5), 0 0 14px #ff3b3b; }
+  @keyframes tshake { 0%, 100% { transform: rotate(0) scale(1.1); } 25% { transform: rotate(-6deg) scale(1.2); } 75% { transform: rotate(6deg) scale(1.2); } }
+  .count { -webkit-text-stroke: 3px rgba(0,0,0,.25); }
+  .count.red { font-size: 140px; color: #ff3b3b; text-shadow: 0 6px 0 #7a0000, 0 0 40px rgba(255,60,60,.8); }
+  /* Bölüm geçişi: dönen ışınlar, yıldız patlaması */
+  .banner { overflow: hidden; }
+  .banner .brays { position: absolute; left: 50%; top: 45%; width: 900px; height: 900px; margin: -450px 0 0 -450px; background: repeating-conic-gradient(rgba(255,214,80,.22) 0 8deg, transparent 8deg 16deg); -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 65%); mask-image: radial-gradient(circle, #000 20%, transparent 65%); animation: spin 5s linear infinite; z-index: 0; }
+  .banner .plate, .banner .road { position: relative; z-index: 1; }
+  .banner .plate { font-size: 38px; animation: platein .55s cubic-bezier(.2,1.6,.4,1), plateglow 1.2s ease-in-out .5s; }
+  @keyframes plateglow { 50% { box-shadow: 0 6px 0 #a87b00, 0 0 40px 10px rgba(255,214,80,.75); } }
+  .banner .bst { position: absolute; left: 50%; top: 45%; width: 14px; height: 14px; margin: -7px; background: #fff3b0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; z-index: 2; animation: bstar .9s ease-out forwards; }
+  @keyframes bstar { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(.4); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(1.4); } }
+  /* Sürpriz: hediyeli yolcu */
+  .grp.gift { box-shadow: 0 0 0 2px #ffd34d, 0 0 14px rgba(255,211,77,.8); border-radius: 12px; }
+  .grp .gbox { position: absolute; top: -12px; right: -6px; font-size: 18px; animation: gbob .8s ease-in-out infinite; z-index: 2; }
+  @keyframes gbob { 50% { transform: translateY(-4px) rotate(8deg); } }
+  .surp { position: absolute; left: 50%; top: 38%; z-index: 40; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; background: linear-gradient(#fff6d0, #ffd34d); color: #5a3a00; border-radius: 20px; padding: 12px 22px; box-shadow: 0 8px 0 #a87b00, 0 0 40px rgba(255,211,77,.8); pointer-events: none; animation: surpin 1.9s ease forwards; }
+  .surp .sbox { font-size: 52px; animation: sshake .5s ease-in-out 2; }
+  .surp b { font-size: 18px; } .surp span { font-size: 24px; font-weight: 900; color: #b8400c; }
+  @keyframes surpin { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; } 22%, 80% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -80%) scale(.9); opacity: 0; } }
+  @keyframes sshake { 25% { transform: rotate(-14deg) scale(1.1); } 75% { transform: rotate(14deg) scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) { #app.hurry::after, #app.hurry #timer, .banner .brays, .gvault i { animation: none !important; } }
   .gbar .btn { flex: none; padding: 11px 14px; font-size: 15px; }
   .gbar .btn:disabled { opacity: .55; }
   .gnote { margin: 0 0 max(10px, env(safe-area-inset-bottom)); text-align: center; font-size: 11px; opacity: .6; }
@@ -562,7 +611,27 @@
   .opts { display: grid; gap: 8px; margin-top: 4px; }
   .opt { border: 2px solid #eadfcc; background: #fff; border-radius: 14px; padding: 12px; font: inherit; font-weight: 800; font-size: 16px; color: var(--ink); cursor: pointer; text-align: left; }
   .opt.right { border-color: #2fae62; background: #e7f6ec; } .opt.wrong { border-color: #e8262d; background: #fdecec; }
+  .save1 { margin: 6px 0 4px; font-size: 13px; color: #5b6574; } .save1.none { color: #c62828; font-weight: 800; }
   .quizhead { font-size: 12px; font-weight: 900; color: #8a7a5c; letter-spacing: .5px; }
+  .chestcard .chh { margin: 4px 0 2px; font-size: 22px; } .chsub { margin: 0 0 6px; font-size: 13px; }
+  .keys { display: flex; justify-content: center; gap: 8px; margin: 2px 0 8px; } .key { font-size: 26px; filter: grayscale(1) opacity(.3); transition: .3s; } .key.on { filter: drop-shadow(0 2px 4px rgba(168,123,0,.6)); animation: keyb 1.6s ease-in-out infinite; }
+  @keyframes keyb { 50% { transform: translateY(-3px) rotate(-8deg); } }
+  .chests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .chest { position: relative; border: none; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #fff6d0, #f1e2bf); padding: 6px 4px 2px; cursor: pointer; aspect-ratio: 1 / .86; box-shadow: 0 3px 0 #d8c39a; }
+  .chest svg { width: 100%; height: 100%; display: block; } .chest:not(.open):not(:disabled):active { transform: scale(.94); }
+  .chest:not(.open):not(:disabled) svg { animation: chwig 2.4s ease-in-out infinite; } .chest:nth-child(3n+2) svg { animation-delay: -.8s; } .chest:nth-child(3n) svg { animation-delay: -1.6s; }
+  @keyframes chwig { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-5deg); } 90% { transform: rotate(5deg); } 95% { transform: rotate(-3deg); } }
+  .chest.open { background: radial-gradient(circle at 50% 30%, #fff3b0, #f4dfa6); animation: chpop .4s cubic-bezier(.2,1.6,.4,1); }
+  .chest.grand { background: radial-gradient(circle at 50% 30%, #fff, #ffd34d); box-shadow: 0 0 0 3px #ffc61a, 0 0 24px rgba(255,198,26,.9); }
+  .chest.reveal { opacity: .75; box-shadow: 0 0 0 2px #ffc61a; } .chest:disabled:not(.open):not(.reveal) { opacity: .55; }
+  @keyframes chpop { 0% { transform: scale(.8); } }
+  .chin { position: absolute; left: 0; right: 0; top: 4px; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 15px; color: #5a3a00; animation: chup .5s ease-out; }
+  .chin b { font-size: 18px; }
+  .chin.cv { left: 50%; right: auto; top: 6px; transform: translateX(-50%); background: #fff; border-radius: 999px; padding: 1px 9px; box-shadow: 0 2px 6px rgba(0,0,0,.25); white-space: nowrap; animation: chup2 .5s ease-out; }
+  @keyframes chup2 { from { transform: translate(-50%, 16px); opacity: 0; } } .chico { font-size: 30px; } .chpv { width: 58px; height: 46px; display: flex; align-items: center; justify-content: center; } .chpv svg { max-width: 100%; max-height: 100%; }
+  @keyframes chup { from { transform: translateY(16px); opacity: 0; } }
+  .chres { margin: 10px 0 8px; font-size: 15px; }
+  .qdots { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 6px; } .qdots i { width: 12px; height: 12px; border-radius: 50%; background: #eadfcc; } .qdots i.cur { background: #ffc61a; } .qdots i.ok { background: #2fae62; } .streak { font-size: 12px; font-weight: 900; color: #c2410c; margin-left: 4px; } .chq { margin-top: 10px; } .chq > b { display: block; font-size: 15px; } .chqq { margin: 6px 0 8px; font-weight: 800; font-size: 16px; }
   .tasks { text-align: left; margin: 0 0 6px; }
   .task { padding: 9px 0; border-bottom: 1px solid #eadfcc; }
   .task:last-child { border-bottom: none; }
@@ -574,6 +643,15 @@
   .task.ok .row span:first-child::before { content: '✓ '; color: #2fae62; }
   .iconbtn .dot { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #e8262d; }
   .iconbtn { position: relative; }
+  header .iconbtn.lbl { padding-bottom: 9px; }
+  header .iconbtn.lbl small { position: absolute; left: -2px; right: -2px; bottom: 2px; font-size: 8px; font-weight: 900; line-height: 1; letter-spacing: .2px; opacity: .95; }
+  .lbhead { display: flex; gap: 8px; margin: 6px 0 4px; }
+  .lbhead > div { flex: 1; border-radius: 14px; padding: 8px 6px; background: #f4eee3; }
+  .lbhead small { display: block; font-size: 11px; font-weight: 800; color: #8a7b65; }
+  .lbhead b { display: block; font-size: 22px; line-height: 1.15; }
+  .lbhead .pos { background: #fff1c2; box-shadow: inset 0 0 0 2px #ffc21a; }
+  .lbexp { font-size: 12.5px; margin: 4px 0 2px; color: #5b6574; }
+  .lb li.cols { background: none !important; font-size: 11px; color: #8a7b65; padding: 2px 10px; text-transform: uppercase; letter-spacing: .5px; }
   footer .btn { padding: 13px 6px; font-size: 15px; }
   .note { font-size: 11px !important; color: #9a8f7d !important; margin: 0 0 6px !important; }
 
@@ -646,8 +724,8 @@
     <button class="iconbtn" id="home" aria-label="Ana ekran">⌂</button>
     <div class="title"><b id="ttl">Dolmuş Dolsun</b><span id="lvl"></span></div>
     <button class="iconbtn" id="snd" aria-label="Ses">🔊</button>
-    <button class="iconbtn" id="rank" aria-label="Sıralama">🏆</button>
-    <button class="iconbtn" id="tasksBtn" aria-label="Günün görevleri">📅</button>
+    <button class="iconbtn lbl" id="rank" aria-label="Sıralama">🏆<small>Sıra</small></button>
+    <button class="iconbtn lbl" id="tasksBtn" aria-label="Günün görevleri">📅<small>Görev</small></button>
     <div class="coins"><i class="coin"></i><span id="coins">0</span><span class="gem">💎<span id="gems">0</span></span></div>
   </header>
   <div id="lot"><div class="lotlabel">OTOPARK</div><div class="lotlabel r">ÖNDEKİNE DOKUN ↓</div></div>
@@ -721,6 +799,13 @@ const I18N = (function () {
 window.__i18nMiss = I18N.miss;
 </script>
 <script>
+Object.assign(I18N.D, {"{n} 🪙": "{0} 🪙", "{n} sn ⏱": "{0} s ⏱", "{n} 💡": "{0} 💡", "{n} 🛡️": "{0} 🛡️", "💸 Yolcu bahşiş bıraktı! {n} 🪙": "💸 A rider left a tip! {0} 🪙", "🎉 {n} 🪙": "🎉 {0} 🪙", "Doğru! {n} 🪙 · Bir soru daha": "Correct! {0} 🪙 · One more question", "{n} 🗝️ · {n} 💎 · 🔥 {n} seri. Bir sandık seç.": "{0} 🗝️ · {1} 💎 · 🔥 {2} streak. Pick a chest.", "💎 Elmas sandığı! {n} 💎": "💎 Gem chest! {0} 💎", "Büyük ödül bu sefer kaçtı. {n} 🪙": "The grand prize got away this time. {0} 🪙", "🎉 Büyük ödül senin! {n} 🪙": "🎉 The grand prize is yours! {0} 🪙"});
+Object.assign(I18N.D, {"🛟 Bölüm başına": "🛟 One", "tek kurtarma": "rescue", "hakkın var": "per level", "🛟 Kurtarma hakkını kullandın. Ya baştan, ya hiç!": "🛟 Rescue used. Start over or bust!", "⏱ {n} sn kala": "⏱ {0} s left", "💪 Kurtarmasız": "💪 No rescue"});
+Object.assign(I18N.D, {"Büyük ödül:": "Grand prize:", "· Elmas sandığı:": "· Gem chest:", "· Diğerleri jeton": "· Others: coins", "🔑 3 soruyu arka arkaya bil, 1 anahtar kazan!": "🔑 Get 3 questions right in a row, win 1 key!", "🔥 {n} seri": "🔥 {0} streak", "Doğru! +{n} 🪙 · Bir soru daha": "Correct! +{0} 🪙 · One more question", "Üçü de doğru!": "All three correct!", "+{n} 🗝️ · +{n} 💎 · 🔥 {n} seri. Bir sandık seç.": "+{0} 🗝️ · +{1} 💎 · 🔥 {2} streak. Pick a chest.", "💎 Elmas sandığı! +{n} 💎": "💎 Gem chest! +{0} 💎"});
+Object.assign(I18N.D, {"🗝️ HAZİNE DURAĞI": "🗝️ TREASURE STOP", "Anahtarla sandık aç!": "Open chests with your keys!", "Bir sandıkta büyük ödül var:": "One chest holds the grand prize:", ". Diğerlerinde jeton.": ". The others have coins.", "Sandık {n}": "Chest {0}", "🎉 Büyük ödül senin!": "🎉 The grand prize is yours!", "Büyük ödül senin!": "The grand prize is yours!", "Büyük ödül bu sefer kaçtı.": "The grand prize got away this time.", "+{n} 🪙": "+{0} 🪙", "Sonraki bölüm ▶": "Next level ▶", "🔑 Soruyu bil, 1 anahtar kazan!": "🔑 Answer right, win 1 key!", "Doğru!": "Correct!", "+{n} 🗝️ · +{n} 💎 Bir sandık daha seç.": "+{0} 🗝️ · +{1} 💎 Pick one more chest.", "🎉 {r} senin oldu ve takıldı!": "🎉 {0} is yours and equipped!", "🎉 +{n} 🪙": "🎉 +{0} 🪙"});
+Object.assign(I18N.D, {"Öndekini geçmeye": "You need", "Harika!": "Awesome!", "Efsane!": "Legendary!", "Başardın!": "You did it!"});
+Object.assign(I18N.D, {"Sıra": "Rank", "Görev": "Tasks", "📍 Sıran": "📍 Your rank", "{n} oyuncu içinde": "out of {0} players", "⭐ Puanın": "⭐ Your points", "Puan artınca sıran yükselir": "More points, higher rank", "Oyuncu": "Player", "Puan": "Points", "Puan nasıl gelir: her ⭐ yıldız {n} · biten bölüm {n} · ödüllü araç {n}": "How to earn points: each ⭐ star {0} · finished level {1} · reward vehicle {2}", "🏆 Sıran:": "🏆 Rank:"});
+Object.assign(I18N.D, {"{r}, {n} kişilik, ödüllü, kilitli": "{0}, {1} seats, reward, locked", "Yeni araçlar: {n} kişilik, {n} kişilik, {n} kişilik": "New vehicles: {0} seats, {1} seats, {2} seats", "Sürpriz yolcu!": "Surprise rider!", "Elmas kazan": "Earn gems", "Reklam izle": "Watch an ad", "Günlük hediye": "Daily gift", "Hazır": "Ready", "Yarın": "Tomorrow", "Durak sorusu": "Stop quiz", "{n} bölümde bir": "Every {0} levels", "Görevler": "Tasks", "Hepsi bitince": "When all done", "Elinde: {n}": "You have: {0}", "Paket": "Bundle", "🪙 Jeton: görünüm (+% bilet), bakım · 💎 Elmas: güçlendirici, ipucu": "🪙 Coins: looks (+% fares), upgrades · 💎 Gems: boosters, hints", "Korna": "Horn", "⭐ Stil:": "⭐ Style:", "· 🔧 Bakım:": "· 🔧 Upgrade:", "· 🎫 Bilet": "· 🎫 Fares", "Klasik korna": "Classic horn", "Bonus yok": "No bonus", "+%{n} bilet": "+{0}% fares", "Çift bip": "Double beep", "Kuş cıvıltısı": "Birdsong", "Tren düdüğü": "Train whistle", "Vapur düdüğü": "Ferry horn", "Zafer borusu": "Victory trumpet", "Davul-zurna": "Drum & pipe", "Uzay lazeri": "Space laser", "Neşeli melodi": "Happy tune", "Aracın kendi sesi": "The vehicle's own sound", "Kısa ve kibar": "Short and polite", "Sabah seferi neşesi": "Morning ride cheer", "Çuf çuf, kalkıyoruz": "Choo choo, we're off", "Boğaz havası": "Bosphorus vibes", "Her kalkış bir tören": "Every departure is a ceremony", "Düğün konvoyu gibi": "Like a wedding convoy", "Pıv pıv, ışık hızında": "Pew pew, light speed", "Bütün mahalle duysun": "Let the whole block hear", "💸 Yolcu bahşiş bıraktı! +{n} 🪙": "💸 A rider left a tip! +{0} 🪙", "+{n} sn ⏱": "+{0} s ⏱", "+{n} 💡": "+{0} 💡", "+{n} 🛡️": "+{0} 🛡️", "Reklam oynuyor…": "Ad playing…"});
 Object.assign(I18N.D, {"Chicago hangi gölün kıyısında?": "Which lake is Chicago on?", "Erie Gölü": "Lake Erie", "Michigan Gölü": "Lake Michigan", "Ontario Gölü": "Lake Ontario", "Millennium Park'taki ayna gibi heykelin halk arasındaki adı?": "What do locals call the mirror-like sculpture in Millennium Park?", "Fasulye": "The Bean", "Elma": "The Apple", "Yumurta": "The Egg", "Chicago'nun takma adı hangisi?": "What is Chicago's nickname?", "Büyük Elma": "The Big Apple", "Melekler Şehri": "City of Angels", "Rüzgârlı Şehir": "The Windy City", "Willis Tower'ın eski adı neydi?": "What was Willis Tower's old name?", "Chicago hangi eyalette?": "Which state is Chicago in?", "Chicago'nun havadan giden tren hattına ne denir?": "What is Chicago's elevated train called?", "Golden Gate Köprüsü ne renktir?": "What color is the Golden Gate Bridge?", "Gri": "Gray", "Turuncu kırmızı": "Orange-red", "Körfezdeki eski ada hapishanesinin adı?": "What is the old island prison in the bay called?", "San Francisco'nun ünlü tarihi toplu taşıması hangisi?": "What is San Francisco's famous historic transit?", "Gondol": "Gondola", "Kablolu tramvay": "Cable car", "Su otobüsü": "Water bus", "San Francisco hangi eyalette?": "Which state is San Francisco in?", "Çok virajlı ünlü sokak hangisi?": "Which famous street is full of hairpin turns?", "Silikon Vadisi şehrin hangi yönünde?": "Which way from the city is Silicon Valley?", "Kuzeyinde": "North", "Güneyinde": "South", "Doğusunda": "East", "Miami hangi eyalette?": "Which state is Miami in?", "Little Havana'da en çok hangi kültür yaşar?": "Which culture is strongest in Little Havana?", "Küba": "Cuban", "Japon": "Japanese", "İrlanda": "Irish", "Miami'nin güneyindeki ada zincirinin adı?": "What is the island chain south of Miami called?", "Bahamalar": "The Bahamas", "South Beach'in ünlü mimari tarzı?": "South Beach's famous architectural style?", "Gotik": "Gothic", "Barok": "Baroque", "Everglades nedir?": "What are the Everglades?", "Bir stadyum": "A stadium", "Bataklık milli parkı": "A wetland national park", "Bir köprü": "A bridge", "Miami hangi okyanusun kıyısında?": "Which ocean is Miami on?", "ABD başkanı hangi binada çalışır?": "Which building does the US president work in?", "Kongre Binası": "The Capitol", "Beyaz Saray": "The White House", "Washington Anıtı nasıl bir yapıdır?": "What kind of structure is the Washington Monument?", "Dikilitaş": "An obelisk", "Kubbe": "A dome", "Kemer": "An arch", "Washington hangi nehrin kıyısında?": "Which river is Washington on?", "\"D.C.\" neyin kısaltmasıdır?": "What does \"D.C.\" stand for?", "Baharda kiraz çiçekleriyle ünlü yer hangisi?": "Which place is famous for its spring cherry blossoms?", "Lincoln Anıtı hangi alanın ucunda?": "The Lincoln Memorial stands at the end of which area?", "Pekin'deki eski imparatorluk sarayının adı?": "What is the old imperial palace in Beijing called?", "Yasak Şehir": "The Forbidden City", "Kızıl Saray": "The Red Palace", "Yaz Kalesi": "The Summer Fort", "Çin Seddi'nin en çok ziyaret edilen bölümü?": "Which is the most visited section of the Great Wall?", "Pekin'in meşhur yemeği hangisi?": "Which dish is Beijing famous for?", "Pizza": "Pizza", "Kebap": "Kebab", "Pekin ördeği": "Peking duck", "2008 Yaz Olimpiyatları hangi şehirde yapıldı?": "Which city hosted the 2008 Summer Olympics?", "Pekin": "Beijing", "Tiananmen ne demektir?": "What does Tiananmen mean?", "Göksel Barış Kapısı": "Gate of Heavenly Peace", "Kızıl Nehir": "Red River", "Uzun Duvar": "Long Wall", "Çin'in para birimi hangisi?": "What is China's currency?", "Şanghay'ın ortasından geçen nehir?": "Which river runs through central Shanghai?", "Sarı Nehir": "Yellow River", "İçinde pembe küreler olan ünlü TV kulesinin adı?": "What is the famous TV tower with pink spheres called?", "Doğu İncisi": "Oriental Pearl", "Ejderha Kulesi": "Dragon Tower", "Altın Kule": "Golden Tower", "Şanghay'ın tarihi rıhtım bölgesi?": "Shanghai's historic waterfront?", "Havalimanından şehre giden manyetik hızlı tren?": "The magnetic high-speed train from the airport?", "Maglev": "Maglev", "Buharlı tren": "Steam train", "Tramvay": "Tram", "Şanghay hangi denize yakın?": "Which sea is Shanghai near?", "Doğu Çin Denizi": "East China Sea", "Şanghay'ın en yüksek binası hangisi?": "What is Shanghai's tallest building?", "Moskova'daki ünlü meydanın adı?": "What is Moscow's famous square called?", "Mavi Meydan": "Blue Square", "Kızıl Meydan": "Red Square", "Yeşil Meydan": "Green Square", "Renkli soğan kubbeleriyle ünlü katedral?": "Which cathedral is famous for its colorful onion domes?", "Aziz Vasil Katedrali": "St. Basil's Cathedral", "Ayasofya": "Hagia Sophia", "Moskova'nın içinden geçen nehir?": "Which river flows through Moscow?", "Moskova Nehri": "Moskva River", "Rusya'nın para birimi hangisi?": "What is Russia's currency?", "Euro": "Euro", "Ruble": "Ruble", "Dolar": "Dollar", "Kremlin nedir?": "What is the Kremlin?", "Kale ve hükûmet merkezi": "A fortress and seat of government", "Bir nehir": "A river", "İstasyonları saray gibi süslü metrosuyla ünlü şehir?": "Which city's metro stations look like palaces?", "Moskova": "Moscow", "Ermitaj nedir?": "What is the Hermitage?", "Stadyum": "A stadium", "Müze": "A museum", "Liman": "A port", "Şehrin içinden geçen nehir?": "Which river flows through the city?", "Şehri kim kurdu?": "Who founded the city?", "Lenin": "Lenin", "Napolyon": "Napoleon", "Büyük Petro": "Peter the Great", "Yazın güneşin neredeyse batmadığı gecelere ne denir?": "What are the summer nights when the sun barely sets called?", "Beyaz geceler": "White Nights", "Kara geceler": "Black Nights", "Altın geceler": "Golden Nights", "Şehir hangi denize açılır?": "Which sea does the city open onto?", "Baltık Denizi": "Baltic Sea", "Hazar Denizi": "Caspian Sea", "Şehrin Sovyet dönemindeki adı?": "What was the city called in Soviet times?", "Marsilya hangi denizin kıyısında?": "Which sea is Marseille on?", "Kuzey Denizi": "North Sea", "Marsilya'nın meşhur balık çorbası?": "Marseille's famous fish soup?", "Kruvasan": "Croissant", "Tepedeki ünlü bazilika hangisi?": "Which famous basilica stands on the hill?", "Panteon": "Panthéon", "Monte Kristo Kontu'nun hapsedildiği şato?": "The castle where the Count of Monte Cristo was imprisoned?", "If Şatosu": "Château d'If", "Marsilya'nın futbol takımı?": "Marseille's football club?", "Kayalıklar arasındaki dar deniz koylarına burada ne denir?": "What are the narrow rocky sea inlets here called?", "Fiyort": "Fjords", "Lagün": "Lagoons", "Manchester'ın iki ünlü futbol takımı?": "Manchester's two famous football clubs?", "Arsenal ve Chelsea": "Arsenal and Chelsea", "United ve City": "United and City", "Liverpool ve Everton": "Liverpool and Everton", "Manchester hangi sanayiyle ünlendi?": "Which industry made Manchester famous?", "Pamuk": "Cotton", "Petrol": "Oil", "Altın": "Gold", "Şehrin simgesi olan böcek?": "Which insect is the city's symbol?", "Kelebek": "Butterfly", "Uğur böceği": "Ladybird", "Arı": "Bee", "Manchester'dan çıkan ünlü müzik grubu?": "Which famous band came from Manchester?", "Şehrin tramvay ağının adı?": "What is the city's tram network called?", "Manchester Birleşik Krallık'ın hangi bölümünde?": "Which part of the UK is Manchester in?", "İskoçya": "Scotland", "Galler": "Wales", "İngiltere": "England", "Münih'te her yıl yapılan ünlü festival?": "Which famous festival takes place in Munich every year?", "Karnaval": "Carnival", "Münih hangi eyaletin başkenti?": "Munich is the capital of which state?", "Bavyera": "Bavaria", "Saksonya": "Saxony", "Hessen": "Hesse", "Marienplatz'taki figürleri dans eden ünlü saat?": "The famous clock with dancing figures on Marienplatz?", "Astronomik saat": "Astronomical clock", "Münih'in büyük şehir parkı?": "Munich's big city park?", "İngiliz Bahçesi": "English Garden", "Merkezi Münih'te olan otomobil markası?": "Which car brand is headquartered in Munich?", "Münih'in içinden geçen nehir?": "Which river flows through Munich?", "Roma'daki dev antik arenanın adı?": "What is Rome's giant ancient arena called?", "Kolezyum": "Colosseum", "Forum": "Forum", "Arkanı dönüp para atılan ünlü çeşme?": "The famous fountain you toss a coin into over your shoulder?", "Neptün Havuzu": "Neptune Pool", "Trevi Çeşmesi": "Trevi Fountain", "Medici Çeşmesi": "Medici Fountain", "Roma'nın içindeki küçük bağımsız devlet?": "Which small independent state lies inside Rome?", "Monako": "Monaco", "Malta": "Malta", "Vatikan": "Vatican City", "Roma'nın içinden geçen nehir?": "Which river flows through Rome?", "Efsaneye göre Roma'yı kuran kardeşler?": "According to legend, which brothers founded Rome?", "Kabil ve Habil": "Cain and Abel", "Romulus ve Remus": "Romulus and Remus", "Castor ve Pollux": "Castor and Pollux", "Roma kaç tepe üzerine kurulmuştur?": "On how many hills was Rome built?", "Milano'nun gotik katedralinin adı?": "What is Milan's Gothic cathedral called?", "Son Akşam Yemeği tablosu kimin eseri?": "Who painted The Last Supper?", "Milano dünyada en çok neyle ünlü?": "What is Milan most famous for?", "Balıkçılık": "Fishing", "Moda": "Fashion", "Milano'nun ünlü opera binası?": "Milan's famous opera house?", "Bolşoy": "Bolshoi", "Sidney Operası": "Sydney Opera House", "San Siro nedir?": "What is San Siro?", "Kilise": "A church", "Nehir": "A river", "Milano hangi bölgenin başkenti?": "Milan is the capital of which region?", "Toskana": "Tuscany", "Sicilya": "Sicily", "Lombardiya": "Lombardy", "Madrid'in ünlü sanat müzesi?": "Madrid's famous art museum?", "Real Madrid'in stadyumu?": "Real Madrid's stadium?", "İspanya'nın başkenti?": "What is the capital of Spain?", "Barselona": "Barcelona", "Sevilla": "Seville", "Madrid'in büyük şehir parkı?": "Madrid's big city park?", "Güell Parkı": "Park Güell", "Retiro Parkı": "Retiro Park", "Puerta del Sol'daki ünlü heykel?": "The famous statue in Puerta del Sol?", "Ayı ve kocayemiş ağacı": "The Bear and the Strawberry Tree", "Boğa": "The bull", "At": "The horse", "İspanya'da akşam yemeği genelde saat kaçta yenir?": "What time is dinner usually eaten in Spain?", "{n} civarı": "Around {0}", "Sagrada Família'nın mimarı kim?": "Who is the architect of the Sagrada Família?", "Barselona'da İspanyolcanın yanında konuşulan dil?": "Which language is spoken alongside Spanish in Barcelona?", "Katalanca": "Catalan", "Portekizce": "Portuguese", "Baskça": "Basque", "Barselona'nın ünlü yaya caddesi?": "Barcelona's famous pedestrian street?", "Barselona hangi denizin kıyısında?": "Which sea is Barcelona on?", "FC Barcelona'nın stadyumu?": "FC Barcelona's stadium?", "Barselona hangi bölgenin başkenti?": "Barcelona is the capital of which region?", "Endülüs": "Andalusia", "Galiçya": "Galicia", "Katalonya": "Catalonia", "Mumbai'nin eski adı?": "What was Mumbai's old name?", "Kalküta": "Calcutta", "Bombay": "Bombay", "Madras": "Madras", "Mumbai'deki Hint film endüstrisinin takma adı?": "What is Mumbai's film industry called?", "Deniz kıyısındaki taş anıt kapının adı?": "What is the stone monument gate on the waterfront called?", "Mumbai hangi denizin kıyısında?": "Which sea is Mumbai on?", "Arap Denizi": "Arabian Sea", "Bengal Körfezi": "Bay of Bengal", "Kızıldeniz": "Red Sea", "Ofislere sefer tasında öğle yemeği taşıyanlara ne denir?": "What are the people who deliver lunchboxes to offices called?", "Rikşacı": "Rickshaw driver", "Postacı": "Postman", "Hindistan'ın para birimi?": "What is India's currency?", "Dinar": "Dinar", "Rupi": "Rupee", "Delhi'deki tuğladan ünlü minare?": "Delhi's famous brick minaret?", "Galata Kulesi": "Galata Tower", "Kızıl Kale hangi şehirde?": "Which city is the Red Fort in?", "Lotus Tapınağı neye benzer?": "What does the Lotus Temple look like?", "Bir gemiye": "A ship", "Bir kuşa": "A bird", "Bir çiçeğe": "A flower", "Tac Mahal hangi şehirde?": "Which city is the Taj Mahal in?", "Hindistan'ın başkenti?": "What is the capital of India?", "Yeni Delhi": "New Delhi", "Delhi'nin ünlü eski çarşısı?": "Delhi's famous old market?", "Kapalıçarşı": "Grand Bazaar", "Bölüm başlıyor…": "Level starting…", "Yeni: Gizli araç": "New: Hidden vehicle", "Yeni: Kilitli araç": "New: Locked vehicle", "Yolcular bekliyor.": "Riders are waiting.", "Altta": "Below:", "nereye": "where to", ", köşede": ", corner:", "kaç kişi": "how many", ". Sıradaki {n} kişi:": ". Next {0} riders:", "Araçlar otoparkta.": "Vehicles in the lot.", "Sayı =": "Number =", "kaç kişilik": "seats", ". Aynı renk biner,": ". Same color boards,", "öndekine": "the front one", "dokun.": "tap.", "rengindeki araca": "vehicle,", "Dolan araç yola çıkar, dolmayan yer kaplar.": "Full vehicles leave, others take a spot.", "herkesi yola çıkar.": "send everyone off.", "Durak dolu,": "Stop is full, no", "aracı yok.": "vehicle.", "🔒 Araçlar kilitli,": "🔒 Vehicles locked, no", "Kilitteki sayı kadar araç gidince kilit açılır.": "The lock opens after that many vehicles leave.", "aracında {n} boş koltuk vardı, {n} kişi kaldı. Önce": "had {0} empty seats, only {1} riders left. First", "bekleyenleri say": "count the riders", "aracına yer kalmadı.": "vehicle had no room.", "Sıradakilerin": "Call the vehicle for the", "aracını çağır.": "next riders.", "aracı arkada kaldı. Önündekileri": "vehicle got stuck behind. Send the front ones", "erken gönder": "early", "O da dolarsa bölüm biter.": "If it fills, the level ends.", "Süre bitti · {n}/{n} yolcu gitti": "Time's up · {0}/{1} riders sent", "📺 {n} sn": "📺 +{0} s", "{n} 🪙 · {n} sn": "{0} 🪙 · +{1} s", "📺 {n} yer": "📺 +{0} spot", "{n} 🪙 · {n} yer": "{0} 🪙 · +{1} spot", "Fark:": "The difference:", "kaç kişi aldığı": "how many seats", "Yeni araç: {n} kişilik": "New vehicle: {0} seats", "Yeni araçlar: {n} kişilik, {n} kişilik": "New vehicles: {0} seats, {1} seats", "{n} kişilik": "{0} seats", "Saat bitmeden dolarsa": "Fill it before the clock runs out:", "tüm bilet": "all fares", "senin. Dolmazsa boş koltuk parası gider,": "are yours. If not, empty seats cost you and a", "yedek araç": "backup vehicle", "gelir.": "comes.", "Her aracın yolcusu yok.": "Not every vehicle has riders.", "Toplamı tutanı çağır: {n} kişiye": "Call the ones that add up: for {0} riders", "Saat sen": "The clock runs while you", "düşünürken": "think", "akar. Biterse bölüm biter.": ". When it ends, so does the level.", "işaretli aracın yönü": "vehicles show their route", "en öne gelince": "when they reach the front", "görünür.": ".", "Üstündeki sayı kadar araç": "Opens after as many vehicles as the number", "gidince": "leave", "açılır.": ".", "Rozetteki": "Send it within the badge's", "hamle": "moves", "içinde gönder:": ":", "Her pazartesi yeni etkinlik.": "New event every Monday.", "Yıldız {n} · bölüm {n} · ödüllü araç {n}": "Star {0} · level {1} · reward vehicle {2}", "Sessizde her hamle titreşir (iPhone: iOS {n}+).": "On silent, every move vibrates (iPhone: iOS {0}+).", "Duraklar ve sorular buna göre.": "Stops and questions follow it.", "İlerleme (bölüm {n}) silinir, {n} bölümden başlarsın.": "Progress (level {0}) is erased, you start from level {1}.", "Tam hesap: boş koltuk yok!": "Perfect fit: no empty seats!", "Başka cihazda": "On another device you're at", "{n} bölümdesin": "level {0}", "Oradan devam?": "Continue from there?", "Binme sırası · {n} yolcu": "Boarding order · {0} riders", "Bilet geliri": "Fares", "Ödüllü araç": "Reward vehicle", "Büyük Araç Haftası": "Big Vehicle Week", "🚐 Büyük Araç Haftası": "🚐 Big Vehicle Week", "🚐 Büyük Araç Haftası:": "🚐 Big Vehicle Week:", "🚐 Büyük Araç Haftası: {n} hedef tamam! {n} 🪙": "🚐 Big Vehicle Week: goal {0} done! {1} 🪙", "Doldurup gönderdiğin her {n} kişilik araç.": "Every {0}-seat vehicle you fill and send.", "{n} büyük araç · sonraki ödül {n}'de: {n} 🪙 {n} 💡": "{0} big vehicles · next reward at {1}: {2} 🪙 {3} 💡", "{n} tane {n} kişilik araç doldur": "Fill {0} vehicles with {1} seats", "{r}, {n} kişilik": "{0}, {1} seats", "{r}, {n} kişilik, kilitli": "{0}, {1} seats, locked", "{r}, {n} kişilik, ödüllü": "{0}, {1} seats, reward", "{r} aracı dolmadan kalktı: {n} koltuk boş, −{n} jeton": "⏱ {0} left before full: {1} empty seats, −{2} coins", "⏱ {r} aracı dolmadan kalktı: {n} koltuk boş, −{n} jeton": "⏱ {0} left before full: {1} empty seats, −{2} coins", "🪙 Jeton: görünüm, bakım · 💎 Elmas: güçlendirici, ipucu": "🪙 Coins: looks, upgrades · 💎 Gems: boosters, hints", "Zor bölüm: durakta {n} yer": "Hard level: {0} spots at the stop", "Yeni araç: {n} kişilik, {n} kişilik": "New vehicles: {0} seats, {1} seats"});
 // English sözlüğü (Türkçe metin → İngilizce). {n} sayı, {r} yer/araç adı; çeviride {0},{1}… sırayla yerine konur.
 Object.assign(I18N.D, {"150 yolcu taşı": "Carry 150 riders", "{n} yolcu taşı": "Carry {0} riders", "2 bölümü 3 yıldızla bitir": "Finish 2 levels with 3 stars", "2 hamle geri alındı, tekrar dene!": "2 moves undone, try again!", "{n} hamle geri alındı, tekrar dene!": "{0} moves undone, try again!", "25 aracı doldurup gönder": "Fill and send 25 vehicles", "{n} aracı doldurup gönder": "Fill and send {0} vehicles", "3 bölüm bitir": "Finish 3 levels", "4 minibüs doldur": "Fill 4 minibuses", "{n} {r} doldur": "Fill {0} {1}es", "{n} tam hesap yap ({n} = {n} + {n} gibi)": "Make {0} perfect fits (like {1} = {2} + {3})", "5 tam hesap yap (7 = 3 + 4 gibi)": "Make 5 perfect fits (like 7 = 3 + 4)", "60 jetonla durağa 1 yer eklendi": "1 spot added to the stop for 60 coins", "{n} jetonla durağa {n} yer eklendi": "{1} spot added to the stop for {0} coins", "70'lerin krem tavanı": "A 70s cream roof", "Akşam trafiği": "Evening rush", "Sabah işe gidiş": "Morning commute", "Öğle arası": "Lunch break", "Gece seferleri": "Night rides", "Altın çerçeve, bilet geliri +%50": "Gold trim, fares +50%", "Lüks paket, bilet geliri +%75": "Luxury pack, fares +75%", "Krom tampon, bilet geliri +%25": "Chrome bumper, fares +25%", "Araçlar yükseltildi! Bilet geliri arttı": "Vehicles upgraded! Fares went up", "Asfaltın kralı": "King of the asphalt", "Bantlı, formalı, antrenmana": "Headbands and jerseys, off to practice", "Başka şehir": "Other city", "Beyefendi şoför": "The gentleman driver", "Bilet Avı": "Ticket Hunt", "Yıldız Yarışı": "Star Race", "Minibüs Haftası": "Minibus Week", "Buradan çıkış yok, geri al ya da baştan dene": "No way out from here, undo or restart", "Bölüm başında durağa 1 yer ekler": "Adds 1 spot to the stop at level start", "Bölümlerde kazandığın her yıldız sayılır": "Every star you earn in levels counts", "Yola çıkan her yolcu 1 bilet": "Every rider sent off is 1 ticket", "Doldurup gönderdiğin her 8 kişilik minibüs": "Every 8-seat minibus you fill and send", "Dolmuş": "Van", "Midibüs": "Midibus", "minibüs": "minibus", "yıldız": "stars", "bilet": "tickets", "Durak bir araç fazla alır": "The stop holds one more vehicle", "Durağa 1 yer eklendi": "1 spot added to the stop", "Durağa {n} yer eklendi": "{0} spot added to the stop", "Ekstra durak yeri": "Extra stop spot", "Ekstra durak yeri ×3": "Extra stop spot ×3", "Kalkan": "Shield", "+20 saniye": "+20 seconds", "{n} saniye": "{0} seconds", "Süre 20 saniye uzar": "Adds 20 seconds", "Süre {n} saniye uzar": "Adds {0} seconds", "Entel şoför": "The intellectual driver", "Eski taksi havası": "Old taxi vibes", "Eski İstanbul havası": "Old Istanbul vibes", "Fabrika çıkışı": "Factory fresh", "Gece kulübü dolmuşu": "The nightclub van", "Gece seferlerinde görün": "Be seen on night rides", "Geleceğin dolmuşu": "The van of the future", "Gökyüzü tavanda": "The sky on your roof", "Hasır şapka ve fotoğraf makinesi": "Straw hats and cameras", "Her günkü yolcular": "Everyday riders", "Her güçlendiriciden 3 tane ve 5 ipucu": "3 of every booster and 5 hints", "Hipster şoför": "The hipster driver", "Hiç araç kaçırmadan 2 bölüm bitir": "Finish 2 levels without a vehicle leaving early", "Hızlı ve öfkeli": "Fast and furious", "Kem gözlere şiş": "Wards off the evil eye", "Kibar ve düzgün": "Neat and polite", "Klasik dolmuşçu kasketi": "The classic driver's cap", "Kravatlı, çantalı, toplantıya geç": "Ties and briefcases, late for a meeting", "Lüksün son noktası": "The peak of luxury", "Maç günü seferi": "Match day ride", "Net görüş": "Clear sight", "Pist gibi şehir": "The city is your racetrack", "Ponponlu, sıcacık": "Cozy, with a pom-pom", "Sabah koşusundan direksiyona": "From the morning jog to the wheel", "Sadece efsane şoförlere": "Only for legendary drivers", "Sahil hattı tatili": "Coastal route holiday", "Sahneye çıkar gibi": "Like stepping on stage", "Saçlar rüzgârda": "Hair in the wind", "Sinekkaydı tıraş": "Clean shave", "Sivri ve iddialı": "Sharp and bold", "Sonraki 5 bölümde bilet geliri iki katı": "Double fares for the next 5 levels", "Tarihi yarımada turu": "Old city tour", "Trafikte görünmez ol": "Vanish in traffic", "Vahşi batı hattı": "Wild West route", "Vapur kaptanından hediye": "A gift from the ferry captain", "Yolda müzik şart": "Music is a must on the road", "Çantalı, şapkalı, okul yolunda": "Backpacks and caps, on the way to school", "Çift beyaz şerit": "Double white stripes", "Çift bilet · 5 bölüm": "Double fares · 5 levels", "Önlüklü, kepli, mutfağa yetiş": "Aprons and hats, rushing to the kitchen", "Öğle güneşine karşı": "For the midday sun", "Üç günlük sefer yorgunu": "Tired after three days of rides", "İpucun kalmadı. Elmas dükkânından ipucu alabilirsin": "You're out of hints. You can buy more in the gem shop", "İşbaşı kıyafeti": "Work uniform", "🛡️ Kalkan devreye girdi: durağa 1 yer eklendi!": "🛡️ Shield activated: 1 spot added to the stop!", "🛡️ Kalkan devreye girdi: durağa {n} yer eklendi!": "🛡️ Shield activated: {0} spot added to the stop!", "Yeterli jetonun yok": "Not enough coins", "Yeterli elmasın yok ({n} 💎 gerekir). Elmas, durak sorularından ve görevlerden gelir.": "Not enough gems ({0} 💎 needed). Gems come from stop questions and tasks.", "{r} senin oldu!": "{0} is yours!", "güçlendirici hazır!": "booster ready!", "Bedava: {r}": "Free: {0}", "Reklam oynuyor…": "Ad playing…", "+{n} jeton kasaya eklendi": "+{0} coins added to the till", "{n} jeton kasaya eklendi": "{0} coins added to the till", "Adın kaydedildi: {r}": "Name saved: {0}", "Ad silindi": "Name removed", "Kazandın: {n} 🪙": "You won: {0} 🪙", "Kazandın: {n} 💎": "You won: {0} 💎", "Kazandın: {n} 💡": "You won: {0} 💡", "Envanterden kullan ve başla ▶": "Use from inventory and start ▶", "Güçlendiricisiz başla ▶": "Start without boosters ▶", "{n} 💎 öde ve başla ▶": "Pay {0} 💎 and start ▶", "Elinde {n}": "You have {0}", "Bölüme hazırlan": "Get ready for the level", "İstersen güçlendirici seç.": "Pick a booster if you like.", "📺 Reklam izle: 1 güçlendirici bedava": "📺 Watch an ad: 1 free booster", "📺 Reklam izle: {n} güçlendirici bedava": "📺 Watch an ad: {0} free booster", "Başla ▶": "Start ▶"});
@@ -1102,7 +1187,8 @@ function levelParams(n) {
   // Kalkış saati: durakta bekleyen her araç bu kadar düşünme süresi sonra dolmasa da kalkar (4. bölümden itibaren)
   p.depart = n < 4 ? 0 : Math.round(Math.max(12, 22 - (n - 4) * 0.4) * (hard ? 0.9 : 1));
   // Süre (begim 2026-12-19): ilk 10 bölüm süresiz; 11. bölümden itibaren hamle başına 6 sn'den 2,5 sn'ye iner
-  p.perMove = n < 11 ? 0 : Math.max(2.5, 5 - (n - 11) * 0.04) * (hard ? 0.85 : 1);
+  // begim (2026-12-19 akşam): daha heyecanlı → saat 6. bölümden başlar ve daha sıkı
+  p.perMove = n < 6 ? 0 : Math.max(2.2, 4.4 - (n - 6) * 0.03) * (hard ? 0.85 : 1);
   p.hard = hard;
   return p;
 }
@@ -1234,7 +1320,7 @@ function generateLevel(n) {
     const sol = solve(lv);
     if (!sol) continue;
     lv.solution = sol;
-    lv.time = lv.perMove ? Math.max(15, Math.round(sol.length * lv.perMove + 4)) : 0;
+    lv.time = lv.perMove ? Math.max(12, Math.round(sol.length * lv.perMove + 3)) : 0;
     // Ödüllü araçlar: 2. bölümden itibaren 1-2 farklı araç. Ödül, çözüm yolundan biraz pay bırakılarak
     // belli bir hamle sayısına kadar kalkarsa verilir: bu yüzden erken çağırmak gerekir.
     if (n >= 2) {
@@ -1884,6 +1970,7 @@ const ART = (function () {
   let levelNo = +(params.get('level') || store.get('level', 1));
   let coins = store.get('coins', 0);
   let hints = store.get('hints', 3);
+  let tapQ = []; // sıraya alınmış dokunuşlar (aşağıda onTap)
   let level, state, busy = false, hintLane = -1, continued = false, hintsUsed = 0, peak = 0;
   let tut = null, history = [], undos = 0, bonusHit = 0; let introTimer = 0;
   let timeLeft = 0, lastTick = 0, timeAdded = false;
@@ -1894,7 +1981,7 @@ const ART = (function () {
   let lastCount = -1;
   const fareOf = cap => (TYPES[cap] ? TYPES[cap].fare : 2);
   const upg = () => store.get('upg', 1);                       // araç bakım seviyesi 1-4
-  const fareMul = () => 1 + (upg() - 1) * 0.25;               // her seviye bilet gelirini %25 artırır
+  const fareMul = () => 1 + (upg() - 1) * 0.25 + styleBonus() / 100; // bakım seviyesi %25, takılı ürünler nadirliğe göre
   // Garaj (begim 2026-12-19): jetonla görünüm ve bakım, elmasla güçlendirici/ipucu/çift bilet. İkisi üst üste binmez.
   const SHOP = {
     hat: [{ id: 'kasket', name: 'Kasket', cost: 0, d: 'Klasik dolmuşçu kasketi' }, { id: 'yok', name: 'Şapkasız', cost: 0, d: 'Saçlar rüzgârda' },
@@ -1925,7 +2012,16 @@ const ART = (function () {
       { id: 'gokkusagi', name: 'Gökkuşağı şeridi', cost: 1600, d: 'Rengârenk hat' }, { id: 'kamuflaj', name: 'Kamuflaj', cost: 1900, d: 'Trafikte görünmez ol' },
       { id: 'neon', name: 'Neon alt ışık', cost: 2400, d: 'Gece kulübü dolmuşu' }, { id: 'yildiz', name: 'Yıldızlı gece', cost: 3000, d: 'Gökyüzü tavanda' },
       { id: 'altin', name: 'Altın kaplama', cost: 4500, d: 'Lüksün son noktası' }],
+    horn: [{ id: 'klasik', icon: '📯', name: 'Klasik korna', cost: 0, d: 'Aracın kendi sesi' }, { id: 'cift', icon: '🔔', name: 'Çift bip', cost: 300, d: 'Kısa ve kibar' },
+      { id: 'kus', icon: '🐦', name: 'Kuş cıvıltısı', cost: 650, d: 'Sabah seferi neşesi' }, { id: 'tren', icon: '🚂', name: 'Tren düdüğü', cost: 900, d: 'Çuf çuf, kalkıyoruz' },
+      { id: 'vapur', icon: '🛳️', name: 'Vapur düdüğü', cost: 1300, d: 'Boğaz havası' }, { id: 'boru', icon: '🎺', name: 'Zafer borusu', cost: 1700, d: 'Her kalkış bir tören' },
+      { id: 'davul', icon: '🥁', name: 'Davul-zurna', cost: 2200, d: 'Düğün konvoyu gibi' }, { id: 'lazer', icon: '🚀', name: 'Uzay lazeri', cost: 2800, d: 'Pıv pıv, ışık hızında' },
+      { id: 'melodi', icon: '🎵', name: 'Neşeli melodi', cost: 3600, d: 'Bütün mahalle duysun' }],
   };
+  // Takılan her görünüm ürünü bilet gelirine nadirliği kadar katkı verir (begim: "ne faydası olduğu anlaşılmıyor")
+  const RAR_BONUS = { std: 0, com: 2, rare: 3, epic: 5, leg: 8 };
+  const itemBonus = it => (it ? RAR_BONUS[RAR(it)[0]] : 0);
+  const styleBonus = () => Object.keys(SHOP).reduce((a, c) => a + itemBonus(SHOP[c].find(x => x.id === equip[c])), 0);
   // Elmas dükkânı: sadece elmasla alınır, görünüm ürünü yoktur
   const GEMSHOP = [
     { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri ×3', d: 'Bölüm başında durağa 1 yer ekler', gem: 9, give: { yer: 3 } },
@@ -1940,8 +2036,8 @@ const ART = (function () {
 
   const UPG = [null, null, { cost: 750, txt: 'Krom tampon, bilet geliri +%25' }, { cost: 1800, txt: 'Altın çerçeve, bilet geliri +%50' }, { cost: 3600, txt: 'Lüks paket, bilet geliri +%75' }];
   let owned = store.get('owned', ['hat:kasket', 'hat:yok', 'eyes:yok', 'top:gomlek', 'skin:klasik']);
-  ['face:yok', 'pax:klasik'].forEach(k => { if (!owned.includes(k)) owned.push(k); });
-  let equip = { hat: 'kasket', face: 'yok', eyes: 'yok', top: 'gomlek', skin: 'klasik', pax: 'klasik', ...store.get('equip', {}) };
+  ['face:yok', 'pax:klasik', 'horn:klasik'].forEach(k => { if (!owned.includes(k)) owned.push(k); });
+  let equip = { hat: 'kasket', face: 'yok', eyes: 'yok', top: 'gomlek', skin: 'klasik', pax: 'klasik', horn: 'klasik', ...store.get('equip', {}) };
   const snap = () => JSON.parse(JSON.stringify(state));
   const wait = ms => new Promise(r => setTimeout(r, ms * D));
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -1962,7 +2058,7 @@ const ART = (function () {
     l.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
     l.innerHTML = '<input type="checkbox" switch tabindex="-1">'; l.addEventListener('click', e => e.stopPropagation());
     document.body.appendChild(l); return l; })();
-  const HAP = { tap: 12, board: 6, no: [35, 45, 35], coin: 18, cash: 22, leave: [50, 40, 50], tick: 10, tickhi: 28,
+  const HAP = { tap: 12, board: 6, no: [35, 45, 35], coin: 18, cash: 22, leave: [50, 40, 50], tick: [30], tickhi: [60, 60, 60],
     bonus: [25, 35, 25, 35, 70], win: [40, 60, 40, 60, 140], lose: [220, 90, 220], horn3: [20, 30, 20], horn4: [25, 30, 25, 30, 40], horn6: [45, 35, 45], horn8: [90, 40, 70] };
   function buzz(p) {
     if (!vibOn || FAST || !p) return;
@@ -1972,7 +2068,7 @@ const ART = (function () {
     for (let i = 0; i < pulses; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 90);
   }
   function sfx(kind, n = 1) {
-    buzz(HAP[kind]);
+    buzz(HAP[kind] || (kind.startsWith('hk:') ? HAP.horn4 : 0));
     if (muted || FAST) return;
     try {
       if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1991,10 +2087,26 @@ const ART = (function () {
       else if (kind === 'horn6') { tone(330 * up, 0, .3, 'square', .05); tone(415 * up, 0, .3, 'square', .04); }              // midibüs: tok çift ton
       else if (kind === 'horn8') { tone(196 * up, 0, .45, 'sawtooth', .06); tone(247 * up, 0, .45, 'sawtooth', .05); }        // minibüs: kalın uzun korna
       else if (kind === 'cash') { tone(1568, 0, .05, 'square', .05); tone(2093, .05, .18, 'triangle', .08); tone(2637, .12, .25, 'sine', .06); } // kasa "çın"
-      else if (kind === 'tick') tone(1000, 0, .05, 'square', .07);
-      else if (kind === 'tickhi') tone(1500, 0, .08, 'square', .09);
+      else if (kind === 'tick') { tone(1000, 0, .05, 'square', .07); tone(80, 0, .12, 'sine', .25); }                       // tik + kalp atışı
+      else if (kind === 'tickhi') { tone(1500, 0, .08, 'square', .09); tone(95, 0, .12, 'sine', .3); tone(80, .17, .12, 'sine', .25); }
+      else if (kind === 'whoosh') { tone(220, 0, .35, 'sawtooth', .035, 1300); tone(1568, .3, .18, 'triangle', .06); }
+      else if (kind === 'surp') [523, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * .06, .16, 'triangle', .09));
+      else if (kind.startsWith('hk:')) hornSfx(kind.slice(3), up);
       else if (kind === 'leave') [330, 262].forEach((f, i) => tone(f, i * .12, .18, 'triangle', .07));
     } catch (e) {}
+  }
+  // Garajdan alınan kornalar (dosya yok, Web Audio ile çalınır)
+  function hornSfx(id, up = 1) {
+    const T = (f, t, d, w = 'square', v = .06, f2) => tone(f * up, t, d, w, v, f2 && f2 * up);
+    if (id === 'cift') { T(880, 0, .07); T(880, .1, .07); }
+    else if (id === 'kus') [2093, 2637, 2349, 2794].forEach((f, i) => T(f, i * .07, .06, 'sine', .07, f * 1.15));
+    else if (id === 'tren') { T(587, 0, .5, 'sawtooth', .04); T(740, 0, .5, 'sawtooth', .03); T(587, .55, .25, 'sawtooth', .04); }
+    else if (id === 'vapur') { T(147, 0, .8, 'sawtooth', .07); T(220, 0, .8, 'square', .03); }
+    else if (id === 'boru') [523, 659, 784, 1047].forEach((f, i) => T(f, i * .1, i === 3 ? .3 : .09, 'sawtooth', .05));
+    else if (id === 'davul') { [0, .12, .24, .48].forEach(t => T(70, t, .1, 'sine', .3)); [659, 698, 784, 698].forEach((f, i) => T(f, .05 + i * .12, .11, 'square', .04)); }
+    else if (id === 'lazer') [0, .12, .24].forEach(t => T(1800, t, .1, 'sawtooth', .05, 300));
+    else if (id === 'melodi') [784, 988, 1175, 988, 1175, 1568].forEach((f, i) => T(f, i * .09, .1, 'triangle', .08));
+    else { T(440, 0, .14, 'sawtooth', .05); T(554, .16, .14, 'sawtooth', .05); T(659, .32, .2, 'sawtooth', .05); }
   }
   const theme = n => THEMES[Math.floor((n - 1) / 5) % THEMES.length];
 
@@ -2112,9 +2224,11 @@ const ART = (function () {
       const el = document.createElement('div');
       el.className = 'grp' + (first ? ' first' : '');
       el.style.setProperty('--c', COLORS[g.c].hex);
+      const gs = state.qi + shownPax;
+      if (giftAt >= gs && giftAt < gs + g.n) el.classList.add('gift');
       let ppl = '';
       for (let k = 0; k < figs; k++) ppl += ART.person(g.c, state.qi + shownPax + k, equip.pax);
-      el.innerHTML = `<div class="ppl">${ppl}</div><div class="dest">${esc(name)}</div><div class="cnt">${g.n}</div>`;
+      el.innerHTML = `<div class="ppl">${ppl}</div><div class="dest">${esc(name)}</div><div class="cnt">${g.n}</div>${el.classList.contains('gift') ? '<div class="gbox">🎁</div>' : ''}`;
       el.setAttribute('aria-label', `${name} yönüne ${g.n} yolcu`);
       q.appendChild(el);
       used += w; shown++; shownPax += g.n;
@@ -2139,8 +2253,9 @@ const ART = (function () {
   function renderTimer() {
     const t = $('timer'), on = !!(level && level.time);
     t.hidden = !on; $('goaltxt').hidden = on;
+    const sec = Math.max(0, Math.ceil(timeLeft)), hurry = on && sec <= 10 && sec > 0 && state.status === 'play';
+    $('app').classList.toggle('hurry', hurry); if (!hurry) $('app').classList.remove('hurry3');
     if (!on) return;
-    const sec = Math.max(0, Math.ceil(timeLeft));
     t.textContent = `⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
     t.classList.toggle('low', sec <= 10 && state.status === 'play');
   }
@@ -2186,6 +2301,7 @@ const ART = (function () {
   // Son 10 saniye: ekranın ortasında büyük geri sayım + tik sesi; yolcular sinirlenir
   function countdown(sec) {
     sfx(sec <= 3 ? 'tickhi' : 'tick');
+    $('app').classList.add('hurry'); $('app').classList.toggle('hurry3', sec <= 3);
     document.querySelectorAll('.count').forEach(x => x.remove());
     const c = document.createElement('div'); c.className = 'count' + (sec <= 3 ? ' red' : '');
     c.textContent = sec; $('app').appendChild(c); setTimeout(() => c.remove(), 900);
@@ -2210,6 +2326,7 @@ const ART = (function () {
       toast(`⏱ ${route(d.c)} aracı dolmadan kalktı: ${empty} koltuk boş, −${lost} jeton`);
     }
     busy = false;
+    if (state.status !== 'play') tapQ = []; else setTimeout(drainTaps, 0);
     // Kalkış sonrası sıradakiler binebilir mi (başka araç boşaldıysa durum değişmez); yeni durumda kayıp kontrolü
     if (!state.dock.some(x => x) && !state.lanes.some(l => l.length && !locked(state, l[0])) && state.qi < state.queue.length) state.status = 'lose';
     render(); renderTop();
@@ -2265,8 +2382,9 @@ const ART = (function () {
     levelNo = n; store.set('level', n); playedThisLoad = true;
     level = makeLevel(n);
     state = newState(level);
-    hintLane = -1; continued = false; busy = false; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0; shieldOn = false; boostAd = false; resetMath(level.queue);
+    hintLane = -1; continued = false; busy = false; tapQ = []; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0; shieldOn = false; boostAd = false; resetMath(level.queue);
     timeLeft = level.time || 0; timeAdded = false; lastTick = performance.now();
+    giftAt = !FAST && !params.has('nosurprise') && n >= 4 && Math.random() < .5 ? Math.floor(level.queue.length * (.3 + Math.random() * .5)) : -1;
     till = { fare: 0, lostSeats: 0, lostMoney: 0, early: 0 }; startCoins = coins; lastCount = -1; $('queuewrap').classList.remove('angry');
     document.querySelectorAll('.overlay,.banner,#coach').forEach(o => o.remove());
     stopFx();
@@ -2293,7 +2411,8 @@ const ART = (function () {
     if (FAST) return;
     const b = document.createElement('div'); b.className = 'banner';
     const nw = whatsNew(levelNo);
-    b.innerHTML = `<div class="plate">Bölüm ${levelNo}<small>${esc(level.stop)} durağı${level.hard ? ' · ZOR' : ''}</small><small style="margin-top:4px">🎯 ${level.queue.length} yolcuyu yola çıkar${level.time ? ` · ⏱ ${level.time} sn` : ''}</small></div>
+    sfx('whoosh');
+    b.innerHTML = `<div class="brays"></div>${Array.from({ length: 12 }, (_, i) => `<i class="bst" style="--a:${i * 30}deg;--d:${110 + (i % 3) * 40}px;animation-delay:${.15 + (i % 4) * .05}s"></i>`).join('')}<div class="plate">Bölüm ${levelNo}<small>${esc(level.stop)} durağı${level.hard ? ' · ZOR' : ''}</small><small style="margin-top:4px">🎯 ${level.queue.length} yolcuyu yola çıkar${level.time ? ` · ⏱ ${level.time} sn` : ''}</small></div>
       ${nw ? `<div class="plate" style="font-size:15px;margin-top:10px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)">${esc(nw)}</div>` : ''}
       <div class="road">${ART.sideVan('#ffc61a', '#b07f00', route(0))}</div>`;
     $('app').appendChild(b);
@@ -2302,6 +2421,23 @@ const ART = (function () {
 
   // ---- Tam hesap: bir yolcu grubunu 2+ araçla, hiç boş koltuk bırakmadan taşımak (ör. 7 = 3 + 4) ----
   let gidOf = [], gAcc = {}, vUse = {}, exactHits = 0;
+  // ---- Sürprizler: hediyeli yolcu (kutuyu bindirince rastgele ödül) ve ara sıra bahşiş ----
+  let giftAt = -1;
+  const SURP = [
+    [4, () => { const n = 10 + Math.floor(Math.random() * 4) * 5; coins += n; return `+${n} 🪙`; }],
+    [2, () => { gems += 1; store.set('gems', gems); return '+1 💎'; }],
+    [2, () => { hints += 1; store.set('hints', hints); return '+1 💡'; }],
+    [1, () => { binv.kalkan = (binv.kalkan || 0) + 1; store.set('binv', binv); return '+1 🛡️'; }],
+    [2, () => { if (level.time) { timeLeft += 8; return '+8 sn ⏱'; } coins += 20; return '+20 🪙'; }],
+  ];
+  function surprise(title = 'Sürpriz yolcu!') {
+    let r = Math.random() * SURP.reduce((a, x) => a + x[0], 0), pick = SURP[0];
+    for (const x of SURP) { r -= x[0]; if (r <= 0) { pick = x; break; } }
+    const got = pick[1](); renderTop();
+    const c = document.createElement('div'); c.className = 'surp';
+    c.innerHTML = `<div class="sbox">🎁</div><b>${esc(title)}</b><span>${esc(got)}</span>`;
+    $('app').appendChild(c); sfx('surp'); buzz([20, 30, 20, 30, 60]); setTimeout(() => c.remove(), 1900 * D);
+  }
   function resetMath(q) { gidOf = []; let g = 0; q.forEach((c, i) => { if (i && q[i - 1] !== c) g++; gidOf.push(g); }); gAcc = {}; vUse = {}; exactHits = 0; }
   function mathUndo() { const g0 = gidOf[state.qi] ?? 1e9; Object.keys(gAcc).forEach(g => { if (+g >= g0) delete gAcc[g]; }); }
   function mathTrack(s, qi, d) {
@@ -2341,8 +2477,18 @@ const ART = (function () {
     [-12, 0, 12].forEach((dx, k) => { const p = document.createElement('i'); p.className = 'puff'; p.style.setProperty('--dx', dx * 1.6 + 'px'); p.style.animationDelay = (.3 + k * .08) + 's'; slotEl.appendChild(p); });
   }
 
+  // Arka arkaya hızlı dokunuşlar (begim/Tuğçe): animasyon sürerken gelen dokunuşlar sıraya alınır, sıra varken animasyonlar kısalır
+  const qf = () => (tapQ.length ? .45 : 1);
+  function drainTaps() {
+    while (tapQ.length && !busy && !tut && state.status === 'play') {
+      const nx = tapQ.shift();
+      if (canTap(state, nx)) { onTap(nx); return; }
+    }
+    tapQ = [];
+  }
   async function onTap(lane) {
-    if (busy || !canTap(state, lane)) return;
+    if (busy) { if (!tut && state.status === 'play' && tapQ.length < 5) { tapQ.push(lane); buzz(HAP.tap); } return; }
+    if (!canTap(state, lane)) return;
     if (tut && tut.lane !== lane) return;
     busy = true; hintLane = -1;
     history.push(snap());
@@ -2358,26 +2504,28 @@ const ART = (function () {
     target.dock[slot] = { ...v, filled: 0, wait: level.depart || null };
     const wasTut = !!tut; if (tut) { tut.lane = -1; hideCoach(); }
     render({ arrive: slot });
-    await wait(300);
+    await wait(260 * qf());
     for (const e of events.slice(1)) {
       if (e.type === 'board') {
         const mq = target.qi; target.dock[e.slot].filled++; const ex = mathTrack(target, mq, target.dock[e.slot]); target.qi++;
         if (ex) mathFx(ex);
+        if (mq === giftAt) { giftAt = -1; surprise(); }
         renderDock({ bump: e.slot }); renderQueue(); sfx('board');
-        await wait(90);
+        await wait(80 * qf());
       } else if (e.type === 'depart') {
-        await wait(120);
+        await wait(100 * qf());
         combo++;
         const dv = target.dock[e.slot];
         dv.bonusWon = dv.bonus && target.taps <= dv.bonusBy;
         const fare = Math.round(dv.cap * fareOf(dv.cap) * fareMul() * ciftX());
         renderDock({ depart: e.slot, combo, fare });
         const hk = dv.cap <= 3 ? 3 : dv.cap <= 4 ? 4 : dv.cap <= 6 ? 6 : 8;
-        sfx(dv.bonusWon ? 'bonus' : 'horn' + hk, combo); setTimeout(() => sfx('cash'), 380 * D);
-        await wait(900);
+        sfx(dv.bonusWon ? 'bonus' : equip.horn && equip.horn !== 'klasik' ? 'hk:' + equip.horn : 'horn' + hk, combo); setTimeout(() => sfx('cash'), 380 * D);
+        await wait(760 * qf());
         coins += fare; till.fare += fare;
         if (dv.bonusWon) { coins += 5; bonusHit++; }
         if (combo > 1) coins += combo - 1;
+        if (!FAST && levelNo >= 4 && Math.random() < .07) { coins += 5; toast('💸 Yolcu bahşiş bıraktı! +5 🪙'); }
         tprog('depart', 1); tprog('pax', dv.cap); if (dv.cap >= 8) tprog('mini', 1);
         target.dock[e.slot] = null; target.dep = (target.dep || 0) + 1;
         renderDock(); renderTop();
@@ -2397,8 +2545,9 @@ const ART = (function () {
       if (free === 1) toast('Dikkat: durakta tek yer kaldı!');
       else if (arrived && arrived.c !== state.queue[state.qi]) toast(`${route(arrived.c)} yolcusu sırada değil, araç durakta bekleyecek`);
     }
-    if (state.status === 'win') onWin();
-    else if (state.status === 'lose') onLose();
+    if (state.status === 'win') { tapQ = []; onWin(); }
+    else if (state.status === 'lose') { tapQ = []; onLose(); }
+    else drainTaps();
   }
 
   function overlay(html, cls = '') {
@@ -2487,8 +2636,11 @@ const ART = (function () {
   // ---- Garaj: tam ekran vitrin. Şoför, yolcu profilleri, araç boyaları ve bakım ----
   const RAR = it => it.cost >= 3000 ? ['leg', 'Efsane'] : it.cost >= 1500 ? ['epic', 'Epik'] : it.cost >= 700 ? ['rare', 'Nadir'] : it.cost ? ['com', 'Sıradan'] : ['std', 'Standart'];
   const price = it => it.gem ? it.gem + ' 💎' : it.cost ? it.cost + ' 🪙' : 'Ücretsiz';
-  const CATS = { driver: [['hat', 'Şapka'], ['face', 'Bıyık'], ['eyes', 'Gözlük'], ['top', 'Kıyafet']], pax: [['pax', 'Yolcular']], car: [['skin', 'Boya'], ['upg', 'Bakım']], gem: [['gem', 'Elmas']] };
-  const CATN = { hat: 'Şapka', face: 'Bıyık', eyes: 'Gözlük', top: 'Kıyafet', pax: 'Yolcu', skin: 'Boya' };
+  const CATS = { driver: [['hat', 'Şapka'], ['face', 'Bıyık'], ['eyes', 'Gözlük'], ['top', 'Kıyafet']], pax: [['pax', 'Yolcular']], car: [['skin', 'Boya'], ['horn', 'Korna'], ['upg', 'Bakım']], gem: [['gem', 'Elmas']] };
+  const CATN = { hat: 'Şapka', face: 'Bıyık', eyes: 'Gözlük', top: 'Kıyafet', pax: 'Yolcu', skin: 'Boya', horn: 'Korna' };
+  const perk = it => (itemBonus(it) ? `+%${itemBonus(it)} bilet` : 'Bonus yok');
+  const today = () => new Date().toDateString();
+  const GEM_AD = 3, GEM_AD_MAX = 5, GEM_DAY = 2;
   // Jetonla alınanlar normal sekmelerde; elmasla alınanlar sadece Elmas Vitrini'nde
   const shopList = cat => SHOP[cat].map(it => ({ it, c: cat }));
   let gTab = 'driver', gCat = 'hat', gPrev = null;
@@ -2501,7 +2653,8 @@ const ART = (function () {
     const van = ART.showVan({ color: vc.hex, dark: vc.dark, skin: pe.skin, upg: upg(), label: route(1) });
     const ppl = [3, 0, 4].map((c, i) => ART.person(c, i + 5, pe.pax)).join('');
     const view = gTab === 'gem' ? 'driver' : gTab;
-    const stage = view === 'driver' ? `<div class="sv back">${van}</div><div class="sd">${driverSVG(pe, 170)}</div>`
+    const stage = gTab === 'gem' ? `<div class="gvault">${[[50, 18, 120, 0], [22, 26, 70, -14], [78, 24, 76, 12], [34, 10, 54, 8], [66, 12, 58, -8], [10, 8, 40, -20], [90, 8, 42, 18]].map(([x, y, w, r]) => `<i style="left:${x}%;bottom:${y}px;--r:${r}deg">${gemSVG(w)}</i>`).join('')}</div><div class="gcount">${gemSVG(28)}<b>${gems}</b></div>`
+      : view === 'driver' ? `<div class="sv back">${van}</div><div class="sd">${driverSVG(pe, 170)}</div>`
       : view === 'pax' ? `<div class="sv back">${van}</div><div class="sp">${ppl}</div>`
       : `<div class="sv mir vv">${van}</div><div class="sv vv">${van}</div><div class="sd small">${driverSVG(pe, 84)}</div>`;
     const prevIt = gPrev && SHOP[gPrev.cat].find(x => x.id === gPrev.id);
@@ -2514,31 +2667,39 @@ const ART = (function () {
         ${nx ? `<button class="btn gold" id="doUpg">Seviye ${u + 1}: ${nx.txt} · ${nx.cost} 🪙</button>` : '<p><b>En üst seviyedesin!</b></p>'}</div>`;
     } else if (gTab === 'gem') {
       const inv = [['🅿️', binv.yer], ['🛡️', binv.kalkan], ['⏱️', binv.sure], ['💡', hints], ['🎫', binv.cift]].map(([i, n]) => `<span>${i} ${n}</span>`).join('');
-      grid = `<div class="gemhead">💎 <b>Elmas dükkânı</b><span>Elmasla güçlendirici, ipucu ve çift bilet alınır. Görünüm ürünleri jetonla alınır.</span><div class="ginv">Elinde: ${inv}</div></div>`
-        + GEMSHOP.map(it => `<button class="gi gemc gshop" data-g="${it.id}"><span class="rb">${it.gem} 💎</span><div class="gico">${it.icon}</div><b>${esc(it.name)}</b><small>${esc(it.d)}</small></button>`).join('');
+      const ga = store.get('gemAd', {}), adLeft = ga.d === today() ? Math.max(0, GEM_AD_MAX - ga.n) : GEM_AD_MAX, dayOk = store.get('gemDay', '') !== today();
+      const have = { yer: binv.yer, kalkan: binv.kalkan, sure: binv.sure, ipucu: hints, cift: binv.cift };
+      grid = `<div class="gearn"><b>${gemSVG(18)} Elmas kazan</b><div class="gerow">
+          <button class="ge" id="geAd" ${adLeft ? '' : 'disabled'}><span>📺</span>Reklam izle<em>+${GEM_AD} 💎</em><i>${adLeft}/${GEM_AD_MAX}</i></button>
+          <button class="ge" id="geDay" ${dayOk ? '' : 'disabled'}><span>🎁</span>Günlük hediye<em>+${GEM_DAY} 💎</em><i>${dayOk ? 'Hazır' : 'Yarın'}</i></button>
+          <div class="ge"><span>❓</span>Durak sorusu<em>+${GEM_REWARD} 💎</em><i>3 bölümde bir</i></div>
+          <div class="ge"><span>✅</span>Görevler<em>+3 💎</em><i>Hepsi bitince</i></div></div></div>
+        <div class="gemhead">💎 <b>Elmas dükkânı</b><span>Elmasla güçlendirici, ipucu ve çift bilet alınır. Görünüm ürünleri jetonla alınır.</span><div class="ginv">Elinde: ${inv}</div></div>`
+        + GEMSHOP.map(it => `<button class="gi gemc gshop${gems < it.gem ? ' cant' : ''}" data-g="${it.id}"><span class="rb">${have[it.id] != null ? `Elinde: ${have[it.id]}` : 'Paket'}</span><div class="gico">${it.icon}</div><b>${esc(it.name)}</b><small>${esc(it.d)}</small><span class="gp">${gemSVG(15)} ${it.gem}</span></button>`).join('');
     } else {
       grid = shopList(gCat).map(({ it, c }) => {
         const key = c + ':' + it.id, has = owned.includes(key), on = equip[c] === it.id, sel = gPrev && gPrev.cat === c && gPrev.id === it.id;
         const [rk, rn] = RAR(it);
         const tmp = { ...equip, [c]: it.id };
-        const pv = c === 'skin' ? `<div class="pvv">${ART.showVan({ color: vc.hex, dark: vc.dark, skin: it.id, upg: upg(), label: route(1) })}</div>`
+        const pv = c === 'horn' ? `<div class="hpv">${it.icon}</div>` : c === 'skin' ? `<div class="pvv">${ART.showVan({ color: vc.hex, dark: vc.dark, skin: it.id, upg: upg(), label: route(1) })}</div>`
           : c === 'pax' ? `<div class="pvp">${[0, 1].map(k => ART.person(k ? 3 : 0, k + 2, it.id)).join('')}</div>` : driverSVG(tmp, 74);
-        return `<button class="gi r-${rk}${it.gem ? ' gemc' : ''}${on ? ' eq' : ''}${sel ? ' sel' : ''}" data-k="${key}"><span class="rb">${gTab === 'gem' ? CATN[c] + ' · ' : ''}${rn}</span><div class="pv">${pv}</div><b>${esc(it.name)}</b><small>${on ? '✓ Kullanılıyor' : has ? 'Senin · Seç' : price(it)}</small></button>`;
+        return `<button class="gi r-${rk}${it.gem ? ' gemc' : ''}${on ? ' eq' : ''}${sel ? ' sel' : ''}" data-k="${key}"><span class="rb">${gTab === 'gem' ? CATN[c] + ' · ' : ''}${rn}</span><div class="pv">${pv}</div><b>${esc(it.name)}</b><em class="perk${itemBonus(it) ? '' : ' none'}">${perk(it)}</em><small class="${on || has ? '' : 'pp'}">${on ? '✓ Kullanılıyor' : has ? 'Senin · Seç' : price(it)}</small></button>`;
       }).join('');
     }
     let bar = '';
     if (prevIt) {
       const key = gPrev.cat + ':' + gPrev.id, has = owned.includes(key);
       const can = coins >= (prevIt.cost || 0);
-      bar = `<div class="gbar"><div><b>${esc(prevIt.name)}</b><small>${esc(prevIt.d || '')}</small></div>${has ? '<button class="btn green" id="gEq">Kullan</button>' : `<button class="btn gold" id="gBuy" ${can ? '' : 'disabled'}>${can ? 'Satın al · ' : 'Yetersiz · '}${price(prevIt)}</button>`}</div>`;
+      bar = `<div class="gbar"><div><b>${esc(prevIt.name)}</b><small><span>${RAR(prevIt)[1]}</span> · <span>${perk(prevIt)}</span> · <span>${esc(prevIt.d || '')}</span></small></div>${has ? '<button class="btn green" id="gEq">Kullan</button>' : `<button class="btn gold" id="gBuy" ${can ? '' : 'disabled'}>${can ? 'Satın al · ' : 'Yetersiz · '}${price(prevIt)}</button>`}</div>`;
     }
     const g = document.createElement('div'); g.className = 'gar';
     g.innerHTML = `<div class="gtop"><b>🚐 Garaj</b><span class="wal"><i class="coin"></i>${coins}<span>💎 ${gems}</span></span><button class="gx" id="gx" aria-label="Kapat">✕</button></div>
       <div class="stage${gTab === 'gem' ? ' gemst' : ''}"><div class="wall"></div><div class="neon">DOLMUŞ GARAJI</div><div class="lamp l1"></div><div class="lamp l2"></div><div class="rays"></div><div class="floor"></div><div class="refl"></div>${Array.from({ length: 9 }, (_, i) => `<i class="spk" style="left:${8 + i * 10.5}%;top:${12 + (i * 37) % 55}%;animation-delay:${(i * .37).toFixed(2)}s"></i>`).join('')}${stage}${nameTag}</div>
       <div class="gtabs">${[['driver', '🧑‍✈️ Şoför'], ['pax', '🧍 Yolcu'], ['car', '🚐 Araç'], ['gem', '💎 Elmas']].map(([t, n]) => `<button data-t="${t}" class="${gTab === t ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${CATS[gTab].length > 1 ? `<div class="gchips">${CATS[gTab].map(([c, n]) => `<button data-c="${c}" class="${gCat === c ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
+      ${gTab !== 'gem' ? `<div class="gsum">⭐ Stil: <b>+%${styleBonus()}</b> · 🔧 Bakım: <b>+%${(upg() - 1) * 25}</b> · 🎫 Bilet <b>×${fareMul().toFixed(2)}</b></div>` : ''}
       <div class="ggrid${gCat === 'upg' ? ' one' : ''}">${grid}</div>${bar}
-      <p class="gnote">🪙 Jeton: görünüm, bakım · 💎 Elmas: güçlendirici, ipucu</p>`;
+      <p class="gnote">🪙 Jeton: görünüm (+% bilet), bakım · 💎 Elmas: güçlendirici, ipucu</p>`;
     if (keep) g.classList.add('noanim');
     $('app').classList.add('garopen'); $('app').appendChild(g);
     const gg = g.querySelector('.ggrid'); gg.scrollTop = sc;
@@ -2553,8 +2714,23 @@ const ART = (function () {
       Object.entries(it.give).forEach(([k, n]) => { if (k === 'hint') { hints += n; store.set('hints', hints); } else binv[k] = (binv[k] || 0) + n; });
       store.set('binv', binv); sfx('cash'); buzz([30, 40, 60]); toast(`${it.icon} ${it.name} alındı!`); renderTop(); showGarage();
     });
+    const ad = g.querySelector('#geAd');
+    if (ad) ad.onclick = () => {
+      const was = ad.innerHTML; ad.disabled = true; ad.textContent = 'Reklam oynuyor…';
+      playAd(g, () => {
+        const v = store.get('gemAd', {}), n = v.d === today() ? v.n + 1 : 1; store.set('gemAd', { d: today(), n });
+        gems += GEM_AD; store.set('gems', gems); renderTop(); gemBurst(GEM_AD, () => { if (document.querySelector('.gar')) showGarage(); });
+      }, () => { ad.disabled = false; ad.innerHTML = was; });
+    };
+    const gd = g.querySelector('#geDay');
+    if (gd) gd.onclick = () => {
+      if (store.get('gemDay', '') === today()) return;
+      store.set('gemDay', today()); gems += GEM_DAY; store.set('gems', gems); renderTop();
+      gemBurst(GEM_DAY, () => { if (document.querySelector('.gar')) showGarage(); });
+    };
     g.querySelectorAll('.gi:not(.gshop)').forEach(b => b.onclick = () => {
       const [cat, id] = b.dataset.k.split(':');
+      if (cat === 'horn') hornSfx(id);
       if (owned.includes(b.dataset.k)) { equip[cat] = id; store.set('equip', equip); gPrev = null; sfx('tap'); renderTop(); showGarage(); return; }
       gPrev = { cat, id }; sfx('tap'); showGarage();
     });
@@ -2812,32 +2988,52 @@ const ART = (function () {
   const GEM_REWARD = 5;
   // Sinirli yolcu: kıpkırmızı yüz, çatık kaşlar, bağıran ağız, kulaklardan buhar, havada yumruk
   function angrySVG(o = {}) {
-    const shirt = o.shirt || '#e5484d', skin = o.skin || '#f1c9a5', hair = o.hair || '#2b1f18', id = o.id || 'a';
+    // Kızgın yolcular çeşitli olsun (begim: hepsi erkek görünüyordu): k = 'm' erkek, 'w' kadın, 'om' yaşlı erkek, 'ow' yaşlı kadın
+    const k = o.k || 'm', old = k === 'om' || k === 'ow', fem = k === 'w' || k === 'ow';
+    const shirt = o.shirt || '#e5484d', skin = o.skin || '#f1c9a5', hair = old ? '#d4d8de' : o.hair || '#2b1f18', id = o.id || 'a';
+    const backHair = k === 'w' ? `<path d="M28 58 Q24 100 36 112 L84 112 Q96 100 92 58 Q92 24 60 22 Q28 24 28 58Z" fill="${hair}"/>` : '';
+    const topHair = k === 'om' ? `<path d="M33 60 Q30 44 38 38 L42 54Z M87 60 Q90 44 82 38 L78 54Z" fill="${hair}"/>`
+      : k === 'ow' ? `<circle cx="60" cy="24" r="11" fill="${hair}"/><path d="M33 54 Q30 28 60 28 Q90 28 87 54 Q80 38 60 38 Q40 38 33 54Z" fill="${hair}"/>`
+      : k === 'w' ? `<path d="M33 54 Q30 24 60 24 Q90 24 87 54 Q78 36 62 36 Q54 44 40 42 Q35 46 33 54Z" fill="${hair}"/>`
+      : `<path d="M33 52 Q30 26 60 26 Q90 26 87 52 Q84 38 72 35 Q60 40 48 35 Q36 38 33 52Z" fill="${hair}"/>`;
+    const extra = (fem ? `<circle cx="33" cy="72" r="3.2" fill="#ffd34d"/><circle cx="87" cy="72" r="3.2" fill="#ffd34d"/><path d="M42 58 L45 55 M52 58 L54 55 M68 58 L66 55 M78 58 L75 55" stroke="#2b1f18" stroke-width="1.6" stroke-linecap="round"/>` : '')
+      + (old ? `<g fill="none" stroke="#3a3f4a" stroke-width="2.2"><circle cx="48" cy="62" r="8.5"/><circle cx="72" cy="62" r="8.5"/><path d="M56.5 62 L63.5 62"/></g>` : '')
+      + (k === 'om' ? `<path d="M46 78 Q60 72 74 78 Q66 76 60 79 Q54 76 46 78Z" fill="#e9ecef"/>` : '');
     return `<svg viewBox="0 0 124 150" class="angry1" aria-hidden="true" overflow="visible"><defs>
       <radialGradient id="anf${id}" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#ffb3a0"/><stop offset=".55" stop-color="#ff6a55"/><stop offset="1" stop-color="#d92e2e"/></radialGradient>
       <linearGradient id="ans${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>
       <g class="steam"><path d="M14 46 Q6 40 12 34 Q4 28 12 22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/><path d="M106 46 Q114 40 108 34 Q116 28 108 22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/></g>
       <path d="M22 150 Q22 104 60 100 Q98 104 98 150Z" fill="${shirt}"/><path d="M22 150 Q22 104 60 100 Q98 104 98 150Z" fill="url(#ans${id})"/>
       <g class="fist"><path d="M92 112 Q108 80 110 30" stroke="${shirt}" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="110" cy="22" r="10" fill="${skin}" stroke="#b9825c" stroke-width="1.2"/><path d="M103 18 L117 18 M103 23 L117 23" stroke="#b9825c" stroke-width="1.2"/></g>
-      <path d="M52 86 L52 101 Q60 106 68 101 L68 86Z" fill="#d9a47c"/>
+      ${backHair}<path d="M52 86 L52 101 Q60 106 68 101 L68 86Z" fill="#d9a47c"/>
       <ellipse cx="33" cy="62" rx="6" ry="8" fill="#e8574a"/><ellipse cx="87" cy="62" rx="6" ry="8" fill="#e8574a"/>
       <ellipse cx="60" cy="60" rx="27" ry="30" fill="url(#anf${id})" stroke="#b72424" stroke-width="1.2"/>
-      <path d="M33 52 Q30 26 60 26 Q90 26 87 52 Q84 38 72 35 Q60 40 48 35 Q36 38 33 52Z" fill="${hair}"/>
-      <path d="M38 50 L56 57 M82 50 L64 57" stroke="#2b1f18" stroke-width="5" stroke-linecap="round"/>
+      ${topHair}
+      <path d="M38 50 L56 57 M82 50 L64 57" stroke="#2b1f18" stroke-width="${fem ? 3 : 5}" stroke-linecap="round"/>
       <ellipse cx="48" cy="62" rx="5.5" ry="4.5" fill="#fff"/><ellipse cx="72" cy="62" rx="5.5" ry="4.5" fill="#fff"/><circle cx="49.5" cy="63" r="2.6" fill="#111"/><circle cx="70.5" cy="63" r="2.6" fill="#111"/>
       <path d="M42 57 L54 61 M78 57 L66 61" stroke="#d92e2e" stroke-width="3" stroke-linecap="round"/>
       <path d="M60 64 Q56 72 59 74 Q62 75 63 73" stroke="#b72424" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M46 80 Q60 72 74 80 Q72 93 60 94 Q48 93 46 80Z" fill="#5a1010"/><path d="M48 80 Q60 75 72 80 L71 83 Q60 79 49 83Z" fill="#fff"/><path d="M52 89 Q60 85 68 89 Q60 93 52 89Z" fill="#ff7a7a"/>
+      <path d="M46 80 Q60 72 74 80 Q72 93 60 94 Q48 93 46 80Z" fill="#5a1010"/>${fem ? '<path d="M45 80 Q60 71 75 80 Q73 94 60 95 Q47 94 45 80Z" fill="none" stroke="#c2185b" stroke-width="2.5"/>' : ''}<path d="M48 80 Q60 75 72 80 L71 83 Q60 79 49 83Z" fill="#fff"/><path d="M52 89 Q60 85 68 89 Q60 93 52 89Z" fill="#ff7a7a"/>
       <path d="M40 43 L44 38 M78 40 L82 44" stroke="#d92e2e" stroke-width="2.5" stroke-linecap="round"/>
+      ${extra}
       <g fill="#ff3b3b" class="vein"><path d="M76 34 l4 4 4-4 -4 -4z M80 30 l0 0"/><path d="M84 30 Q88 26 92 30 M86 34 Q90 38 94 34" stroke="#ff3b3b" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
     </svg>`;
   }
+  // Üç kızgın yolcu: her seferinde farklı karışım, en az bir kadın
+  function mobTrio() {
+    const SETS = [['w', 'm', 'ow'], ['om', 'w', 'm'], ['m', 'w', 'w'], ['ow', 'm', 'w'], ['w', 'om', 'm']];
+    const set = SETS[Math.floor(Math.random() * SETS.length)];
+    const skins = ['#e0a77c', '#f1c9a5', '#b07a52', '#8d5a3b'], hairs = ['#5a3a22', '#2b1f18', '#8a5a2a', '#b8472c'];
+    return set.map((k, i) => angrySVG({ k, shirt: COLORS[i].hex, id: 'x' + i, skin: skins[(i + levelNo) % 4], hair: hairs[(i * 3 + levelNo) % 4] })).join('');
+  }
   // Parlak, kesimli elmas
+  let gemUid = 0;
   function gemSVG(w = 60) {
-    return `<svg viewBox="0 0 100 90" width="${w}" height="${w * .9}" aria-hidden="true"><defs><linearGradient id="gmA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9fdff"/><stop offset=".5" stop-color="#5fe0ff"/><stop offset="1" stop-color="#0a7fd0"/></linearGradient><linearGradient id="gmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af0ff"/><stop offset="1" stop-color="#0d5fa8"/></linearGradient></defs>
-      <path d="M22 4 L78 4 L98 30 L50 88 L2 30Z" fill="url(#gmB)"/>
+    const u = ++gemUid;
+    return `<svg viewBox="0 0 100 90" width="${w}" height="${w * .9}" aria-hidden="true"><defs><linearGradient id="gmA${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9fdff"/><stop offset=".5" stop-color="#5fe0ff"/><stop offset="1" stop-color="#0a7fd0"/></linearGradient><linearGradient id="gmB${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af0ff"/><stop offset="1" stop-color="#0d5fa8"/></linearGradient></defs>
+      <path d="M22 4 L78 4 L98 30 L50 88 L2 30Z" fill="url(#gmB${u})"/>
       <path d="M22 4 L36 30 L2 30Z" fill="#bff6ff"/><path d="M22 4 L50 4 L36 30Z" fill="#e9fdff"/><path d="M50 4 L78 4 L64 30Z" fill="#7fe6ff"/><path d="M78 4 L98 30 L64 30Z" fill="#39c4f2"/><path d="M36 30 L50 4 L64 30Z" fill="#a8f2ff"/>
-      <path d="M2 30 L36 30 L50 88Z" fill="#5fd4fa"/><path d="M36 30 L64 30 L50 88Z" fill="url(#gmA)"/><path d="M64 30 L98 30 L50 88Z" fill="#127ac4"/>
+      <path d="M2 30 L36 30 L50 88Z" fill="#5fd4fa"/><path d="M36 30 L64 30 L50 88Z" fill="url(#gmA${u})"/><path d="M64 30 L98 30 L50 88Z" fill="#127ac4"/>
       <path d="M22 4 L78 4 L98 30 L50 88 L2 30Z" fill="none" stroke="#e9fdff" stroke-width="2" stroke-linejoin="round"/>
       <path d="M26 10 L33 10 L28 22Z" fill="#fff" opacity=".9"/><circle cx="70" cy="14" r="2.5" fill="#fff"/></svg>`;
   }
@@ -2857,9 +3053,87 @@ const ART = (function () {
     }, FAST ? 0 : 1500);
     setTimeout(() => { fx.remove(); done && done(); }, FAST ? 50 : 3200);
   }
+  function quizQ(k = 0) { const list = QUIZ[cityId] || QUIZ.diger; return list[(Math.floor(levelNo / 3 - 1) * 3 + k) % list.length]; }
+  // ---- Hazine durağı (Damla'nın fikri, 2026-12-19): her 3 bölümde 3x3 sandık, 3 anahtar.
+  // Bir sandıkta büyük ödül (yeni görünüm ürünü), diğerlerinde jeton. Büyük ödül çıkmadıysa soruyu bilen 1 anahtar daha alır.
+  function chestSVG(open) {
+    return `<svg viewBox="0 0 100 86" aria-hidden="true">
+      ${open ? '<path d="M14 36 L22 4 Q50 -4 78 4 L86 36Z" fill="#8a4b1c"/><path d="M20 30 L26 8 Q50 2 74 8 L80 30Z" fill="#3a1d08"/>' : ''}
+      <rect x="10" y="38" width="80" height="44" rx="6" fill="#a0581f"/><rect x="10" y="38" width="80" height="44" rx="6" fill="url(#chw)" opacity=".35"/>
+      <path d="M10 52 H90 M10 68 H90" stroke="#7a3f12" stroke-width="2"/>
+      <rect x="22" y="38" width="8" height="44" fill="#ffc61a"/><rect x="70" y="38" width="8" height="44" fill="#ffc61a"/>
+      ${open ? '' : '<path d="M10 40 Q10 14 50 12 Q90 14 90 40Z" fill="#b8652a"/><path d="M22 40 Q22 18 30 16 L30 40Z M70 16 Q78 18 78 40 L70 40Z" fill="#ffc61a"/><rect x="8" y="36" width="84" height="7" rx="3" fill="#ffc61a"/>'}
+      <rect x="42" y="${open ? 40 : 34}" width="16" height="18" rx="3" fill="#ffd34d" stroke="#a87b00" stroke-width="2"/><circle cx="50" cy="${open ? 47 : 41}" r="3" fill="#5a3a00"/>
+      <defs><linearGradient id="chw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient></defs></svg>`;
+  }
+  function pickPrize() {
+    const pool = [];
+    Object.keys(SHOP).forEach(c => SHOP[c].forEach(it => { if (it.cost >= 600 && it.cost <= 3000 && !owned.includes(c + ':' + it.id)) pool.push({ c, it }); }));
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  }
+  function prizePv(p) {
+    if (!p) return `<div class="chico">💰</div>`;
+    const { c, it } = p, vc = COLORS[1];
+    return c === 'horn' ? `<div class="chico">${it.icon}</div>` : c === 'skin' ? `<div class="chpv">${ART.showVan({ color: vc.hex, dark: vc.dark, skin: it.id, upg: upg(), label: route(1) })}</div>`
+      : c === 'pax' ? `<div class="chpv">${ART.person(0, 2, it.id)}</div>` : `<div class="chpv">${driverSVG({ ...equip, [c]: it.id }, 60)}</div>`;
+  }
+  function showChests(after) {
+    const prize = pickPrize(), grand = Math.floor(Math.random() * 9), gemJ = (grand + 1 + Math.floor(Math.random() * 8)) % 9, GEMJ = 20;
+    const COINV = [10, 15, 20, 20, 25, 30, 40, 50];
+    const val = Array.from({ length: 9 }, () => COINV[Math.floor(Math.random() * COINV.length)]);
+    let keys = 3, found = false, rounds = 0, qn = 0, streak = 0, gone = false, got = 0;
+    const o = overlay(`<div class="quizhead">🗝️ HAZİNE DURAĞI</div><h2 class="chh">Anahtarla sandık aç!</h2>
+      <p class="chsub">Büyük ödül: ${prize ? `<b>${esc(prize.it.name)}</b>` : '<b>300 🪙</b>'} · Elmas sandığı: <b>${GEMJ} 💎</b> · Diğerleri jeton</p>
+      <div class="keys"></div><div class="chests">${val.map((_, i) => `<button class="chest" data-i="${i}" aria-label="Sandık ${i + 1}">${chestSVG(false)}</button>`).join('')}</div><div class="chfoot"></div>`, 'chestcard');
+    const card = o.querySelector('.card'), foot = o.querySelector('.chfoot');
+    const drawKeys = () => { o.querySelector('.keys').innerHTML = Array.from({ length: Math.max(3, keys) }, (_, k) => `<span class="key${k < keys ? ' on' : ''}">🗝️</span>`).join(''); };
+    const go = () => { if (gone) return; gone = true; o.remove(); after(); };
+    const finish = () => {
+      o.querySelectorAll('.chest:not(.open)').forEach(b => { b.disabled = true; const i = +b.dataset.i; if (i === grand || i === gemJ) { b.classList.add('reveal'); b.innerHTML = chestSVG(true) + `<div class="chin${i === grand ? '' : ' cv'}">${i === grand ? prizePv(prize) : `<b>${GEMJ}</b>💎`}</div>`; } });
+      foot.innerHTML = `<p class="chres">${found ? '🎉 <b>Büyük ödül senin!</b>' : 'Büyük ödül bu sefer kaçtı.'} +${got} 🪙</p><button class="btn green" id="chestGo">Sonraki bölüm ▶</button>`;
+      foot.querySelector('#chestGo').onclick = go;
+    };
+    // Arka arkaya 3 soruyu bilen 1 anahtar alır; seri uzadıkça her doğru daha çok jeton verir (begim/Damla)
+    const offerQuiz = (step = 0) => {
+      if (step === 0) rounds++;
+      const q = quizQ(qn++);
+      foot.innerHTML = `<div class="chq"><b>🔑 3 soruyu arka arkaya bil, 1 anahtar kazan!</b><div class="qdots">${[0, 1, 2].map(k => `<i class="${k < step ? 'ok' : k === step ? 'cur' : ''}"></i>`).join('')}${streak > 1 ? `<span class="streak">🔥 ${streak} seri</span>` : ''}</div><p class="chqq">${esc(q[0])}</p><div class="opts">${q[1].map((a, i) => `<button class="opt" data-i="${i}">${esc(a)}</button>`).join('')}</div></div>`;
+      foot.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        const ok = +b.dataset.i === q[2];
+        foot.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.i === q[2]) x.classList.add('right'); });
+        if (!ok) { b.classList.add('wrong'); streak = 0; sfx('no'); setTimeout(finish, 1300 * D); return; }
+        streak++; const bonus = 10 * streak; coins += bonus; got += bonus; store.set('coins', coins); renderTop(); sfx('coin'); buzz([20, 30, 20]);
+        if (step < 2) { toast(`Doğru! +${bonus} 🪙 · Bir soru daha`); setTimeout(() => offerQuiz(step + 1), 900 * D); return; }
+        keys++; gems += GEM_REWARD; store.set('gems', gems); renderTop(); drawKeys(); sfx('bonus'); buzz([30, 40, 60]);
+        setTimeout(() => { foot.innerHTML = `<p class="chres"><b>Üçü de doğru!</b> +1 🗝️ · +${GEM_REWARD} 💎 · 🔥 ${streak} seri. Bir sandık seç.</p>`; }, 900 * D);
+      });
+    };
+    o.querySelectorAll('.chest').forEach(b => b.onclick = () => {
+      if (keys <= 0 || b.classList.contains('open') || gone) return;
+      keys--; drawKeys();
+      const i = +b.dataset.i;
+      b.classList.add('open'); b.disabled = true;
+      if (i === gemJ) {
+        gems += GEMJ; store.set('gems', gems); renderTop();
+        b.classList.add('grand'); b.innerHTML = chestSVG(true) + `<div class="chin cv"><b>${GEMJ}</b>💎</div>`;
+        sfx('bonus'); buzz([30, 40, 30, 40, 120]); toast(`💎 Elmas sandığı! +${GEMJ} 💎`);
+      } else if (i === grand && !found) {
+        found = true;
+        if (prize) { const k = prize.c + ':' + prize.it.id; owned.push(k); equip[prize.c] = prize.it.id; store.set('owned', owned); store.set('equip', equip); }
+        else { coins += 300; got += 300; store.set('coins', coins); }
+        b.classList.add('grand'); b.innerHTML = chestSVG(true) + `<div class="chin">${prizePv(prize)}</div>`;
+        sfx('win'); buzz([40, 60, 40, 60, 140]); confetti(3); renderTop();
+        toast(prize ? `🎉 ${prize.it.name} senin oldu ve takıldı!` : '🎉 +300 🪙');
+      } else {
+        coins += val[i]; got += val[i]; store.set('coins', coins); renderTop();
+        b.innerHTML = chestSVG(true) + `<div class="chin cv"><b>+${val[i]}</b>🪙</div>`; sfx('coin');
+      }
+      if (keys === 0) setTimeout(() => (!found && rounds < 2 ? offerQuiz() : finish()), 700 * D);
+    });
+    drawKeys();
+  }
   function showQuiz(after) {
-    const list = QUIZ[cityId] || QUIZ.diger;
-    const q = list[Math.floor(levelNo / 3 - 1) % list.length];
+    const q = quizQ();
     const o = overlay(`<div class="quizhead">${esc(city().name.toLocaleUpperCase(UPL))} SORUSU · BİLENE ${GEM_REWARD} 💎</div><h2 style="font-size:21px;margin:10px 0 14px">${esc(q[0])}</h2><div class="opts">${q[1].map((a, i) => `<button class="opt" data-i="${i}">${esc(a)}</button>`).join('')}</div>`);
     o.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       const ok = +b.dataset.i === q[2];
@@ -2905,7 +3179,7 @@ const ART = (function () {
   function renderTasksBtn() {
     const b = $('tasksBtn'); if (!b || !tasks) return;
     const n = tasks.list.filter(x => x.done).length;
-    b.innerHTML = (n === 3 ? '✅' : '📅') + ((!tasks.seen && n < 3) || wheelReady() ? '<i class="dot"></i>' : '');
+    b.innerHTML = (n === 3 ? '✅' : '📅') + '<small>Görev</small>' + ((!tasks.seen && n < 3) || wheelReady() ? '<i class="dot"></i>' : '');
   }
   function showTasks() {
     tasks.seen = true; store.set('tasks', tasks); renderTasksBtn();
@@ -3284,17 +3558,19 @@ const ART = (function () {
     const hist = store.get('rankHist', []);
     const lastH = hist.length ? hist[hist.length - 1].r : rk, prevR = lastH !== rk ? lastH : hist.length > 1 ? hist[hist.length - 2].r : rk, lastUp = prevR - rk;
     const live = netState === 'bagli' ? `🟢 ${nReal ? nReal + ' gerçek oyuncu' : 'Henüz başka gerçek oyuncu yok'} listede` : netState === 'okur' ? '👀 Puanının eklenmesi için davet gerekiyor' : '⚪ Gerçek oyuncular yüklenemedi';
-    const body = `<h2>🏆 Sıralama</h2><p><b>${ordN(rk)}</b> sıradasın · ${fmtN(total)} oyuncu. ${msg}</p>
+    const body = `<h2>🏆 Sıralama</h2>
+      <div class="lbhead"><div class="pos"><small>📍 Sıran</small><b>${ordN(rk)}</b><small>${fmtN(total)} oyuncu içinde</small></div><div><small>⭐ Puanın</small><b>${fmtN(me)}</b><small>Puan artınca sıran yükselir</small></div></div>
+      <p class="lbexp">${msg}</p>
       ${hist.length && prevR !== rk ? rankChart(prevR, rk, false) + `<p class="rcnote">Son oyunda: <b>${ordN(prevR)}</b> → <b>${ordN(rk)}</b>${lastUp > 0 ? ` <span class="upg">▲${fmtN(lastUp)} basamak</span>` : ''}</p>` : ''}
-      <ul class="lb" data-live="1">${html}</ul>
+      <ul class="lb" data-live="1"><li class="cols"><span class="rk">Sıra</span><span class="nm">Oyuncu</span><span class="sc">Puan</span></li>${html}</ul>
       <div class="nickrow"><span>Adın</span><input id="nick" maxlength="16" placeholder="Oyuncu" value="${esc(store.get('nick', ''))}"><button class="btn green" id="nickok">Kaydet</button></div>
       <p class="live">${live}</p>
-      <p class="note">Yıldız 100 · bölüm 50 · ödüllü araç 25</p>
+      <p class="note">Puan nasıl gelir: her ⭐ yıldız 100 · biten bölüm 50 · ödüllü araç 25</p>
       <button class="btn green" id="close">Kapat</button>`;
     const prev = document.querySelector('.overlay.lbo');
     if (prev) { // canlı güncelleme: grafik animasyonunu bozmadan sadece listeyi yenile
       prev.querySelector('.lb').innerHTML = html; prev.querySelector('.live').textContent = live.replace(/<[^>]+>/g, '');
-      prev.querySelector('p').innerHTML = `<b>${ordN(rk)}</b> sıradasın · ${fmtN(total)} oyuncu. ${msg}`; return;
+      prev.querySelector('.lbexp').innerHTML = msg; prev.querySelector('.lbhead .pos b').textContent = ordN(rk); return;
     }
     const o = overlay(body); o.classList.add('lbo');
     o.querySelector('#close').onclick = () => o.remove();
@@ -3332,17 +3608,17 @@ const ART = (function () {
     const rankTxt = up > 0 ? `<span class="rj"><s>${ordN(before)}</s> → <b class="rjn" data-from="${before}" data-to="${after}">${ordN(before)}</b></span><em>▲${fmtN(up)}</em>` : `<span class="rj"><b>${ordN(after)}</b> sıradasın</span>`;
     const ev = evOpen() ? curEvent() : null;
     const evLine = ev ? `<div class="evmini">${ev.def.icon} ${ev.def.name}: <b>${ev.ev.prog}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
-    const extras = [ciftOn ? `🎫 Çift bilet (${binv.cift} kaldı)` : '', exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
+    const extras = [level.time && !o2.timeout ? `⏱ ${Math.ceil(timeLeft)} sn kala` : '', !continued && !undos && levelNo > 3 ? '💪 Kurtarmasız' : '', ciftOn ? `🎫 Çift bilet (${binv.cift} kaldı)` : '', exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
     const o = overlay(`<div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
       <h2>${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p class="sub1">${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı` : `${level.queue.length} yolcu yola çıktı`}</p>
       ${led.html}${extras ? `<div class="chips">${extras}</div>` : ''}
-      <button class="rankup${up > 0 ? ' hot' : ''}" id="rk">🏆 ${rankTxt} ›</button>
+      <button class="rankup${up > 0 ? ' hot' : ''}" id="rk">🏆 Sıran: ${rankTxt} ›</button>
       <div class="adlad"><div class="adsteps">${AD_LADDER.map((v, k) => `<span class="ads" data-k="${k}"><small>${k + 1}. reklam</small><b>+${v} 🪙</b></span>`).join('<i>›</i>')}</div>
       <button class="btn gold x2" id="x2">📺 Reklam izle: +${AD_LADDER[0]} 🪙</button></div>
       ${evLine}
       <div class="nextbar"><button class="btn green" id="next">Sonraki bölüm ▶</button></div>`, 'win');
     o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => s.classList.add('in'), (FAST ? 0 : 350) + i * 280));
-    const goNext = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showQuiz(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
+    const goNext = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showChests(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
     // Uygulamada geçiş reklamı (sıklık kuralı native/adcap.js); kapanınca ya da gösterilmezse hemen devam
     let going = false;
     o.querySelector('#next').onclick = () => { if (!window.ddAds || levelNo >= MAXLV) return goNext(); if (going) return; going = true; window.ddAds.interstitialAfterLevel(levelNo).then(goNext, goNext); };
@@ -3412,11 +3688,14 @@ const ART = (function () {
     }
     store.set('coins', coins); sfx('lose'); if (!tut) hideCoach();
     $('queuewrap').classList.remove('angry');
+    // Bölüm başına tek kurtarma: geri al, +1 yer ya da +15 sn'den yalnız biri (begim: "duraklar sadece bir kere boşalsın")
+    const canSave = !continued && !undos;
     if (why.time) {
       const led = ledgerHTML(0);
-      const o = overlay(`<div class="mob"><div class="bub">Nerede kaldı bu dolmuş?!</div>${angrySVG({ shirt: COLORS[0].hex, id: 'x', hair: '#5a3a22', skin: '#e0a77c' })}${angrySVG({ shirt: COLORS[1].hex, id: 'y' })}${angrySVG({ shirt: COLORS[2].hex, id: 'z', hair: '#8a5a2a' })}</div><h2>Yolcular isyan etti!</h2>
+      const o = overlay(`<div class="mob"><div class="bub">Nerede kaldı bu dolmuş?!</div>${mobTrio()}</div><h2>Yolcular isyan etti!</h2>
         <div class="why">Süre bitti · ${state.qi}/${state.queue.length} yolcu gitti</div>${led.html}
-        ${timeAdded ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +15 sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +15 sn</button></div>`}
+        ${canSave ? '<p class="save1">🛟 Bölüm başına <b>tek kurtarma</b> hakkın var</p>' : '<p class="save1 none">🛟 Kurtarma hakkını kullandın. Ya baştan, ya hiç!</p>'}
+        ${!canSave ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +15 sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +15 sn</button></div>`}
         <button class="btn white" id="retry">↻ Bölümü baştan oyna</button>`);
       countKasa(o);
       o.querySelector('#retry').onclick = () => startLevel(levelNo, { banner: false });
@@ -3438,14 +3717,15 @@ const ART = (function () {
     const tip = over ? `<b>${esc(route(over.c))}</b> aracında ${over.cap - over.filled} boş koltuk vardı, ${rem[over.c] || 0} kişi kaldı. Önce <b>bekleyenleri say</b>.`
       : hasVeh ? `${nm} aracına yer kalmadı. <b>Sıradakilerin</b> aracını çağır.`
       : `${nm} aracı arkada kaldı. Önündekileri <b>erken gönder</b>.`;
-    const freeUndo = levelNo <= 6 || undos === 0;
+    const freeUndo = levelNo <= 6;
     const o = overlay(`<div class="big">🚧</div><h2>Durak tıkandı!</h2>
       <div class="why">${stuckLock ? `🔒 Araçlar kilitli, ${nm} aracı yok.` : `Durak dolu, ${nm} aracı yok.`}</div>
       <div class="tipbox">💡 ${stuckLock ? 'Kilitteki sayı kadar araç gidince kilit açılır.' : tip}</div>
       ${ledgerHTML(0).html}
       <p class="near">${pct >= 50 ? 'Çok yaklaştın! ' : ''}${state.qi}/${state.queue.length} yolcu gitti.</p>
-      ${history.length ? `<button class="btn green" id="undo">↶ Son 2 hamleyi geri al${freeUndo ? ' (bedava)' : ' · 📺 reklam'}</button>` : ''}
-      ${continued || stuckLock ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +1 yer</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +1 yer</button></div>`}
+      ${canSave ? '<p class="save1">🛟 Bölüm başına <b>tek kurtarma</b> hakkın var</p>' : '<p class="save1 none">🛟 Kurtarma hakkını kullandın. Ya baştan, ya hiç!</p>'}
+      ${canSave && history.length ? `<button class="btn green" id="undo">↶ Son 2 hamleyi geri al${freeUndo ? ' (bedava)' : ' · 📺 reklam'}</button>` : ''}
+      ${!canSave || stuckLock ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +1 yer</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +1 yer</button></div>`}
       <button class="btn white" id="retry">↻ Bölümü baştan oyna</button>`);
     countKasa(o);
     o.querySelector('#retry').onclick = () => startLevel(levelNo, { banner: false });
@@ -3680,7 +3960,7 @@ const ART = (function () {
   };
 
   renderTasksBtn();
-  window.__dd = { onWin, onLose, get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
+  window.__dd = { showChests, quizQ, surprise, setGift(v) { giftAt = v; renderQueue(); }, onWin, onLose, get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
   I18N.addNames({ Taksi: 'Taxi', Dolmuş: 'Van', Midibüs: 'Midibus', Minibüs: 'Minibus', Yedek: 'Backup', taksi: 'taxi', dolmuş: 'van', midibüs: 'midibus', minibüs: 'minibus', yedek: 'backup', 'Başka şehir': 'Other city' });
   I18N.setNames(Object.values(CITIES).flatMap(c => [c.name, ...c.routes, ...c.stops]).concat(Object.values(COUNTRIES).map(c => c.name), BOTS));
   I18N.start();

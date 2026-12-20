@@ -1,6 +1,6 @@
 // Dolmuş Dolsun yerel kabuk eklentisi. Oyunun HTML'i değiştirilmez; bu dosya yalnız uygulama içinde
 // tarayıcıda olmayan iki şeyi tamamlar:
-//  1) iOS WKWebView'de navigator.vibrate yok → Capacitor Haptics ile aynı deseni çalar.
+//  1) Titreşim: navigator.vibrate her zaman Capacitor Haptics'e yönlenir (iOS'ta yok, Android'de güvenilmez).
 //  2) Uygulama arka plandan dönünce AudioContext "interrupted"/"suspended" kalır → yeniden başlatılır.
 //  3) Gerçek reklamlar (AdMob): window.ddAds (native/ads.js). Tarayıcıda tanımlanmaz, oyun sahte akışı kullanır.
 import { Capacitor } from '@capacitor/core';
@@ -11,12 +11,16 @@ import { pulses } from './pattern.js';
 import { createAds } from './ads.js';
 
 if (Capacitor.isNativePlatform()) {
-  if (typeof navigator.vibrate !== 'function') {
-    navigator.vibrate = function (p) {
-      pulses(p).forEach(({ at, style }) => setTimeout(() => { Haptics.impact({ style: ImpactStyle[style === 'LIGHT' ? 'Light' : style === 'MEDIUM' ? 'Medium' : 'Heavy'] }).catch(() => {}); }, at));
-      return true;
-    };
-  }
+  // Uygulamada titreşim her zaman Haptics ile: iOS'ta navigator.vibrate yok, Android WebView'deki ise
+  // dokunuş etkinliği kuralları yüzünden sessizce düşebiliyor. Uzun titreşim (≥120 ms) gerçek motoru çalıştırır.
+  navigator.vibrate = function (p) {
+    pulses(p).forEach(({ at, style }) => setTimeout(() => {
+      const r = style === 'LONG' ? Haptics.vibrate({ duration: 220 })
+        : Haptics.impact({ style: ImpactStyle[style === 'LIGHT' ? 'Light' : style === 'MEDIUM' ? 'Medium' : 'Heavy'] });
+      r.catch(() => {});
+    }, at));
+    return true;
+  };
 
   const contexts = new Set();
   const wrap = (Orig) => Orig && class extends Orig { constructor(...a) { super(...a); contexts.add(this); } };
