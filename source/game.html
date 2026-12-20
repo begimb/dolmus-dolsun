@@ -1079,6 +1079,9 @@ Object.assign(I18N.D, {
 "Araçlar otoparkta sırada.": "Vehicles wait in the parking lot.",
 "Atkılı, maç yolunda": "Scarves on, off to the match",
 "Ayarlar": "Settings",
+"Şu an açılamadı": "Couldn't open right now",
+"Değiştir": "Change",
+"🛡️ Reklam gizliliği": "🛡️ Ad privacy",
 "Aynı yöne giden yolcular her araca biner. Fark": "Riders going the same way fit in any vehicle. The difference is",
 "Aşçılar": "Chefs",
 "BOŞ": "EMPTY",
@@ -4919,6 +4922,7 @@ const ART = (function () {
       <div class="setrow"><span>📍 Ülke</span><button class="btn light sm" id="cty">${COUNTRIES[countryId].flag} ${esc(COUNTRIES[countryId].name)} ✎</button></div>
       <div class="setrow"><span>📳 Titreşim</span><button class="tg ${vibOn ? 'on' : ''}" id="tgV" aria-label="Titreşim"><i></i></button></div>
       <div class="setrow"><span>🔊 Ses</span><button class="tg ${muted ? '' : 'on'}" id="tgS" aria-label="Ses"><i></i></button></div>
+      ${window.ddAds && window.ddAds.privacyRequired && window.ddAds.privacyRequired() ? '<div class="setrow"><span>🛡️ Reklam gizliliği</span><button class="btn light sm" id="adPriv">Değiştir</button></div>' : ''}
       <p class="note">Sessizde her hamle titreşir (iPhone: iOS 18+).</p>
       ${document.getElementById('splash') ? `<div class="setx"><button class="btn white" id="setHow">❔ Nasıl oynanır?</button>${httpCloud ? '<button class="btn white" id="setCloud">☁️ Başka cihazda devam</button>' : ''}${store.get('level', 1) > 1 ? '<button class="newplayer" id="setNew">↺ Yeni oyuncu · 1. bölümden başla</button>' : ''}</div>` : ''}
       <button class="btn green" id="ok">Tamam</button>`);
@@ -4927,6 +4931,8 @@ const ART = (function () {
     const sc = o.querySelector('#setCloud'); if (sc) sc.onclick = () => { o.remove(); showCloud(); };
     const sn = o.querySelector('#setNew'); if (sn) sn.onclick = () => { o.remove(); newPlayer(); };
     o.querySelectorAll('.seg button').forEach(b => b.onclick = () => { if (b.dataset.l === LANG) return; store.set('lang', b.dataset.l); store.set('langPicked', true); store.set('langFor', countryId); location.reload(); });
+    const adPriv = o.querySelector('#adPriv');
+    if (adPriv) adPriv.onclick = () => window.ddAds.showPrivacyOptions().then(ok => { if (!ok) toast('Şu an açılamadı'); });
     o.querySelector('#cty').onclick = () => { o.remove(); pickCity(() => { if (state && level) startLevel(levelNo, { banner: false }); else splash(); }); };
     o.querySelector('#tgV').onclick = e => { vibOn = !vibOn; store.set('vib', vibOn); e.currentTarget.classList.toggle('on', vibOn); if (vibOn) buzz([30, 40, 30]); };
     o.querySelector('#tgS').onclick = e => { muted = !muted; store.set('muted', muted); e.currentTarget.classList.toggle('on', !muted); sndIcon(); if (!muted) sfx('tap'); };
