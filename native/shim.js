@@ -39,7 +39,7 @@ if (Capacitor.isNativePlatform()) {
     const live = resolveLive({ buildLive: ADS_LIVE, debug });
     if (ADS_LIVE && !live) console.warn('[ddAds] debug derlemesi: canlı derleme olsa da test reklamı isteniyor');
     const ads = createAds({ AdMob, platform: Capacitor.getPlatform(), storage: window.localStorage, live, log: (...a) => console.warn('[ddAds]', ...a) });
-    window.ddAds = { rewarded: ads.rewarded, interstitialAfterLevel: ads.interstitialAfterLevel };
+    window.ddAds = { rewarded: ads.rewarded, interstitialAfterLevel: ads.interstitialAfterLevel, privacyRequired: ads.privacyRequired, showPrivacyOptions: ads.showPrivacyOptions };
     // İzin formu/ATT penceresi arayüz hazır olunca açılsın
     const go = () => setTimeout(() => ads.start(), 1200);
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
