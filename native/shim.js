@@ -35,7 +35,7 @@ if (Capacitor.isNativePlatform()) {
 
   try {
     const ads = createAds({ AdMob, platform: Capacitor.getPlatform(), storage: window.localStorage, log: (...a) => console.warn('[ddAds]', ...a) });
-    window.ddAds = { rewarded: ads.rewarded, interstitialAfterLevel: ads.interstitialAfterLevel };
+    window.ddAds = { rewarded: ads.rewarded, interstitialAfterLevel: ads.interstitialAfterLevel, privacyRequired: ads.privacyRequired, showPrivacyOptions: ads.showPrivacyOptions };
     // İzin formu/ATT penceresi arayüz hazır olunca açılsın
     const go = () => setTimeout(() => ads.start(), 1200);
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
