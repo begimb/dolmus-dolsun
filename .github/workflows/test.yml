@@ -101,7 +101,8 @@ jobs:
   iphone:
     name: iPhone simülatörü
     runs-on: macos-26
-    timeout-minutes: 45
+    # Simülatör donarsa sürücü toplam 30 dk'ya kadar bekler (scripts/device_test.py IOS.TOTAL_TIMEOUT) + derleme/açılış
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
