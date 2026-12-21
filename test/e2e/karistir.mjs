@@ -3,11 +3,16 @@
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require(execSync('npm root -g').toString().trim() + '/playwright'); }
-const url = 'file://' + resolve(process.argv[2] || 'source/game.html'), out = process.argv[3];
+// Gerçek kullanımdaki gibi http: file:// adresinde Chromium, yenilemeden hemen önceki localStorage yazımını düşürebiliyor
+const html = readFileSync(resolve(process.argv[2] || 'source/game.html'));
+const server = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(html); }).listen(0);
+const url = `http://localhost:${server.address().port}/`, out = process.argv[3];
 if (out) mkdirSync(out, { recursive: true });
 const browser = await pw.chromium.launch().catch(() => pw.chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium' }));
 const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, locale: 'tr-TR' });
@@ -67,4 +72,4 @@ await sec('other'); assert.equal(await page.isVisible('.mix button[data-m=countr
 await sec('tr', 'izmir'); await tamam();
 await dil('tr');
 assert.deepEqual(hata, []);
-await browser.close(); console.log('SONUÇ: GEÇTİ');
+await browser.close(); server.close(); console.log('SONUÇ: GEÇTİ');

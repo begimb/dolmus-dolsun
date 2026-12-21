@@ -4,15 +4,20 @@
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require(execSync('npm root -g').toString().trim() + '/playwright'); }
-const url = 'file://' + resolve(process.argv[2] || 'source/game.html');
+// Gerçek kullanımdaki gibi http: file:// adresinde Chromium, yenilemeden hemen önceki localStorage yazımını düşürebiliyor
+const html = readFileSync(resolve(process.argv[2] || 'source/game.html'));
+const server = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(html); }).listen(0);
+const url = `http://localhost:${server.address().port}/`;
 const launch = () => pw.chromium.launch().catch(() => pw.chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium' }));
 const browser = await launch();
 const bul = new Map(); const ekle = (m, yer) => { if (!bul.has(m)) bul.set(m, yer); };
 const hatalar = [];
 // İki dilde aynı yazılan özel adlar (soru şıkları)
-const AYNI = new Set(`Boston|Florida|Sears Tower|Hancock Tower|Trump Tower|Ohio|Illinois|Michigan|Tube|Metro|L|Alcatraz|Rikers|Sing Sing|Oregon|Nevada|{r} Street|Georgia|Hawaii|Florida Keys|Art Deco|Pentagon|Hudson|Mississippi|Potomac|District of Columbia|{r} Center|Democratic City|Central {r}|Tokyo|British Museum|The Tube|The Line|The Ring|Oasis|ABBA|U{n}|Metrolink|Overground|Spree|Elbe|Hamburg|Oktoberfest|Tomatina|Big Ben|Glockenspiel|Fiat|BMW|Renault|Isar|Lyon|Loire|Louvre|Orsay|Champs-Élysées|Oxford Street|Bouillabaisse|Ratatouille|Sacré-Cœur|Olympique de {r}|Tiber|Po|Arno|Notre-Dame|Picasso|Leonardo da Vinci|Van Gogh|La Scala|Uffizi|Santiago {r}|Wembley|Le Corbusier|Antoni Gaudí|Mimar Sinan|Volga|Neva|Don|Stalingrad|Volgograd|Leningrad|Lhasa|Badaling|Guilin|Hong Kong|Yen|Won|Yuan|Yangtze|{r} Tower|Burj Khalifa|Taipei {n}|Bollywood|Nollywood|Dabbawala|Goa|Agra|Jaipur|Bangalore`.split('|'));
+const AYNI = new Set(`ABCD{n}|Boston|Florida|Sears Tower|Hancock Tower|Trump Tower|Ohio|Illinois|Michigan|Tube|Metro|L|Alcatraz|Rikers|Sing Sing|Oregon|Nevada|{r} Street|Georgia|Hawaii|Florida Keys|Art Deco|Pentagon|Hudson|Mississippi|Potomac|District of Columbia|{r} Center|Democratic City|Central {r}|Tokyo|British Museum|The Tube|The Line|The Ring|Oasis|ABBA|U{n}|Metrolink|Overground|Spree|Elbe|Hamburg|Oktoberfest|Tomatina|Big Ben|Glockenspiel|Fiat|BMW|Renault|Isar|Lyon|Loire|Louvre|Orsay|Champs-Élysées|Oxford Street|Bouillabaisse|Ratatouille|Sacré-Cœur|Olympique de {r}|Tiber|Po|Arno|Notre-Dame|Picasso|Leonardo da Vinci|Van Gogh|La Scala|Uffizi|Santiago {r}|Wembley|Le Corbusier|Antoni Gaudí|Mimar Sinan|Volga|Neva|Don|Stalingrad|Volgograd|Leningrad|Lhasa|Badaling|Guilin|Hong Kong|Yen|Won|Yuan|Yangtze|{r} Tower|Burj Khalifa|Taipei {n}|Bollywood|Nollywood|Dabbawala|Goa|Agra|Jaipur|Bangalore`.split('|'));
 async function ac(kayit, q = '') {
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, locale: 'tr-TR' });
   await ctx.addInitScript(k => { if (!localStorage.getItem('dd_country')) for (const [a, v] of Object.entries(k)) localStorage.setItem('dd_' + a, JSON.stringify(v)); }, kayit);
@@ -63,7 +68,7 @@ for (const [country, cities] of Object.entries(ulkeler)) for (const city of citi
   yanlis.forEach(x => ekle('YER ADI ' + x, 'şehir listesi'));
   await ctx.close();
 }
-await browser.close();
+await browser.close(); server.close();
 for (const [m, yer] of bul) console.log(`${m}   ← ${yer}`);
 hatalar.forEach(x => console.log('HATA ' + x));
 console.log(bul.size || hatalar.length ? `SONUÇ: ${bul.size} Türkçe metin, ${hatalar.length} hata` : 'SONUÇ: TEMİZ');
