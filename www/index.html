@@ -888,7 +888,7 @@ Object.assign(I18N.D, {"Saat bitmeden doldur. Dolmadan kalkarsa boş koltuk para
 Object.assign(I18N.D, {"Erkek şoför": "Male driver", "Kadın şoför": "Female driver", "Direksiyonda": "At the wheel", "Şoför": "Driver"});
 Object.assign(I18N.D, {"🎟️ Bilet Avı": "🎟️ Ticket Hunt", "Bilet Avı": "Ticket Hunt"});
 Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
-Object.assign(I18N.D, {"Çok yaklaştın!": "So close!", "🔥 {n} seri: baştan dersen biter": "🔥 {0} streak: restarting ends it", "🔥 {n} seri: {n} sn": "🔥 {0} streak: {1} s", "🔥 {n} seri: 🛡️ bedava": "🔥 {0} streak: free 🛡️", "🤝 Bir el: {n} durak yeri": "🤝 A hand: {0} stop spot"});
+Object.assign(I18N.D, {"Çok yaklaştın!": "So close!", "💎 yetmiyor": "Not enough 💎", "🔥 {n} seri: baştan dersen biter": "🔥 {0} streak: restarting ends it", "🔥 {n} seri: {n} sn": "🔥 {0} streak: {1} s", "🔥 {n} seri: 🛡️ bedava": "🔥 {0} streak: free 🛡️", "🤝 Bir el: {n} durak yeri": "🤝 A hand: {0} stop spot"});
 Object.assign(I18N.D, {"Her durak {n} bölüm · her {n}'da 🎁": "Each stop is 1 level · 🎁 every {1}", "Hepsi: {n} 🪙 {n} 💎": "All: {0} 🪙 {1} 💎", "✓ Yarın yeni görevler": "✓ New tasks tomorrow", "⭐ {n} · 🏁 {n} · ödüllü araç {n} puan": "⭐ {0} · 🏁 {1} · reward vehicle {2} pts", "Puan ↑ = sıra ↑": "Points ↑ = rank ↑", "Güçlendirici?": "Booster?", "📺 {n} bedava": "📺 {0} free", "Kullan ve başla ▶": "Use and start ▶", "Saat bitmeden doldur, yoksa": "Fill it before the clock ends, or lose", "boş koltuk parası": "the empty-seat fares", "gider.": ".", "📺 {n} 🪙": "📺 {0} 🪙", "✓ {n} 🪙": "✓ {0} 🪙", "{n} koltuk, {n} kişi.": "{0} seats, {1} riders.", "Önce say": "Count first", "arkada kaldı. Öndekileri": "got stuck behind. Send the front ones", "🛟 Tek kurtarma hakkın var": "🛟 You have 1 rescue", "🛟 Kurtarma bitti: baştan!": "🛟 No rescue left: restart!", "↶ Geri al": "↶ Undo", "↶ Geri al · 📺": "↶ Undo · 📺", "↻ Baştan": "↻ Restart", "🎫 Bilet": "🎫 Fares", "Sandık seç!": "Pick a chest!"});
 Object.assign(I18N.D, {"🛟 Bölüm başına": "🛟 One", "tek kurtarma": "rescue", "hakkın var": "per level", "🛟 Kurtarma hakkını kullandın. Ya baştan, ya hiç!": "🛟 Rescue used. Start over or bust!", "⏱ {n} sn kala": "⏱ {0} s left", "💪 Kurtarmasız": "💪 No rescue"});
 Object.assign(I18N.D, {"Büyük ödül:": "Grand prize:", "· Elmas sandığı:": "· Gem chest:", "· Diğerleri jeton": "· Others: coins", "🔑 3 soruyu arka arkaya bil, 1 anahtar kazan!": "🔑 Get 3 questions right in a row, win 1 key!", "🔥 {n} seri": "🔥 {0} streak", "Doğru! +{n} 🪙 · Bir soru daha": "Correct! +{0} 🪙 · One more question", "Üçü de doğru!": "All three correct!", "+{n} 🗝️ · +{n} 💎 · 🔥 {n} seri. Bir sandık seç.": "+{0} 🗝️ · +{1} 💎 · 🔥 {2} streak. Pick a chest.", "💎 Elmas sandığı! +{n} 💎": "💎 Gem chest! +{0} 💎"});
@@ -2554,7 +2554,7 @@ const ART = (function () {
     else if (level.lanes.flat().some(v => v.bonus) && !store.get('bonusSeen', false)) introTimer = setTimeout(bonusIntro, FAST ? 0 : 1700);
     else if (level.lanes.flat().some(v => v.hidden) && !store.get('hiddenSeen', false)) introTimer = setTimeout(() => mechIntro('hidden'), FAST ? 0 : 1700);
     else if (level.lanes.flat().some(v => v.lock) && !store.get('lockSeen', false)) introTimer = setTimeout(() => mechIntro('lock'), FAST ? 0 : 1700);
-    else if (n >= 4 && !params.has('noboost')) introTimer = setTimeout(boostPick, FAST ? 0 : 1700);
+    else if (n >= 4 && !params.has('noboost')) introTimer = setTimeout(() => { if (state.dep || state.qi || state.dock.some(Boolean)) return; boostPick(); }, FAST ? 0 : 1700); // oyuncu çoktan başladıysa araya girme
     renderEvPill();
   }
 
@@ -3510,7 +3510,12 @@ const ART = (function () {
       const t = total(), go = o.querySelector('#bGo');
       go.textContent = t ? `${t} 💎 öde ve başla ▶` : sel.size ? 'Kullan ve başla ▶' : 'Başla ▶'; go.disabled = t > gems;
     };
-    o.querySelectorAll('.bst').forEach(x => x.onclick = () => { sel.has(x.dataset.b) ? sel.delete(x.dataset.b) : sel.add(x.dataset.b); sfx('tap'); upd(); });
+    o.querySelectorAll('.bst').forEach(x => x.onclick = () => {
+      const id = x.dataset.b;
+      if (sel.has(id)) sel.delete(id);
+      else { sel.add(id); if (total() > gems) { sel.delete(id); toast('💎 yetmiyor'); return; } } // yoksa "Başla" kilitlenip oyuncu burada kalıyordu
+      sfx('tap'); upd();
+    });
     const apply = (ids, free) => {
       if (!free) { gems -= total(); ids.forEach(id => { if (binv[id] > 0) binv[id]--; }); store.set('gems', gems); store.set('binv', binv); }
       ids.forEach(id => {
