@@ -34,7 +34,8 @@
    "her_zaman": "test/(ads|adcap)\\.test",
    "kos": [
     "node",
-    "--test"
+    "--test",
+    "--test-force-exit"
    ],
    "kos_hepsi": [
     "npm",

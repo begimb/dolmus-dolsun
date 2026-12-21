@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test --test-force-exit test/*.test.js",
     "test:hizli": "python3 scripts/etkilenen_testler.py --kos",
     "shim": "node scripts/build_shim.mjs",
     "build": "python3 scripts/inject_pwa.py source/game.html www/index.html && npm run shim",
