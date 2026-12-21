@@ -1,0 +1,46 @@
+{
+ "ortam": {
+  "TZ": "Europe/Istanbul",
+  "LANG": "tr_TR.UTF-8"
+ },
+ "paketler": [
+  {
+   "ad": "birim",
+   "tur": "js",
+   "testler": [
+    "test/*.test.js"
+   ],
+   "alan": [
+    "source/*",
+    "native/*",
+    "scripts/*",
+    "bulut/*",
+    "oyunlar/*",
+    "test/*",
+    "www/*",
+    "android/*",
+    "package.json",
+    "package-lock.json"
+   ],
+   "alan_disi": [
+    "*.md",
+    "*.png"
+   ],
+   "hepsi": [
+    "package.json",
+    "package-lock.json"
+   ],
+   "her_zaman_adi": "reklam kuralları",
+   "her_zaman": "test/(ads|adcap)\\.test",
+   "kos": [
+    "node",
+    "--test",
+    "--test-force-exit"
+   ],
+   "kos_hepsi": [
+    "npm",
+    "test"
+   ]
+  }
+ ]
+}
