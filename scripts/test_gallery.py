@@ -34,6 +34,8 @@ for title, folder, env in groups:
     body.append(f'\n## {title}\n')
     if info.get('result') and info['result'] != 'PASS':
         body.append(f"> **{info['result']}**\n")
+    for w in info.get('warnings', []):
+        body.append(f"> ⚠️ {w} (altyapı uyarısı, testi düşürmez)\n")
     cells = []
     for p in shots:
         name = os.path.splitext(os.path.basename(p))[0]

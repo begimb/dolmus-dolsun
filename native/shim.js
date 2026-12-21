@@ -8,7 +8,7 @@ import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { App } from '@capacitor/app';
 import { AdMob } from '@capacitor-community/admob';
 import { pulses } from './pattern.js';
-import { createAds } from './ads.js';
+import { createAds, resolveLive, ADS_LIVE } from './ads.js';
 
 if (Capacitor.isNativePlatform()) {
   // Uygulamada titreşim her zaman Haptics ile: iOS'ta navigator.vibrate yok, Android WebView'deki ise
@@ -34,7 +34,11 @@ if (Capacitor.isNativePlatform()) {
   window.addEventListener('pointerdown', resumeAll, { capture: true, passive: true });
 
   try {
-    const ads = createAds({ AdMob, platform: Capacitor.getPlatform(), storage: window.localStorage, log: (...a) => console.warn('[ddAds]', ...a) });
+    // Capacitor.DEBUG: Android'de APK debuggable ise, iOS'ta Debug yapılandırmasında (simülatör dahil) true.
+    const debug = Capacitor.DEBUG === true;
+    const live = resolveLive({ buildLive: ADS_LIVE, debug });
+    if (ADS_LIVE && !live) console.warn('[ddAds] debug derlemesi: canlı derleme olsa da test reklamı isteniyor');
+    const ads = createAds({ AdMob, platform: Capacitor.getPlatform(), storage: window.localStorage, live, log: (...a) => console.warn('[ddAds]', ...a) });
     window.ddAds = { rewarded: ads.rewarded, interstitialAfterLevel: ads.interstitialAfterLevel };
     // İzin formu/ATT penceresi arayüz hazır olunca açılsın
     const go = () => setTimeout(() => ads.start(), 1200);

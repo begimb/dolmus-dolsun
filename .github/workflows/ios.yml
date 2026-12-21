@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      ads_live:
+        description: 'Mağaza derlemesi: GERÇEK AdMob reklamları (yalnız TestFlight/App Store yüklemesine; simülatör her zaman test)'
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -14,6 +19,8 @@ concurrency:
 jobs:
   simulator:
     runs-on: macos-26
+    env:
+      DD_ADS_LIVE: '0'   # simülatör her zaman test reklamı
     steps:
       - uses: actions/checkout@v4
 
@@ -74,6 +81,8 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      # Gerçek reklam yalnız elle "Run workflow" + ads_live=true ile; push'taki TestFlight derlemeleri test reklamlı.
+      DD_ADS_LIVE: ${{ github.event_name == 'workflow_dispatch' && inputs.ads_live && '1' || '0' }}
     steps:
       - name: Anahtarlar var mı?
         id: check
@@ -98,6 +107,7 @@ jobs:
         run: |
           npm ci
           npm run build
+          head -c 40 www/native-shim.js; echo
           npx cap sync ios
 
       - name: En yeni Xcode'u seç
@@ -135,5 +145,5 @@ jobs:
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
-          echo "::notice::Derleme $BUILD_NO App Store Connect'e yüklendi; birkaç dakika sonra TestFlight'ta görünür."
+          echo "::notice::Derleme $BUILD_NO App Store Connect'e yüklendi (reklam: $([ "$DD_ADS_LIVE" = 1 ] && echo CANLI || echo test)); birkaç dakika sonra TestFlight'ta görünür."
           rm -f "$KEY"

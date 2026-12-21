@@ -34,6 +34,7 @@ prepare() {
 
 case ${1:-} in
   sim)
+    export DD_ADS_LIVE=0   # simülatör her zaman test reklamı
     prepare "${2:-}"
     SIMID=$(pick_sim); [[ -n $SIMID ]] || { echo "SONUÇ: simülatör yok"; exit 1; }
     xcrun simctl boot $SIMID 2>/dev/null || true
@@ -68,6 +69,8 @@ case ${1:-} in
       -exportPath build/export -allowProvisioningUpdates $ASC_AUTH 2>&1 | tee /tmp/dolmus-export.log \
       | grep -E "error|Upload succeeded|EXPORT (SUCCEEDED|FAILED)"
     rm -rf build/App.xcarchive build/export
+    # DD_ADS_LIVE=1 ile canlı derlendiyse www/native-shim.js'i test hâline döndür (canlı shim depoya girmesin)
+    DD_ADS_LIVE=0 npm run shim >/dev/null
     grep -q "EXPORT SUCCEEDED\|Upload succeeded" /tmp/dolmus-export.log && echo "SONUÇ: TestFlight'a yüklendi" || { echo "SONUÇ: yükleme başarısız (/tmp/dolmus-export.log)"; exit 1; }
     ;;
   *) echo "kullanım: scripts/ios.zsh sim [level=4&city=istanbul] | testflight"; exit 2 ;;

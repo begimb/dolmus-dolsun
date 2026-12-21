@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAds, EV, IDS, TEST_IDS, ADS_LIVE } from '../native/ads.js';
+import { createAds, EV, IDS, TEST_IDS, ADS_LIVE, resolveLive } from '../native/ads.js';
+import { adsLiveFromEnv, buildShim, banner, defineFor, DEFAULT_OUT } from '../scripts/build_shim.mjs';
+import { build } from 'esbuild';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, mkdtempSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { KEY } from '../native/adcap.js';
 
 const tick = () => new Promise(r => setTimeout(r, 0));
@@ -120,4 +127,75 @@ test('geçiş reklamı: kurala uyarsa gösterilir, kapanınca çözülür; 8. b�
   await flush();
   t += 10 * 60000;
   assert.equal(await ads.interstitialAfterLevel(10), false, '3 bölüm dolmadı');
+});
+
+// ---- Canlı reklam anahtarı: derleme anında, varsayılan her yerde kapalı ----
+
+test('anahtar: ortam değişkeni yoksa/0/boşsa/CI\'da test reklamı; yalnız DD_ADS_LIVE=1|true canlı', () => {
+  assert.equal(adsLiveFromEnv({}), false);
+  assert.equal(adsLiveFromEnv({ CI: 'true', GITHUB_ACTIONS: 'true' }), false, 'CI tek başına canlı yapmaz');
+  for (const v of ['0', '', 'false', 'no', 'yes', ' 2 ']) assert.equal(adsLiveFromEnv({ DD_ADS_LIVE: v }), false, `"${v}"`);
+  for (const v of ['1', 'true', 'TRUE', ' 1 ']) assert.equal(adsLiveFromEnv({ DD_ADS_LIVE: v }), true, `"${v}"`);
+});
+
+test('anahtar: ADS_LIVE derleme tanımından gelir (Node\'da tanımsız → false; true/false gömülünce aynısı)', async () => {
+  assert.equal(ADS_LIVE, false);
+  const dir = mkdtempSync(join(tmpdir(), 'dd-ads-'));
+  for (const live of [false, true]) {
+    const out = join(dir, `ads-${live}.mjs`);
+    await build({ entryPoints: ['native/ads.js'], bundle: true, format: 'esm', platform: 'neutral', outfile: out, define: defineFor(live), logLevel: 'silent' });
+    const m = await import(pathToFileURL(out).href);
+    assert.equal(m.ADS_LIVE, live);
+    const A = fakeAdMob();
+    await m.createAds({ AdMob: A, platform: 'android', storage: memStore() }).start();
+    assert.equal(A.calls.find(c => c[0] === 'prepareRewardVideoAd')[1].adId, (live ? IDS : TEST_IDS).android.rewarded);
+  }
+});
+
+test('anahtar: debug derlemede (Capacitor.DEBUG) canlı derleme olsa da test birimi', () => {
+  assert.equal(resolveLive({ buildLive: true, debug: false }), true);
+  assert.equal(resolveLive({ buildLive: true, debug: true }), false);
+  assert.equal(resolveLive({ buildLive: false, debug: false }), false);
+  assert.equal(resolveLive({ buildLive: 'true' }), false, 'yalnız gerçek true');
+  assert.equal(resolveLive(), false, 'varsayılan ADS_LIVE=false');
+  const shim = readFileSync('native/shim.js', 'utf8');
+  assert.match(shim, /resolveLive\(\{ buildLive: ADS_LIVE, debug \}\)/);
+  assert.match(shim, /live, log:/, 'createAds\'a çözülmüş live verilir');
+});
+
+test('anahtar: npm run shim varsayılan test, DD_ADS_LIVE=1 ile canlı üretir', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dd-shim-'));
+  const env = { ...process.env }; delete env.DD_ADS_LIVE;
+  const run = (e, out) => { execFileSync(process.execPath, ['scripts/build_shim.mjs', out], { env: e }); return readFileSync(out, 'utf8'); };
+  const t = run(env, join(dir, 'test.js'));
+  assert.ok(t.startsWith(banner(false)), t.slice(0, 40));
+  const c = run({ ...env, DD_ADS_LIVE: '1' }, join(dir, 'canli.js'));
+  assert.ok(c.startsWith(banner(true)), c.slice(0, 40));
+  assert.ok(run({ ...env, CI: 'true', DD_ADS_LIVE: '0' }, join(dir, 'ci.js')).startsWith(banner(false)));
+  assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).scripts.shim, 'node scripts/build_shim.mjs');
+});
+
+test('anahtar: depodaki www/native-shim.js test reklamlı ve kaynağıyla güncel', async () => {
+  const committed = readFileSync(DEFAULT_OUT, 'utf8');
+  assert.ok(committed.startsWith(banner(false)), 'canlı shim depoya girmemeli');
+  const out = join(mkdtempSync(join(tmpdir(), 'dd-shim-')), 'n.js');
+  await buildShim({ outfile: out, live: false });
+  assert.equal(readFileSync(out, 'utf8'), committed, 'npm run shim çalıştırıp www/native-shim.js\'i commit edin');
+});
+
+test('anahtar: iş akışları — test.yml asla canlı değil; build/ios yalnız elle ads_live ile, varsayılan false', () => {
+  const wf = f => readFileSync(resolve('.github/workflows', f), 'utf8');
+  const t = wf('test.yml');
+  assert.match(t, /^env:\n {2}DD_ADS_LIVE: '0'/m, 'test.yml iş akışı düzeyinde DD_ADS_LIVE=0');
+  assert.ok(!/inputs\.ads_live|\bads_live:|DD_ADS_LIVE: *['"]?(1|true)\b/i.test(t.replace(/^\s*#.*$/gm, '')), 'test.yml canlıya çevrilemez');
+  assert.equal((t.match(/npm run shim/g) || []).length, 2, 'Android + iPhone test derlemeleri shim\'i test modunda yeniden üretir');
+  for (const f of ['build.yml', 'ios.yml']) {
+    const y = wf(f);
+    assert.match(y, /workflow_dispatch:\n {4}inputs:\n {6}ads_live:\n[\s\S]*?type: boolean\n {8}default: false/, `${f}: ads_live girdisi, varsayılan false`);
+    assert.ok(y.includes("github.event_name == 'workflow_dispatch' && inputs.ads_live && '1' || '0'"), `${f}: push'ta 0`);
+  }
+  const ios = wf('ios.yml');
+  const sim = ios.slice(ios.indexOf('  simulator:'), ios.indexOf('  testflight:'));
+  assert.match(sim, /DD_ADS_LIVE: '0'/, 'simülatör işi her zaman test');
+  assert.match(wf('build.yml'), /npm run shim/, 'Android derlemesi shim\'i yeniden üretir');
 });

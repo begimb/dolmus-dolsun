@@ -8,10 +8,20 @@
 //                                 reklam kapanınca (ya da gösterilmezse hemen) çözülür.
 // }
 //
-// GERÇEK REKLAMLARA GEÇİŞ: ADS_LIVE = true yapın (README "Reklamlar"). false iken Google test reklamları gelir.
+// GERÇEK REKLAMLAR YALNIZ MAĞAZA DERLEMESİNDE (README "Reklamlar"). Kodda elle true yapılmaz:
+//  - ADS_LIVE derleme anında belirlenir: scripts/build_shim.mjs, DD_ADS_LIVE=1 görürse esbuild ile
+//    __DD_ADS_LIVE__=true gömer; başka her durumda (yerel, CI, test.yml, Node testleri) false → Google test reklamları.
+//  - Çalışma anında ikinci kilit (resolveLive): debug derlemede (Android debuggable APK, iOS Debug/simülatör)
+//    Capacitor.DEBUG=true olur ve ADS_LIVE true olsa bile test birimleri istenir.
 import * as cap from './adcap.js';
 
-export const ADS_LIVE = false;
+/* global __DD_ADS_LIVE__ */
+export const ADS_LIVE = typeof __DD_ADS_LIVE__ !== 'undefined' && __DD_ADS_LIVE__ === true;
+
+// Gerçek birim yalnız: derleme canlı istendiyse VE uygulama debug derlemesi değilse.
+export function resolveLive({ buildLive = ADS_LIVE, debug = false } = {}) {
+  return buildLive === true && debug !== true;
+}
 
 export const IDS = {
   android: { rewarded: 'ca-app-pub-2412456517134353/1587114958', interstitial: 'ca-app-pub-2412456517134353/2853607939' },

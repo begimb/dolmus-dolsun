@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      ads_live:
+        description: "Mağaza derlemesi: GERÇEK AdMob reklamları (yalnız Play'e yüklenecek imzalı AAB için)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -18,6 +23,8 @@ jobs:
     env:
       VERSION_CODE: ${{ github.run_number }}
       VERSION_NAME: 1.0.${{ github.run_number }}
+      # Gerçek reklam yalnız elle "Run workflow" + ads_live=true ile; push'ta her zaman test reklamı.
+      DD_ADS_LIVE: ${{ github.event_name == 'workflow_dispatch' && inputs.ads_live && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -39,6 +46,8 @@ jobs:
         run: |
           npm ci
           python3 scripts/inject_pwa.py source/game.html www/index.html
+          npm run shim
+          head -c 40 www/native-shim.js; echo
           npx cap sync android
 
       - name: Yükleme anahtarını aç
@@ -48,6 +57,9 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
             echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          elif [ "$DD_ADS_LIVE" = "1" ]; then
+            echo "::error::ads_live=true yalnız imzalı mağaza derlemesi içindir; yükleme anahtarı (ANDROID_KEYSTORE_BASE64) yok."
+            exit 1
           fi
 
       - name: APK ve AAB derle
@@ -74,12 +86,13 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: dolmus-dolsun-android-${{ env.VERSION_NAME }}
+          name: dolmus-dolsun-android-${{ env.VERSION_NAME }}${{ env.DD_ADS_LIVE == '1' && '-magaza-canli-reklam' || '' }}
           path: out/
 
       # Web sürümü + indirilebilir APK, "site" dalına konur; Cloudflare Pages bu daldan yayınlar.
+      # Canlı reklamlı APK herkese açık siteye konmaz (ekip/tanıdık kurup oynarsa geçersiz trafik olur).
       - name: Site dalını güncelle
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && env.DD_ADS_LIVE != '1'
         run: |
           rm -rf site && mkdir site && cp -r www/. site/
           cp out/dolmus-dolsun.apk site/dolmus-dolsun.apk
