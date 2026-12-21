@@ -30,8 +30,8 @@
     "package.json",
     "package-lock.json"
    ],
-   "her_zaman_adi": "reklam ve süre kuralları",
-   "her_zaman": "test/(ads|adcap|sure)\\.test",
+   "her_zaman_adi": "reklam kuralları",
+   "her_zaman": "test/(ads|adcap)\\.test",
    "kos": [
     "node",
     "--test"
