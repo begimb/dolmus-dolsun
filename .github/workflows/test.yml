@@ -38,6 +38,10 @@ jobs:
         run: |
           python3 scripts/inject_pwa.py source/game.html www/index.html --autotest
           node test/e2e/web.mjs shots/web
+      - name: Dil kontrolü (yabancı ülkede Türkçe metin kalmasın) ve şehir karıştırma
+        run: |
+          node test/e2e/dil.mjs source/game.html
+          node test/e2e/karistir.mjs source/game.html shots/web/sehirler
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ekran-web, path: shots/web/ }
