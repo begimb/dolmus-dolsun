@@ -51,6 +51,8 @@ async function cihaz(ad, profil) {
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 // Günlük ödül gibi açılış pencerelerini kapat (jetonu değiştirmeden)
 const pencereleriKapat = async p => { await bekle(400); await p.evaluate(() => document.querySelectorAll('.overlay').forEach(o => o.remove())); };
+// 2026-12-22: "Başka cihazda devam" açılıştan Ayarlar'a taşındı
+const bulutAc = async p => { await pencereleriKapat(p); await p.click('#spset'); await p.waitForSelector('#setCloud'); await p.click('#setCloud'); };
 const kontrol = (kosul, mesaj) => { if (!kosul) throw new Error('BAŞARISIZ: ' + mesaj); console.log('✓', mesaj); };
 const sonuc = { canli, adimlar: [] };
 
@@ -70,10 +72,9 @@ try {
   const yazildi = A.waitForResponse(r => r.url() === BULUT + '/v1/kayit' && r.request().method() === 'PUT', { timeout: 30000 });
   await A.reload();
   kontrol((await yazildi).status() === 200, 'A cihazının ilerlemesi buluta yazıldı');
-  await A.waitForSelector('#cloudb', { timeout: 15000 });
+  await A.waitForSelector('#spset', { timeout: 15000 });
   await A.screenshot({ path: path.join(cikti, '1-A-acilis.png') });
-  await pencereleriKapat(A);
-  await A.click('#cloudb');
+  await bulutAc(A);
   await A.waitForFunction(() => /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(document.querySelector('#ccode')?.textContent || ''), null, { timeout: 20000 });
   const kod = await A.textContent('#ccode');
   kontrol(true, 'A cihazında taşıma kodu göründü: ' + kod.replace(/.{5}$/, '****'));
@@ -85,9 +86,8 @@ try {
   await B.goto(site + '?fast');
   await B.waitForFunction(() => !!localStorage.getItem('ddb_hesap'), null, { timeout: 30000 });
   kontrol(await B.evaluate(() => localStorage.getItem('dd_level')) === null, 'B cihazı boş başladı');
-  await B.waitForSelector('#cloudb');
-  await pencereleriKapat(B);
-  await B.click('#cloudb');
+  await B.waitForSelector('#spset');
+  await bulutAc(B);
   await B.fill('#cin', kod.toLowerCase());
   await B.screenshot({ path: path.join(cikti, '3-B-kod-giris.png') });
   await Promise.all([B.waitForEvent('load', { timeout: 30000 }), B.click('#cuse')]);
@@ -117,7 +117,7 @@ try {
 
   // ---- Yanlış kod ----
   const C = await cihaz('C', pixel);
-  await C.goto(site + '?fast'); await C.waitForSelector('#cloudb'); await pencereleriKapat(C); await C.click('#cloudb');
+  await C.goto(site + '?fast'); await C.waitForSelector('#spset'); await bulutAc(C);
   await C.fill('#cin', 'ZZZZ-2222'); await C.click('#cuse');
   await C.waitForFunction(() => /bulunamadı/.test(document.body.innerText), null, { timeout: 15000 });
   kontrol(true, 'Yanlış kod girilince "Kod bulunamadı" uyarısı çıkıyor');

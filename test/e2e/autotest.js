@@ -207,9 +207,12 @@
       }
       check(rem && rem.d && JSON.parse(rem.d.level || '0') === exp.level, `bulutta ${exp.level}. bölüm kaydı olmalı (bulunan: ${rem && rem.d ? rem.d.level : 'yok'})`);
       click($('#home'), 'ana ekran');
-      await until(() => $('#splash #cloudb'), 'Başka cihazda devam et düğmesi');
+      // 2026-12-22: "Başka cihazda devam" açılıştan Ayarlar'a taşındı
+      await until(() => $('#splash #spset'), 'açılıştaki Ayarlar düğmesi');
       for (let i = 0; i < 5 && dismissExtras(); i++) await sleep(500);
-      click($('#splash #cloudb'), 'Başka cihazda devam et');
+      click($('#splash #spset'), 'Ayarlar');
+      await until(() => $('#setCloud'), 'Başka cihazda devam et düğmesi');
+      click($('#setCloud'), 'Başka cihazda devam et');
       await until(() => /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(($('#ccode') || {}).textContent || ''), 'taşıma kodu', 30000);
       await shot('bulut-kod');
       // Test hesabını sil: gerçek sıralamada görünmesin
