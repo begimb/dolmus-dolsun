@@ -13,11 +13,11 @@ import { createAds, resolveLive, ADS_LIVE } from './ads.js';
 if (Capacitor.isNativePlatform()) {
   // Uygulamada titreşim her zaman Haptics ile: iOS'ta navigator.vibrate yok, Android WebView'deki ise
   // dokunuş etkinliği kuralları yüzünden sessizce düşebiliyor. Uzun titreşim (≥120 ms) gerçek motoru çalıştırır.
+  // Uzun vuruşta motorun yanında güçlü dokunuş da çalar: Core Haptics motoru açılamazsa bile his kaybolmaz.
   navigator.vibrate = function (p) {
     pulses(p).forEach(({ at, style }) => setTimeout(() => {
-      const r = style === 'LONG' ? Haptics.vibrate({ duration: 220 })
-        : Haptics.impact({ style: ImpactStyle[style === 'LIGHT' ? 'Light' : style === 'MEDIUM' ? 'Medium' : 'Heavy'] });
-      r.catch(() => {});
+      if (style === 'LONG') Haptics.vibrate({ duration: 250 }).catch(() => {});
+      Haptics.impact({ style: style === 'MEDIUM' ? ImpactStyle.Medium : ImpactStyle.Heavy }).catch(() => {});
     }, at));
     return true;
   };
