@@ -20,6 +20,7 @@ Atlas Stüdyo, Begim'in oyun ve uygulamalarını geliştiren, test eden, büyüt
 | `reklam-maksimizasyon-ajani` | Reklam yerleşimi, ağ seçimi, oyun ekonomisi, gelir senaryosu |
 | `pazarlama-ajani` | Lansman planı, içerik takvimi, video senaryoları, basın |
 | `finans-ajani` | Bütçe, gelir, kazanım tabloları; YK sorularına rakamla cevap |
+| `oyun-tasarimci` | Oyunları tasarım gözüyle inceler (ilk 30 sn, sadelik, döngü, zorluk, ödül); öncelikli öneri listesi |
 | `urun-gelistirici` | Bulguları ve onaylı özellikleri kodlar, test eder, taslak PR açar |
 
 ## CEO turu (haftalık + Begim istediğinde)

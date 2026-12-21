@@ -164,9 +164,24 @@
   @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
 
   /* begim (2026-12-22): lig, albüm, kumbara, 12 saatlik hediye */
+  .hud { z-index: 88; pointer-events: none; background: #1d2a44 !important; color: #fff; box-shadow: 0 0 0 2px #ffd34d, 0 0 18px rgba(255,211,77,.8); border-radius: 12px; display: flex; flex-direction: column; align-items: flex-start; }
+  .hud .cr { display: flex; align-items: center; gap: 4px; } .hud .coin { width: 18px; height: 18px; }
+  .gemp { font-size: 20px; line-height: 20px; width: auto; height: auto; }
+  .sptop { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; display: flex; gap: 8px; align-items: center; z-index: 2; }
+  .spset { width: 42px; height: 42px; border: none; border-radius: 50%; background: rgba(0,0,0,.28); color: #fff; font-size: 22px; cursor: pointer; }
+  .spcoins { background: rgba(0,0,0,.32); color: #fff; border-radius: 14px; padding: 4px 11px 4px 7px; font-weight: 900; font-size: 16px; line-height: 1.2; display: flex; flex-direction: column; }
+  .spcoins .cr { display: flex; align-items: center; gap: 4px; } .spcoins .coin { width: 18px; height: 18px; }
+  .sside { position: absolute; right: 10px; top: 40%; display: flex; flex-direction: column; gap: 10px; z-index: 2; }
+  .sic { position: relative; width: 62px; border: none; border-radius: 18px; background: rgba(20,30,50,.55); color: #fff; font-family: inherit; padding: 6px 2px 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; box-shadow: inset 0 0 0 2px rgba(255,255,255,.3); }
+  .sic span { font-size: 30px; line-height: 1.1; } .sic small { font-size: 12px; font-weight: 900; }
+  .sic.ready { background: linear-gradient(180deg, #ffd34d, #f59f00); color: #4a2c00; box-shadow: 0 0 16px rgba(255,198,26,.9); } .sic.ready span { animation: gbob 1.2s ease-in-out infinite; }
+  .sic .dot, .xb .dot { position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; border-radius: 50%; background: #e03131; box-shadow: 0 0 0 2px #fff; }
+  #splash .menu .btn.green.playbig { font-size: 26px; padding: 18px; }
+  .setx { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; } .setx .newplayer { color: #b4431b; background: none; border: none; font-weight: 800; text-decoration: underline; font-family: inherit; }
+  .xb.lock { opacity: .55; } .xb.lock span { filter: grayscale(1); }
   .xrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .xb { position: relative; border: none; border-radius: 14px; background: rgba(255,255,255,.14); color: #fff; font-family: inherit; padding: 6px 2px 5px; display: flex; flex-direction: column; align-items: center; cursor: pointer; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.25); }
-  .xb span { font-size: 24px; line-height: 1.1; } .xb b { font-size: 12px; } .xb small { font-size: 10px; opacity: .8; font-weight: 800; }
+  .xb span { font-size: 28px; line-height: 1.1; } .xb b { font-size: 14px; } .xb small { font-size: 12px; opacity: .9; font-weight: 800; }
   .xb.ready { background: linear-gradient(180deg, #ffd34d, #f59f00); color: #4a2c00; box-shadow: 0 0 14px rgba(255,198,26,.8); } .xb.ready span { animation: gbob 1.4s ease-in-out infinite; }
   .lgbig, .pigbig { font-size: 64px; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); animation: wobble .6s both; }
   .pigbig.full { animation: wobble .6s both, mshake .5s 1s infinite; } .pigbig.crack { animation: pigcrack .9s forwards; } @keyframes pigcrack { 30% { transform: scale(1.3) rotate(-10deg); } 60% { transform: scale(1.4) rotate(10deg); } 100% { transform: scale(0); opacity: 0; } }
@@ -374,6 +389,9 @@
   .evtrack .ms.ok b { background: #2fb15e; color: #fff; }
   .evtrack .ms small { position: absolute; top: 28px; font-size: 10px; font-weight: 800; color: #d9d0ff; }
   .evnow { font-size: 12px; font-weight: 800; color: #ffe27a; }
+  .bbal { display: inline-flex; align-items: center; gap: 6px; margin: -4px auto 10px; background: #1d2a44; color: #fff; border-radius: 999px; padding: 5px 16px; font-size: 18px; font-weight: 900; box-shadow: 0 0 0 2px #39d5ff, 0 3px 0 rgba(0,0,0,.25); }
+  .bbal.low { box-shadow: 0 0 0 2px #e03131; animation: cshake .45s; }
+  .bown { position: absolute; top: 4px; left: 5px; z-index: 2; background: #e03131; color: #fff; font-style: normal; font-weight: 900; font-size: 13px; border-radius: 999px; padding: 1px 7px; box-shadow: 0 0 0 2px #fff; }
   .boosts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
   .bst { border: none; border-radius: 14px; background: #f4eee3; padding: 10px 4px 8px; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; box-shadow: inset 0 0 0 2px #e3d8c4; color: var(--ink); }
   .bst .bi { font-size: 30px; line-height: 1.1; } .bst b { font-size: 13px; line-height: 1.15; } .bst small { font-size: 11px; color: #7a6f5c; line-height: 1.2; } .bst em { font-style: normal; font-weight: 900; font-size: 14px; color: #8a5a00; }
@@ -687,7 +705,7 @@
   .chico { font-size: 18px; line-height: 1; } .chpv { width: 30px; height: 22px; display: flex; align-items: center; justify-content: center; } .chpv svg { max-width: 100%; max-height: 100%; filter: none; }
   @keyframes chup { from { transform: translateY(10px) scale(.6); opacity: 0; } }
   .chres { margin: 10px 0 8px; font-size: 15px; } .chestcard .chres { color: #fff; }
-  .cfly { position: absolute; z-index: 60; width: 18px; height: 18px; transition: transform .65s cubic-bezier(.5,-.3,.7,1), opacity .65s; pointer-events: none; }
+  .cfly { position: absolute; z-index: 90; width: 18px; height: 18px; transition: transform .65s cubic-bezier(.5,-.3,.7,1), opacity .65s; pointer-events: none; }
   .chburst { position: absolute; left: 50%; top: 50%; pointer-events: none; z-index: 2; } .chburst i { position: absolute; width: 7px; height: 7px; margin: -3px; border-radius: 50%; background: #ffc61a; box-shadow: 0 0 6px #ffe680; animation: bstar .7s ease-out forwards; }
   .chburst.big i { width: 10px; height: 10px; background: #fff3a8; }
   .chest.open svg { animation: chlid .5s ease-out; } @keyframes chlid { 0% { transform: scale(.9) rotate(-6deg); } 30% { transform: scale(1.12) rotate(5deg); } 60% { transform: scale(.98) rotate(-2deg); } }
@@ -799,6 +817,12 @@
   #stopnm { font-style: normal; letter-spacing: .3px; opacity: .85; margin: 0 8px; overflow: hidden; text-overflow: ellipsis; }
   .stoplabel .free { flex: none; }
   @media (max-width: 400px) { .qhead > span { letter-spacing: 0 !important; font-size: 10.5px !important; } }
+  /* begim (2026-12-22): üstteki yazılar küçük */
+  header .iconbtn.lbl small { font-size: 10px; bottom: 1px; }
+  header .coins { font-size: 16px !important; line-height: 1.15; padding: 4px 11px 4px 7px !important; }
+  header .coins .coin { width: 18px; height: 18px; }
+  .title b { font-size: 20px; } .title span { font-size: 14px; opacity: .92; }
+  @media (max-width: 380px) { .title b { font-size: 18px; } .title span { font-size: 13px; } header .coins { font-size: 15px !important; } }
   @media (max-width: 340px) { header { gap: 3px; } .title span { font-size: 11px; } .hardtag { margin-left: 3px; padding: 1px 3px; font-size: 9px; } }
   /* Tablet (uzun ve geniş ekran): otopark boş kalmasın, araçlar büyüsün */
   @media (min-width: 600px) and (min-height: 960px) {
@@ -821,8 +845,6 @@
     <button class="iconbtn" id="snd" aria-label="Ses">🔊</button>
     <button class="iconbtn lbl" id="rank" aria-label="Sıralama">🏆<small>Sıra</small></button>
     <button class="iconbtn lbl" id="tasksBtn" aria-label="Günün görevleri">📋<small>Görev</small></button>
-    <div class="coins"><i class="coin"></i><span id="coins">0</span><span class="gem">💎<span id="gems">0</span></span></div>
-    <button class="iconbtn lbl" id="tasksBtn" aria-label="Günün görevleri">📅<small>Görev</small></button>
     <div class="coins"><span class="cr"><i class="coin"></i><span id="coins">0</span></span><span class="gem">💎<span id="gems">0</span></span></div>
   </header>
   <div id="lot"><button id="evpill" class="evpill" hidden></button><div class="lotlabel">OTOPARK</div><div class="lotlabel r">ÖNDEKİNE DOKUN ↓</div></div>
@@ -904,7 +926,8 @@ Object.assign(I18N.D, {"Erkek şoför": "Male driver", "Kadın şoför": "Female
 Object.assign(I18N.D, {"🎟️ Bilet Avı": "🎟️ Ticket Hunt", "Bilet Avı": "Ticket Hunt"});
 Object.assign(I18N.D, {"Bronz lig": "Bronze league", "Gümüş lig": "Silver league", "Altın lig": "Gold league", "Elmas lig": "Diamond league", "Efsane lig": "Legend league", "Üst lige çıktın!": "Promoted!", "Lig düştü": "Relegated", "Hafta bitti": "Week over", "{r}: {n}.": "{0}: #{1}", "{r}: {n}. → {r}": "{0}: #{1} → {2}", "▲ Üst lig": "▲ Promotion", "▼ Düşme": "▼ Relegation", "{n} gün": "{0} days", "⏳ {n} gün": "⏳ {0} days", "{r} albümü": "{0} album", "✓ Tamamlandı": "✓ Complete", "🏆 Tamamla: {n} 🪙 + {n} 💎": "🏆 Complete it: {0} 🪙 + {1} 💎", "🃏 Yeni kart!": "🃏 New card!", "🃏 Albüm tamam! {n} 🪙 {n} 💎": "🃏 Album complete! {0} 🪙 {1} 💎", "Kumbara": "Piggy bank", "Kır, hepsi senin!": "Break it, it's all yours!", "{n} 🪙 olunca kırılır.": "Breaks at {0} 🪙.", "📺 Kır: {n} 🪙": "📺 Break: {0} 🪙", "Hediye": "Gift", "Albüm": "Album", "Lig": "League", "Hazır!": "Ready!", "{n} lig": "{0} league", "Haftalık lig": "Weekly league", "Süper!": "Super!", "Hafta": "Week"});
 Object.assign(I18N.D, {"🃏 {r} ✨": "🃏 {0} ✨", "🃏 {r}": "🃏 {0}", "{r}: {n} → {r}": "{0}: #{1} → {2}", "🎯 {n} yolcuyu yola çıkar · ⏱ {n} sn": "🎯 Get {0} riders moving · ⏱ {1} s", "🥉 Haftalık lig": "🥉 Weekly league", "🥉 {n} lig": "🥉 {0} league", "🥈 Haftalık lig": "🥈 Weekly league", "🥈 {n} lig": "🥈 {0} league", "🥇 Haftalık lig": "🥇 Weekly league", "🥇 {n} lig": "🥇 {0} league", "💎 Haftalık lig": "💎 Weekly league", "💎 {n} lig": "💎 {0} league", "👑 Haftalık lig": "👑 Weekly league", "👑 {n} lig": "👑 {0} league"});
-Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
+Object.assign(I18N.D, { "Çark": "Spin", "▶ Bölüm {n}": "▶ Level {n}", "Harita": "Map", "Etkinlik": "Event", "❔ Nasıl oynanır?": "❔ How to play?", "☁️ Başka cihazda devam": "☁️ Continue on another device", "🔒 Bölüm {n}": "🔒 Level {n}", "Yolcuları doğru araca bindir!": "Get riders on the right van!" });
+  Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
 Object.assign(I18N.D, {"Çok yaklaştın!": "So close!", "🔥 {n} seri: baştan dersen biter": "🔥 {0} streak: restarting ends it", "🔥 {n} seri: {n} sn": "🔥 {0} streak: {1} s", "🔥 {n} seri: 🛡️ bedava": "🔥 {0} streak: free 🛡️", "🤝 Bir el: {n} durak yeri": "🤝 A hand: {0} stop spot"});
 Object.assign(I18N.D, {"Her durak {n} bölüm · her {n}'da 🎁": "Each stop is 1 level · 🎁 every {1}", "Hepsi: {n} 🪙 {n} 💎": "All: {0} 🪙 {1} 💎", "✓ Yarın yeni görevler": "✓ New tasks tomorrow", "⭐ {n} · 🏁 {n} · ödüllü araç {n} puan": "⭐ {0} · 🏁 {1} · reward vehicle {2} pts", "Puan ↑ = sıra ↑": "Points ↑ = rank ↑", "Güçlendirici?": "Booster?", "📺 {n} bedava": "📺 {0} free", "Kullan ve başla ▶": "Use and start ▶", "Saat bitmeden doldur, yoksa": "Fill it before the clock ends, or lose", "boş koltuk parası": "the empty-seat fares", "gider.": ".", "📺 {n} 🪙": "📺 {0} 🪙", "✓ {n} 🪙": "✓ {0} 🪙", "{n} koltuk, {n} kişi.": "{0} seats, {1} riders.", "Önce say": "Count first", "arkada kaldı. Öndekileri": "got stuck behind. Send the front ones", "🛟 Tek kurtarma hakkın var": "🛟 You have 1 rescue", "🛟 Kurtarma bitti: baştan!": "🛟 No rescue left: restart!", "↶ Geri al": "↶ Undo", "↶ Geri al · 📺": "↶ Undo · 📺", "↻ Baştan": "↻ Restart", "🎫 Bilet": "🎫 Fares", "Sandık seç!": "Pick a chest!"});
 Object.assign(I18N.D, {"🛟 Bölüm başına": "🛟 One", "tek kurtarma": "rescue", "hakkın var": "per level", "🛟 Kurtarma hakkını kullandın. Ya baştan, ya hiç!": "🛟 Rescue used. Start over or bust!", "⏱ {n} sn kala": "⏱ {0} s left", "💪 Kurtarmasız": "💪 No rescue"});
@@ -3238,7 +3261,8 @@ const ART = (function () {
     const fx = document.createElement('div'); fx.className = 'gemfx';
     fx.innerHTML = `<div class="gray"></div><div class="gbig">${gemSVG(150)}</div><div class="gtxt">+${n} Elmas!</div><div class="gsub">Garajdaki 💎 Elmas Vitrini'nde özel ürünler alabilirsin</div>`;
     $('app').appendChild(fx); sfx('bonus'); buzz([30, 40, 30, 40, 120]);
-    const tgt = $('gems'), ab = $('app').getBoundingClientRect(), tb = tgt.getBoundingClientRect();
+    const h = FAST ? null : hudOpen(coins, gems - n), tgt = h ? h._g : $('gems'), ab = $('app').getBoundingClientRect(), tb = (h ? h.querySelector('.gem') : tgt).getBoundingClientRect();
+    if (h) setTimeout(() => countUp(h._g, gems - n, gems, n * 3 * 60 + 300), 1500 + 860);
     setTimeout(() => {
       for (let i = 0; i < n * 3; i++) {
         const g = document.createElement('div'); g.className = 'gfly'; g.innerHTML = gemSVG(26);
@@ -3248,7 +3272,7 @@ const ART = (function () {
         setTimeout(() => { g.remove(); tgt.classList.remove('gbump'); void tgt.offsetWidth; tgt.classList.add('gbump'); }, 860 + i * 60);
       }
     }, FAST ? 0 : 1500);
-    setTimeout(() => { fx.remove(); done && done(); }, FAST ? 50 : 3200);
+    setTimeout(() => { fx.remove(); if (h) h.remove(); syncCounts(); done && done(); }, FAST ? 50 : 3200);
   }
   function quizQ(k = 0) { const list = QUIZ[cityId] || QUIZ.diger; return list[(Math.floor(levelNo / 3 - 1) * 3 + k) % list.length]; }
   // ---- Hazine durağı (Damla'nın fikri, 2026-12-19): her 3 bölümde 3x3 sandık, 3 anahtar.
@@ -3298,6 +3322,48 @@ const ART = (function () {
       : c === 'pax' ? `<div class="chpv">${ART.person(0, 2, it.id)}</div>` : `<div class="chpv">${driverSVG({ ...equip, [c]: it.id }, 60)}</div>`;
   }
   // ---- Küçük animasyonlar: jeton uçuşu, sandık patlaması, yükselen yazı ----
+  // begim (2026-12-22): çark çevirince ya da ödül alınca jeton/elmas üstteki sayaca uçsun
+  function cntBox() { const s = document.getElementById('splash'); return s ? s.querySelector('.spcoins') : document.querySelector('header .coins'); }
+  function syncCounts() { if (level) renderTop(); const s = document.getElementById('splash'); if (s) { const a = s.querySelector('#spc'), b = s.querySelector('#spg'); if (a) a.textContent = coins; if (b) b.textContent = gems; } }
+  function hudOpen(c0, g0) {
+    const box = cntBox(); if (!box) return null;
+    const app = $('app'), ab = app.getBoundingClientRect(), bb = box.getBoundingClientRect(); if (!bb.width) return null;
+    const h = box.cloneNode(true); h.removeAttribute('id'); h.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); h.classList.add('hud'); h.setAttribute('translate', 'no');
+    Object.assign(h.style, { position: 'absolute', left: bb.left - ab.left + 'px', top: bb.top - ab.top + 'px', minWidth: bb.width + 'px', margin: '0' });
+    const n = h.querySelectorAll('.cr > span, .gem > span'); h._c = n[0]; h._g = n[1];
+    if (h._c) h._c.textContent = c0; if (h._g) h._g.textContent = g0;
+    app.appendChild(h); return h;
+  }
+  function countUp(el, from, to, ms) {
+    if (!el) return; const t0 = performance.now();
+    const f = now => { const k = Math.min(1, (now - t0) / ms); el.textContent = Math.round(from + (to - from) * k); if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f); el.classList.remove('gbump'); void el.offsetWidth; el.classList.add('gbump');
+  }
+  function flyReward(from, c = 0, g = 0, done) {
+    const end = () => { syncCounts(); done && done(); };
+    if ((!c && !g) || FAST) { end(); return; }
+    const h = hudOpen(coins - c, gems - g); if (!h) { end(); return; }
+    const app = $('app'), ab = app.getBoundingClientRect(), fb = from && from.isConnected ? from.getBoundingClientRect() : null;
+    const ok = fb && fb.width, sx = ok ? fb.left - ab.left + fb.width / 2 - 10 : ab.width / 2 - 10, sy = ok ? fb.top - ab.top + fb.height / 2 - 10 : ab.height / 2;
+    let last = 0;
+    const shoot = (kind, amt, delay) => {
+      const n = kind === 'c' ? Math.min(12, Math.max(5, Math.round(amt / 12))) : Math.min(8, Math.max(3, amt));
+      const tEl = kind === 'c' ? h._c : h._g, ic = kind === 'c' ? h.querySelector('.coin') : h.querySelector('.gem'), tb = (ic || h).getBoundingClientRect();
+      const tx = tb.left - ab.left, ty = tb.top - ab.top;
+      for (let k = 0; k < n; k++) {
+        const p = document.createElement(kind === 'c' ? 'i' : 'span'); p.className = kind === 'c' ? 'coin cfly' : 'cfly gemp'; if (kind === 'g') p.textContent = '💎';
+        const ox = sx + (Math.random() - .5) * 46, oy = sy + (Math.random() - .5) * 30; p.style.left = ox + 'px'; p.style.top = oy + 'px'; app.appendChild(p);
+        setTimeout(() => { p.style.transform = `translate(${tx - ox}px, ${ty - oy}px) scale(.75)`; p.style.opacity = '.5'; }, delay + 20 + k * 65);
+        setTimeout(() => { p.remove(); if (k % 3 === 0) { sfx('coin'); buzz(12); } }, delay + 700 + k * 65);
+      }
+      const arrive = delay + 700, dur = (n - 1) * 65 + 250;
+      setTimeout(() => countUp(tEl, kind === 'c' ? coins - c : gems - g, kind === 'c' ? coins : gems, dur), arrive);
+      last = Math.max(last, arrive + dur);
+    };
+    if (c) shoot('c', c, 0);
+    if (g) shoot('g', g, c ? 250 : 0);
+    setTimeout(() => { h.remove(); end(); }, last + 500);
+  }
   function coinFly(from, n, done) {
     const app = $('app'), ab = app.getBoundingClientRect(), fb = from.getBoundingClientRect(), tb = $('coins').getBoundingClientRect();
     const sx = fb.left - ab.left + fb.width / 2 - 9, sy = fb.top - ab.top + fb.height / 2 - 9;
@@ -3348,9 +3414,9 @@ const ART = (function () {
         qc.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.i === q[2]) x.classList.add('right'); });
         if (!ok) { b.classList.add('wrong'); qc.classList.add('qshake'); streak = 0; sfx('no'); buzz([60, 40, 60]); setTimeout(() => backToChests(finish), 1300 * D); return; }
         streak++; const bonus = 10 * streak; coins += bonus; got += bonus; store.set('coins', coins); sfx('coin'); buzz([20, 30, 20]);
-        coinFly(b, Math.min(8, 2 + streak), renderTop); floatTxt(b, `+${bonus} 🪙`);
+        flyReward(b, bonus, 0); floatTxt(b, `+${bonus} 🪙`);
         if (step < 2) { setTimeout(() => offerQuiz(step + 1), 900 * D); return; }
-        keys++; gems += GEM_REWARD; store.set('gems', gems); renderTop(); sfx('bonus'); buzz([30, 40, 60]);
+        keys++; gems += GEM_REWARD; store.set('gems', gems); flyReward(qc, 0, GEM_REWARD); sfx('bonus'); buzz([30, 40, 60]);
         qc.innerHTML = `<div class="qwin"><div class="qbigkey">🗝️</div><h2>Üçü de doğru!</h2><p>+1 🗝️ · +${GEM_REWARD} 💎 · 🔥 ${streak}</p></div>`; confetti(1);
         setTimeout(() => backToChests(() => { drawKeys(); const k = o.querySelectorAll('.key.on'); k[k.length - 1]?.classList.add('newkey'); }), 1500 * D);
       });
@@ -3361,19 +3427,19 @@ const ART = (function () {
       const i = +b.dataset.i;
       b.classList.add('open'); b.disabled = true; chestBurst(b, i === grand || i === gemJ);
       if (i === gemJ) {
-        gems += GEMJ; store.set('gems', gems); renderTop();
+        gems += GEMJ; store.set('gems', gems); flyReward(b, 0, GEMJ);
         b.classList.add('grand'); b.innerHTML = chestSVG(true) + `<div class="chin cv"><b>${GEMJ}</b>💎</div>`;
         sfx('bonus'); buzz([30, 40, 30, 40, 120]); toast(`💎 Elmas sandığı! +${GEMJ} 💎`);
       } else if (i === grand && !found) {
         found = true;
         if (prize) { const k = prize.c + ':' + prize.it.id; owned.push(k); equip[prize.c] = prize.it.id; store.set('owned', owned); store.set('equip', equip); }
-        else { coins += 300; got += 300; store.set('coins', coins); }
+        else { coins += 300; got += 300; store.set('coins', coins); flyReward(b, 300, 0); }
         b.classList.add('grand'); b.innerHTML = chestSVG(true) + `<div class="chin">${prizePv(prize)}</div>`;
         sfx('win'); buzz([40, 60, 40, 60, 140]); confetti(3); renderTop();
         if (!prize) toast('🎉 +300 🪙'); else if (LANG === 'tr') toast(`🎉 ${prize.it.name} senin oldu ve takıldı!`); else toast(`🎉 ${I18N.D[prize.it.name] || prize.it.name} is yours!`, true);
       } else {
         coins += val[i]; got += val[i]; store.set('coins', coins); renderTop();
-        b.innerHTML = chestSVG(true) + `<div class="chin cv"><b>+${val[i]}</b>🪙</div>`; sfx('coin'); coinFly(b, Math.min(8, Math.round(val[i] / 6)), renderTop);
+        b.innerHTML = chestSVG(true) + `<div class="chin cv"><b>+${val[i]}</b>🪙</div>`; flyReward(b, val[i], 0);
       }
       if (keys === 0) setTimeout(() => (!found && rounds < 2 ? offerQuiz() : finish()), 700 * D);
     });
@@ -3460,7 +3526,7 @@ const ART = (function () {
     while (ev.got < def.goals.length && ev.prog >= def.goals[ev.got]) {
       const r = EV_REW[ev.got]; coins += r.c || 0; gems += r.g || 0; hints += r.h || 0;
       store.set('gems', gems); store.set('hints', hints); store.set('coins', coins);
-      const step = ev.got + 1; setTimeout(() => { toast(`${def.icon} ${def.name}: ${step}. hedef tamam! ${rewTxt(r)}`); buzz([30, 40, 60]); }, 1200 * D);
+      const step = ev.got + 1; setTimeout(() => { toast(`${def.icon} ${def.name}: ${step}. hedef tamam! ${rewTxt(r)}`); buzz([30, 40, 60]); flyReward($('evpill'), r.c || 0, r.g || 0); }, 1200 * D);
       ev.got++;
     }
     store.set('event', ev); renderEvPill();
@@ -3516,8 +3582,10 @@ const ART = (function () {
   function boostPick() {
     const list = BOOSTS.filter(b => (!b.timed || level.time) && !(b.id === 'kalkan' && shieldOn));
     const sel = new Set();
+    // begim (2026-12-22): güçlendirici sorarken elindeki elmas ve her birinden kaç tane olduğu görünsün
     const o = overlay(`<div class="big">🚀</div><h2>Güçlendirici?</h2>
-      <div class="boosts">${list.map(b => `<button class="bst bst-${b.id}" data-b="${b.id}"><span class="bi">${boostArt(b.id, b.icon)}</span><b>${b.name}</b><em>${binv[b.id] > 0 ? `Elinde ${binv[b.id]}` : b.gem + ' 💎'}</em></button>`).join('')}</div>
+      <div class="bbal" translate="no">💎 <b id="bbalN">${gems}</b></div>
+      <div class="boosts">${list.map(b => `<button class="bst bst-${b.id}" data-b="${b.id}">${binv[b.id] > 0 ? `<i class="bown" translate="no">×${binv[b.id]}</i>` : ''}<span class="bi">${boostArt(b.id, b.icon)}</span><b>${b.name}</b><em>${binv[b.id] > 0 ? `Elinde ${binv[b.id]}` : b.gem + ' 💎'}</em></button>`).join('')}</div>
       <button class="btn gold" id="bAd" ${boostAd ? 'disabled' : ''}>📺 1 bedava</button>
       <button class="btn green" id="bGo">Başla ▶</button>`);
     o.classList.add('bpick');
@@ -3526,6 +3594,7 @@ const ART = (function () {
       o.querySelectorAll('.bst').forEach(x => x.classList.toggle('on', sel.has(x.dataset.b)));
       const t = total(), go = o.querySelector('#bGo');
       go.textContent = t ? `${t} 💎 öde ve başla ▶` : sel.size ? 'Kullan ve başla ▶' : 'Başla ▶'; go.disabled = t > gems;
+      const bn = o.querySelector('#bbalN'); bn.textContent = t ? `${gems} → ${gems - t}` : gems; o.querySelector('.bbal').classList.toggle('low', t > gems);
     };
     o.querySelectorAll('.bst').forEach(x => x.onclick = () => { sel.has(x.dataset.b) ? sel.delete(x.dataset.b) : sel.add(x.dataset.b); sfx('tap'); upd(); });
     const apply = (ids, free) => {
@@ -3575,7 +3644,7 @@ const ART = (function () {
       setTimeout(() => {
         const w = WHEEL[k]; coins += w.c || 0; gems += w.g || 0; hints += w.h || 0;
         store.set('coins', coins); store.set('gems', gems); store.set('hints', hints); if (level) renderTop(); renderWheelDot(); renderTasksBtn();
-        if (w.g) gemBurst(w.g); else { sfx('cash'); buzz([30, 40, 80]); }
+        if (w.g) gemBurst(w.g); else { sfx('cash'); buzz([30, 40, 80]); flyReward(o.querySelector('#wsv'), w.c || 0, 0); }
         o.querySelector('p').innerHTML = `<b>Kazandın: ${rewTxt(w)}</b>`;
         o.querySelector('#wSpin').textContent = 'Yarın tekrar';
       }, FAST ? 50 : 3300);
@@ -3908,7 +3977,7 @@ const ART = (function () {
     o.querySelector('#x2').onclick = e => {
       const b = e.currentTarget; if (adStep >= AD_LADDER.length) return; const was = b.textContent; b.disabled = true; b.textContent = 'Reklam oynuyor…';
       playAd(o, () => {
-        const v = AD_LADDER[adStep]; coins += v; store.set('coins', coins); renderTop();
+        const v = AD_LADDER[adStep]; coins += v; store.set('coins', coins); flyReward(b, v, 0);
         o.querySelector(`.ads[data-k="${adStep}"]`).classList.add('got'); adStep++;
         const kn = o.querySelector('.kasaNum'); if (kn) kn.textContent = coins; const kd = o.querySelector('.kd'); if (kd) kd.textContent = '+' + (coins - startCoins); sfx('cash'); buzz([30, 40, 60]); toast(`+${v} jeton kasaya eklendi`);
         if (adStep < AD_LADDER.length) { b.disabled = false; b.textContent = `📺 +${AD_LADDER[adStep]} 🪙`; o.querySelector(`.ads[data-k="${adStep}"]`).classList.add('next'); }
@@ -4196,7 +4265,7 @@ const ART = (function () {
       <p>${LEAGUES[from][1]}: ${rank}.${res === 'stay' ? '' : ` → ${t[1]}`}</p>${rew.g || rew.c ? `<div class="kasa1">${rew.c ? `+${rew.c} 🪙 ` : ''}${rew.g ? `+${rew.g} 💎` : ''}</div>` : ''}
       <button class="btn green" id="ok">Süper!</button>`, 'lgcard'); o.style.zIndex = 61;
     if (res === 'up') confetti(3);
-    o.querySelector('#ok').onclick = () => { o.remove(); renderTop(); };
+    o.querySelector('#ok').onclick = () => { flyReward(o.querySelector('.kasa1') || o.querySelector('#ok'), rew.c, rew.g); o.remove(); };
     return true;
   }
   function showLeague() {
@@ -4226,7 +4295,7 @@ const ART = (function () {
     const isNew = !have[i]; have[i] = (have[i] || 0) + 1; al[cid] = have; store.set('album', al);
     if (!isNew) { coins += 10; store.set('coins', coins); }
     const done = Object.keys(have).length === ALB_N, dk = store.get('albumDone', {});
-    if (done && !dk[cid]) { dk[cid] = 1; store.set('albumDone', dk); coins += 500; gems += 10; store.set('coins', coins); store.set('gems', gems); setTimeout(() => { toast('🃏 Albüm tamam! +500 🪙 +10 💎'); confetti(3); }, 1800 * D); }
+    if (done && !dk[cid]) { dk[cid] = 1; store.set('albumDone', dk); coins += 500; gems += 10; store.set('coins', coins); store.set('gems', gems); setTimeout(() => { toast('🃏 Albüm tamam! +500 🪙 +10 💎'); flyReward(null, 500, 10); confetti(3); }, 1800 * D); }
     return { name: cards[i], i, isNew, rare: albRare(i) };
   }
   const cardHTML = (name, i, got, n) => `<div class="acard${albRare(i) ? ' rare' : ''}${got ? '' : ' no'}"><div class="aimg">${got ? (albRare(i) ? '🌟' : ['🏙️', '🌉', '⛲', '🕌', '🚋', '🌳', '⛵', '🏛️', '🎡'][i % 9]) : '❔'}</div><b>${got ? esc(name) : '???'}</b>${n > 1 ? `<i>×${n}</i>` : ''}</div>`;
@@ -4260,7 +4329,7 @@ const ART = (function () {
     const b = o.querySelector('#brk');
     b.onclick = () => {
       if (store.get('pig', 0) < PIG_MIN) return; b.disabled = true;
-      playAd(o, () => { const got = store.get('pig', 0); store.set('pig', 0); coins += got; store.set('coins', coins); o.querySelector('.pigbig').classList.add('crack'); coinFly(o.querySelector('.pigbig'), 10, renderTop); sfx('win'); buzz([40, 60, 120]); toast(`🐷 +${got} 🪙`); setTimeout(() => o.remove(), 1400 * D); }, () => { b.disabled = false; });
+      playAd(o, () => { const got = store.get('pig', 0); store.set('pig', 0); coins += got; store.set('coins', coins); o.querySelector('.pigbig').classList.add('crack'); flyReward(o.querySelector('.pigbig'), got, 0); sfx('win'); buzz([40, 60, 120]); toast(`🐷 +${got} 🪙`); setTimeout(() => o.remove(), 1400 * D); }, () => { b.disabled = false; });
     };
   }
 
@@ -4272,17 +4341,18 @@ const ART = (function () {
     if (g12Left() > 0) { toast(`🎁 ${hhmm(g12Left())}`); return; }
     store.set('gift12', nowMs());
     const r = Math.random(); let msg;
-    if (r < 0.55) { const c = 30 + Math.floor(Math.random() * 6) * 10; coins += c; msg = `+${c} 🪙`; }
+    if (r < 0.55) { const c = 30 + Math.floor(Math.random() * 6) * 10; coins += c; msg = `+${c} 🪙`; flyReward(btn, c, 0); }
     else if (r < 0.8) { hints += 1; store.set('hints', hints); msg = '+1 💡'; }
     else { const c = dropCard(1); msg = `🃏 ${c.name}`; if (c.isNew) setTimeout(() => cardPop(c), 600 * D); }
     store.set('coins', coins); sfx('bonus'); buzz([30, 40, 30]); toast(`🎁 ${msg}`, true); if (btn) renderExtras();
   }
   function renderExtras() {
     const s = document.getElementById('splash'); if (!s) return;
-    const g = s.querySelector('#sbg12'); if (g) { const l = g12Left(); g.classList.toggle('ready', !l); g.querySelector('small').textContent = l ? hhmm(l) : 'Hazır!'; }
-    const ab = s.querySelector('#sbalb small'); if (ab) ab.textContent = `${Object.keys(albGet()[albCity()] || {}).length}/${ALB_N}`;
-    const lb = s.querySelector('#sblg small'); if (lb) lb.textContent = `⭐ ${league().pts}`;
-    const pg = s.querySelector('#sbpig'); if (pg) { const v = store.get('pig', 0); pg.classList.toggle('ready', v >= PIG_MIN); pg.querySelector('small').textContent = `${v} 🪙`; }
+    const g = s.querySelector('#sbg12'); if (g) { const l = dailyReady() ? 0 : g12Left(); g.classList.toggle('ready', !l); g.querySelector('small').textContent = l ? hhmm(l) : 'Hediye'; }
+    const ab = s.querySelector('#sbalb:not(.lock) small'); if (ab) ab.textContent = `${Object.keys(albGet()[albCity()] || {}).length}/${ALB_N}`;
+    const lb = s.querySelector('#sblg:not(.lock) small'); if (lb) lb.textContent = `⭐ ${league().pts}`;
+    const pg = s.querySelector('#sbpig:not(.lock)'); if (pg) { const v = store.get('pig', 0); pg.classList.toggle('ready', v >= PIG_MIN); pg.querySelector('small').textContent = `${v} 🪙`; }
+    const mp = s.querySelector('#map small'); if (mp) mp.textContent = `${store.get('level', 1)}/100`;
   }
   setInterval(renderExtras, 30000);
 
@@ -4297,48 +4367,58 @@ const ART = (function () {
     o.style.zIndex = 61;
     o.querySelector('#ok').onclick = () => {
       coins += DAILY[streak - 1]; if (streak === 7) { hints += 2; store.set('hints', hints); }
-      store.set('coins', coins); store.set('dailyDate', today); store.set('dayStreak', streak); sfx('coin'); o.remove(); if (level) renderTop();
+      store.set('coins', coins); store.set('dailyDate', today); store.set('dayStreak', streak); flyReward(o.querySelector('.day.now') || o.querySelector('#ok'), DAILY[streak - 1], 0); o.remove(); renderExtras();
     };
   }
 
   // ---- Açılış ----
+  // begim (2026-12-22): açılış çok kalabalıktı → tek büyük Oyna, sağda süreli ödüller (Hediye, Çark),
+  // altta 4 sekme (Harita, Lig, Albüm, Kumbara; henüz açılmayanlar kilitli). Nasıl?, bulut ve "Yeni oyuncu" Ayarlar'da.
+  // Günlük ödül penceresi kendiliğinden açılmaz: 🎁 parlar.
+  const UNLOCK = { pig: 3, alb: 4, lg: 5 };
+  const dailyReady = () => store.get('dailyDate', '') !== dayStr(new Date());
+  let splashGo = null;
   function splash() {
     document.querySelectorAll('#splash').forEach(x => x.remove());
     const s = document.createElement('div'); s.id = 'splash';
-    const lv = store.get('level', 1);
-    s.innerHTML = `<div class="scene">${ART.splashScene(cityId || COUNTRIES[countryId].cities[0])}<div class="logo"><div class="tag">🚏 ${cityId && cityId !== 'diger' ? esc(CITIES[cityId].name.toLocaleUpperCase(UPL)) + ' HATLARI' : 'ŞEHİR HATLARI'}</div><h1 translate="no">${gameName()[0]}<span>${gameName()[1]}</span></h1><p>Yolcuları doğru araca bindir, durağı boşalt.</p></div>
-      ${cityId ? `<button class="citytag" id="chcity">${COUNTRIES[countryId].flag} ${esc(city().name)} ✎</button>` : ''}</div>
-      <div class="menu"><button class="btn green" id="play">▶ Oyna${lv > 1 ? ' · Bölüm ' + lv : ''}</button>
-      <div style="display:flex;gap:8px"><button class="btn light sm" id="how">❔ Nasıl?</button><button class="btn light sm" id="map">🗺️ Harita</button><button class="btn light sm" id="sbrank">🏆 Sıralama</button></div>
-      <div style="display:flex;gap:8px"><button class="btn light sm" id="sbwheel">🎡 Günlük çark<i class="dot wdot"></i></button>${evOpen() ? `<button class="btn light sm" id="sbev">${curEvent().def.icon} ${curEvent().def.name}</button>` : ''}</div>
-      <div class="xrow"><button class="xb" id="sbg12"><span>🎁</span><b>Hediye</b><small></small></button><button class="xb" id="sbpig"><span>🐷</span><b>Kumbara</b><small></small></button><button class="xb" id="sbalb"><span>🃏</span><b>Albüm</b><small>${Object.keys(albGet()[albCity()] || {}).length}/${ALB_N}</small></button><button class="xb" id="sblg"><span>${LEAGUES[league().tier][0]}</span><b>Lig</b><small>⭐ ${league().pts}</small></button></div>${httpCloud ? '<button class="newplayer" id="cloudb">☁️ Başka cihazda devam et</button>' : ''}${lv > 1 ? '<button class="newplayer" id="newp">↺ Yeni oyuncu · 1. bölümden başla</button>' : ''}</div>`;
+    const lv = store.get('level', 1), mx = Math.max(lv, store.get('maxLevel', 1));
+    const tab = (id, ic, nm, need) => mx >= need ? `<button class="xb" id="${id}"><span>${ic}</span><b>${nm}</b><small></small></button>` : `<button class="xb lock" id="${id}" data-need="${need}"><span>${ic}</span><b>${nm}</b><small>🔒 ${need}</small></button>`;
+    s.innerHTML = `<div class="scene">${ART.splashScene(cityId || COUNTRIES[countryId].cities[0])}<div class="logo"><h1 translate="no">${gameName()[0]}<span>${gameName()[1]}</span></h1>${lv <= 1 ? '<p>Yolcuları doğru araca bindir!</p>' : ''}</div>
+      <div class="sptop"><button class="spset" id="spset" aria-label="Ayarlar">⚙️</button><div class="spcoins" translate="no"><span class="cr"><i class="coin"></i><span id="spc">${coins}</span></span><span class="gem">💎<span id="spg">${gems}</span></span></div></div>
+      ${cityId ? `<button class="citytag" id="chcity">${COUNTRIES[countryId].flag} ${esc(city().name)}</button>` : ''}
+      <div class="sside"><button class="sic" id="sbg12"><span>🎁</span><small></small></button><button class="sic" id="sbwheel"><span>🎡</span><small>Çark</small><i class="dot wdot"></i></button>${evOpen() ? `<button class="sic" id="sbev"><span>${curEvent().def.icon}</span><small>Etkinlik</small></button>` : ''}</div></div>
+      <div class="menu"><button class="btn green playbig" id="play">▶ ${lv > 1 ? 'Bölüm ' + lv : 'Oyna'}</button>
+      <div class="xrow">${tab('map', '🗺️', 'Harita', 1)}${tab('sblg', LEAGUES[league().tier][0], 'Lig', UNLOCK.lg)}${tab('sbalb', '🃏', 'Albüm', UNLOCK.alb)}${tab('sbpig', '🐷', 'Kumbara', UNLOCK.pig)}</div></div>`;
     $('app').appendChild(s);
     const go = (tutorial) => {
       const run = () => { s.classList.add('fadeout'); setTimeout(() => { s.remove(); startLevel(tutorial ? 1 : store.get('level', 1), { tutorial }); }, FAST ? 0 : 330); };
       if (!cityId) pickCity(run); else run();
     };
+    splashGo = go;
     s.querySelector('#play').onclick = () => go(false);
     // Ülke seçimi dili değiştirip sayfayı yenilediyse oyuna kaldığı yerden devam et
     if (store.get('autoPlay', false)) { store.set('autoPlay', false); go(false); }
-    s.querySelector('#how').onclick = () => go(true);
-    s.querySelector('#sbrank').onclick = showBoard;
+    s.querySelector('#spset').onclick = () => $('snd').onclick();
     s.querySelector('#sbwheel').onclick = showWheel;
     const sbe = s.querySelector('#sbev'); if (sbe) sbe.onclick = showEvent;
     renderWheelDot();
-    s.querySelector('#sbg12').onclick = e => openGift12(e.currentTarget); s.querySelector('#sbpig').onclick = showPig; s.querySelector('#sbalb').onclick = showAlbum; s.querySelector('#sblg').onclick = showLeague; renderExtras();
-    s.querySelector('#map').onclick = () => { if (!cityId) pickCity(showMap); else showMap(); };
-    if (cityId) setTimeout(() => { if (!lgResult()) daily(); }, FAST ? 0 : 900);
-    const cb = s.querySelector('#cloudb'); if (cb) cb.onclick = showCloud;
-    const np = s.querySelector('#newp');
-    if (np) np.onclick = () => {
-      const o = overlay(`<div class="big">🚏</div><h2>Baştan başlansın mı?</h2><p>İlerleme (bölüm ${lv}) silinir, 1. bölümden başlarsın.</p>
-        <button class="btn green" id="yes">Evet, 1. bölümden başla</button><button class="btn white" id="no">Vazgeç</button>`);
-      o.style.zIndex = 60;
-      o.querySelector('#no').onclick = () => o.remove();
-      o.querySelector('#yes').onclick = () => { resetProgress(); store.set('level', 1); levelNo = 1; coins = 0; hints = 3; o.remove(); splash(); };
-    };
+    s.querySelector('#sbg12').onclick = e => { if (dailyReady()) daily(); else openGift12(e.currentTarget); };
+    const lockT = b => toast(`🔒 Bölüm ${b.dataset.need}`);
+    const on = (id, f) => { const b = s.querySelector('#' + id); b.onclick = b.classList.contains('lock') ? () => lockT(b) : f; };
+    on('sbpig', showPig); on('sbalb', showAlbum); on('sblg', showLeague);
+    on('map', () => { if (!cityId) pickCity(showMap); else showMap(); });
+    renderExtras();
+    if (cityId) setTimeout(() => lgResult(), FAST ? 0 : 900);
     const cc = s.querySelector('#chcity');
     if (cc) cc.onclick = () => pickCity(() => { splash(); });
+  }
+  function newPlayer() {
+    const lv = store.get('level', 1);
+    const o = overlay(`<div class="big">🚏</div><h2>Baştan başlansın mı?</h2><p>İlerleme (bölüm ${lv}) silinir, 1. bölümden başlarsın.</p>
+      <button class="btn green" id="yes">Evet, 1. bölümden başla</button><button class="btn white" id="no">Vazgeç</button>`);
+    o.style.zIndex = 62;
+    o.querySelector('#no').onclick = () => o.remove();
+    o.querySelector('#yes').onclick = () => { resetProgress(); store.set('level', 1); levelNo = 1; coins = 0; hints = 3; o.remove(); splash(); };
   }
 
   $('home').onclick = () => { if (!busy) { hideCoach(); tut = null; splash(); } };
@@ -4358,7 +4438,12 @@ const ART = (function () {
       <div class="setrow"><span>📳 Titreşim</span><button class="tg ${vibOn ? 'on' : ''}" id="tgV" aria-label="Titreşim"><i></i></button></div>
       <div class="setrow"><span>🔊 Ses</span><button class="tg ${muted ? '' : 'on'}" id="tgS" aria-label="Ses"><i></i></button></div>
       <p class="note">Sessizde her hamle titreşir (iPhone: iOS 18+).</p>
+      ${document.getElementById('splash') ? `<div class="setx"><button class="btn white" id="setHow">❔ Nasıl oynanır?</button>${httpCloud ? '<button class="btn white" id="setCloud">☁️ Başka cihazda devam</button>' : ''}${store.get('level', 1) > 1 ? '<button class="newplayer" id="setNew">↺ Yeni oyuncu · 1. bölümden başla</button>' : ''}</div>` : ''}
       <button class="btn green" id="ok">Tamam</button>`);
+    o.style.zIndex = 61;
+    const sh = o.querySelector('#setHow'); if (sh) sh.onclick = () => { o.remove(); splashGo && splashGo(true); };
+    const sc = o.querySelector('#setCloud'); if (sc) sc.onclick = () => { o.remove(); showCloud(); };
+    const sn = o.querySelector('#setNew'); if (sn) sn.onclick = () => { o.remove(); newPlayer(); };
     o.querySelectorAll('.seg button').forEach(b => b.onclick = () => { if (b.dataset.l === LANG) return; store.set('lang', b.dataset.l); store.set('langPicked', true); location.reload(); });
     o.querySelector('#cty').onclick = () => { o.remove(); pickCity(() => { if (state && level) startLevel(levelNo, { banner: false }); else splash(); }); };
     o.querySelector('#tgV').onclick = e => { vibOn = !vibOn; store.set('vib', vibOn); e.currentTarget.classList.toggle('on', vibOn); if (vibOn) buzz([30, 40, 30]); };
