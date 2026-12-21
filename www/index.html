@@ -83,6 +83,7 @@
   .veh.depart { animation: depart .9s ease-in forwards; z-index: 8; }
   @keyframes depart { 0% { transform: none; } 18% { transform: scale(1.14) rotate(-3deg); } 30% { transform: scale(1.1) rotate(3deg); } 45% { transform: scale(1.1) rotate(0); opacity: 1; } 60% { transform: translateY(10px) rotate(-90deg) scale(.95); opacity: 1; } 100% { transform: translate(380px, 10px) rotate(-90deg) scale(.95); opacity: 0; } }
   #stopwrap { overflow: hidden; }
+  .evpill:not([hidden]) + .lotlabel { display: none; } /* rozet OTOPARK yazısının yerine geçer */
   .combo { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); font-size: 40px; font-weight: 900; color: #ffd34d; text-shadow: 0 4px 0 #b4431b, 0 0 20px rgba(255,200,0,.6); z-index: 30; pointer-events: none; animation: combo 1.1s cubic-bezier(.2,1.5,.4,1) forwards; white-space: nowrap; }
   @keyframes combo { 0% { transform: translateX(-50%) scale(.3) rotate(-10deg); opacity: 0; } 25% { transform: translateX(-50%) scale(1.2) rotate(4deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-40px) scale(1); opacity: 0; } }
   .veh.bonus svg { filter: drop-shadow(0 0 5px #ffd34d) drop-shadow(0 0 2px #ffd34d); }
@@ -338,7 +339,7 @@
   .nickrow input { flex: 1; min-width: 0; font: 700 16px inherit; font-family: inherit; padding: 8px 10px; border-radius: 10px; border: 2px solid #e3d8c4; background: #fff; }
   .nickrow .btn { width: auto; margin: 0; padding: 8px 12px; }
   .live { font-size: 12px; font-weight: 700; color: #6b6150; margin: 0 0 4px; }
-  .evpill { position: absolute; z-index: 5; left: 112px; top: 82px; border: none; border-radius: 99px; padding: 4px 10px; font: 900 13px/1.2 inherit; font-family: inherit; color: #3b2a00; background: linear-gradient(180deg, #ffe27a, #ffc21a); box-shadow: 0 2px 0 #b98800, 0 0 10px rgba(255,194,26,.5); cursor: pointer; }
+  .evpill { position: absolute; z-index: 5; left: 10px; top: 4px; border: none; border-radius: 99px; padding: 4px 10px; font: 900 13px/1.2 inherit; font-family: inherit; color: #3b2a00; background: linear-gradient(180deg, #ffe27a, #ffc21a); box-shadow: 0 2px 0 #b98800, 0 0 10px rgba(255,194,26,.5); cursor: pointer; }
   .evcard { background: linear-gradient(160deg, #2a1d5c, #3d2a85); color: #fff; border-radius: 16px; padding: 12px 14px 10px; margin: 0 0 12px; text-align: left; box-shadow: 0 4px 0 #1b1240; }
   .evcard.sm { padding: 9px 12px 8px; margin: 0 0 8px; }
   .evcard .evh { display: flex; justify-content: space-between; align-items: center; font-size: 16px; }
@@ -393,7 +394,7 @@
   header .coins { font-size: 14px; }
   .title span, .title b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   header .iconbtn { width: 34px; height: 34px; font-size: 16px; flex: none; }
-  #toasts { position: absolute; left: 0; right: 0; top: 70px; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 40; pointer-events: none; }
+  #toasts { position: absolute; left: 0; right: 0; top: calc(var(--hdr, 70px) + 30px); display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 40; pointer-events: none; }
   #toasts .toast { position: static; transform: none; white-space: normal; max-width: 92%; text-align: center; }
   .driver { width: 26px; height: 26px; vertical-align: middle; margin-right: 6px; }
   .stoplabel > span:first-child { display: flex; align-items: center; }
@@ -765,6 +766,18 @@
   /* Kalkış saati "8 boş" rozetini örtmesin: rozetin altına */
   .left { position: relative; }
   .left .dclock { top: calc(100% + 2px); right: -16px; }
+  /* Üst çubuk (begim 2026-12-21: "üstteki yazılar üst üste geliyor"): jeton ve elmas alt alta, başlığa yer açılır;
+     bildirimler sabit 70px yerine üst çubuğun altından başlar (--hdr, çentikli iPhone'da daha yüksek) */
+  header .coins { flex-direction: column; align-items: flex-start; gap: 0 !important; border-radius: 12px; padding: 3px 9px 3px 6px !important; line-height: 1.2; flex: none; }
+  header .coins .cr { display: flex; align-items: center; gap: 4px; }
+  header .coins .coin { width: 16px; height: 16px; flex: none; }
+  header .coins .gem { margin: 0; }
+  #toasts .toast { background: rgba(12,20,32,.94); }
+  .stoplabel > span:first-child { min-width: 0; white-space: nowrap; }
+  #stopnm { font-style: normal; letter-spacing: .3px; opacity: .85; margin: 0 8px; overflow: hidden; text-overflow: ellipsis; }
+  .stoplabel .free { flex: none; }
+  @media (max-width: 400px) { .qhead > span { letter-spacing: 0 !important; font-size: 10.5px !important; } }
+  @media (max-width: 340px) { header { gap: 3px; } .title span { font-size: 11px; } .hardtag { margin-left: 3px; padding: 1px 3px; font-size: 9px; } }
   /* Tablet (uzun ve geniş ekran): otopark boş kalmasın, araçlar büyüsün */
   @media (min-width: 600px) and (min-height: 960px) {
     #app { max-width: 540px; }
@@ -796,11 +809,12 @@
     <button class="iconbtn lbl" id="rank" aria-label="Sıralama">🏆<small>Sıra</small></button>
     <button class="iconbtn lbl" id="tasksBtn" aria-label="Günün görevleri">📋<small>Görev</small></button>
     <div class="coins"><i class="coin"></i><span id="coins">0</span><span class="gem">💎<span id="gems">0</span></span></div>
+    <button class="iconbtn lbl" id="tasksBtn" aria-label="Günün görevleri">📅<small>Görev</small></button>
+    <div class="coins"><span class="cr"><i class="coin"></i><span id="coins">0</span></span><span class="gem">💎<span id="gems">0</span></span></div>
   </header>
-  <div id="lot"><div class="lotlabel">OTOPARK</div><div class="lotlabel r">ÖNDEKİNE DOKUN ↓</div></div>
-  <button id="evpill" class="evpill" hidden></button>
+  <div id="lot"><button id="evpill" class="evpill" hidden></button><div class="lotlabel">OTOPARK</div><div class="lotlabel r">ÖNDEKİNE DOKUN ↓</div></div>
   <div id="stopwrap">
-    <div class="stoplabel"><span><span id="drv"></span>🚏 DURAK</span><span class="free" id="slotinfo"></span></div>
+    <div class="stoplabel"><span><span id="drv"></span>🚏 DURAK<i id="stopnm"></i></span><span class="free" id="slotinfo"></span></div>
     <div id="dock"></div>
   </div>
   <div id="queuewrap">
@@ -873,6 +887,7 @@ Object.assign(I18N.D, {"Saat bitmeden doldur, yoksa boş koltuk parası gider.":
 Object.assign(I18N.D, {"Durağa {n} yer": "{0} stop spot", "Tıkanınca {n} kez kurtarır": "Saves you once when jammed", "Saate {n} sn": "{0} s on the clock", "Doğru hamleyi gösterir": "Shows the right move", "{n} bölüm bilet ×{n}": "{0} levels, fares ×{1}", "Hepsinden {n} + {n} 💡": "{0} of each + {1} 💡"});
 Object.assign(I18N.D, {"Sayı = kaç kişilik.": "Number = seats.", "Aynı renk biner, öndekine dokun.": "Same color boards. Tap the front one.", "rengindeki araca dokun, durağa gelsin!": "vehicle: tap it to bring it to the stop!"});
 Object.assign(I18N.D, {"Saat bitmeden doldur. Dolmadan kalkarsa boş koltuk parası ve {n} sn gider.": "Fill it before the clock ends. Leaving early costs the empty-seat fares and {0} s.", "⏱ {r}: {n} boş koltuk · −{n} 🪙 · −{n} sn": "⏱ {0}: {1} empty seats · −{2} 🪙 · −{3} s", "⏱ {r}: {n} boş koltuk · −{n} 🪙": "⏱ {0}: {1} empty seats · −{2} 🪙", "−{n} sn": "−{0} s"});
+Object.assign(I18N.D, {"Erkek şoför": "Male driver", "Kadın şoför": "Female driver", "Direksiyonda": "At the wheel", "Şoför": "Driver"});
 Object.assign(I18N.D, {"🎟️ Bilet Avı": "🎟️ Ticket Hunt", "Bilet Avı": "Ticket Hunt"});
 Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
 Object.assign(I18N.D, {"Çok yaklaştın!": "So close!", "🔥 {n} seri: baştan dersen biter": "🔥 {0} streak: restarting ends it", "🔥 {n} seri: {n} sn": "🔥 {0} streak: {1} s", "🔥 {n} seri: 🛡️ bedava": "🔥 {0} streak: free 🛡️", "🤝 Bir el: {n} durak yeri": "🤝 A hand: {0} stop spot"});
@@ -1268,10 +1283,15 @@ function levelParams(n) {
   // Süre (begim 2026-12-19): ilk 10 bölüm süresiz; 11. bölümden itibaren hamle başına 6 sn'den 2,5 sn'ye iner
   // begim (2026-12-19 akşam): daha heyecanlı → saat 6. bölümden başlar ve daha sıkı
   // begim (2026-12-20): süre kısalsın ki ek süre istesin
-  p.perMove = n < 6 ? 0 : Math.max(1.8, 3.4 - (n - 6) * 0.03) * (hard ? 0.85 : 1);
+  // begim (2026-12-21): "bir şekilde yetişiyor, daha uçta olsun" → 3,4→1,8 sn yerine 2,2→1,65 sn (cezalar geç bölümlerde zaten birikir)
+  p.perMove = n < 6 ? 0 : Math.max(1.65, 2.2 - (n - 6) * 0.018) * (hard ? 0.9 : 1);
   p.hard = hard;
   return p;
 }
+
+// Saate eklenen ve saatten düşen saniyeler tek yerde (begim 2026-12-21: ekleme az, ceza çok).
+// boost: güçlendirici · gift: sürpriz yolcu · rescue: tek kurtarma hakkı · penalty: dolmadan kalkan araç
+const TIME = { boost: 10, gift: 4, rescue: 10, penalty: 5 };
 
 // Hedef zorluk: "normal oyuncu" (çoğunlukla sıradaki yolcunun aracını çağıran) bu oranda kaybetsin
 function targetLoss(n) {
@@ -1404,7 +1424,7 @@ function generateLevel(n) {
     const sol = solve(lv);
     if (!sol) continue;
     lv.solution = sol;
-    lv.time = lv.perMove ? Math.max(10, Math.round(sol.length * lv.perMove + 2)) : 0;
+    lv.time = lv.perMove ? Math.max(10, Math.round(sol.length * lv.perMove)) : 0;
     // Ödüllü araçlar: 2. bölümden itibaren 1-2 farklı araç. Ödül, çözüm yolundan biraz pay bırakılarak
     // belli bir hamle sayısına kadar kalkarsa verilir: bu yüzden erken çağırmak gerekir.
     if (n >= 2) {
@@ -1492,7 +1512,7 @@ function groupsOf(queue, from) {
   return g;
 }
 
-if (typeof module !== 'undefined') module.exports = { COLORS, STOPS, levelParams, generateLevel, newState, tap, canTap, board, solve, solveFrom, groupsOf, casualLoss, smartLoss, targetLoss, locked };
+if (typeof module !== 'undefined') module.exports = { COLORS, STOPS, levelParams, generateLevel, newState, tap, canTap, board, solve, solveFrom, groupsOf, casualLoss, smartLoss, targetLoss, locked, TIME };
 </script>
 <script>
 // ---- Şehirler: her renk bir güzergâh (gidilecek yer) ----
@@ -1566,6 +1586,36 @@ const COUNTRIES = {
   in: { name: 'India', flag: '🇮🇳', cities: ['mumbai', 'delhi', 'town'] },
   other: { name: 'Other country', flag: '🌍', cities: ['town'] },
 };
+// Takım formaları (begim 2026-12-21): garajda oyuncunun ülkesindeki takım renkleri çıkar. Yalnız renk ve desen;
+// kulüp adı, arma ve sponsor yok (tescilli). Satır: [kimlik, desen, renkler]; ilk renk zemin, ikincisi desen.
+const KIT_COLORS = {
+  sarı: ['yellow', '#ffc61a'], lacivert: ['navy', '#1b2f6b'], kırmızı: ['red', '#d81e2c'], siyah: ['black', '#17191f'], beyaz: ['white', '#f5f7fa'],
+  bordo: ['claret', '#7a1230'], mavi: ['blue', '#1f5fd0'], 'gök mavisi': ['sky blue', '#6cb8ea'], yeşil: ['green', '#128a4a'], turuncu: ['orange', '#f47b20'],
+  mor: ['purple', '#5b2a86'], altın: ['gold', '#d9a521'],
+};
+const KIT_DESC = { cubuk: ['Çubuklu maç forması', 'Striped match jersey'], parca: ['Parçalı maç forması', 'Halved match jersey'], halka: ['Enine çizgili maç forması', 'Hooped match jersey'],
+  kol: ['Kolları farklı renk', 'Contrast sleeves'], serit: ['Göğsü şeritli', 'Chest stripe'], capraz: ['Çapraz kuşaklı', 'Diagonal sash'], duz: ['Düz renk, yakası şeritli', 'Plain with trimmed collar'] };
+const KITS = {
+  tr: [['tr1', 'parca', 'sarı-kırmızı'], ['tr2', 'cubuk', 'siyah-beyaz'], ['tr3', 'cubuk', 'bordo-mavi'], ['tr4', 'halka', 'yeşil-beyaz'], ['tr5', 'serit', 'kırmızı-beyaz']],
+  us: [['us1', 'kol', 'beyaz-lacivert'], ['us2', 'duz', 'mor-altın'], ['us3', 'duz', 'yeşil-beyaz'], ['us4', 'duz', 'kırmızı-siyah'], ['us5', 'kol', 'mavi-turuncu']],
+  gb: [['gb1', 'kol', 'kırmızı-beyaz'], ['gb2', 'duz', 'gök mavisi-beyaz'], ['gb3', 'duz', 'mavi-beyaz'], ['gb4', 'kol', 'bordo-gök mavisi'], ['gb5', 'cubuk', 'siyah-beyaz']],
+  de: [['de1', 'kol', 'sarı-siyah'], ['de2', 'duz', 'kırmızı-beyaz'], ['de3', 'duz', 'mavi-beyaz'], ['de4', 'halka', 'yeşil-beyaz'], ['de5', 'serit', 'beyaz-siyah']],
+  fr: [['fr1', 'serit', 'lacivert-kırmızı'], ['fr2', 'duz', 'beyaz-gök mavisi'], ['fr3', 'duz', 'yeşil-beyaz'], ['fr4', 'kol', 'kırmızı-beyaz'], ['fr5', 'duz', 'mavi-beyaz']],
+  it: [['it1', 'cubuk', 'siyah-beyaz'], ['it2', 'cubuk', 'kırmızı-siyah'], ['it3', 'cubuk', 'mavi-siyah'], ['it4', 'duz', 'bordo-altın'], ['it5', 'duz', 'gök mavisi-beyaz']],
+  es: [['es1', 'duz', 'beyaz-altın'], ['es2', 'cubuk', 'mavi-bordo'], ['es3', 'cubuk', 'kırmızı-beyaz'], ['es4', 'cubuk', 'yeşil-beyaz'], ['es5', 'capraz', 'beyaz-kırmızı']],
+  ru: [['ru1', 'serit', 'kırmızı-beyaz'], ['ru2', 'parca', 'kırmızı-mavi'], ['ru3', 'duz', 'gök mavisi-beyaz'], ['ru4', 'duz', 'yeşil-kırmızı'], ['ru5', 'duz', 'mavi-beyaz']],
+  cn: [['cn1', 'duz', 'kırmızı-altın'], ['cn2', 'duz', 'yeşil-beyaz'], ['cn3', 'duz', 'mavi-beyaz'], ['cn4', 'kol', 'turuncu-siyah'], ['cn5', 'cubuk', 'siyah-mavi']],
+  in: [['in1', 'kol', 'mavi-turuncu'], ['in2', 'duz', 'sarı-mavi'], ['in3', 'duz', 'mor-altın'], ['in4', 'serit', 'kırmızı-siyah'], ['in5', 'halka', 'yeşil-bordo']],
+  other: [['ot1', 'cubuk', 'gök mavisi-beyaz'], ['ot2', 'duz', 'sarı-yeşil'], ['ot3', 'parca', 'kırmızı-beyaz'], ['ot4', 'duz', 'turuncu-siyah'], ['ot5', 'capraz', 'beyaz-mavi']],
+};
+const KIT_BY_ID = {}; // 'forma-tr1' → { pat, a, b }
+const KIT_ITEMS = Object.entries(KITS).flatMap(([land, list]) => list.map(([id, pat, renk]) => {
+  const [a, b] = renk.split('-'), en = KIT_COLORS[a][0] + '-' + KIT_COLORS[b][0];
+  const it = { id: 'forma-' + id, name: renk[0].toLocaleUpperCase('tr') + renk.slice(1) + ' forma', cost: 1800, d: KIT_DESC[pat][0], land };
+  KIT_BY_ID[it.id] = { pat, a: KIT_COLORS[a][1], b: KIT_COLORS[b][1] };
+  I18N.D[it.name] = en[0].toUpperCase() + en.slice(1) + ' jersey'; I18N.D[it.d] = KIT_DESC[pat][1];
+  return it;
+}));
 // Bölümler 5'erli gruplar halinde farklı günün saatlerinde geçer
 const THEMES = [
   { name: 'Sabah işe gidiş', a: '#1d5b8f', b: '#3f88c5', icon: '🌅', sky: ['#7cc4f5', '#ffe2b8'], sil: '#41607d', back: '#8fb0c9', orb: '#fff2c4', orbY: 120 },
@@ -2068,6 +2118,7 @@ const ART = (function () {
   const fareMul = () => 1 + (upg() - 1) * 0.25 + styleBonus() / 100; // bakım seviyesi %25, takılı ürünler nadirliğe göre
   // Garaj (begim 2026-12-19): jetonla görünüm ve bakım, elmasla güçlendirici/ipucu/çift bilet. İkisi üst üste binmez.
   const SHOP = {
+    who: [{ id: 'erkek', name: 'Erkek şoför', cost: 0, d: 'Direksiyonda' }, { id: 'kadin', name: 'Kadın şoför', cost: 0, d: 'Direksiyonda' }],
     hat: [{ id: 'kasket', name: 'Kasket', cost: 0, d: 'Klasik dolmuşçu kasketi' }, { id: 'yok', name: 'Şapkasız', cost: 0, d: 'Saçlar rüzgârda' },
       { id: 'bere', name: 'Kırmızı bere', cost: 360, d: 'Ponponlu, sıcacık' }, { id: 'bandana', name: 'Puantiyeli bandana', cost: 540, d: 'Yaz seferleri için' },
       { id: 'fes', name: 'Püsküllü fes', cost: 700, d: 'Tarihi yarımada turu' }, { id: 'fotr', name: 'Fötr şapka', cost: 960, d: 'Eski İstanbul havası' },
@@ -2084,7 +2135,7 @@ const ART = (function () {
     top: [{ id: 'gomlek', name: 'Mavi gömlek', cost: 0, d: 'İşbaşı kıyafeti' }, { id: 'yelek', name: 'Reflektörlü yelek', cost: 450, d: 'Gece seferlerinde görün' },
       { id: 'hawaii', name: 'Havai gömlek', cost: 840, d: 'Sahil hattı tatili' }, { id: 'kazak', name: 'Balıkçı kazak', cost: 900, d: 'Karadeniz rüzgârına karşı' },
       { id: 'esofman', name: 'Eşofman', cost: 1100, d: 'Sabah koşusundan direksiyona' }, { id: 'takim', name: 'Takım elbise', cost: 1350, d: 'VIP transfer' },
-      { id: 'ceket', name: 'Deri ceket', cost: 1500, d: 'Asfaltın kralı' }, { id: 'forma', name: 'Sarı-lacivert forma', cost: 1800, d: 'Maç günü seferi' },
+      { id: 'ceket', name: 'Deri ceket', cost: 1500, d: 'Asfaltın kralı' }, { id: 'forma', name: 'Sarı-lacivert forma', cost: 1800, d: 'Maç günü seferi', land: 'tr' }, ...KIT_ITEMS,
       { id: 'smokin', name: 'Smokin', cost: 2400, d: 'Gala gecesi servisi' }, { id: 'altin', name: 'Pullu altın ceket', cost: 4500, d: 'Sahneye çıkar gibi' }],
     pax: [{ id: 'klasik', name: 'Şehirliler', cost: 0, d: 'Her günkü yolcular' }, { id: 'ogrenci', name: 'Öğrenciler', cost: 450, d: 'Çantalı, şapkalı, okul yolunda' },
       { id: 'isinsani', name: 'İş insanları', cost: 900, d: 'Kravatlı, çantalı, toplantıya geç' }, { id: 'taraftar', name: 'Taraftarlar', cost: 1200, d: 'Atkılı, maç yolunda' },
@@ -2102,6 +2153,8 @@ const ART = (function () {
       { id: 'davul', icon: '🥁', name: 'Davul-zurna', cost: 2200, d: 'Düğün konvoyu gibi' }, { id: 'lazer', icon: '🚀', name: 'Uzay lazeri', cost: 2800, d: 'Pıv pıv, ışık hızında' },
       { id: 'melodi', icon: '🎵', name: 'Neşeli melodi', cost: 3600, d: 'Bütün mahalle duysun' }],
   };
+  // Ülkeye bağlı ürün (forma) yalnız o ülkede satılır ve sandıktan çıkar; alınmış olan ülke değişse de dolapta kalır
+  const inLand = it => !it.land || it.land === countryId;
   // Takılan her görünüm ürünü bilet gelirine nadirliği kadar katkı verir (begim: "ne faydası olduğu anlaşılmıyor")
   const RAR_BONUS = { std: 0, com: 2, rare: 3, epic: 5, leg: 8 };
   const itemBonus = it => (it ? RAR_BONUS[RAR(it)[0]] : 0);
@@ -2110,7 +2163,7 @@ const ART = (function () {
   const GEMSHOP = [
     { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri ×3', d: 'Durağa +1 yer', gem: 14, give: { yer: 3 } },
     { id: 'kalkan', icon: '🛡️', name: 'Kalkan ×3', d: 'Tıkanınca 1 kez kurtarır', gem: 20, give: { kalkan: 3 } },
-    { id: 'sure', icon: '⏱️', name: '+20 saniye ×3', d: 'Saate +20 sn', gem: 12, give: { sure: 3 } },
+    { id: 'sure', icon: '⏱️', name: `+${TIME.boost} saniye ×3`, d: `Saate +${TIME.boost} sn`, gem: 12, give: { sure: 3 } },
     { id: 'ipucu', icon: '💡', name: '5 ipucu', d: 'Doğru hamleyi gösterir', gem: 12, give: { hint: 5 } },
     { id: 'cift', icon: '🎫', name: 'Çift bilet · 5 bölüm', d: '5 bölüm bilet ×2', gem: 28, give: { cift: 5 } },
     { id: 'mega', icon: '🎁', name: 'Süper paket', d: 'Hepsinden 3 + 5 💡', gem: 45, give: { yer: 3, kalkan: 3, sure: 3, hint: 5 } },
@@ -2120,8 +2173,8 @@ const ART = (function () {
 
   const UPG = [null, null, { cost: 750, txt: 'Krom tampon, bilet geliri +%25' }, { cost: 1800, txt: 'Altın çerçeve, bilet geliri +%50' }, { cost: 3600, txt: 'Lüks paket, bilet geliri +%75' }];
   let owned = store.get('owned', ['hat:kasket', 'hat:yok', 'eyes:yok', 'top:gomlek', 'skin:klasik']);
-  ['face:yok', 'pax:klasik', 'horn:klasik'].forEach(k => { if (!owned.includes(k)) owned.push(k); });
-  let equip = { hat: 'kasket', face: 'yok', eyes: 'yok', top: 'gomlek', skin: 'klasik', pax: 'klasik', horn: 'klasik', ...store.get('equip', {}) };
+  ['who:erkek', 'who:kadin', 'face:yok', 'pax:klasik', 'horn:klasik'].forEach(k => { if (!owned.includes(k)) owned.push(k); });
+  let equip = { who: 'erkek', hat: 'kasket', face: 'yok', eyes: 'yok', top: 'gomlek', skin: 'klasik', pax: 'klasik', horn: 'klasik', ...store.get('equip', {}) };
   const snap = () => JSON.parse(JSON.stringify(state));
   const wait = ms => new Promise(r => setTimeout(r, ms * D));
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -2325,9 +2378,14 @@ const ART = (function () {
     renderTotals();
   }
 
+  // Üst çubuğun gerçek yüksekliği (çentik dahil): bildirimler bunun altına yerleşir
+  const setHdr = () => $('app').style.setProperty('--hdr', document.querySelector('#app > header').offsetHeight + 'px');
+  setHdr(); addEventListener('resize', setHdr); if (window.ResizeObserver) new ResizeObserver(setHdr).observe(document.querySelector('#app > header'));
+
   function renderTop() {
-    $('lvl').innerHTML = `Bölüm ${levelNo} · ${esc(level.stop)}` + (level.hard ? '<span class="hardtag">ZOR</span>' : '');
+    $('lvl').innerHTML = `Bölüm ${levelNo}` + (level.hard ? '<span class="hardtag">ZOR</span>' : '');
     $('ttl').textContent = city().name;
+    $('stopnm').textContent = level.stop;
     $('coins').textContent = coins;
     $('gems').textContent = gems;
     $('drv').innerHTML = driverSVG(equip);
@@ -2394,7 +2452,6 @@ const ART = (function () {
 
   // Kalkış saati doldu: araç kim bindiyse onunla kalkar, boş koltuklar kayıp.
   // Kalan yolcular için o kadar koltuklu yedek araç otoparkın en kısa şeridinin sonuna gelir.
-  const TIME_PEN = 3;
   async function earlyDepart(i) {
     busy = true;
     const d = state.dock[i];
@@ -2408,8 +2465,8 @@ const ART = (function () {
     if (empty > 0) {
       const lens = state.lanes.map(l => l.length), li = lens.indexOf(Math.min(...lens));
       state.lanes[li].push({ id: 1000 + Math.floor(Math.random() * 1e6), c: d.c, cap: empty, spare: true });
-      // begim (2026-12-21): dolmadan kalkan her araç saatten 3 sn götürür
-      const pen = level.time ? TIME_PEN : 0;
+      // begim (2026-12-21): dolmadan kalkan her araç saatten süre götürür
+      const pen = level.time ? TIME.penalty : 0;
       if (pen) { timeLeft = Math.max(0, timeLeft - pen); const t = $('timer'); t.classList.remove('pen'); void t.offsetWidth; t.classList.add('pen'); floatTxt(t, `−${pen} sn`, 'bad'); buzz([60, 40, 60]); renderTimer(); }
       toast(`⏱ ${route(d.c)}: ${empty} boş koltuk · −${lost} 🪙${pen ? ` · −${pen} sn` : ''}`);
     }
@@ -2524,7 +2581,7 @@ const ART = (function () {
     [2, () => { gems += 1; store.set('gems', gems); return '+1 💎'; }],
     [2, () => { hints += 1; store.set('hints', hints); return '+1 💡'; }],
     [1, () => { binv.kalkan = (binv.kalkan || 0) + 1; store.set('binv', binv); return '+1 🛡️'; }],
-    [2, () => { if (level.time) { timeLeft += 8; return '+8 sn ⏱'; } coins += 20; return '+20 🪙'; }],
+    [2, () => { if (level.time) { timeLeft += TIME.gift; return `+${TIME.gift} sn ⏱`; } coins += 20; return '+20 🪙'; }],
   ];
   function surprise(title = 'Sürpriz yolcu!') {
     let r = Math.random() * SURP.reduce((a, x) => a + x[0], 0), pick = SURP[0];
@@ -2653,9 +2710,26 @@ const ART = (function () {
   }
 
 
+  // Takım forması: gövde içinde kalan desen + yaka (gövde yayı x 10-90, y 70-100)
+  function kitSVG({ pat, a, b }, torso) {
+    const top = x => 70 + ((x - 50) / 40) ** 2 * 14; // omuz eğrisi: dikey çubuk gövdeden taşmasın
+    const bar = (x, w) => `<path d="M${x} 100 L${x} ${top(x).toFixed(1)} L${x + w} ${top(x + w).toFixed(1)} L${x + w} 100Z" fill="${b}"/>`;
+    const sleeves = `<path d="M10 100 Q10 78 34 72 L27 100Z M90 100 Q90 78 66 72 L73 100Z" fill="${b}"/>`;
+    const D = {
+      cubuk: () => [22, 38, 54, 70].map(x => bar(x, 8)).join(''),
+      parca: () => `<path d="M50 70 Q90 73 90 100 L50 100Z" fill="${b}"/>`,
+      halka: () => `<path d="M17.5 81 Q22 76 30 73 L70 73 Q78 76 82.5 81Z M11.5 88 L88.5 88 L89.6 95 L10.4 95Z" fill="${b}"/>`,
+      kol: () => sleeves,
+      serit: () => `<path d="M12 87 L88 87 L89.6 95 L10.4 95Z" fill="${b}"/>`,
+      capraz: () => `<path d="M24 75.5 L36 72 L74 100 L56 100Z" fill="${b}"/>`,
+      duz: () => `<path d="M22 100 L24 84 M78 100 L76 84" stroke="${b}" stroke-width="2.4" fill="none"/>`,
+    };
+    return `<path d="${torso}" fill="${a}"/>${D[pat]()}<path d="M41 70 Q50 80 59 70" fill="none" stroke="${pat === 'parca' ? '#f5f7fa' : b}" stroke-width="4"/>`;
+  }
+
   // ---- Şoför avatarı (detaylı, katmanlı) ----
   function driverSVG(eq, size) {
-    eq = { hat: 'kasket', face: 'yok', eyes: 'yok', top: 'gomlek', ...eq };
+    eq = { who: 'erkek', hat: 'kasket', face: 'yok', eyes: 'yok', top: 'gomlek', ...eq };
     const P = [];
     const sk = '#f1c9a5', skd = '#d9a47c', hair = '#2b1f18';
     P.push(`<defs><radialGradient id="dfg" cx=".42" cy=".36" r=".7"><stop offset="0" stop-color="#ffe3c8"/><stop offset=".6" stop-color="${sk}"/><stop offset="1" stop-color="${skd}"/></radialGradient>
@@ -2678,18 +2752,25 @@ const ART = (function () {
       smokin: () => `<path d="${torso}" fill="#14161c"/><path d="M42 70 L50 100 L58 70 L54 69 L50 76 L46 69Z" fill="#fff"/><path d="M40 70 L50 100 L35 83Z M60 70 L50 100 L65 83Z" fill="#2a2d36"/><path d="M40 70 L50 100 L35 83Z M60 70 L50 100 L65 83Z" fill="url(#dtsh)" opacity=".6"/><path d="M43 74 L50 77 L57 74 L57 80 L50 77 L43 80Z" fill="#111"/><circle cx="50" cy="77" r="1.6" fill="#2a2a2a"/>${[84, 90, 96].map(y => `<circle cx="50" cy="${y}" r="1" fill="#222"/>`).join('')}<path d="M66 80 L72 78 L70 84Z" fill="#e5484d"/>`,
       altin: () => `<path d="${torso}" fill="url(#dgold)"/><path d="M42 70 L50 100 L58 70Z" fill="#1d2430"/>${Array.from({ length: 22 }, (_, i) => `<circle cx="${16 + (i * 37) % 70}" cy="${76 + (i * 13) % 22}" r="${i % 3 ? .9 : 1.5}" fill="#fff" opacity=".85"/>`).join('')}<path d="M40 70 L50 100 L34 84Z M60 70 L50 100 L66 84Z" fill="#d99a00"/>`,
     };
-    P.push((TOPS[eq.top] || TOPS.gomlek)());
+    const kit = KIT_BY_ID[eq.top];
+    P.push(kit ? kitSVG(kit, torso) : (TOPS[eq.top] || TOPS.gomlek)());
     P.push(`<path d="${torso}" fill="url(#dtsh)"/><path d="${torso}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/><path d="M26 100 Q27 88 31 82 M74 100 Q73 88 69 82" stroke="rgba(0,0,0,.22)" stroke-width="1.6" fill="none" stroke-linecap="round"/>`);
+    const lady = eq.who === 'kadin';
+    // kadın şoför: omza inen saç (yüzün ve boynun arkasında)
+    if (lady) P.push(`<path d="M50 17 Q24 17 25.5 45 Q26 62 20 74 Q29 82 40 77 L60 77 Q71 82 80 74 Q74 62 74.5 45 Q76 17 50 17Z" fill="#5a3320"/><path d="M27.5 50 Q28 64 24 74 M72.5 50 Q72 64 76 74" stroke="#84502f" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
     // boyun, kulaklar, yüz
     P.push(`<path d="M43 58 L43 71 Q50 75 57 71 L57 58Z" fill="${skd}"/><path d="M43 62 Q50 68 57 62 L57 58 L43 58Z" fill="#b9825c" opacity=".6"/>`);
     P.push(`<ellipse cx="30.5" cy="45" rx="4.5" ry="6" fill="${skd}"/><ellipse cx="69.5" cy="45" rx="4.5" ry="6" fill="${skd}"/>`);
     P.push(`<path d="M30.5 41 Q32 43 31 48 M69.5 41 Q68 43 69 48" stroke="#b9825c" stroke-width="1.2" fill="none"/>`);
     P.push(`<ellipse cx="50" cy="43" rx="19.5" ry="22" fill="url(#dfg)" stroke="#c48a60" stroke-width=".9"/><ellipse cx="50" cy="43" rx="19.5" ry="22" fill="url(#drim)"/>`);
     // saç (şapka altından görünen kısım)
-    if (eq.hat === 'yok' || eq.hat === 'kulaklik') P.push(`<path d="M30 42 Q27 17 50 17 Q73 17 70 42 Q68 30 58 27 Q50 31 40 27 Q32 30 30 42Z" fill="${hair}"/><path d="M40 21 Q50 18 60 22" stroke="#5a4535" stroke-width="2" fill="none" stroke-linecap="round"/>`);
+    if (lady) P.push(eq.hat === 'yok' || eq.hat === 'kulaklik'
+      ? `<path d="M29 46 Q25 16 50 16 Q75 16 71 46 Q69 33 60 26 Q48 34 34 33 Q30 38 29 46Z" fill="#5a3320"/><path d="M37 23 Q47 18 57 21" stroke="#84502f" stroke-width="2" fill="none" stroke-linecap="round"/>`
+      : `<path d="M29.5 50 Q28 34 32 27 L38 27 Q34 36 33 41 Q32 46 29.5 50Z M70.5 50 Q72 34 68 27 L62 27 Q66 36 67 41 Q68 46 70.5 50Z" fill="#5a3320"/>`);
+    else if (eq.hat === 'yok' || eq.hat === 'kulaklik') P.push(`<path d="M30 42 Q27 17 50 17 Q73 17 70 42 Q68 30 58 27 Q50 31 40 27 Q32 30 30 42Z" fill="${hair}"/><path d="M40 21 Q50 18 60 22" stroke="#5a4535" stroke-width="2" fill="none" stroke-linecap="round"/>`);
     else P.push(`<path d="M30.5 40 Q30 30 34 28 L34 40Z M69.5 40 Q70 30 66 28 L66 40Z" fill="${hair}"/>`);
     // kaşlar, gözler, burun, ağız, yanaklar
-    P.push(`<path d="M36.5 33 Q41 29.6 46.5 31.4" stroke="${hair}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M53.5 31.4 Q59 29.6 63.5 33" stroke="${hair}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`);
+    P.push(`<path d="M36.5 33 Q41 29.6 46.5 31.4" stroke="${lady ? '#5a3320' : hair}" stroke-width="${lady ? 1.4 : 2.2}" fill="none" stroke-linecap="round"/><path d="M53.5 31.4 Q59 29.6 63.5 33" stroke="${lady ? '#5a3320' : hair}" stroke-width="${lady ? 1.4 : 2.2}" fill="none" stroke-linecap="round"/>`);
     P.push([42, 58].map(x => `<ellipse cx="${x}" cy="41.5" rx="4.6" ry="4.9" fill="#fff" stroke="#3b2a1a" stroke-width=".5"/><circle cx="${x + .5}" cy="42" r="3.2" fill="url(#diris)"/><circle cx="${x + .5}" cy="42" r="1.5" fill="#120a04"/><circle cx="${x + 1.7}" cy="40.6" r="1.1" fill="#fff"/><circle cx="${x - .6}" cy="43.4" r=".5" fill="#fff" opacity=".8"/><path d="M${x - 4.6} 40.6 Q${x} 35.9 ${x + 4.6} 40.6" stroke="#2b1f18" stroke-width="1" fill="none" stroke-linecap="round"/>`).join(''));
     P.push(`<path d="M50 44 Q47.5 50 49.5 51.5 Q51.5 52 52.5 50.5" stroke="${skd}" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="45" rx="1.2" ry="2.4" fill="#fff" opacity=".35"/>`);
     P.push(`<ellipse cx="36" cy="50" rx="4" ry="2.5" fill="#f39a9a" opacity=".45"/><ellipse cx="64" cy="50" rx="4" ry="2.5" fill="#f39a9a" opacity=".45"/>`);
@@ -2702,7 +2783,9 @@ const ART = (function () {
       sakal: `<path d="M31 46 Q31 66 50 67 Q69 66 69 46 Q66 58 58 58 Q50 55 42 58 Q34 58 31 46Z" fill="${hair}"/><path d="M42 53 Q50 50 58 53 Q50 55 42 53Z" fill="${hair}"/>`,
     };
     P.push(`<path d="M42.5 55.5 Q50 63.5 57.5 55.5 Q50 57.5 42.5 55.5Z" fill="#7a2222"/><path d="M44 56 Q50 57.6 56 56 L55.4 57.4 Q50 58.6 44.6 57.4Z" fill="#fff"/><path d="M46.5 60.2 Q50 61.6 53.5 60.2 Q50 59 46.5 60.2Z" fill="#e86a6a"/><path d="M41.5 55 Q42.5 54.6 43.2 55.6 M58.5 55 Q57.5 54.6 56.8 55.6" stroke="#b9825c" stroke-width=".9" fill="none" stroke-linecap="round"/>`);
-    P.push(FACES[eq.face] || '');
+    // kirpik, ruj, küpe
+    if (lady) P.push(`<path d="M37.6 39.6 L35.4 37.8 M38.8 38.2 L37.2 36 M62.4 39.6 L64.6 37.8 M61.2 38.2 L62.8 36" stroke="#2b1f18" stroke-width="1.2" stroke-linecap="round"/><path d="M42.5 55.4 Q46.5 53.4 50 55 Q53.5 53.4 57.5 55.4 Q50 57 42.5 55.4Z" fill="#d63a5e"/><path d="M43.5 57.6 Q50 64.6 56.5 57.6 Q50 61.2 43.5 57.6Z" fill="#d63a5e"/><circle cx="30.5" cy="53.5" r="2" fill="url(#dgold)"/><circle cx="69.5" cy="53.5" r="2" fill="url(#dgold)"/>`);
+    else P.push(FACES[eq.face] || '');
     const EYES = {
       yok: '',
       gunes: `<path d="M33 37 L47 37 Q48 45 41 46 Q34 45 33 37Z M53 37 L67 37 Q66 45 59 46 Q52 45 53 37Z" fill="#111"/><rect x="46" y="37.5" width="8" height="2" fill="#111"/><path d="M35 39 L40 39" stroke="#fff" stroke-width="1.2" opacity=".6"/><path d="M55 39 L60 39" stroke="#fff" stroke-width="1.2" opacity=".6"/>`,
@@ -2733,15 +2816,17 @@ const ART = (function () {
   // ---- Garaj: tam ekran vitrin. Şoför, yolcu profilleri, araç boyaları ve bakım ----
   const RAR = it => it.cost >= 3000 ? ['leg', 'Efsane'] : it.cost >= 1500 ? ['epic', 'Epik'] : it.cost >= 700 ? ['rare', 'Nadir'] : it.cost ? ['com', 'Sıradan'] : ['std', 'Standart'];
   const price = it => it.gem ? it.gem + ' 💎' : it.cost ? it.cost + ' 🪙' : 'Ücretsiz';
-  const CATS = { driver: [['hat', 'Şapka'], ['face', 'Bıyık'], ['eyes', 'Gözlük'], ['top', 'Kıyafet']], pax: [['pax', 'Yolcular']], car: [['skin', 'Boya'], ['horn', 'Korna'], ['upg', 'Bakım']], gem: [['gem', 'Elmas']] };
-  const CATN = { hat: 'Şapka', face: 'Bıyık', eyes: 'Gözlük', top: 'Kıyafet', pax: 'Yolcu', skin: 'Boya', horn: 'Korna' };
+  const CATS = { driver: [['who', 'Şoför'], ['hat', 'Şapka'], ['face', 'Bıyık'], ['eyes', 'Gözlük'], ['top', 'Kıyafet']], pax: [['pax', 'Yolcular']], car: [['skin', 'Boya'], ['horn', 'Korna'], ['upg', 'Bakım']], gem: [['gem', 'Elmas']] };
+  const CATN = { who: 'Şoför', hat: 'Şapka', face: 'Bıyık', eyes: 'Gözlük', top: 'Kıyafet', pax: 'Yolcu', skin: 'Boya', horn: 'Korna' };
   const pct = v => (LANG === 'tr' ? `+%${v}` : `+${v}%`);
   const perk = it => (itemBonus(it) ? `+%${itemBonus(it)} bilet` : '');
   const today = () => new Date().toDateString();
   const GEM_AD = 3, GEM_AD_MAX = 5, GEM_DAY = 2;
   // Jetonla alınanlar normal sekmelerde; elmasla alınanlar sadece Elmas Vitrini'nde
-  const shopList = cat => SHOP[cat].map(it => ({ it, c: cat }));
-  let gTab = 'driver', gCat = 'hat', gPrev = null;
+  // Kadın şoförde bıyık bölümü yok (alınmış bıyıklar ve bilet katkıları kalır, erkek şoföre dönünce yine takılı)
+  const catsOf = tab => CATS[tab].filter(([c]) => !(c === 'face' && equip.who === 'kadin'));
+  const shopList = cat => SHOP[cat].filter(it => inLand(it) || owned.includes(cat + ':' + it.id)).map(it => ({ it, c: cat }));
+  let gTab = 'driver', gCat = 'who', gPrev = null;
   function showGarage(tab, cat) {
     if (tab) { gTab = tab; gCat = cat || CATS[tab][0][0]; gPrev = null; }
     const keep = document.querySelector('.gar .ggrid'), sc = keep ? keep.scrollTop : 0;
@@ -2793,7 +2878,7 @@ const ART = (function () {
     g.innerHTML = `<div class="gtop"><b>🚐 Garaj</b><span class="wal"><i class="coin"></i>${coins}<span>💎 ${gems}</span></span><button class="gx" id="gx" aria-label="Kapat">✕</button></div>
       <div class="stage${gTab === 'gem' ? ' gemst' : ''}"><div class="wall"></div><div class="neon">DOLMUŞ GARAJI</div><div class="lamp l1"></div><div class="lamp l2"></div><div class="rays"></div><div class="floor"></div><div class="refl"></div>${Array.from({ length: 9 }, (_, i) => `<i class="spk" style="left:${8 + i * 10.5}%;top:${12 + (i * 37) % 55}%;animation-delay:${(i * .37).toFixed(2)}s"></i>`).join('')}${stage}${nameTag}</div>
       <div class="gtabs">${[['driver', '🧑‍✈️ Şoför'], ['pax', '🧍 Yolcu'], ['car', '🚐 Araç'], ['gem', '💎 Elmas']].map(([t, n]) => `<button data-t="${t}" class="${gTab === t ? 'on' : ''}">${n}</button>`).join('')}</div>
-      ${CATS[gTab].length > 1 ? `<div class="gchips">${CATS[gTab].map(([c, n]) => `<button data-c="${c}" class="${gCat === c ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
+      ${catsOf(gTab).length > 1 ? `<div class="gchips">${catsOf(gTab).map(([c, n]) => `<button data-c="${c}" class="${gCat === c ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
       ${gTab !== 'gem' ? `<div class="gsum">🎫 Bilet <b>×${fareMul().toFixed(2)}</b> <small>(⭐ ${pct(styleBonus())} · 🔧 ${pct((upg() - 1) * 25)})</small></div>` : ''}
       <div class="ggrid${gCat === 'upg' ? ' one' : ''}">${grid}</div>${bar}
 `;
@@ -3188,7 +3273,7 @@ const ART = (function () {
   }
   function pickPrize() {
     const pool = [];
-    Object.keys(SHOP).forEach(c => SHOP[c].forEach(it => { if (it.cost >= 600 && it.cost <= 3000 && !owned.includes(c + ':' + it.id)) pool.push({ c, it }); }));
+    Object.keys(SHOP).filter(c => !(c === 'face' && equip.who === 'kadin')).forEach(c => SHOP[c].forEach(it => { if (inLand(it) && it.cost >= 600 && it.cost <= 3000 && !owned.includes(c + ':' + it.id)) pool.push({ c, it }); }));
     return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   }
   function prizePv(p) {
@@ -3396,7 +3481,7 @@ const ART = (function () {
       <rect x="27" y="2" width="10" height="8" rx="2" fill="#e8590c"/><rect x="46" y="10" width="8" height="6" rx="2" fill="#e8590c" transform="rotate(40 50 13)"/>
       <circle cx="32" cy="36" r="25" fill="url(#baO)"/><circle cx="32" cy="36" r="19" fill="url(#baT)"/>
       <path d="M32 36 L32 22" stroke="#e8590c" stroke-width="3.5" stroke-linecap="round"/><path d="M32 36 L42 40" stroke="#1d2a44" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="36" r="3" fill="#1d2a44"/>
-      <rect x="30" y="50" width="34" height="14" rx="7" fill="#2fae62" stroke="#fff" stroke-width="2"/><text x="47" y="61" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="Arial,sans-serif">+20</text></svg>`;
+      <rect x="30" y="50" width="34" height="14" rx="7" fill="#2fae62" stroke="#fff" stroke-width="2"/><text x="47" y="61" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="Arial,sans-serif">+${TIME.boost}</text></svg>`;
     if (id === 'kalkan') return `<svg class="bart" translate="no" viewBox="0 0 64 64"><defs><linearGradient id="baS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b98cff"/><stop offset="1" stop-color="#5a1fb8"/></linearGradient><linearGradient id="baG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".5" stop-color="#ffc61a"/><stop offset="1" stop-color="#a86b00"/></linearGradient></defs>
       <path d="M32 3 L56 11 V30 Q56 50 32 61 Q8 50 8 30 V11Z" fill="url(#baG)"/><path d="M32 9 L50 15 V30 Q50 46 32 55 Q14 46 14 30 V15Z" fill="url(#baS)"/>
       <path d="M32 19 L35.5 27 L44 27.5 L37.5 33 L39.5 41.5 L32 37 L24.5 41.5 L26.5 33 L20 27.5 L28.5 27Z" fill="url(#baG)" stroke="#fff6c8" stroke-width="1"/><path d="M18 18 Q22 12 30 11" stroke="#fff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/></svg>`;
@@ -3404,7 +3489,7 @@ const ART = (function () {
   }
   const BOOSTS = [
     { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri', d: 'Durak bir araç fazla alır', gem: 6 },
-    { id: 'sure', icon: '⏱️', name: '+20 saniye', d: 'Süre 20 saniye uzar', gem: 5, timed: true },
+    { id: 'sure', icon: '⏱️', name: `+${TIME.boost} saniye`, d: `Süre ${TIME.boost} saniye uzar`, gem: 5, timed: true },
     { id: 'kalkan', icon: '🛡️', name: 'Kalkan', d: 'Durak tıkanınca bir kez kurtarır', gem: 8 },
   ];
   let shieldOn = false, boostAd = false;
@@ -3432,7 +3517,7 @@ const ART = (function () {
       if (!free) { gems -= total(); ids.forEach(id => { if (binv[id] > 0) binv[id]--; }); store.set('gems', gems); store.set('binv', binv); }
       ids.forEach(id => {
         if (id === 'yer') state.dock.push(null);
-        if (id === 'sure') timeLeft += 20;
+        if (id === 'sure') timeLeft += TIME.boost;
         if (id === 'kalkan') shieldOn = true;
       });
       o.remove(); render(); renderTop();
@@ -3867,18 +3952,18 @@ const ART = (function () {
     store.set('coins', coins); sfx('lose'); if (!tut) hideCoach();
     streakRisk = true; // kurtarıp kazanırsa seri sürer, baştan başlarsa biter
     $('queuewrap').classList.remove('angry');
-    // Bölüm başına tek kurtarma: geri al, +1 yer ya da +15 sn'den yalnız biri (begim: "duraklar sadece bir kere boşalsın")
+    // Bölüm başına tek kurtarma: geri al, +1 yer ya da ek süreden yalnız biri (begim: "duraklar sadece bir kere boşalsın")
     const canSave = !continued && !undos;
     if (why.time) {
       const led = ledgerHTML(0);
       const o = overlay(`<div class="mob"><div class="bub">Nerede kaldı bu dolmuş?!</div>${mobTrio()}</div><h2>Yolcular isyan etti!</h2>
         <div class="why">⏱ ${state.qi}/${state.queue.length}</div>${led.html}
         ${canSave ? '<p class="save1">🛟 Tek kurtarma hakkın var</p>' : '<p class="save1 none">🛟 Kurtarma bitti: baştan!</p>'}
-        ${!canSave ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +15 sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +15 sn</button></div>`}
+        ${!canSave ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +${TIME.rescue} sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +${TIME.rescue} sn</button></div>`}
         <button class="btn white" id="retry">↻ Baştan</button>`, 'losecard');
       countKasa(o);
       o.querySelector('#retry').onclick = () => startLevel(levelNo, { banner: false });
-      const more = () => { o.remove(); continued = true; timeAdded = true; timeLeft = 15; state.status = 'play'; lastTick = performance.now(); render(); toast('+15 saniye'); };
+      const more = () => { o.remove(); continued = true; timeAdded = true; timeLeft = TIME.rescue; state.status = 'play'; lastTick = performance.now(); render(); toast(`+${TIME.rescue} saniye`); };
       const by = o.querySelector('#buy');
       if (by) by.onclick = () => { if (coins < 60) return; coins -= 60; store.set('coins', coins); sfx('coin'); more(); };
       const cb = o.querySelector('#cont');
@@ -3969,7 +4054,7 @@ const ART = (function () {
   function mechIntro(kind) {
     if (kind === 'depart') {
       const o = overlay(`<h2>⏱ Dolmuş beklemez!</h2><div class="compare"><div style="max-width:110px">${ART.vehicle({ c: 0, cap: 4, id: 3 }, { label: route(0), seats: 2 })}<b>2 boş koltuk</b></div></div>
-        <p>Saat bitmeden doldur. Dolmadan kalkarsa boş koltuk parası ve 3 sn gider.</p><button class="btn green" id="ok">Anladım</button>`);
+        <p>Saat bitmeden doldur. Dolmadan kalkarsa boş koltuk parası ve ${TIME.penalty} sn gider.</p><button class="btn green" id="ok">Anladım</button>`);
       o.querySelector('#ok').onclick = () => { store.set('departSeen', true); o.remove(); };
       return;
     }
@@ -4144,6 +4229,7 @@ const ART = (function () {
   renderTasksBtn();
   window.__dd = { showChests, quizQ, surprise, dbg: { showEvent, boostPick, mechIntro, miniIntro, bonusIntro, showWheel, showCloud, showMap, daily, showQuiz, finale, splash }, setGift(v) { giftAt = v; renderQueue(); }, onWin, onLose, get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
   I18N.addNames({ Taksi: 'Taxi', Dolmuş: 'Van', Midibüs: 'Midibus', Minibüs: 'Minibus', Yedek: 'Backup', taksi: 'taxi', dolmuş: 'van', midibüs: 'midibus', minibüs: 'minibus', yedek: 'backup', 'Başka şehir': 'Other city' });
+  I18N.addNames(Object.fromEntries(['Sarı-lacivert forma', ...KIT_ITEMS.map(k => k.name)].map(n => [n, I18N.D[n]])));
   I18N.setNames(Object.values(CITIES).flatMap(c => [c.name, ...c.routes, ...c.stops]).concat(Object.values(COUNTRIES).map(c => c.name), BOTS));
   I18N.start();
   level = makeLevel(levelNo); state = newState(level); applyTheme(); render();
