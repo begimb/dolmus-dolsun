@@ -6,6 +6,8 @@ Son güncelleme: 21.12.2026 CEO turu.
 ## Dolmuş Dolsun
 | Durum | İş | Sahibi | Bitti ölçütü |
 |---|---|---|---|
+| BEGİM'DE | PR #27 birleştir: sanal oyuncu botu + lunapark zorluk, 🔥 seri, 2 kayıptan sonra yardım, tek dokunuşla şehir | urun-gelistirici | Sanal oyuncu 20/20 bölüm, ilk dokunuş 7,4 sn |
+| YAPILACAK | Sanal oyuncuyu CI'a bağla (her PR'da 10 bölüm, rapor PR'a) | test-ajani | PR'da sanal oyuncu özeti |
 | BEGİM'DE | PR #20 birleştir (CI yeşil): mobil testler (Android sürüm sabitleme + iPhone donma kurtarma, PR #16'yı içerir) | urun-gelistirici → Begim | CI yeşil, main'de "Oyun testleri" yeşil |
 | BEGİM'DE | PR #21 birleştir (CI yeşil): 8 görsel düzeltme (tablet otoparkı, rozet, bildirim, ipucu, ⌂, açılış kontrastı, "Ticket Hunt", İ noktası) | urun-gelistirici, CEO görüntülerle doğruladı | CI yeşil |
 | BEGİM'DE | PR #19 birleştir (CI yeşil): gerçek reklam anahtarı derleme anında (`ads_live`), CI ve debug hep test reklamı | urun-gelistirici | CI yeşil |

@@ -31,13 +31,14 @@ const sec = async (ulke, sehir, mix) => {
 };
 // Dil değişince sayfa yenilenir: yeni sayfanın açılmasını bekle
 const dil = l => page.waitForFunction(l => window.__dd && document.documentElement.lang === l, l, { timeout: 8000 });
-const tamam = async () => { await page.click('.overlay #ok'); await page.waitForTimeout(900); };
+// Şehre dokununca oyun kendiliğinden başlar; karıştırmada Devam'a basılır
+const tamam = async () => { await page.waitForTimeout(300); if (await page.evaluate(() => !!document.querySelector('.overlay .mix'))) await page.click('.overlay #ok'); await page.waitForTimeout(900); };
 const sehirler = (a, b) => page.evaluate(([a, b]) => { const r = []; for (let n = a; n <= b; n++) { __dd.startLevel(n, { banner: false }); r.push(document.getElementById('ttl').textContent); } return r; }, [a, b]);
 await page.goto(url + '?fast&noboost&nosurprise');
 await dil('tr');
 
 // 1) İspanya / Barselona, hep aynı şehir → Türkçe seçili kalmış olsa da oyun İngilizce
-await sec('es', 'barcelona'); await shot('1-secim-barselona'); await tamam();
+await sec('es'); await shot('1-secim-ispanya'); await page.click('.city[data-id=barcelona]'); await tamam();
 await dil('en');
 assert.match(await page.textContent('#lvl'), /^Level 12/);
 assert.deepEqual([...new Set(await sehirler(1, 30))], ['Barcelona']);
