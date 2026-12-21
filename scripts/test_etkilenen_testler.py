@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """etkilenen_testler.py'nin testi: küçük sahte bir depoda doğru testleri seçiyor mu.  python3 scripts/test_etkilenen_testler.py"""
-import os, subprocess, sys, tempfile, unittest
+import json, os, re, subprocess, sys, tempfile, unittest
 
 sys.dont_write_bytecode = True   # __pycache__ depoya düşmesin
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,6 +27,11 @@ DOSYALAR = {
     "T/SaatTests.swift": "struct SaatTests {\n    @Test func a() { Date() }\n}\n",
     "T/OkuTests.swift": "struct OkuTests {\n    @Test func a() { Oku() }\n}\n",
     "T/DozTests.swift": "struct DozTests {\n    @Test func a() { Doz() }\n}\n",
+    "App/Esik.swift": "enum Esik {\n    static let alt = 62\n    static let ust = 180\n}\n",
+    "App/Oneri.swift": "struct Oneri {\n    static let sinir = Esik.alt\n    func ver() -> Int {\n        Self.sinir\n    }\n}\n",
+    "T/OneriTests.swift": "struct OneriTests {\n    @Test func a() { Oneri().ver() }\n}\n",
+    "T/YardimTests.swift": "struct YardimTests {\n    static let sahte = 1\n}\n",
+    "T/YardimKullananTests.swift": "struct YardimKullananTests {\n    @Test func a() { YardimTests.sahte }\n}\n",
     "T/Bos1Tests.swift": "", "T/Bos2Tests.swift": "",
 }
 # Hesap.topla'yı Ekran.ciz çağırıyor
@@ -46,6 +51,20 @@ HARITA = {"nodes": [
 ]}
 
 
+class DepoAyari(unittest.TestCase):
+    """Bu deponun test-secim.json'ı: her seferinde koşması gereken testler gerçekten yakalanıyor mu."""
+
+    def test_her_zaman_ornekleri(self):
+        kok = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(kok, "scripts/test-secim.json"), encoding="utf-8") as f:
+            ayar = json.load(f)
+        for p in ayar["paketler"]:
+            for t in p.get("her_zaman_ornek", []):
+                metin = e.oku(os.path.join(kok, t))
+                self.assertTrue(metin and e.uyar(t, p["testler"]), t + " yok")
+                self.assertTrue(re.search(p["her_zaman"], t) or re.search(p["her_zaman"], metin), t)
+
+
 class Secim(unittest.TestCase):
     def setUp(self):
         self.eski = os.getcwd()
@@ -61,7 +80,8 @@ class Secim(unittest.TestCase):
         self.d.cleanup()
 
     def sec(self, p, degisen):
-        s = e.Secici({"paketler": [p]}, e.Harita(HARITA), sorted(DOSYALAR))
+        s = e.Secici({"paketler": [p]}, e.Harita(HARITA), [d for d in sorted(DOSYALAR) if os.path.isfile(d)],
+                     [d for d in degisen if not os.path.isfile(d)])
         return {os.path.basename(t).split(".")[0] for t in s.sec(p, degisen)[0]}
 
     def test_js_zinciri_guvenlik_ve_klasor_tarayan(self):
@@ -88,6 +108,27 @@ class Secim(unittest.TestCase):
 
     def test_swift_kaynak_dosyasi_onu_okuyan_turle(self):
         self.assertEqual(self.sec(SW, {"App/sablon.json": None}), {"OkuTests", "DozTests"})
+
+    def test_swift_kaynak_dosyasi_ve_okuyani_birlikte(self):
+        self.assertEqual(self.sec(SW, {"App/sablon.json": None, "App/Oku.swift": [3]}), {"OkuTests", "DozTests"})
+
+    def test_swift_sabit_baska_tur_uzerinden(self):
+        self.assertEqual(self.sec(SW, {"App/Esik.swift": [2]}), {"OneriTests", "DozTests"})
+        self.assertEqual(self.sec(SW, {"App/Esik.swift": [3]}), {"DozTests"})
+
+    def test_swift_bos_satir_ust_uyeyi_dosya_duzeyi_saymaz(self):
+        with open("App/Esik.swift", "a") as f:
+            f.write("\n")
+        with open("T/Bos1Tests.swift", "w") as f:
+            f.write("struct Bos1Tests { let ust = 1 }")
+        self.assertEqual(self.sec(SW, {"App/Esik.swift": [5]}), {"DozTests"})
+
+    def test_swift_test_dosyasindaki_yardimci(self):
+        self.assertEqual(self.sec(SW, {"T/YardimTests.swift": [2]}), {"YardimTests", "YardimKullananTests", "DozTests"})
+
+    def test_js_silinen_modulu_ice_aktaran(self):
+        os.remove("web/c.ts")
+        self.assertIn("c", self.sec(JS, {"web/c.ts": None}))
 
     def test_silinen_dosya_hata_vermez(self):
         self.assertEqual(self.sec(SW, {"App/Yok.swift": None}), {"DozTests"})

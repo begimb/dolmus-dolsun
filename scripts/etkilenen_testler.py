@@ -26,7 +26,7 @@ SWIFT_TUR = re.compile(r"^\s*(?:(?:public|private|fileprivate|internal|final|ope
                        r"(struct|class|enum|actor|protocol|extension)\s+([A-Za-z_]\w*)")
 SWIFT_UST = re.compile(r"^(?:(?:public|private|fileprivate|internal|final|@\w+(?:\((?:[^()]|\([^()]*\))*\))?)\s+)*"
                        r"(?:struct|class|enum|actor|extension)\s+([A-Za-z_]\w*)", re.M)
-SWIFT_UYE = re.compile(r"\b(?:func|var|let|case|typealias)\s+`?([A-Za-z_]\w*)")
+SWIFT_UYE = re.compile(r"\b(func|var|let|case|typealias)\s+`?([A-Za-z_]\w*)")
 
 
 def git(*a):
@@ -139,10 +139,12 @@ class Harita:
 
 
 class Secici:
-    def __init__(self, ayar, harita, dosyalar):
+    def __init__(self, ayar, harita, dosyalar, silinen=()):
         self.h = harita
         self.dosyalar = dosyalar
+        self.silinen = set(silinen)   # silinen modülü hâlâ içe aktaranlar da etkilenir
         self._metin, self._kimlik = {}, {}
+        self._turler_d = {}
         self.js_aktaran = None
         self.paketler = ayar["paketler"]
 
@@ -160,7 +162,7 @@ class Secici:
     def js_ters(self):
         if self.js_aktaran is None:
             self.js_aktaran = collections.defaultdict(set)
-            var = set(self.dosyalar)
+            var = set(self.dosyalar) | self.silinen
             for d in self.dosyalar:
                 if not d.endswith(JS):
                     continue
@@ -184,33 +186,85 @@ class Secici:
         return gorulen
 
     # -- Swift: içe aktarma yoktur; değişen satırların işlevi/türü → onu kullananlar → testler
+    def swift_turler(self, d):
+        """[(satır, girinti, ad, extension mı)]"""
+        if d not in self._turler_d:
+            self._turler_d[d] = [(i, len(s) - len(s.lstrip()), m[2], m[1] == "extension")
+                                 for i, s in enumerate(self.metin(d).splitlines(), 1) for m in [SWIFT_TUR.match(s)] if m]
+        return self._turler_d[d]
+
+    def swift_uye(self, govde, n, ust):
+        """n. satırın içinde kaldığı üye: (bildirim sözcüğü, ad, static mi). Girintisi `ust`tan derin en yakın dış bildirim."""
+        sinir, bulunan = 10 ** 6, None
+        for k in range(min(n, len(govde)) - 1, -1, -1):
+            s = govde[k]
+            g = len(s) - len(s.lstrip())
+            if not s.strip() or g >= sinir:
+                continue
+            if g <= ust:
+                break
+            sinir = g
+            m = SWIFT_UYE.search(s)
+            if m:
+                bulunan = (m[1], m[2], bool(re.search(r"\bstatic\b", s[:m.start()])))
+        return bulunan
+
     def swift_kaynak(self, d, satirlar):
-        """Değişen satırların içinde kaldığı harita düğümleri ve (tür, üye) adları."""
+        """Değişen satırların içinde kaldığı harita düğümleri ve {(tür, üye, değer mi)}: "sabit" = static ya da dosya
+        düzeyi değer, "ozellik" = nesne özelliği, "" = işlev."""
         govde = self.metin(d).splitlines()
         if satirlar is None:
             satirlar = range(1, len(govde) + 1)
-        turler = []   # (satır, girinti, ad, extension mı)
-        for i, s in enumerate(govde, 1):
-            m = SWIFT_TUR.match(s)
-            if m:
-                turler.append((i, len(s) - len(s.lstrip()), m[2], m[1] == "extension"))
         dugumler, adlar = set(), set()
         yer = [x for x in self.h.dosyada.get(d, []) if self.h.sahip.get(x[1])]
-        for n in satirlar:
+        dolu = set()
+        for n in satirlar:             # boş satır (ör. silinen bloğun yeri): üstündeki dolu satırın içindedir
+            n = min(n, len(govde))
+            while n > 1 and not govde[n - 1].strip():
+                n -= 1
+            dolu.add(n)
+        for n in sorted(dolu):
             k = bisect.bisect_right(yer, (n, "\uffff"))
             if k:
                 dugumler.add(yer[k - 1][1])
-            satir = govde[n - 1] if 0 < n <= len(govde) else ""
-            uye = SWIFT_UYE.search(satir)
+            girinti = len(govde[n - 1]) - len(govde[n - 1].lstrip()) if 0 < n <= len(govde) else 0
             sinir = 10 ** 6
-            for t in reversed(turler):          # içten dışa saran türler
-                if t[0] <= n and t[1] < sinir:
-                    sinir = t[1]
+            for sat, g, ad, ek in reversed(self.swift_turler(d)):          # içten dışa saran türler
+                if sat <= n and g < sinir and (g < girinti or sat == n):
+                    uye = self.swift_uye(govde, n, g) if sinir == 10 ** 6 else None
+                    sinir = g
                     # Başkasının türüne eklenti (extension Date): tür adı her yerde geçer, yalnız üyesi aranır.
-                    adlar.add((None if t[3] and not self.bizim(t[2]) else t[2], uye[1] if uye else None))
-            if sinir == 10 ** 6 and uye:
-                adlar.add((None, uye[1]))       # dosya düzeyindeki işlev/sabit
+                    adlar.add((None if ek and not self.bizim(ad) else ad, uye and uye[1],
+                               "" if not uye or uye[0] == "func" else "sabit" if uye[2] or uye[0] == "case" else "ozellik"))
+            if sinir == 10 ** 6:
+                uye = self.swift_uye(govde, n, -1)       # dosya düzeyindeki işlev/sabit
+                if uye:
+                    adlar.add((None, uye[1], "" if uye[0] == "func" else "sabit"))
         return dugumler, adlar
+
+    def swift_deger_yayilimi(self, degisen):
+        """Haritada sabit ve özellikler (static let, var) yok: onları kullanan satırları metinden bulur. Sabitler
+        zincirleme izlenir; nesne özelliklerinde tek adım (adları her yerde geçer, zincir bütün uygulamaya yayılır)."""
+        ek, sira, gorulen = collections.defaultdict(set), [(d, s, True) for d, s in degisen.items()], set()
+        kod = [d for d in self.dosyalar if d.endswith(".swift")]
+        while sira:
+            d, satirlar, ilk = sira.pop()
+            for tur, uye, deger in self.swift_kaynak(d, satirlar)[1]:
+                if not deger or (deger == "ozellik" and not ilk) or (tur, uye) in gorulen:
+                    continue
+                gorulen.add((tur, uye))
+                tam = re.compile((r"\." if deger == "ozellik" else r"\b" + (re.escape(tur) + r"\." if tur else "")) + re.escape(uye) + r"\b")
+                yalin = re.compile(r"\b" + re.escape(uye) + r"\b")
+                for f in kod:
+                    if uye not in self.kimlik(f) or (tur and tur not in self.kimlik(f)):
+                        continue
+                    ic = f == d or any(t[2] == tur for t in self.swift_turler(f))   # türün kendisi/eklentisi: yalın ad
+                    yeni = {n for n, s in enumerate(self.metin(f).splitlines(), 1)
+                            if (yalin if ic else tam).search(s) and not s.lstrip().startswith("//")} - ek[f]
+                    if yeni:
+                        ek[f] |= yeni
+                        sira.append((f, yeni, False))
+        return ek
 
     def bizim(self, tur):
         if not hasattr(self, "_turler"):
@@ -222,28 +276,44 @@ class Secici:
         neden = {}
         for d, satirlar in degisen.items():
             dugumler, adlar = self.swift_kaynak(d, satirlar)
-            for t in testler:
+            for t in testler - {d}:
                 k = self.kimlik(t)
-                for tur, uye in adlar:
+                for tur, uye, _ in adlar:
                     if (tur and tur in k) or (not tur and uye and uye in k):
                         neden.setdefault(t, f"{os.path.basename(d)} › {tur or uye}")
                         break
-            # Dolaylı: değişeni çağıran işlevleri sınayan testler
-            for i in self.h.etkilenen(dugumler) - dugumler:
-                dosya = self.h.dosya(i)
-                if dosya in testler:
-                    neden.setdefault(dosya, f"{os.path.basename(d)} (harita)")
-                    continue
-                sahip = self.h.sahip.get(i)
-                if not sahip or not dosya or not dosya.endswith(".swift"):
-                    continue
-                tur, uye = self.h.ad(sahip), self.h.ad(i)
-                if tur.endswith(".swift"):
-                    tur = uye
-                for t in testler:
-                    if t not in neden and tur in self.kimlik(t) and uye in self.kimlik(t):
-                        neden[t] = f"{os.path.basename(d)} → {tur}.{uye}"
+            self.swift_dolayli(d, dugumler, testler, neden)
+        # Değişen bir sabiti/özelliği kullananlar: tür adı yetmez, tür + üye aranır (yoksa seçim gereksiz genişler)
+        # (Dosyanın tamamı yeniyse gerekmez: onu kullanmaya başlayan satırlar zaten değişmiştir.)
+        for f, satirlar in self.swift_deger_yayilimi({d: s for d, s in degisen.items() if s}).items():
+            if f in testler:
+                neden.setdefault(f, "değişen sabiti kullanıyor")
+                continue
+            dugumler, adlar = self.swift_kaynak(f, satirlar)
+            for t in testler:
+                k = self.kimlik(t)
+                for tur, uye, _ in adlar:
+                    if t not in neden and uye and uye in k and (not tur or tur in k):
+                        neden[t] = f"{os.path.basename(f)} › {tur or ''}.{uye} (sabit)"
+            self.swift_dolayli(f, dugumler, testler, neden)
         return neden
+
+    def swift_dolayli(self, d, dugumler, testler, neden):
+        """Değişeni çağıran işlevleri sınayan testler (harita)."""
+        for i in self.h.etkilenen(dugumler) - dugumler:
+            dosya = self.h.dosya(i)
+            if dosya in testler:
+                neden.setdefault(dosya, f"{os.path.basename(d)} (harita)")
+                continue
+            sahip = self.h.sahip.get(i)
+            if not sahip or not dosya or not dosya.endswith(".swift"):
+                continue
+            tur, uye = self.h.ad(sahip), self.h.ad(i)
+            if tur.endswith(".swift"):
+                tur = uye
+            for t in testler:
+                if t not in neden and tur in self.kimlik(t) and uye in self.kimlik(t):
+                    neden[t] = f"{os.path.basename(d)} → {tur}.{uye}"
 
     def sec(self, p, degisen):
         """(koşacak testler {test: neden}, hepsi mi?, not). Paket etkilenmediyse boş."""
@@ -273,7 +343,8 @@ class Secici:
                     if s.endswith(".swift") and s not in kume and f'"{govde}"' in self.metin(s):
                         aynalar[s] = None
         if p["tur"] == "swift":
-            kod = {**aynalar, **{d: s for d, s in alan.items() if d.endswith(".swift") and d not in kume}}
+            # Değişen test dosyası da kaynaktır: yardımcılarını başka testler kullanabilir. aynalar sonda: tamamı değişmiş sayılır.
+            kod = {**{d: s for d, s in alan.items() if d.endswith(".swift")}, **aynalar}
             for t, n in self.swift_testleri(kod, kume).items():
                 neden.setdefault(t, n)
         else:
@@ -347,7 +418,8 @@ def main():
         return 0
     g = harita_yukle()
     dosyalar = [d for d in git("ls-files", "--cached", "--others", "--exclude-standard").splitlines() if os.path.isfile(d)]
-    s = Secici(ayar, Harita(g or {"nodes": [], "links": []}), sorted(set(dosyalar)))
+    s = Secici(ayar, Harita(g or {"nodes": [], "links": []}), sorted(set(dosyalar)),
+               [d for d in degisen if not os.path.isfile(d)])
     if not g:
         print("Uyarı: Graphify haritası yok; etkilenen paketlerin tamamı koşacak.", file=sys.stderr)
     planlar = []
