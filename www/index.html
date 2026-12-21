@@ -162,6 +162,28 @@
   @media (max-height: 640px) { .card.win .stars { height: 46px; } .card.win .stars svg { width: 38px; height: 38px; } .card.win .stars svg:nth-child(2) { width: 48px; height: 48px; } }
   .card { background: var(--paper); border-radius: 24px; padding: 22px 20px 18px; width: 100%; max-width: 350px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); animation: pop .3s cubic-bezier(.2,1.4,.4,1); position: relative; }
   @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* begim (2026-12-22): lig, albüm, kumbara, 12 saatlik hediye */
+  .xrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .xb { position: relative; border: none; border-radius: 14px; background: rgba(255,255,255,.14); color: #fff; font-family: inherit; padding: 6px 2px 5px; display: flex; flex-direction: column; align-items: center; cursor: pointer; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.25); }
+  .xb span { font-size: 24px; line-height: 1.1; } .xb b { font-size: 12px; } .xb small { font-size: 10px; opacity: .8; font-weight: 800; }
+  .xb.ready { background: linear-gradient(180deg, #ffd34d, #f59f00); color: #4a2c00; box-shadow: 0 0 14px rgba(255,198,26,.8); } .xb.ready span { animation: gbob 1.4s ease-in-out infinite; }
+  .lgbig, .pigbig { font-size: 64px; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); animation: wobble .6s both; }
+  .pigbig.full { animation: wobble .6s both, mshake .5s 1s infinite; } .pigbig.crack { animation: pigcrack .9s forwards; } @keyframes pigcrack { 30% { transform: scale(1.3) rotate(-10deg); } 60% { transform: scale(1.4) rotate(10deg); } 100% { transform: scale(0); opacity: 0; } }
+  .lgsum { display: flex; justify-content: center; gap: 8px; margin: 4px 0 8px; } .lgsum span { background: #f4eee3; border-radius: 999px; padding: 4px 10px; font-weight: 800; font-size: 13px; }
+  .lglist { max-height: 34vh; overflow-y: auto; text-align: left; } .lglist li.up .rk { color: #2fae62; } .lglist li.down .rk { color: #e8262d; }
+  .lglist li.zone { justify-content: center; font-size: 11px; font-weight: 900; color: #2fae62; background: #e7f6ec; padding: 2px; } .lglist li.zone.dn { color: #e8262d; background: #fdecec; }
+  .albar { position: relative; height: 20px; border-radius: 10px; background: #eadfcc; overflow: hidden; margin: 4px 0 10px; } .albar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ffc61a, #ff8a1a); border-radius: 10px; }
+  .albar span { position: relative; font-size: 12px; font-weight: 900; line-height: 20px; } .albar.pig i { background: linear-gradient(90deg, #ff9eb5, #e64980); }
+  .agrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .acard { position: relative; border-radius: 10px; padding: 6px 3px 5px; background: linear-gradient(160deg, #4aa8ff, #1450b8); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.6), 0 3px 0 rgba(0,0,0,.2); min-width: 0; }
+  .acard.rare { background: linear-gradient(160deg, #fff3a8, #f59f00); color: #4a2c00; box-shadow: inset 0 0 0 2px #fff, 0 0 10px rgba(255,198,26,.8); }
+  .acard.no { background: #d9d0c0; color: #8a7a5c; box-shadow: inset 0 0 0 2px #c9bda6; } .acard .aimg { font-size: 22px; } .acard b { display: block; font-size: 10px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acard i { position: absolute; top: -5px; right: -4px; background: #e8262d; color: #fff; font-style: normal; font-size: 10px; font-weight: 900; border-radius: 999px; padding: 0 5px; }
+  .cardpop { position: absolute; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(8,20,32,.55); pointer-events: none; animation: gfade 2.3s forwards; }
+  .cardpop .cpin { text-align: center; animation: cardin 2.3s forwards; } .cardpop .acard { width: 130px; padding: 14px 8px; margin: 0 auto; } .cardpop .acard .aimg { font-size: 56px; } .cardpop .acard b { font-size: 16px; white-space: normal; }
+  .cardpop p { color: #fff; font-weight: 900; font-size: 22px; margin: 10px 0 0; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+  @keyframes cardin { 0% { transform: scale(.2) rotateY(180deg); } 25% { transform: scale(1.1) rotateY(0); } 35%, 80% { transform: scale(1); } 100% { transform: translateY(-200px) scale(.3); opacity: 0; } }
   /* begim (2026-12-21): ara pencerelerdeki yazılar daha göz alıcı: kalın, renkli gölgeli başlık, zıplayarak gelir */
   .card h2 { margin: 4px 0 6px; font-size: 30px; font-weight: 900; color: #1d2a44; letter-spacing: -.3px; text-shadow: 0 2px 0 #fff, 0 4px 0 #ffc61a, 0 7px 10px rgba(168,123,0,.35); animation: h2in .55s cubic-bezier(.2,1.6,.4,1) both; }
   @keyframes h2in { 0% { transform: scale(.4) rotate(-4deg); opacity: 0; } 70% { transform: scale(1.08) rotate(1deg); opacity: 1; } 100% { transform: none; } }
@@ -889,6 +911,8 @@ Object.assign(I18N.D, {"Sayı = kaç kişilik.": "Number = seats.", "Aynı renk 
 Object.assign(I18N.D, {"Saat bitmeden doldur. Dolmadan kalkarsa boş koltuk parası ve {n} sn gider.": "Fill it before the clock ends. Leaving early costs the empty-seat fares and {0} s.", "⏱ {r}: {n} boş koltuk · −{n} 🪙 · −{n} sn": "⏱ {0}: {1} empty seats · −{2} 🪙 · −{3} s", "⏱ {r}: {n} boş koltuk · −{n} 🪙": "⏱ {0}: {1} empty seats · −{2} 🪙", "−{n} sn": "−{0} s"});
 Object.assign(I18N.D, {"Erkek şoför": "Male driver", "Kadın şoför": "Female driver", "Direksiyonda": "At the wheel", "Şoför": "Driver"});
 Object.assign(I18N.D, {"🎟️ Bilet Avı": "🎟️ Ticket Hunt", "Bilet Avı": "Ticket Hunt"});
+Object.assign(I18N.D, {"Bronz lig": "Bronze league", "Gümüş lig": "Silver league", "Altın lig": "Gold league", "Elmas lig": "Diamond league", "Efsane lig": "Legend league", "Üst lige çıktın!": "Promoted!", "Lig düştü": "Relegated", "Hafta bitti": "Week over", "{r}: {n}.": "{0}: #{1}", "{r}: {n}. → {r}": "{0}: #{1} → {2}", "▲ Üst lig": "▲ Promotion", "▼ Düşme": "▼ Relegation", "{n} gün": "{0} days", "⏳ {n} gün": "⏳ {0} days", "{r} albümü": "{0} album", "✓ Tamamlandı": "✓ Complete", "🏆 Tamamla: {n} 🪙 + {n} 💎": "🏆 Complete it: {0} 🪙 + {1} 💎", "🃏 Yeni kart!": "🃏 New card!", "🃏 Albüm tamam! {n} 🪙 {n} 💎": "🃏 Album complete! {0} 🪙 {1} 💎", "Kumbara": "Piggy bank", "Kır, hepsi senin!": "Break it, it's all yours!", "{n} 🪙 olunca kırılır.": "Breaks at {0} 🪙.", "📺 Kır: {n} 🪙": "📺 Break: {0} 🪙", "Hediye": "Gift", "Albüm": "Album", "Lig": "League", "Hazır!": "Ready!", "{n} lig": "{0} league", "Haftalık lig": "Weekly league", "Süper!": "Super!", "Hafta": "Week"});
+Object.assign(I18N.D, {"🃏 {r} ✨": "🃏 {0} ✨", "🃏 {r}": "🃏 {0}", "{r}: {n} → {r}": "{0}: #{1} → {2}", "🎯 {n} yolcuyu yola çıkar · ⏱ {n} sn": "🎯 Get {0} riders moving · ⏱ {1} s", "🥉 Haftalık lig": "🥉 Weekly league", "🥉 {n} lig": "🥉 {0} league", "🥈 Haftalık lig": "🥈 Weekly league", "🥈 {n} lig": "🥈 {0} league", "🥇 Haftalık lig": "🥇 Weekly league", "🥇 {n} lig": "🥇 {0} league", "💎 Haftalık lig": "💎 Weekly league", "💎 {n} lig": "💎 {0} league", "👑 Haftalık lig": "👑 Weekly league", "👑 {n} lig": "👑 {0} league"});
 Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
 Object.assign(I18N.D, {"Çok yaklaştın!": "So close!", "🔥 {n} seri: baştan dersen biter": "🔥 {0} streak: restarting ends it", "🔥 {n} seri: {n} sn": "🔥 {0} streak: {1} s", "🔥 {n} seri: 🛡️ bedava": "🔥 {0} streak: free 🛡️", "🤝 Bir el: {n} durak yeri": "🤝 A hand: {0} stop spot"});
 Object.assign(I18N.D, {"Her durak {n} bölüm · her {n}'da 🎁": "Each stop is 1 level · 🎁 every {1}", "Hepsi: {n} 🪙 {n} 💎": "All: {0} 🪙 {1} 💎", "✓ Yarın yeni görevler": "✓ New tasks tomorrow", "⭐ {n} · 🏁 {n} · ödüllü araç {n} puan": "⭐ {0} · 🏁 {1} · reward vehicle {2} pts", "Puan ↑ = sıra ↑": "Points ↑ = rank ↑", "Güçlendirici?": "Booster?", "📺 {n} bedava": "📺 {0} free", "Kullan ve başla ▶": "Use and start ▶", "Saat bitmeden doldur, yoksa": "Fill it before the clock ends, or lose", "boş koltuk parası": "the empty-seat fares", "gider.": ".", "📺 {n} 🪙": "📺 {0} 🪙", "✓ {n} 🪙": "✓ {0} 🪙", "{n} koltuk, {n} kişi.": "{0} seats, {1} riders.", "Önce say": "Count first", "arkada kaldı. Öndekileri": "got stuck behind. Send the front ones", "🛟 Tek kurtarma hakkın var": "🛟 You have 1 rescue", "🛟 Kurtarma bitti: baştan!": "🛟 No rescue left: restart!", "↶ Geri al": "↶ Undo", "↶ Geri al · 📺": "↶ Undo · 📺", "↻ Baştan": "↻ Restart", "🎫 Bilet": "🎫 Fares", "Sandık seç!": "Pick a chest!"});
@@ -2094,7 +2118,7 @@ const ART = (function () {
   const gameName = () => countryId === 'tr' ? ['Dolmuş', 'Dolsun!'] : ['Crazy', 'Riders!'];
   document.title = countryId === 'tr' ? 'Dolmuş Dolsun' : 'Crazy Riders';
   const route = c => city().routes[c];
-  const PROGRESS_KEYS = ['level', 'tutDone', 'miniSeen', 'bonusSeen', 'hiddenSeen', 'lockSeen', 'loseTipSeen', 'typesSeen', 'extraSeen', 'timeSeen', 'stars', 'bonusPts', 'coins', 'hints', 'maxLevel', 'chests', 'firstPlay', 'dailyDate', 'streak'];
+  const PROGRESS_KEYS = ['league', 'album', 'albumDone', 'pig', 'gift12', 'dayStreak', 'level', 'tutDone', 'miniSeen', 'bonusSeen', 'hiddenSeen', 'lockSeen', 'loseTipSeen', 'typesSeen', 'extraSeen', 'timeSeen', 'stars', 'bonusPts', 'coins', 'hints', 'maxLevel', 'chests', 'firstPlay', 'dailyDate', 'streak'];
   const resetProgress = () => { PROGRESS_KEYS.forEach(k => { try { localStorage.removeItem('dd_' + k); } catch (e) {} }); };
   if (params.has('yeni') || params.has('bastan')) {
     resetProgress();
@@ -3817,7 +3841,7 @@ const ART = (function () {
       <div class="nickrow"><span>Adın</span><input id="nick" maxlength="16" placeholder="Oyuncu" value="${esc(store.get('nick', ''))}"><button class="btn green" id="nickok">Kaydet</button></div>
       <p class="live">${live}</p>
       <p class="note">⭐ 100 · 🏁 50 · ödüllü araç 25 puan</p>
-      <button class="btn green" id="close">Kapat</button>`;
+      <button class="btn gold" id="lgo">${LEAGUES[league().tier][0]} Haftalık lig</button><button class="btn green" id="close">Kapat</button>`;
     const prev = document.querySelector('.overlay.lbo');
     if (prev) { // canlı güncelleme: grafik animasyonunu bozmadan sadece listeyi yenile
       prev.querySelector('.lb').innerHTML = html; prev.querySelector('.live').textContent = live.replace(/<[^>]+>/g, '');
@@ -3825,6 +3849,7 @@ const ART = (function () {
     }
     const o = overlay(body); o.classList.add('lbo');
     o.querySelector('#close').onclick = () => o.remove();
+    o.querySelector('#lgo').onclick = () => { o.remove(); showLeague(); };
     o.querySelector('#nickok').onclick = () => { const v = o.querySelector('#nick').value.trim().slice(0, 16); store.set('nick', v); lastPushed = -1; pushScore(); toast(v ? `Adın kaydedildi: ${v}` : 'Ad silindi'); showBoard(true); };
   }
 
@@ -3842,6 +3867,7 @@ const ART = (function () {
     streak++; store.set('streak', streak); delete fails[levelNo]; store.set('fails', fails);
     tprog('win', 1); if (stars === 3) tprog('three', 1); if (!till.early) tprog('noearly', 1); evProg('stars', stars);
     const reward = (level.hard ? 40 : 20) + (stars === 3 ? 10 : 0);
+    const lgp = lgAdd(stars * 10 + (level.hard ? 10 : 0) + bonusHit * 5 + Math.min(10, streak)), pig = pigAdd(15 + stars * 5 + (level.hard ? 10 : 0)), card = levelNo > 3 ? dropCard(0.5) : null;
     const ciftOn = binv.cift > 0; if (ciftOn) { binv.cift--; store.set('binv', binv); }
     coins += reward; store.set('coins', coins);
     const before = myRank();
@@ -3860,7 +3886,7 @@ const ART = (function () {
     const rankTxt = up > 0 ? `<span class="rj"><s>${ordN(before)}</s> → <b class="rjn" data-from="${before}" data-to="${after}">${ordN(before)}</b></span><em>▲${fmtN(up)}</em>` : `<span class="rj"><b>${ordN(after)}</b> sıradasın</span>`;
     const ev = evOpen() ? curEvent() : null;
     const evLine = ev ? `<div class="evmini">${ev.def.icon} <span>${ev.def.name}</span>: <b>${ev.ev.prog}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
-    const extras = [level.time && !o2.timeout ? `⏱ ${Math.ceil(timeLeft)} sn kala` : '', !continued && !undos && levelNo > 3 ? '💪 Kurtarmasız' : '', ciftOn ? `🎫 Çift bilet (${binv.cift} kaldı)` : '', exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', streak >= 2 ? `🔥 ${streak} seri` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
+    const extras = [level.time && !o2.timeout ? `⏱ ${Math.ceil(timeLeft)} sn kala` : '', !continued && !undos && levelNo > 3 ? '💪 Kurtarmasız' : '', ciftOn ? `🎫 Çift bilet (${binv.cift} kaldı)` : '', exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', streak >= 2 ? `🔥 ${streak} seri` : '', chest ? '🎁 +100 🪙 +2 ipucu' : '', `${LEAGUES[league().tier][0]} +${lgp} lig`, `🐷 ${pig}`, card ? `🃏 ${card.name}${card.isNew ? ' ✨' : ''}` : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
     const o = overlay(`<div class="winrays"></div><div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
       <h2 class="ribbon">${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p class="sub1">${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı` : `${level.queue.length} yolcu yola çıktı`}</p>
       ${led.html}${extras ? `<div class="chips">${extras}</div>` : ''}
@@ -3905,7 +3931,7 @@ const ART = (function () {
       requestAnimationFrame(step);
     }
     countKasa(o);
-    confetti(stars); sfx('win');
+    confetti(stars); sfx('win'); if (card && card.isNew) setTimeout(() => cardPop(card), (FAST ? 0 : 1900));
   }
 
   let fxRaf = 0;
@@ -4132,18 +4158,155 @@ const ART = (function () {
   // ---- Günlük ödül ----
   const DAILY = [20, 30, 40, 50, 60, 80, 150];
   const dayStr = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+  // ==== begim (2026-12-22): en çok oynanan oyunlarda olup bizde olmayanlar ====
+  // Haftalık lig (Royal Match / Duolingo ligleri), şehir kartı albümü (Monopoly Go), kumbara (Candy Crush / Royal Match), 12 saatte bir hediye (Bus Fever Party!)
+  const nowMs = () => Date.now();
+  // ---- Haftalık lig: 30 kişilik grup, ilk 5 üst lige çıkar, son 5 düşer, pazartesi sıfırlanır ----
+  const LEAGUES = [['🥉', 'Bronz lig'], ['🥈', 'Gümüş lig'], ['🥇', 'Altın lig'], ['💎', 'Elmas lig'], ['👑', 'Efsane lig']];
+  const weekStart = (d = new Date()) => { const t = new Date(d); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return t; };
+  const weekKey = d => dayStr(weekStart(d));
+  const LREW = r => (r === 1 ? { g: 30, c: 0 } : r <= 3 ? { g: 15, c: 0 } : r <= 10 ? { g: 5, c: 100 } : { g: 0, c: 50 });
+  function lgBots(L, prog) {
+    const r = rng(L.w.split('-').reduce((a, x) => a * 100 + +x, 13) + L.tier * 7919), names = BOTS.slice(), out = [];
+    for (let i = 0; i < 29; i++) {
+      const n = names.splice(Math.floor(r() * names.length), 1)[0] || 'Oyuncu';
+      const goal = Math.round((60 + r() * 520) * (1 + L.tier * 0.4)), speed = 0.6 + r() * 0.8;
+      out.push({ n, s: Math.round(goal * Math.min(1, Math.pow(prog, speed))) });
+    }
+    return out;
+  }
+  const weekProg = () => Math.min(1, (nowMs() - weekStart().getTime()) / (7 * 864e5));
+  function lgRows(L, prog) {
+    const rows = lgBots(L, prog).concat([{ n: store.get('nick', '') || 'Sen', s: L.pts, me: true }]);
+    rows.sort((a, b) => b.s - a.s || (a.me ? -1 : b.me ? 1 : 0));
+    return rows;
+  }
+  function league() {
+    let L = store.get('league', null); const w = weekKey();
+    if (!L) { L = { w, tier: 0, pts: 0 }; store.set('league', L); }
+    if (L.w !== w) {
+      const rows = lgRows(L, 1), rank = rows.findIndex(x => x.me) + 1, from = L.tier;
+      let res = 'stay'; if (L.pts > 0 && rank <= 5 && L.tier < LEAGUES.length - 1) { L.tier++; res = 'up'; } else if (rank > 25 && L.tier > 0) { L.tier--; res = 'down'; }
+      L.last = { rank, res, from, rew: L.pts > 0 ? LREW(rank) : { g: 0, c: 0 } };
+      L.w = w; L.pts = 0; store.set('league', L);
+    }
+    return L;
+  }
+  I18N.addNames({ 'Bronz lig': 'Bronze league', 'Gümüş lig': 'Silver league', 'Altın lig': 'Gold league', 'Elmas lig': 'Diamond league', 'Efsane lig': 'Legend league' });
+  function lgAdd(n) { const L = league(); L.pts += n; store.set('league', L); return n; }
+  function lgResult() {
+    const L = league(); if (!L.last || L.last.seen) return false;
+    const { rank, res, from, rew } = L.last; L.last.seen = true; store.set('league', L);
+    if (!rew.g && !rew.c && res === 'stay') return false;
+    coins += rew.c; gems += rew.g; store.set('coins', coins); store.set('gems', gems);
+    const t = LEAGUES[L.tier];
+    const o = overlay(`<div class="lgbig">${t[0]}</div><h2>${res === 'up' ? 'Üst lige çıktın!' : res === 'down' ? 'Lig düştü' : 'Hafta bitti'}</h2>
+      <p>${LEAGUES[from][1]}: ${rank}.${res === 'stay' ? '' : ` → ${t[1]}`}</p>${rew.g || rew.c ? `<div class="kasa1">${rew.c ? `+${rew.c} 🪙 ` : ''}${rew.g ? `+${rew.g} 💎` : ''}</div>` : ''}
+      <button class="btn green" id="ok">Süper!</button>`, 'lgcard'); o.style.zIndex = 61;
+    if (res === 'up') confetti(3);
+    o.querySelector('#ok').onclick = () => { o.remove(); renderTop(); };
+    return true;
+  }
+  function showLeague() {
+    const L = league(), t = LEAGUES[L.tier], rows = lgRows(L, weekProg()), mi = rows.findIndex(x => x.me);
+    const left = Math.max(0, Math.ceil((weekStart().getTime() + 7 * 864e5 - nowMs()) / 864e5));
+    const li = rows.map((r, i) => `<li class="${r.me ? 'me ' : ''}${i < 5 && L.tier < LEAGUES.length - 1 ? 'up' : i >= 25 && L.tier > 0 ? 'down' : ''}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.n)}</span><span class="sc">${fmtN(r.s)}</span></li>`
+      + (i === 4 && L.tier < LEAGUES.length - 1 ? '<li class="zone">▲ Üst lig</li>' : i === 24 && L.tier > 0 ? '<li class="zone dn">▼ Düşme</li>' : '')).join('');
+    const o = overlay(`<div class="lgbig">${t[0]}</div><h2>${t[1]}</h2>
+      <div class="lgsum"><span>📍 <b>${mi + 1}.</b> / 30</span><span>⭐ <b>${fmtN(L.pts)}</b></span><span>⏳ ${left} gün</span></div>
+      <ul class="lb lglist">${li}</ul>
+      <p class="note">1.: 30 💎 · 2-3.: 15 💎 · 4-10.: 5 💎</p>
+      <button class="btn green" id="ok">Kapat</button>`, 'lgcard'); o.style.zIndex = 61;
+    o.querySelector('#ok').onclick = () => o.remove();
+    const me = o.querySelector('.lglist .me'); if (me) setTimeout(() => me.scrollIntoView({ block: 'center' }), 50);
+  }
+
+  // ---- Şehir kartı albümü: her şehirde 12 kart, 3'ü altın; albüm bitince büyük ödül ----
+  const ALB_N = 12;
+  const albCity = () => (cityId && CITIES[cityId] ? cityId : (COUNTRIES[countryId] || COUNTRIES.tr).cities[0]);
+  const albCards = cid => (CITIES[cid].stops || CITIES[cid].routes).slice(0, ALB_N);
+  const albRare = i => i >= ALB_N - 3;
+  function albGet() { return store.get('album', {}); }
+  function dropCard(chance = 0.5) {
+    if (Math.random() > chance) return null;
+    const cid = albCity(), al = albGet(), have = al[cid] || {}, cards = albCards(cid);
+    let i = Math.random() < 0.15 ? ALB_N - 3 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * (ALB_N - 3));
+    const isNew = !have[i]; have[i] = (have[i] || 0) + 1; al[cid] = have; store.set('album', al);
+    if (!isNew) { coins += 10; store.set('coins', coins); }
+    const done = Object.keys(have).length === ALB_N, dk = store.get('albumDone', {});
+    if (done && !dk[cid]) { dk[cid] = 1; store.set('albumDone', dk); coins += 500; gems += 10; store.set('coins', coins); store.set('gems', gems); setTimeout(() => { toast('🃏 Albüm tamam! +500 🪙 +10 💎'); confetti(3); }, 1800 * D); }
+    return { name: cards[i], i, isNew, rare: albRare(i) };
+  }
+  const cardHTML = (name, i, got, n) => `<div class="acard${albRare(i) ? ' rare' : ''}${got ? '' : ' no'}"><div class="aimg">${got ? (albRare(i) ? '🌟' : ['🏙️', '🌉', '⛲', '🕌', '🚋', '🌳', '⛵', '🏛️', '🎡'][i % 9]) : '❔'}</div><b>${got ? esc(name) : '???'}</b>${n > 1 ? `<i>×${n}</i>` : ''}</div>`;
+  function showAlbum() {
+    const cid = albCity(), have = albGet()[cid] || {}, cards = albCards(cid), n = Object.keys(have).length, done = (store.get('albumDone', {}))[cid];
+    const o = overlay(`<div class="big">🃏</div><h2>${esc(CITIES[cid].name)} albümü</h2>
+      <div class="albar"><i style="width:${Math.round(n / ALB_N * 100)}%"></i><span>${n}/${ALB_N}</span></div>
+      <div class="agrid">${cards.map((c, i) => cardHTML(c, i, have[i], have[i])).join('')}</div>
+      <p class="note">${done ? '✓ Tamamlandı' : '🏆 Tamamla: 500 🪙 + 10 💎'}</p>
+      <button class="btn green" id="ok">Kapat</button>`, 'albcard'); o.style.zIndex = 61;
+    o.querySelector('#ok').onclick = () => o.remove();
+  }
+  function cardPop(c) {
+    if (!c || !c.isNew) return;
+    const fx = document.createElement('div'); fx.className = 'cardpop';
+    fx.innerHTML = `<div class="cpin">${cardHTML(c.name, c.i, true, 1)}<p>🃏 Yeni kart!</p></div>`;
+    $('app').appendChild(fx); sfx(c.rare ? 'bonus' : 'coin'); buzz(c.rare ? [30, 40, 80] : [30]);
+    setTimeout(() => fx.remove(), FAST ? 30 : 2300);
+  }
+
+  // ---- Kumbara: her kazanılan bölüm kumbaraya jeton atar; dolunca reklamla kırılır ----
+  const PIG_MAX = 600, PIG_MIN = 150;
+  function pigAdd(n) { const v = Math.min(PIG_MAX, store.get('pig', 0) + n); store.set('pig', v); return v; }
+  function showPig() {
+    const v = store.get('pig', 0), ok = v >= PIG_MIN;
+    const o = overlay(`<div class="pigbig${v >= PIG_MAX ? ' full' : ''}">🐷</div><h2>Kumbara</h2>
+      <div class="albar pig"><i style="width:${Math.round(v / PIG_MAX * 100)}%"></i><span>${v} / ${PIG_MAX} 🪙</span></div>
+      <p>${ok ? 'Kır, hepsi senin!' : `${PIG_MIN} 🪙 olunca kırılır.`}</p>
+      <button class="btn gold" id="brk" ${ok ? '' : 'disabled'}>📺 Kır: +${v} 🪙</button><button class="btn white" id="ok">Kapat</button>`, 'pigcard'); o.style.zIndex = 61;
+    o.querySelector('#ok').onclick = () => o.remove();
+    const b = o.querySelector('#brk');
+    b.onclick = () => {
+      if (store.get('pig', 0) < PIG_MIN) return; b.disabled = true;
+      playAd(o, () => { const got = store.get('pig', 0); store.set('pig', 0); coins += got; store.set('coins', coins); o.querySelector('.pigbig').classList.add('crack'); coinFly(o.querySelector('.pigbig'), 10, renderTop); sfx('win'); buzz([40, 60, 120]); toast(`🐷 +${got} 🪙`); setTimeout(() => o.remove(), 1400 * D); }, () => { b.disabled = false; });
+    };
+  }
+
+  // ---- 12 saatte bir hediye ----
+  const G12 = 12 * 3600e3;
+  const g12Left = () => Math.max(0, store.get('gift12', 0) + G12 - nowMs());
+  const hhmm = ms => { const m = Math.ceil(ms / 60000); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+  function openGift12(btn) {
+    if (g12Left() > 0) { toast(`🎁 ${hhmm(g12Left())}`); return; }
+    store.set('gift12', nowMs());
+    const r = Math.random(); let msg;
+    if (r < 0.55) { const c = 30 + Math.floor(Math.random() * 6) * 10; coins += c; msg = `+${c} 🪙`; }
+    else if (r < 0.8) { hints += 1; store.set('hints', hints); msg = '+1 💡'; }
+    else { const c = dropCard(1); msg = `🃏 ${c.name}`; if (c.isNew) setTimeout(() => cardPop(c), 600 * D); }
+    store.set('coins', coins); sfx('bonus'); buzz([30, 40, 30]); toast(`🎁 ${msg}`, true); if (btn) renderExtras();
+  }
+  function renderExtras() {
+    const s = document.getElementById('splash'); if (!s) return;
+    const g = s.querySelector('#sbg12'); if (g) { const l = g12Left(); g.classList.toggle('ready', !l); g.querySelector('small').textContent = l ? hhmm(l) : 'Hazır!'; }
+    const ab = s.querySelector('#sbalb small'); if (ab) ab.textContent = `${Object.keys(albGet()[albCity()] || {}).length}/${ALB_N}`;
+    const lb = s.querySelector('#sblg small'); if (lb) lb.textContent = `⭐ ${league().pts}`;
+    const pg = s.querySelector('#sbpig'); if (pg) { const v = store.get('pig', 0); pg.classList.toggle('ready', v >= PIG_MIN); pg.querySelector('small').textContent = `${v} 🪙`; }
+  }
+  setInterval(renderExtras, 30000);
+
   function daily() {
     const today = dayStr(new Date()), y = new Date(); y.setDate(y.getDate() - 1);
     const last = store.get('dailyDate', '');
     if (last === today) return;
-    let streak = last === dayStr(y) ? store.get('streak', 0) % 7 + 1 : 1;
+    let streak = last === dayStr(y) ? store.get('dayStreak', 0) % 7 + 1 : 1;
     const o = overlay(`<h2>🎁 Günlük ödül</h2><p>Her gün gel, ödül büyüsün! ${streak > 1 ? `<b>${streak} gündür</b> buradasın.` : ''}</p>
       <div class="days">${DAILY.map((c, i) => `<div class="day${i + 1 < streak ? ' got' : ''}${i + 1 === streak ? ' now' : ''}"><small>${i + 1}. gün</small><i class="coin"></i><b>${c}</b>${i === 6 ? '<small>+2 💡</small>' : ''}</div>`).join('')}</div>
       <button class="btn green" id="ok">Al: +${DAILY[streak - 1]} jeton</button>`);
     o.style.zIndex = 61;
     o.querySelector('#ok').onclick = () => {
       coins += DAILY[streak - 1]; if (streak === 7) { hints += 2; store.set('hints', hints); }
-      store.set('coins', coins); store.set('dailyDate', today); store.set('streak', streak); sfx('coin'); o.remove(); if (level) renderTop();
+      store.set('coins', coins); store.set('dailyDate', today); store.set('dayStreak', streak); sfx('coin'); o.remove(); if (level) renderTop();
     };
   }
 
@@ -4156,7 +4319,8 @@ const ART = (function () {
       ${cityId ? `<button class="citytag" id="chcity">${COUNTRIES[countryId].flag} ${esc(city().name)} ✎</button>` : ''}</div>
       <div class="menu"><button class="btn green" id="play">▶ Oyna${lv > 1 ? ' · Bölüm ' + lv : ''}</button>
       <div style="display:flex;gap:8px"><button class="btn light sm" id="how">❔ Nasıl?</button><button class="btn light sm" id="map">🗺️ Harita</button><button class="btn light sm" id="sbrank">🏆 Sıralama</button></div>
-      <div style="display:flex;gap:8px"><button class="btn light sm" id="sbwheel">🎡 Günlük çark<i class="dot wdot"></i></button>${evOpen() ? `<button class="btn light sm" id="sbev">${curEvent().def.icon} ${curEvent().def.name}</button>` : ''}</div>${httpCloud ? '<button class="newplayer" id="cloudb">☁️ Başka cihazda devam et</button>' : ''}${lv > 1 ? '<button class="newplayer" id="newp">↺ Yeni oyuncu · 1. bölümden başla</button>' : ''}</div>`;
+      <div style="display:flex;gap:8px"><button class="btn light sm" id="sbwheel">🎡 Günlük çark<i class="dot wdot"></i></button>${evOpen() ? `<button class="btn light sm" id="sbev">${curEvent().def.icon} ${curEvent().def.name}</button>` : ''}</div>
+      <div class="xrow"><button class="xb" id="sbg12"><span>🎁</span><b>Hediye</b><small></small></button><button class="xb" id="sbpig"><span>🐷</span><b>Kumbara</b><small></small></button><button class="xb" id="sbalb"><span>🃏</span><b>Albüm</b><small>${Object.keys(albGet()[albCity()] || {}).length}/${ALB_N}</small></button><button class="xb" id="sblg"><span>${LEAGUES[league().tier][0]}</span><b>Lig</b><small>⭐ ${league().pts}</small></button></div>${httpCloud ? '<button class="newplayer" id="cloudb">☁️ Başka cihazda devam et</button>' : ''}${lv > 1 ? '<button class="newplayer" id="newp">↺ Yeni oyuncu · 1. bölümden başla</button>' : ''}</div>`;
     $('app').appendChild(s);
     const go = (tutorial) => {
       const run = () => { s.classList.add('fadeout'); setTimeout(() => { s.remove(); startLevel(tutorial ? 1 : store.get('level', 1), { tutorial }); }, FAST ? 0 : 330); };
@@ -4170,8 +4334,9 @@ const ART = (function () {
     s.querySelector('#sbwheel').onclick = showWheel;
     const sbe = s.querySelector('#sbev'); if (sbe) sbe.onclick = showEvent;
     renderWheelDot();
+    s.querySelector('#sbg12').onclick = e => openGift12(e.currentTarget); s.querySelector('#sbpig').onclick = showPig; s.querySelector('#sbalb').onclick = showAlbum; s.querySelector('#sblg').onclick = showLeague; renderExtras();
     s.querySelector('#map').onclick = () => { if (!cityId) pickCity(showMap); else showMap(); };
-    if (cityId) setTimeout(daily, FAST ? 0 : 900);
+    if (cityId) setTimeout(() => { if (!lgResult()) daily(); }, FAST ? 0 : 900);
     const cb = s.querySelector('#cloudb'); if (cb) cb.onclick = showCloud;
     const np = s.querySelector('#newp');
     if (np) np.onclick = () => {
@@ -4227,7 +4392,7 @@ const ART = (function () {
   };
 
   renderTasksBtn();
-  window.__dd = { showChests, quizQ, surprise, dbg: { showEvent, boostPick, mechIntro, miniIntro, bonusIntro, showWheel, showCloud, showMap, daily, showQuiz, finale, splash }, setGift(v) { giftAt = v; renderQueue(); }, onWin, onLose, get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
+  window.__dd = { showChests, quizQ, surprise, dbg: { showLeague, showAlbum, showPig, cardPop, dropCard, lgResult, showEvent, boostPick, mechIntro, miniIntro, bonusIntro, showWheel, showCloud, showMap, daily, showQuiz, finale, splash }, setGift(v) { giftAt = v; renderQueue(); }, onWin, onLose, get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
   I18N.addNames({ Taksi: 'Taxi', Dolmuş: 'Van', Midibüs: 'Midibus', Minibüs: 'Minibus', Yedek: 'Backup', taksi: 'taxi', dolmuş: 'van', midibüs: 'midibus', minibüs: 'minibus', yedek: 'backup', 'Başka şehir': 'Other city' });
   I18N.addNames(Object.fromEntries(['Sarı-lacivert forma', ...KIT_ITEMS.map(k => k.name)].map(n => [n, I18N.D[n]])));
   I18N.setNames(Object.values(CITIES).flatMap(c => [c.name, ...c.routes, ...c.stops]).concat(Object.values(COUNTRIES).map(c => c.name), BOTS));
