@@ -37,8 +37,9 @@
     const n = String(++shotNo).padStart(2, '0') + '-' + name;
     if (window.__ddShot) { await sleep(400); await window.__ddShot(n); return; }
     if (driverOk) {
-      // Emülatörde WebView yazılımla çizer ve ekrana geç yansır: iki kare çizilmesini bekle, sonra biraz daha
-      const raf = () => new Promise(r => requestAnimationFrame(() => r()));
+      // Emülatörde WebView yazılımla çizer ve ekrana geç yansır: iki kare çizilmesini bekle, sonra biraz daha.
+      // Simülatör ekranı donunca requestAnimationFrame hiç gelmeyebiliyor: en çok 1 sn bekle, test orada asılı kalmasın.
+      const raf = () => Promise.race([new Promise(r => requestAnimationFrame(() => r())), sleep(1000)]);
       await sleep(400); await raf(); await raf(); await sleep(2500);
       log('SHOTX ' + n);
       if (await req('/shot?n=' + encodeURIComponent(n), 300000)) return;
