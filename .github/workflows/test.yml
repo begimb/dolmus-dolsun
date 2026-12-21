@@ -13,6 +13,11 @@ on:
 permissions:
   contents: write
 
+# Test derlemeleri HER ZAMAN Google test reklamı ister (emülatör/simülatörden gerçek birim = geçersiz trafik riski).
+# Bu iş akışında ads_live girdisi yoktur; bu değer değiştirilmez (test/ads.test.js denetler).
+env:
+  DD_ADS_LIVE: '0'
+
 concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true
@@ -67,6 +72,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           npm ci
           python3 scripts/inject_pwa.py source/game.html www/index.html --autotest
+          npm run shim
           npx cap sync android
           # Yalnız test derlemesi: oyun içindeki test, ekran görüntüsünü bilgisayardaki sürücüden (http://127.0.0.1:8765) ister
           sed -i '0,/<application/s//<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
@@ -110,6 +116,7 @@ jobs:
         run: |
           npm ci
           python3 scripts/inject_pwa.py source/game.html www/index.html --autotest
+          npm run shim
           npx cap sync ios
           # Yalnız test derlemesi: oyun içindeki test, ekran görüntüsünü bilgisayardaki sürücüden (http://127.0.0.1:8765) ister
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" ios/App/App/Info.plist || true

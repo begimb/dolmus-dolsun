@@ -95,8 +95,23 @@ oyun eski sahte akışı (1 sn bekle, ödül ver) kullanır.
 - `native/adcap.js` – geçiş reklamı sıklığı: ilk 8 bölümde yok, en az 3 bölümde bir, en az 120 sn arayla, günde en fazla 6,
   son 60 sn içinde ödüllü izlendiyse yok, kayıp ekranında asla. Sayaçlar `localStorage` `dd_adcap`.
 - Uygulama kimlikleri: `android/app/src/main/res/values/strings.xml` (`admob_app_id`) ve `ios/App/App/Info.plist` (`GADApplicationIdentifier`).
-- Kontrol: `npm test` (adcap + ads birim testleri), `node scripts/reklam_web_kontrol.mjs` (tarayıcıda sahte akış + uygulama yolu).
+- Kontrol: `npm test` (adcap + ads birim testleri, canlı anahtar denetimleri), `node scripts/reklam_web_kontrol.mjs` (tarayıcıda sahte akış + uygulama yolu).
 
-**Gerçek reklamlara geçiş:** `native/ads.js` içinde `export const ADS_LIVE = false;` → `true`, sonra `npm run shim`, `npx cap sync`.
-`false` iken reklam birimlerimiz yerine Google test reklamları gösterilir (kendi reklamına tıklamak hesabı kapattırabilir;
-mağazaya göndermeden önce açın). Yayından önce: AdMob'da UMP/GDPR mesajı, `app-ads.txt`, Google'ın tam SKAdNetwork listesi (Info.plist).
+**Gerçek reklam anahtarı (derleme anında):** Kodda elle `true` yapılmaz. `native/ads.js`'teki `ADS_LIVE`'ı
+`scripts/build_shim.mjs` (`npm run shim`) belirler: yalnız `DD_ADS_LIVE=1` ortam değişkeni varsa gerçek birimler gömülür,
+başka her durumda (yerel, CI, `test.yml`) Google test birimleri. Üretilen dosyanın ilk satırı durumu söyler:
+`/* dd-ads-live: false */` ya da `true`. Depodaki `www/native-shim.js` her zaman `false` olmalı (`npm test` denetler).
+İkinci kilit çalışma anında: debug derlemede (Android debuggable APK, iOS Debug/simülatör → `Capacitor.DEBUG`)
+canlı derleme olsa da test birimi istenir. Emülatör/simülatör, `test.yml` ve push'la tetiklenen derlemeler hep test reklamlıdır;
+kendi reklamımıza kendi cihazımızdan tıklamak/yüklemek geçersiz trafik sayılır, hesap kapanabilir.
+
+**Mağaza derlemesi nasıl alınır (yalnız gönderim anında):**
+- Android (Play): GitHub > Actions > **Uygulamayı derle** > Run workflow > `ads_live` işaretle > Run. Yükleme anahtarı
+  (secrets) yoksa iş durur. Çıktı `dolmus-dolsun-android-1.0.N-magaza-canli-reklam` içindeki imzalı `dolmus-dolsun.aab`
+  Play Console'a yüklenir. Bu koşu `site` dalını (indirilebilir APK) güncellemez; o APK'yı kendi telefonunuza kurmayın.
+- iOS (App Store): GitHub > Actions > **iOS derle** > Run workflow > `ads_live` işaretle > Run. Simülatör işi yine test
+  reklamlıdır; TestFlight'a yüklenen Release derlemesi canlıdır (iş özetinde "reklam: CANLI"). App Store'a bu derleme
+  gönderilir; TestFlight'ta bu derlemeyi ekip oynamasın (oynanacaksa cihazı AdMob > Ayarlar > Test cihazları'na ekleyin).
+- Günlük TestFlight/APK derlemeleri (push) test reklamlı kalır. Yerelde: `DD_ADS_LIVE=1 npm run shim` (commit etmeyin).
+
+Yayından önce: AdMob'da UMP/GDPR mesajı, `app-ads.txt`, Google'ın tam SKAdNetwork listesi (Info.plist).
