@@ -83,6 +83,7 @@
   .veh.depart { animation: depart .9s ease-in forwards; z-index: 8; }
   @keyframes depart { 0% { transform: none; } 18% { transform: scale(1.14) rotate(-3deg); } 30% { transform: scale(1.1) rotate(3deg); } 45% { transform: scale(1.1) rotate(0); opacity: 1; } 60% { transform: translateY(10px) rotate(-90deg) scale(.95); opacity: 1; } 100% { transform: translate(380px, 10px) rotate(-90deg) scale(.95); opacity: 0; } }
   #stopwrap { overflow: hidden; }
+  .evpill:not([hidden]) + .lotlabel { display: none; } /* rozet OTOPARK yazısının yerine geçer */
   .combo { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); font-size: 40px; font-weight: 900; color: #ffd34d; text-shadow: 0 4px 0 #b4431b, 0 0 20px rgba(255,200,0,.6); z-index: 30; pointer-events: none; animation: combo 1.1s cubic-bezier(.2,1.5,.4,1) forwards; white-space: nowrap; }
   @keyframes combo { 0% { transform: translateX(-50%) scale(.3) rotate(-10deg); opacity: 0; } 25% { transform: translateX(-50%) scale(1.2) rotate(4deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-40px) scale(1); opacity: 0; } }
   .veh.bonus svg { filter: drop-shadow(0 0 5px #ffd34d) drop-shadow(0 0 2px #ffd34d); }
@@ -334,7 +335,7 @@
   .nickrow input { flex: 1; min-width: 0; font: 700 16px inherit; font-family: inherit; padding: 8px 10px; border-radius: 10px; border: 2px solid #e3d8c4; background: #fff; }
   .nickrow .btn { width: auto; margin: 0; padding: 8px 12px; }
   .live { font-size: 12px; font-weight: 700; color: #6b6150; margin: 0 0 4px; }
-  .evpill { position: absolute; z-index: 5; left: 112px; top: 82px; border: none; border-radius: 99px; padding: 4px 10px; font: 900 13px/1.2 inherit; font-family: inherit; color: #3b2a00; background: linear-gradient(180deg, #ffe27a, #ffc21a); box-shadow: 0 2px 0 #b98800, 0 0 10px rgba(255,194,26,.5); cursor: pointer; }
+  .evpill { position: absolute; z-index: 5; left: 10px; top: 4px; border: none; border-radius: 99px; padding: 4px 10px; font: 900 13px/1.2 inherit; font-family: inherit; color: #3b2a00; background: linear-gradient(180deg, #ffe27a, #ffc21a); box-shadow: 0 2px 0 #b98800, 0 0 10px rgba(255,194,26,.5); cursor: pointer; }
   .evcard { background: linear-gradient(160deg, #2a1d5c, #3d2a85); color: #fff; border-radius: 16px; padding: 12px 14px 10px; margin: 0 0 12px; text-align: left; box-shadow: 0 4px 0 #1b1240; }
   .evcard.sm { padding: 9px 12px 8px; margin: 0 0 8px; }
   .evcard .evh { display: flex; justify-content: space-between; align-items: center; font-size: 16px; }
@@ -389,7 +390,7 @@
   header .coins { font-size: 14px; }
   .title span, .title b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   header .iconbtn { width: 34px; height: 34px; font-size: 16px; flex: none; }
-  #toasts { position: absolute; left: 0; right: 0; top: 70px; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 40; pointer-events: none; }
+  #toasts { position: absolute; left: 0; right: 0; top: calc(var(--hdr, 70px) + 30px); display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 40; pointer-events: none; }
   #toasts .toast { position: static; transform: none; white-space: normal; max-width: 92%; text-align: center; }
   .driver { width: 26px; height: 26px; vertical-align: middle; margin-right: 6px; }
   .stoplabel > span:first-child { display: flex; align-items: center; }
@@ -761,6 +762,18 @@
   /* Kalkış saati "8 boş" rozetini örtmesin: rozetin altına */
   .left { position: relative; }
   .left .dclock { top: calc(100% + 2px); right: -16px; }
+  /* Üst çubuk (begim 2026-12-21: "üstteki yazılar üst üste geliyor"): jeton ve elmas alt alta, başlığa yer açılır;
+     bildirimler sabit 70px yerine üst çubuğun altından başlar (--hdr, çentikli iPhone'da daha yüksek) */
+  header .coins { flex-direction: column; align-items: flex-start; gap: 0 !important; border-radius: 12px; padding: 3px 9px 3px 6px !important; line-height: 1.2; flex: none; }
+  header .coins .cr { display: flex; align-items: center; gap: 4px; }
+  header .coins .coin { width: 16px; height: 16px; flex: none; }
+  header .coins .gem { margin: 0; }
+  #toasts .toast { background: rgba(12,20,32,.94); }
+  .stoplabel > span:first-child { min-width: 0; white-space: nowrap; }
+  #stopnm { font-style: normal; letter-spacing: .3px; opacity: .85; margin: 0 8px; overflow: hidden; text-overflow: ellipsis; }
+  .stoplabel .free { flex: none; }
+  @media (max-width: 400px) { .qhead > span { letter-spacing: 0 !important; font-size: 10.5px !important; } }
+  @media (max-width: 340px) { header { gap: 3px; } .title span { font-size: 11px; } .hardtag { margin-left: 3px; padding: 1px 3px; font-size: 9px; } }
   /* Tablet (uzun ve geniş ekran): otopark boş kalmasın, araçlar büyüsün */
   @media (min-width: 600px) and (min-height: 960px) {
     #app { max-width: 540px; }
@@ -791,12 +804,11 @@
     <button class="iconbtn" id="snd" aria-label="Ses">🔊</button>
     <button class="iconbtn lbl" id="rank" aria-label="Sıralama">🏆<small>Sıra</small></button>
     <button class="iconbtn lbl" id="tasksBtn" aria-label="Günün görevleri">📅<small>Görev</small></button>
-    <div class="coins"><i class="coin"></i><span id="coins">0</span><span class="gem">💎<span id="gems">0</span></span></div>
+    <div class="coins"><span class="cr"><i class="coin"></i><span id="coins">0</span></span><span class="gem">💎<span id="gems">0</span></span></div>
   </header>
-  <div id="lot"><div class="lotlabel">OTOPARK</div><div class="lotlabel r">ÖNDEKİNE DOKUN ↓</div></div>
-  <button id="evpill" class="evpill" hidden></button>
+  <div id="lot"><button id="evpill" class="evpill" hidden></button><div class="lotlabel">OTOPARK</div><div class="lotlabel r">ÖNDEKİNE DOKUN ↓</div></div>
   <div id="stopwrap">
-    <div class="stoplabel"><span><span id="drv"></span>🚏 DURAK</span><span class="free" id="slotinfo"></span></div>
+    <div class="stoplabel"><span><span id="drv"></span>🚏 DURAK<i id="stopnm"></i></span><span class="free" id="slotinfo"></span></div>
     <div id="dock"></div>
   </div>
   <div id="queuewrap">
@@ -869,6 +881,7 @@ Object.assign(I18N.D, {"Saat bitmeden doldur, yoksa boş koltuk parası gider.":
 Object.assign(I18N.D, {"Durağa {n} yer": "{0} stop spot", "Tıkanınca {n} kez kurtarır": "Saves you once when jammed", "Saate {n} sn": "{0} s on the clock", "Doğru hamleyi gösterir": "Shows the right move", "{n} bölüm bilet ×{n}": "{0} levels, fares ×{1}", "Hepsinden {n} + {n} 💡": "{0} of each + {1} 💡"});
 Object.assign(I18N.D, {"Sayı = kaç kişilik.": "Number = seats.", "Aynı renk biner, öndekine dokun.": "Same color boards. Tap the front one.", "rengindeki araca dokun, durağa gelsin!": "vehicle: tap it to bring it to the stop!"});
 Object.assign(I18N.D, {"Saat bitmeden doldur. Dolmadan kalkarsa boş koltuk parası ve {n} sn gider.": "Fill it before the clock ends. Leaving early costs the empty-seat fares and {0} s.", "⏱ {r}: {n} boş koltuk · −{n} 🪙 · −{n} sn": "⏱ {0}: {1} empty seats · −{2} 🪙 · −{3} s", "⏱ {r}: {n} boş koltuk · −{n} 🪙": "⏱ {0}: {1} empty seats · −{2} 🪙", "−{n} sn": "−{0} s"});
+Object.assign(I18N.D, {"Erkek şoför": "Male driver", "Kadın şoför": "Female driver", "Direksiyonda": "At the wheel", "Şoför": "Driver"});
 Object.assign(I18N.D, {"🎟️ Bilet Avı": "🎟️ Ticket Hunt", "Bilet Avı": "Ticket Hunt"});
 Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
 Object.assign(I18N.D, {"Her durak {n} bölüm · her {n}'da 🎁": "Each stop is 1 level · 🎁 every {1}", "Hepsi: {n} 🪙 {n} 💎": "All: {0} 🪙 {1} 💎", "✓ Yarın yeni görevler": "✓ New tasks tomorrow", "⭐ {n} · 🏁 {n} · ödüllü araç {n} puan": "⭐ {0} · 🏁 {1} · reward vehicle {2} pts", "Puan ↑ = sıra ↑": "Points ↑ = rank ↑", "Güçlendirici?": "Booster?", "📺 {n} bedava": "📺 {0} free", "Kullan ve başla ▶": "Use and start ▶", "Saat bitmeden doldur, yoksa": "Fill it before the clock ends, or lose", "boş koltuk parası": "the empty-seat fares", "gider.": ".", "📺 {n} 🪙": "📺 {0} 🪙", "✓ {n} 🪙": "✓ {0} 🪙", "{n} koltuk, {n} kişi.": "{0} seats, {1} riders.", "Önce say": "Count first", "arkada kaldı. Öndekileri": "got stuck behind. Send the front ones", "🛟 Tek kurtarma hakkın var": "🛟 You have 1 rescue", "🛟 Kurtarma bitti: baştan!": "🛟 No rescue left: restart!", "↶ Geri al": "↶ Undo", "↶ Geri al · 📺": "↶ Undo · 📺", "↻ Baştan": "↻ Restart", "🎫 Bilet": "🎫 Fares", "Sandık seç!": "Pick a chest!"});
@@ -1263,10 +1276,15 @@ function levelParams(n) {
   // Süre (begim 2026-12-19): ilk 10 bölüm süresiz; 11. bölümden itibaren hamle başına 6 sn'den 2,5 sn'ye iner
   // begim (2026-12-19 akşam): daha heyecanlı → saat 6. bölümden başlar ve daha sıkı
   // begim (2026-12-20): süre kısalsın ki ek süre istesin
-  p.perMove = n < 6 ? 0 : Math.max(1.8, 3.4 - (n - 6) * 0.03) * (hard ? 0.85 : 1);
+  // begim (2026-12-21): "bir şekilde yetişiyor, daha uçta olsun" → 3,4→1,8 sn yerine 2,2→1,65 sn (cezalar geç bölümlerde zaten birikir)
+  p.perMove = n < 6 ? 0 : Math.max(1.65, 2.2 - (n - 6) * 0.018) * (hard ? 0.9 : 1);
   p.hard = hard;
   return p;
 }
+
+// Saate eklenen ve saatten düşen saniyeler tek yerde (begim 2026-12-21: ekleme az, ceza çok).
+// boost: güçlendirici · gift: sürpriz yolcu · rescue: tek kurtarma hakkı · penalty: dolmadan kalkan araç
+const TIME = { boost: 10, gift: 4, rescue: 10, penalty: 5 };
 
 // Hedef zorluk: "normal oyuncu" (çoğunlukla sıradaki yolcunun aracını çağıran) bu oranda kaybetsin
 function targetLoss(n) {
@@ -1395,7 +1413,7 @@ function generateLevel(n) {
     const sol = solve(lv);
     if (!sol) continue;
     lv.solution = sol;
-    lv.time = lv.perMove ? Math.max(10, Math.round(sol.length * lv.perMove + 2)) : 0;
+    lv.time = lv.perMove ? Math.max(10, Math.round(sol.length * lv.perMove)) : 0;
     // Ödüllü araçlar: 2. bölümden itibaren 1-2 farklı araç. Ödül, çözüm yolundan biraz pay bırakılarak
     // belli bir hamle sayısına kadar kalkarsa verilir: bu yüzden erken çağırmak gerekir.
     if (n >= 2) {
@@ -1483,7 +1501,7 @@ function groupsOf(queue, from) {
   return g;
 }
 
-if (typeof module !== 'undefined') module.exports = { COLORS, STOPS, levelParams, generateLevel, newState, tap, canTap, board, solve, solveFrom, groupsOf, casualLoss, smartLoss, targetLoss, locked };
+if (typeof module !== 'undefined') module.exports = { COLORS, STOPS, levelParams, generateLevel, newState, tap, canTap, board, solve, solveFrom, groupsOf, casualLoss, smartLoss, targetLoss, locked, TIME };
 </script>
 <script>
 // ---- Şehirler: her renk bir güzergâh (gidilecek yer) ----
@@ -2059,6 +2077,7 @@ const ART = (function () {
   const fareMul = () => 1 + (upg() - 1) * 0.25 + styleBonus() / 100; // bakım seviyesi %25, takılı ürünler nadirliğe göre
   // Garaj (begim 2026-12-19): jetonla görünüm ve bakım, elmasla güçlendirici/ipucu/çift bilet. İkisi üst üste binmez.
   const SHOP = {
+    who: [{ id: 'erkek', name: 'Erkek şoför', cost: 0, d: 'Direksiyonda' }, { id: 'kadin', name: 'Kadın şoför', cost: 0, d: 'Direksiyonda' }],
     hat: [{ id: 'kasket', name: 'Kasket', cost: 0, d: 'Klasik dolmuşçu kasketi' }, { id: 'yok', name: 'Şapkasız', cost: 0, d: 'Saçlar rüzgârda' },
       { id: 'bere', name: 'Kırmızı bere', cost: 360, d: 'Ponponlu, sıcacık' }, { id: 'bandana', name: 'Puantiyeli bandana', cost: 540, d: 'Yaz seferleri için' },
       { id: 'fes', name: 'Püsküllü fes', cost: 700, d: 'Tarihi yarımada turu' }, { id: 'fotr', name: 'Fötr şapka', cost: 960, d: 'Eski İstanbul havası' },
@@ -2101,7 +2120,7 @@ const ART = (function () {
   const GEMSHOP = [
     { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri ×3', d: 'Durağa +1 yer', gem: 14, give: { yer: 3 } },
     { id: 'kalkan', icon: '🛡️', name: 'Kalkan ×3', d: 'Tıkanınca 1 kez kurtarır', gem: 20, give: { kalkan: 3 } },
-    { id: 'sure', icon: '⏱️', name: '+20 saniye ×3', d: 'Saate +20 sn', gem: 12, give: { sure: 3 } },
+    { id: 'sure', icon: '⏱️', name: `+${TIME.boost} saniye ×3`, d: `Saate +${TIME.boost} sn`, gem: 12, give: { sure: 3 } },
     { id: 'ipucu', icon: '💡', name: '5 ipucu', d: 'Doğru hamleyi gösterir', gem: 12, give: { hint: 5 } },
     { id: 'cift', icon: '🎫', name: 'Çift bilet · 5 bölüm', d: '5 bölüm bilet ×2', gem: 28, give: { cift: 5 } },
     { id: 'mega', icon: '🎁', name: 'Süper paket', d: 'Hepsinden 3 + 5 💡', gem: 45, give: { yer: 3, kalkan: 3, sure: 3, hint: 5 } },
@@ -2111,8 +2130,8 @@ const ART = (function () {
 
   const UPG = [null, null, { cost: 750, txt: 'Krom tampon, bilet geliri +%25' }, { cost: 1800, txt: 'Altın çerçeve, bilet geliri +%50' }, { cost: 3600, txt: 'Lüks paket, bilet geliri +%75' }];
   let owned = store.get('owned', ['hat:kasket', 'hat:yok', 'eyes:yok', 'top:gomlek', 'skin:klasik']);
-  ['face:yok', 'pax:klasik', 'horn:klasik'].forEach(k => { if (!owned.includes(k)) owned.push(k); });
-  let equip = { hat: 'kasket', face: 'yok', eyes: 'yok', top: 'gomlek', skin: 'klasik', pax: 'klasik', horn: 'klasik', ...store.get('equip', {}) };
+  ['who:erkek', 'who:kadin', 'face:yok', 'pax:klasik', 'horn:klasik'].forEach(k => { if (!owned.includes(k)) owned.push(k); });
+  let equip = { who: 'erkek', hat: 'kasket', face: 'yok', eyes: 'yok', top: 'gomlek', skin: 'klasik', pax: 'klasik', horn: 'klasik', ...store.get('equip', {}) };
   const snap = () => JSON.parse(JSON.stringify(state));
   const wait = ms => new Promise(r => setTimeout(r, ms * D));
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -2316,9 +2335,14 @@ const ART = (function () {
     renderTotals();
   }
 
+  // Üst çubuğun gerçek yüksekliği (çentik dahil): bildirimler bunun altına yerleşir
+  const setHdr = () => $('app').style.setProperty('--hdr', document.querySelector('#app > header').offsetHeight + 'px');
+  setHdr(); addEventListener('resize', setHdr); if (window.ResizeObserver) new ResizeObserver(setHdr).observe(document.querySelector('#app > header'));
+
   function renderTop() {
-    $('lvl').innerHTML = `Bölüm ${levelNo} · ${esc(level.stop)}` + (level.hard ? '<span class="hardtag">ZOR</span>' : '');
+    $('lvl').innerHTML = `Bölüm ${levelNo}` + (level.hard ? '<span class="hardtag">ZOR</span>' : '');
     $('ttl').textContent = city().name;
+    $('stopnm').textContent = level.stop;
     $('coins').textContent = coins;
     $('gems').textContent = gems;
     $('drv').innerHTML = driverSVG(equip);
@@ -2385,7 +2409,6 @@ const ART = (function () {
 
   // Kalkış saati doldu: araç kim bindiyse onunla kalkar, boş koltuklar kayıp.
   // Kalan yolcular için o kadar koltuklu yedek araç otoparkın en kısa şeridinin sonuna gelir.
-  const TIME_PEN = 3;
   async function earlyDepart(i) {
     busy = true;
     const d = state.dock[i];
@@ -2399,8 +2422,8 @@ const ART = (function () {
     if (empty > 0) {
       const lens = state.lanes.map(l => l.length), li = lens.indexOf(Math.min(...lens));
       state.lanes[li].push({ id: 1000 + Math.floor(Math.random() * 1e6), c: d.c, cap: empty, spare: true });
-      // begim (2026-12-21): dolmadan kalkan her araç saatten 3 sn götürür
-      const pen = level.time ? TIME_PEN : 0;
+      // begim (2026-12-21): dolmadan kalkan her araç saatten süre götürür
+      const pen = level.time ? TIME.penalty : 0;
       if (pen) { timeLeft = Math.max(0, timeLeft - pen); const t = $('timer'); t.classList.remove('pen'); void t.offsetWidth; t.classList.add('pen'); floatTxt(t, `−${pen} sn`, 'bad'); buzz([60, 40, 60]); renderTimer(); }
       toast(`⏱ ${route(d.c)}: ${empty} boş koltuk · −${lost} 🪙${pen ? ` · −${pen} sn` : ''}`);
     }
@@ -2507,7 +2530,7 @@ const ART = (function () {
     [2, () => { gems += 1; store.set('gems', gems); return '+1 💎'; }],
     [2, () => { hints += 1; store.set('hints', hints); return '+1 💡'; }],
     [1, () => { binv.kalkan = (binv.kalkan || 0) + 1; store.set('binv', binv); return '+1 🛡️'; }],
-    [2, () => { if (level.time) { timeLeft += 8; return '+8 sn ⏱'; } coins += 20; return '+20 🪙'; }],
+    [2, () => { if (level.time) { timeLeft += TIME.gift; return `+${TIME.gift} sn ⏱`; } coins += 20; return '+20 🪙'; }],
   ];
   function surprise(title = 'Sürpriz yolcu!') {
     let r = Math.random() * SURP.reduce((a, x) => a + x[0], 0), pick = SURP[0];
@@ -2638,7 +2661,7 @@ const ART = (function () {
 
   // ---- Şoför avatarı (detaylı, katmanlı) ----
   function driverSVG(eq, size) {
-    eq = { hat: 'kasket', face: 'yok', eyes: 'yok', top: 'gomlek', ...eq };
+    eq = { who: 'erkek', hat: 'kasket', face: 'yok', eyes: 'yok', top: 'gomlek', ...eq };
     const P = [];
     const sk = '#f1c9a5', skd = '#d9a47c', hair = '#2b1f18';
     P.push(`<defs><radialGradient id="dfg" cx=".42" cy=".36" r=".7"><stop offset="0" stop-color="#ffe3c8"/><stop offset=".6" stop-color="${sk}"/><stop offset="1" stop-color="${skd}"/></radialGradient>
@@ -2663,16 +2686,22 @@ const ART = (function () {
     };
     P.push((TOPS[eq.top] || TOPS.gomlek)());
     P.push(`<path d="${torso}" fill="url(#dtsh)"/><path d="${torso}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/><path d="M26 100 Q27 88 31 82 M74 100 Q73 88 69 82" stroke="rgba(0,0,0,.22)" stroke-width="1.6" fill="none" stroke-linecap="round"/>`);
+    const lady = eq.who === 'kadin';
+    // kadın şoför: omza inen saç (yüzün ve boynun arkasında)
+    if (lady) P.push(`<path d="M50 17 Q24 17 25.5 45 Q26 62 20 74 Q29 82 40 77 L60 77 Q71 82 80 74 Q74 62 74.5 45 Q76 17 50 17Z" fill="#5a3320"/><path d="M27.5 50 Q28 64 24 74 M72.5 50 Q72 64 76 74" stroke="#84502f" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
     // boyun, kulaklar, yüz
     P.push(`<path d="M43 58 L43 71 Q50 75 57 71 L57 58Z" fill="${skd}"/><path d="M43 62 Q50 68 57 62 L57 58 L43 58Z" fill="#b9825c" opacity=".6"/>`);
     P.push(`<ellipse cx="30.5" cy="45" rx="4.5" ry="6" fill="${skd}"/><ellipse cx="69.5" cy="45" rx="4.5" ry="6" fill="${skd}"/>`);
     P.push(`<path d="M30.5 41 Q32 43 31 48 M69.5 41 Q68 43 69 48" stroke="#b9825c" stroke-width="1.2" fill="none"/>`);
     P.push(`<ellipse cx="50" cy="43" rx="19.5" ry="22" fill="url(#dfg)" stroke="#c48a60" stroke-width=".9"/><ellipse cx="50" cy="43" rx="19.5" ry="22" fill="url(#drim)"/>`);
     // saç (şapka altından görünen kısım)
-    if (eq.hat === 'yok' || eq.hat === 'kulaklik') P.push(`<path d="M30 42 Q27 17 50 17 Q73 17 70 42 Q68 30 58 27 Q50 31 40 27 Q32 30 30 42Z" fill="${hair}"/><path d="M40 21 Q50 18 60 22" stroke="#5a4535" stroke-width="2" fill="none" stroke-linecap="round"/>`);
+    if (lady) P.push(eq.hat === 'yok' || eq.hat === 'kulaklik'
+      ? `<path d="M29 46 Q25 16 50 16 Q75 16 71 46 Q69 33 60 26 Q48 34 34 33 Q30 38 29 46Z" fill="#5a3320"/><path d="M37 23 Q47 18 57 21" stroke="#84502f" stroke-width="2" fill="none" stroke-linecap="round"/>`
+      : `<path d="M29.5 50 Q28 34 32 27 L38 27 Q34 36 33 41 Q32 46 29.5 50Z M70.5 50 Q72 34 68 27 L62 27 Q66 36 67 41 Q68 46 70.5 50Z" fill="#5a3320"/>`);
+    else if (eq.hat === 'yok' || eq.hat === 'kulaklik') P.push(`<path d="M30 42 Q27 17 50 17 Q73 17 70 42 Q68 30 58 27 Q50 31 40 27 Q32 30 30 42Z" fill="${hair}"/><path d="M40 21 Q50 18 60 22" stroke="#5a4535" stroke-width="2" fill="none" stroke-linecap="round"/>`);
     else P.push(`<path d="M30.5 40 Q30 30 34 28 L34 40Z M69.5 40 Q70 30 66 28 L66 40Z" fill="${hair}"/>`);
     // kaşlar, gözler, burun, ağız, yanaklar
-    P.push(`<path d="M36.5 33 Q41 29.6 46.5 31.4" stroke="${hair}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M53.5 31.4 Q59 29.6 63.5 33" stroke="${hair}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`);
+    P.push(`<path d="M36.5 33 Q41 29.6 46.5 31.4" stroke="${lady ? '#5a3320' : hair}" stroke-width="${lady ? 1.4 : 2.2}" fill="none" stroke-linecap="round"/><path d="M53.5 31.4 Q59 29.6 63.5 33" stroke="${lady ? '#5a3320' : hair}" stroke-width="${lady ? 1.4 : 2.2}" fill="none" stroke-linecap="round"/>`);
     P.push([42, 58].map(x => `<ellipse cx="${x}" cy="41.5" rx="4.6" ry="4.9" fill="#fff" stroke="#3b2a1a" stroke-width=".5"/><circle cx="${x + .5}" cy="42" r="3.2" fill="url(#diris)"/><circle cx="${x + .5}" cy="42" r="1.5" fill="#120a04"/><circle cx="${x + 1.7}" cy="40.6" r="1.1" fill="#fff"/><circle cx="${x - .6}" cy="43.4" r=".5" fill="#fff" opacity=".8"/><path d="M${x - 4.6} 40.6 Q${x} 35.9 ${x + 4.6} 40.6" stroke="#2b1f18" stroke-width="1" fill="none" stroke-linecap="round"/>`).join(''));
     P.push(`<path d="M50 44 Q47.5 50 49.5 51.5 Q51.5 52 52.5 50.5" stroke="${skd}" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="45" rx="1.2" ry="2.4" fill="#fff" opacity=".35"/>`);
     P.push(`<ellipse cx="36" cy="50" rx="4" ry="2.5" fill="#f39a9a" opacity=".45"/><ellipse cx="64" cy="50" rx="4" ry="2.5" fill="#f39a9a" opacity=".45"/>`);
@@ -2685,7 +2714,9 @@ const ART = (function () {
       sakal: `<path d="M31 46 Q31 66 50 67 Q69 66 69 46 Q66 58 58 58 Q50 55 42 58 Q34 58 31 46Z" fill="${hair}"/><path d="M42 53 Q50 50 58 53 Q50 55 42 53Z" fill="${hair}"/>`,
     };
     P.push(`<path d="M42.5 55.5 Q50 63.5 57.5 55.5 Q50 57.5 42.5 55.5Z" fill="#7a2222"/><path d="M44 56 Q50 57.6 56 56 L55.4 57.4 Q50 58.6 44.6 57.4Z" fill="#fff"/><path d="M46.5 60.2 Q50 61.6 53.5 60.2 Q50 59 46.5 60.2Z" fill="#e86a6a"/><path d="M41.5 55 Q42.5 54.6 43.2 55.6 M58.5 55 Q57.5 54.6 56.8 55.6" stroke="#b9825c" stroke-width=".9" fill="none" stroke-linecap="round"/>`);
-    P.push(FACES[eq.face] || '');
+    // kirpik, ruj, küpe
+    if (lady) P.push(`<path d="M37.6 39.6 L35.4 37.8 M38.8 38.2 L37.2 36 M62.4 39.6 L64.6 37.8 M61.2 38.2 L62.8 36" stroke="#2b1f18" stroke-width="1.2" stroke-linecap="round"/><path d="M42.5 55.4 Q46.5 53.4 50 55 Q53.5 53.4 57.5 55.4 Q50 57 42.5 55.4Z" fill="#d63a5e"/><path d="M43.5 57.6 Q50 64.6 56.5 57.6 Q50 61.2 43.5 57.6Z" fill="#d63a5e"/><circle cx="30.5" cy="53.5" r="2" fill="url(#dgold)"/><circle cx="69.5" cy="53.5" r="2" fill="url(#dgold)"/>`);
+    else P.push(FACES[eq.face] || '');
     const EYES = {
       yok: '',
       gunes: `<path d="M33 37 L47 37 Q48 45 41 46 Q34 45 33 37Z M53 37 L67 37 Q66 45 59 46 Q52 45 53 37Z" fill="#111"/><rect x="46" y="37.5" width="8" height="2" fill="#111"/><path d="M35 39 L40 39" stroke="#fff" stroke-width="1.2" opacity=".6"/><path d="M55 39 L60 39" stroke="#fff" stroke-width="1.2" opacity=".6"/>`,
@@ -2716,15 +2747,17 @@ const ART = (function () {
   // ---- Garaj: tam ekran vitrin. Şoför, yolcu profilleri, araç boyaları ve bakım ----
   const RAR = it => it.cost >= 3000 ? ['leg', 'Efsane'] : it.cost >= 1500 ? ['epic', 'Epik'] : it.cost >= 700 ? ['rare', 'Nadir'] : it.cost ? ['com', 'Sıradan'] : ['std', 'Standart'];
   const price = it => it.gem ? it.gem + ' 💎' : it.cost ? it.cost + ' 🪙' : 'Ücretsiz';
-  const CATS = { driver: [['hat', 'Şapka'], ['face', 'Bıyık'], ['eyes', 'Gözlük'], ['top', 'Kıyafet']], pax: [['pax', 'Yolcular']], car: [['skin', 'Boya'], ['horn', 'Korna'], ['upg', 'Bakım']], gem: [['gem', 'Elmas']] };
-  const CATN = { hat: 'Şapka', face: 'Bıyık', eyes: 'Gözlük', top: 'Kıyafet', pax: 'Yolcu', skin: 'Boya', horn: 'Korna' };
+  const CATS = { driver: [['who', 'Şoför'], ['hat', 'Şapka'], ['face', 'Bıyık'], ['eyes', 'Gözlük'], ['top', 'Kıyafet']], pax: [['pax', 'Yolcular']], car: [['skin', 'Boya'], ['horn', 'Korna'], ['upg', 'Bakım']], gem: [['gem', 'Elmas']] };
+  const CATN = { who: 'Şoför', hat: 'Şapka', face: 'Bıyık', eyes: 'Gözlük', top: 'Kıyafet', pax: 'Yolcu', skin: 'Boya', horn: 'Korna' };
   const pct = v => (LANG === 'tr' ? `+%${v}` : `+${v}%`);
   const perk = it => (itemBonus(it) ? `+%${itemBonus(it)} bilet` : '');
   const today = () => new Date().toDateString();
   const GEM_AD = 3, GEM_AD_MAX = 5, GEM_DAY = 2;
   // Jetonla alınanlar normal sekmelerde; elmasla alınanlar sadece Elmas Vitrini'nde
+  // Kadın şoförde bıyık bölümü yok (alınmış bıyıklar ve bilet katkıları kalır, erkek şoföre dönünce yine takılı)
+  const catsOf = tab => CATS[tab].filter(([c]) => !(c === 'face' && equip.who === 'kadin'));
   const shopList = cat => SHOP[cat].map(it => ({ it, c: cat }));
-  let gTab = 'driver', gCat = 'hat', gPrev = null;
+  let gTab = 'driver', gCat = 'who', gPrev = null;
   function showGarage(tab, cat) {
     if (tab) { gTab = tab; gCat = cat || CATS[tab][0][0]; gPrev = null; }
     const keep = document.querySelector('.gar .ggrid'), sc = keep ? keep.scrollTop : 0;
@@ -2776,7 +2809,7 @@ const ART = (function () {
     g.innerHTML = `<div class="gtop"><b>🚐 Garaj</b><span class="wal"><i class="coin"></i>${coins}<span>💎 ${gems}</span></span><button class="gx" id="gx" aria-label="Kapat">✕</button></div>
       <div class="stage${gTab === 'gem' ? ' gemst' : ''}"><div class="wall"></div><div class="neon">DOLMUŞ GARAJI</div><div class="lamp l1"></div><div class="lamp l2"></div><div class="rays"></div><div class="floor"></div><div class="refl"></div>${Array.from({ length: 9 }, (_, i) => `<i class="spk" style="left:${8 + i * 10.5}%;top:${12 + (i * 37) % 55}%;animation-delay:${(i * .37).toFixed(2)}s"></i>`).join('')}${stage}${nameTag}</div>
       <div class="gtabs">${[['driver', '🧑‍✈️ Şoför'], ['pax', '🧍 Yolcu'], ['car', '🚐 Araç'], ['gem', '💎 Elmas']].map(([t, n]) => `<button data-t="${t}" class="${gTab === t ? 'on' : ''}">${n}</button>`).join('')}</div>
-      ${CATS[gTab].length > 1 ? `<div class="gchips">${CATS[gTab].map(([c, n]) => `<button data-c="${c}" class="${gCat === c ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
+      ${catsOf(gTab).length > 1 ? `<div class="gchips">${catsOf(gTab).map(([c, n]) => `<button data-c="${c}" class="${gCat === c ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
       ${gTab !== 'gem' ? `<div class="gsum">🎫 Bilet <b>×${fareMul().toFixed(2)}</b> <small>(⭐ ${pct(styleBonus())} · 🔧 ${pct((upg() - 1) * 25)})</small></div>` : ''}
       <div class="ggrid${gCat === 'upg' ? ' one' : ''}">${grid}</div>${bar}
 `;
@@ -3171,7 +3204,7 @@ const ART = (function () {
   }
   function pickPrize() {
     const pool = [];
-    Object.keys(SHOP).forEach(c => SHOP[c].forEach(it => { if (it.cost >= 600 && it.cost <= 3000 && !owned.includes(c + ':' + it.id)) pool.push({ c, it }); }));
+    Object.keys(SHOP).filter(c => !(c === 'face' && equip.who === 'kadin')).forEach(c => SHOP[c].forEach(it => { if (it.cost >= 600 && it.cost <= 3000 && !owned.includes(c + ':' + it.id)) pool.push({ c, it }); }));
     return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   }
   function prizePv(p) {
@@ -3387,7 +3420,7 @@ const ART = (function () {
   }
   const BOOSTS = [
     { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri', d: 'Durak bir araç fazla alır', gem: 6 },
-    { id: 'sure', icon: '⏱️', name: '+20 saniye', d: 'Süre 20 saniye uzar', gem: 5, timed: true },
+    { id: 'sure', icon: '⏱️', name: `+${TIME.boost} saniye`, d: `Süre ${TIME.boost} saniye uzar`, gem: 5, timed: true },
     { id: 'kalkan', icon: '🛡️', name: 'Kalkan', d: 'Durak tıkanınca bir kez kurtarır', gem: 8 },
   ];
   let shieldOn = false, boostAd = false;
@@ -3411,7 +3444,7 @@ const ART = (function () {
       if (!free) { gems -= total(); ids.forEach(id => { if (binv[id] > 0) binv[id]--; }); store.set('gems', gems); store.set('binv', binv); }
       ids.forEach(id => {
         if (id === 'yer') state.dock.push(null);
-        if (id === 'sure') timeLeft += 20;
+        if (id === 'sure') timeLeft += TIME.boost;
         if (id === 'kalkan') shieldOn = true;
       });
       o.remove(); render(); renderTop();
@@ -3844,18 +3877,18 @@ const ART = (function () {
     }
     store.set('coins', coins); sfx('lose'); if (!tut) hideCoach();
     $('queuewrap').classList.remove('angry');
-    // Bölüm başına tek kurtarma: geri al, +1 yer ya da +15 sn'den yalnız biri (begim: "duraklar sadece bir kere boşalsın")
+    // Bölüm başına tek kurtarma: geri al, +1 yer ya da ek süreden yalnız biri (begim: "duraklar sadece bir kere boşalsın")
     const canSave = !continued && !undos;
     if (why.time) {
       const led = ledgerHTML(0);
       const o = overlay(`<div class="mob"><div class="bub">Nerede kaldı bu dolmuş?!</div>${mobTrio()}</div><h2>Yolcular isyan etti!</h2>
         <div class="why">⏱ ${state.qi}/${state.queue.length}</div>${led.html}
         ${canSave ? '<p class="save1">🛟 Tek kurtarma hakkın var</p>' : '<p class="save1 none">🛟 Kurtarma bitti: baştan!</p>'}
-        ${!canSave ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +15 sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +15 sn</button></div>`}
+        ${!canSave ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +${TIME.rescue} sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +${TIME.rescue} sn</button></div>`}
         <button class="btn white" id="retry">↻ Baştan</button>`, 'losecard');
       countKasa(o);
       o.querySelector('#retry').onclick = () => startLevel(levelNo, { banner: false });
-      const more = () => { o.remove(); continued = true; timeAdded = true; timeLeft = 15; state.status = 'play'; lastTick = performance.now(); render(); toast('+15 saniye'); };
+      const more = () => { o.remove(); continued = true; timeAdded = true; timeLeft = TIME.rescue; state.status = 'play'; lastTick = performance.now(); render(); toast(`+${TIME.rescue} saniye`); };
       const by = o.querySelector('#buy');
       if (by) by.onclick = () => { if (coins < 60) return; coins -= 60; store.set('coins', coins); sfx('coin'); more(); };
       const cb = o.querySelector('#cont');
@@ -3945,7 +3978,7 @@ const ART = (function () {
   function mechIntro(kind) {
     if (kind === 'depart') {
       const o = overlay(`<h2>⏱ Dolmuş beklemez!</h2><div class="compare"><div style="max-width:110px">${ART.vehicle({ c: 0, cap: 4, id: 3 }, { label: route(0), seats: 2 })}<b>2 boş koltuk</b></div></div>
-        <p>Saat bitmeden doldur. Dolmadan kalkarsa boş koltuk parası ve 3 sn gider.</p><button class="btn green" id="ok">Anladım</button>`);
+        <p>Saat bitmeden doldur. Dolmadan kalkarsa boş koltuk parası ve ${TIME.penalty} sn gider.</p><button class="btn green" id="ok">Anladım</button>`);
       o.querySelector('#ok').onclick = () => { store.set('departSeen', true); o.remove(); };
       return;
     }
