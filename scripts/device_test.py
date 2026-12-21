@@ -111,7 +111,14 @@ class IOS:
             self.proc.kill()
 
     def shot(self, path):
-        sh(['xcrun', 'simctl', 'io', self.udid, 'screenshot', path])
+        # Yavaş macOS makinesinde simctl ekran görüntüsü dakikalarca takılabiliyor: 120 sn sınır, bir kez yeniden dene
+        for i in range(2):
+            try:
+                subprocess.run(['xcrun', 'simctl', 'io', self.udid, 'screenshot', path], check=True, capture_output=True, timeout=120)
+                return
+            except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as e:
+                print(f'simülatör ekran görüntüsü olmadı ({i + 1}/2): {e.__class__.__name__}', flush=True)
+        raise subprocess.CalledProcessError(1, 'simctl io screenshot')
 
     def info(self):
         d = json.loads(sh(['xcrun', 'simctl', 'list', 'devices', '-j']))['devices']
@@ -172,6 +179,7 @@ def main():
                     take(parse_qs(u.query).get('n', ['adsiz'])[0])
                 except Exception as e:
                     print('ekran görüntüsü alınamadı:', e, flush=True); code = 500
+                    lines.put('DDTEST _alive')
             self.send_response(code)
             self.send_header('Access-Control-Allow-Origin', '*')
             self.send_header('Access-Control-Allow-Private-Network', 'true')
@@ -193,7 +201,7 @@ def main():
     srv = ThreadingHTTPServer(('127.0.0.1', PORT), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     stream_proc = start()
-    steps, result, t0, relaunched = [], None, time.time(), False
+    steps, warnings, result, t0, relaunched = [], [], None, time.time(), False
     print('Cihaz:', dev.info(), flush=True)  # noqa
     while result is None:
         try:
@@ -235,6 +243,8 @@ def main():
             result = 'PASS'
         elif m.startswith('DDTEST FAIL'):
             result = m[len('DDTEST '):]
+        elif m.startswith('DDTEST WARN '):
+            warnings.append(m[len('DDTEST WARN '):])
         elif m.startswith('DDTEST JSERROR'):
             steps.append('JS hatası: ' + m[15:])
     time.sleep(2.5)  # hata ekran görüntüsü alınabilsin
@@ -262,7 +272,7 @@ def main():
     errs = [s for s in steps if s.startswith('JS hatası')]
     if result == 'PASS' and errs:
         result = 'FAIL ' + errs[0]
-    summary = {'platform': a.platform, 'device': device, 'result': result, 'steps': steps, 'shots': shots, 'seconds': round(time.time() - t0)}
+    summary = {'platform': a.platform, 'device': device, 'result': result, 'steps': steps, 'warnings': warnings, 'shots': shots, 'seconds': round(time.time() - t0)}
     json.dump(summary, open(os.path.join(a.out, 'sonuc.json'), 'w'), ensure_ascii=False, indent=1)
     print('SONUÇ:', result, '·', len(shots), 'ekran görüntüsü', flush=True)
     sys.exit(0 if result == 'PASS' else 1)
