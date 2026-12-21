@@ -15,8 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 BUNDLE = 'com.begimb.dolmusdolsun'
 PORT = 8765  # oyunun içindeki test, ekran görüntüsünü buradan ister ve çekim bitene kadar bekler
-STEP_TIMEOUT = 360   # bu kadar saniye yeni işaret gelmezse takıldı say
-TOTAL_TIMEOUT = 1200
+STEP_TIMEOUT = 360   # bu kadar saniye yeni işaret gelmezse (ve cihaz yanıt veriyorsa) takıldı say
 
 
 def sh(cmd, **kw):
@@ -24,6 +23,8 @@ def sh(cmd, **kw):
 
 
 class Android:
+    TOTAL_TIMEOUT = 1200  # iş akışı başarısızlıkta bir kez daha dener: iki deneme 45 dk'ya sığmalı
+
     def __init__(self, a):
         self.a = a
 
@@ -70,11 +71,18 @@ class Android:
         with open(path, 'wb') as f:  # gerçek telefon / eski emülatör
             subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=f, check=True, timeout=60)
 
+    def responsive(self):
+        return True  # emülatör çökerse adb/ekran görüntüsü zaten hata verir; takılma her zaman test hatası sayılır
+
     def info(self):
         return 'Android ' + sh(['adb', 'shell', 'getprop', 'ro.build.version.release']).strip() + ' · ' + sh(['adb', 'shell', 'getprop', 'ro.product.model']).strip()
 
 
 class IOS:
+    # Yeni açılan macOS makinesinde simülatör ilk dakikalarda 10+ dk donabiliyor (ekran görüntüsü de, WebView de durur);
+    # bu bekleme süresi toplam süreye eklenir.
+    TOTAL_TIMEOUT = 1800
+
     def __init__(self, a):
         self.a = a
         self.udid = a.udid or self.pick()
@@ -111,7 +119,24 @@ class IOS:
             self.proc.kill()
 
     def shot(self, path):
-        sh(['xcrun', 'simctl', 'io', self.udid, 'screenshot', path])
+        # Yavaş macOS makinesinde simctl ekran görüntüsü dakikalarca takılabiliyor: 120 sn sınır, bir kez yeniden dene
+        for i in range(2):
+            try:
+                subprocess.run(['xcrun', 'simctl', 'io', self.udid, 'screenshot', path], check=True, capture_output=True, timeout=120)
+                return
+            except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as e:
+                print(f'simülatör ekran görüntüsü olmadı ({i + 1}/2): {e.__class__.__name__}', flush=True)
+        raise subprocess.CalledProcessError(1, 'simctl io screenshot')
+
+    def responsive(self):
+        # Simülatör ekranı çiziyor mu? Donmuşsa simctl ekran görüntüsü de takılır (20.12 koşusu: 13 dk).
+        import tempfile
+        p = os.path.join(tempfile.mkdtemp(), 'yoklama.png')
+        try:
+            subprocess.run(['xcrun', 'simctl', 'io', self.udid, 'screenshot', p], check=True, capture_output=True, timeout=90)
+            return True
+        except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+            return False
 
     def info(self):
         d = json.loads(sh(['xcrun', 'simctl', 'list', 'devices', '-j']))['devices']
@@ -172,6 +197,7 @@ def main():
                     take(parse_qs(u.query).get('n', ['adsiz'])[0])
                 except Exception as e:
                     print('ekran görüntüsü alınamadı:', e, flush=True); code = 500
+                    lines.put('DDTEST _alive')
             self.send_response(code)
             self.send_header('Access-Control-Allow-Origin', '*')
             self.send_header('Access-Control-Allow-Private-Network', 'true')
@@ -193,13 +219,29 @@ def main():
     srv = ThreadingHTTPServer(('127.0.0.1', PORT), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     stream_proc = start()
-    steps, result, t0, relaunched = [], None, time.time(), False
+    steps, warnings, result, t0, relaunched = [], [], None, time.time(), False
     print('Cihaz:', dev.info(), flush=True)  # noqa
     while result is None:
         try:
             m = lines.get(timeout=STEP_TIMEOUT)
         except queue.Empty:
-            result = f'FAIL {STEP_TIMEOUT} sn boyunca ilerleme yok (son adım: {steps[-1] if steps else "uygulama açılmadı"})'
+            son = steps[-1] if steps else 'uygulama açılmadı'
+            if time.time() - t0 > dev.TOTAL_TIMEOUT:
+                result = f'FAIL toplam süre ({dev.TOTAL_TIMEOUT} sn) aşıldı (son adım: {son})'
+            elif not shot_lock.acquire(blocking=False):
+                continue  # sürücünün kendi ekran görüntüsü sürüyor (iOS'ta en çok 2×120 sn): oyunun takılması değil
+            else:
+                try:
+                    alive = dev.responsive()
+                finally:
+                    shot_lock.release()
+                if alive:
+                    result = f'FAIL {STEP_TIMEOUT} sn boyunca ilerleme yok (son adım: {son})'
+                else:
+                    # Cihaz donmuş: oyun da duruyor. Oyun hatası sayma, toplam süre dolana kadar bekle.
+                    w = f'simülatör yanıt vermiyor (son adım: {son}), {round(time.time() - t0)}. sn: bekleniyor'
+                    print(w, flush=True); warnings.append(w)
+                    continue
             try:
                 dev.shot(os.path.join(a.out, '99-takildi.png')); shots.append('99-takildi')
             except Exception:
@@ -208,8 +250,8 @@ def main():
         if m == 'DDTEST _alive':
             continue
         print(m[:300], flush=True)
-        if time.time() - t0 > TOTAL_TIMEOUT:
-            result = 'FAIL toplam süre aşıldı'
+        if time.time() - t0 > dev.TOTAL_TIMEOUT:
+            result = f'FAIL toplam süre ({dev.TOTAL_TIMEOUT} sn) aşıldı'
         elif m.startswith('DDTEST SHOT '):
             n = m.split(' ', 2)[2]
             try:
@@ -235,6 +277,8 @@ def main():
             result = 'PASS'
         elif m.startswith('DDTEST FAIL'):
             result = m[len('DDTEST '):]
+        elif m.startswith('DDTEST WARN '):
+            warnings.append(m[len('DDTEST WARN '):])
         elif m.startswith('DDTEST JSERROR'):
             steps.append('JS hatası: ' + m[15:])
     time.sleep(2.5)  # hata ekran görüntüsü alınabilsin
@@ -262,7 +306,7 @@ def main():
     errs = [s for s in steps if s.startswith('JS hatası')]
     if result == 'PASS' and errs:
         result = 'FAIL ' + errs[0]
-    summary = {'platform': a.platform, 'device': device, 'result': result, 'steps': steps, 'shots': shots, 'seconds': round(time.time() - t0)}
+    summary = {'platform': a.platform, 'device': device, 'result': result, 'steps': steps, 'warnings': warnings, 'shots': shots, 'seconds': round(time.time() - t0)}
     json.dump(summary, open(os.path.join(a.out, 'sonuc.json'), 'w'), ensure_ascii=False, indent=1)
     print('SONUÇ:', result, '·', len(shots), 'ekran görüntüsü', flush=True)
     sys.exit(0 if result == 'PASS' else 1)
