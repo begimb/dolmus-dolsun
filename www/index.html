@@ -132,7 +132,12 @@
 
   .overlay { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8,20,32,.74); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 14px; }
   .overlay > .card { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  .card.win { padding-top: 14px; overflow-x: hidden; }
+  .card.win { padding-top: 14px; overflow-x: hidden; isolation: isolate; background: radial-gradient(circle at 50% 0%, #fff6cf 0%, var(--paper) 45%); }
+  .card.win.stamp { animation: stamp .4s ease-out; } @keyframes stamp { 40% { transform: scale(1.04); } }
+  .winrays { position: absolute; left: 50%; top: 40px; width: 520px; height: 520px; margin: -260px 0 0 -260px; z-index: -1; pointer-events: none; background: repeating-conic-gradient(rgba(255,198,26,.35) 0 10deg, transparent 10deg 24deg); -webkit-mask: radial-gradient(circle, #000 0 30%, transparent 62%); mask: radial-gradient(circle, #000 0 30%, transparent 62%); animation: spin 18s linear infinite; }
+  .card.win .stars { position: relative; } .starfx { position: absolute; z-index: 3; } .starfx i { background: #fff3a8; box-shadow: 0 0 8px #ffc61a; }
+  .card.win .stars svg.in { filter: drop-shadow(0 0 10px rgba(255,198,26,.9)) drop-shadow(0 3px 0 #a87b00); }
+  .card h2.ribbon { display: inline-block; position: relative; margin: 4px 0 6px; padding: 6px 30px 8px; font-size: 26px; color: #fff; background: linear-gradient(180deg, #ff5a4e, #d81f26); text-shadow: 0 2px 0 #8a0f14; box-shadow: 0 4px 0 #8a0f14, 0 8px 16px rgba(216,31,38,.35); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%); animation: h2in .6s .9s cubic-bezier(.2,1.6,.4,1) both; }
   .card.win .stars { margin: 0 0 2px; height: 62px; }
   .card.win .stars svg { width: 50px; height: 50px; } .card.win .stars svg:nth-child(2) { width: 62px; height: 62px; margin-bottom: 8px; }
   .card.win h2 { font-size: 24px; margin: 0 0 2px; }
@@ -156,8 +161,11 @@
   @media (max-height: 640px) { .card.win .stars { height: 46px; } .card.win .stars svg { width: 38px; height: 38px; } .card.win .stars svg:nth-child(2) { width: 48px; height: 48px; } }
   .card { background: var(--paper); border-radius: 24px; padding: 22px 20px 18px; width: 100%; max-width: 350px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); animation: pop .3s cubic-bezier(.2,1.4,.4,1); position: relative; }
   @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
-  .card h2 { margin: 4px 0 6px; font-size: 28px; }
-  .card p { margin: 0 0 14px; color: #5b6574; font-size: 15px; line-height: 1.4; }
+  /* begim (2026-12-21): ara pencerelerdeki yazılar daha göz alıcı: kalın, renkli gölgeli başlık, zıplayarak gelir */
+  .card h2 { margin: 4px 0 6px; font-size: 30px; font-weight: 900; color: #1d2a44; letter-spacing: -.3px; text-shadow: 0 2px 0 #fff, 0 4px 0 #ffc61a, 0 7px 10px rgba(168,123,0,.35); animation: h2in .55s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes h2in { 0% { transform: scale(.4) rotate(-4deg); opacity: 0; } 70% { transform: scale(1.08) rotate(1deg); opacity: 1; } 100% { transform: none; } }
+  .card p { margin: 0 0 14px; color: #2c3440; font-size: 16px; font-weight: 700; line-height: 1.4; animation: pin .5s .12s ease-out both; }
+  .card p b { color: #d9480f; } @keyframes pin { from { transform: translateY(8px); opacity: 0; } }
   .card .btn { width: 100%; margin-top: 8px; }
   .big { font-size: 46px; }
   .toast { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); background: rgba(0,0,0,.78); color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 70; pointer-events: none; white-space: nowrap; }
@@ -342,7 +350,15 @@
   .boosts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
   .bst { border: none; border-radius: 14px; background: #f4eee3; padding: 10px 4px 8px; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; box-shadow: inset 0 0 0 2px #e3d8c4; color: var(--ink); }
   .bst .bi { font-size: 30px; line-height: 1.1; } .bst b { font-size: 13px; line-height: 1.15; } .bst small { font-size: 11px; color: #7a6f5c; line-height: 1.2; } .bst em { font-style: normal; font-weight: 900; font-size: 14px; color: #8a5a00; }
-  .bst.on { background: #fff4c2; box-shadow: inset 0 0 0 3px #ffc21a, 0 0 12px rgba(255,194,26,.6); transform: translateY(-2px); }
+  .bst.on { box-shadow: inset 0 0 0 3px #ffc21a, 0 0 12px rgba(255,194,26,.6); transform: translateY(-2px); }
+  .boosts .bst { position: relative; overflow: hidden; color: #fff; padding: 10px 4px 8px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5), 0 4px 0 rgba(0,0,0,.25); transition: transform .15s; }
+  .bst-yer { background: linear-gradient(160deg, #4aa8ff, #1450b8); } .bst-sure { background: linear-gradient(160deg, #ffa94d, #d9480f); } .bst-kalkan { background: linear-gradient(160deg, #a46bff, #4b1aa0); }
+  .boosts .bst b { color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.35); } .boosts .bst em { background: #fff; border-radius: 999px; padding: 1px 9px; color: #1d2a44 !important; box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+  .boosts .bst::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); background-size: 250% 100%; animation: chshine 3.2s ease-in-out infinite; pointer-events: none; }
+  .boosts .bst .bi { height: 58px; display: flex; align-items: center; justify-content: center; } .bart { width: 54px; height: 54px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); animation: gbob 2.4s ease-in-out infinite; } .bst:nth-child(2) .bart { animation-delay: -.8s; } .bst:nth-child(3) .bart { animation-delay: -1.6s; }
+  .boosts .bst.on { box-shadow: inset 0 0 0 3px #ffe680, 0 0 0 3px #ffc61a, 0 0 18px rgba(255,198,26,.9); transform: translateY(-3px) scale(1.04); background-blend-mode: normal; }
+  .boosts .bst.on::before { content: '✓'; position: absolute; top: 4px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: #2fae62; color: #fff; font-weight: 900; font-size: 13px; line-height: 20px; z-index: 2; box-shadow: 0 0 0 2px #fff; }
+  .gico .bart { width: 64px; height: 64px; }
   .wheel { position: relative; width: 250px; height: 250px; margin: 4px auto 12px; }
   .wheel svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
   .wptr { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); z-index: 2; font-size: 30px; color: #e5484d; text-shadow: 0 2px 0 #fff, 0 3px 4px rgba(0,0,0,.4); }
@@ -614,28 +630,41 @@
   .opt.right { border-color: #2fae62; background: #e7f6ec; } .opt.wrong { border-color: #e8262d; background: #fdecec; }
   .save1 { margin: 6px 0 4px; font-size: 13px; color: #5b6574; } .save1.none { color: #c62828; font-weight: 800; }
   .quizhead { font-size: 12px; font-weight: 900; color: #8a7a5c; letter-spacing: .5px; }
-  .chestcard .chh { margin: 4px 0 2px; font-size: 22px; } .chsub { margin: 0 0 6px; font-size: 13px; }
+  /* begim (2026-12-21): sandık ekranı göz alıcı: mor-altın hazine odası, dönen ışınlar, parlayan sandıklar; ödül yazısı sandığın ALTINDA */
+  .chestcard { background: radial-gradient(circle at 50% 28%, #7b3fd6 0%, #45198f 45%, #1f0a4a 100%); color: #fff; border: 3px solid #ffc61a; box-shadow: 0 0 0 3px #7a4b00, 0 0 40px rgba(255,198,26,.55), 0 20px 50px rgba(0,0,0,.5); overflow: hidden; isolation: isolate; }
+  .chestcard::before { content: ''; position: absolute; left: 50%; top: 22%; width: 760px; height: 760px; margin: -380px 0 0 -380px; z-index: -1; background: repeating-conic-gradient(from 0deg, rgba(255,214,80,.16) 0 9deg, transparent 9deg 22deg); animation: spin 26s linear infinite; pointer-events: none; }
+  .chestcard .quizhead { color: #ffd34d; text-shadow: 0 1px 0 #6b3c00; }
+  .chestcard .chh { margin: 4px 0 2px; font-size: 30px; font-weight: 900; background: linear-gradient(180deg, #fffbe0 0%, #ffd34d 55%, #e39a00 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #6b3c00) drop-shadow(0 0 10px rgba(255,214,80,.6)); }
+  .chestcard .chsub { margin: 0 0 6px; font-size: 14px; color: #ffe9a8; } .chestcard p b { color: #ffe680; }
+  .chestcard .key.on { filter: drop-shadow(0 0 8px #ffd34d) drop-shadow(0 2px 2px rgba(0,0,0,.5)); font-size: 30px; }
   .keys { display: flex; justify-content: center; gap: 8px; margin: 2px 0 8px; } .key { font-size: 26px; filter: grayscale(1) opacity(.3); transition: .3s; } .key.on { filter: drop-shadow(0 2px 4px rgba(168,123,0,.6)); animation: keyb 1.6s ease-in-out infinite; }
   @keyframes keyb { 50% { transform: translateY(-3px) rotate(-8deg); } }
-  .chests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .chest { position: relative; border: none; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #fff6d0, #f1e2bf); padding: 6px 4px 2px; cursor: pointer; aspect-ratio: 1 / .86; box-shadow: 0 3px 0 #d8c39a; }
-  .chest svg { width: 100%; height: 100%; display: block; } .chest:not(.open):not(:disabled):active { transform: scale(.94); }
+  .chests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .chest { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: none; border-radius: 16px; background: radial-gradient(circle at 50% 42%, #6a35c2, #331272 75%); box-shadow: inset 0 0 0 2px rgba(255,214,80,.55), 0 4px 0 #14052e, 0 6px 12px rgba(0,0,0,.35); padding: 6px 4px 4px; cursor: pointer; aspect-ratio: 1 / .92; color: #fff; overflow: visible; }
+  .chest svg { width: 92%; flex: 1 1 auto; min-height: 0; display: block; overflow: visible; filter: drop-shadow(0 0 6px rgba(255,214,80,.45)); }
+  .chest:not(.open):not(:disabled):active { transform: scale(.94); }
   .chest:not(.open):not(:disabled) svg { animation: chwig 2.4s ease-in-out infinite; } .chest:nth-child(3n+2) svg { animation-delay: -.8s; } .chest:nth-child(3n) svg { animation-delay: -1.6s; }
-  @keyframes chwig { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-5deg); } 90% { transform: rotate(5deg); } 95% { transform: rotate(-3deg); } }
-  .chest.open { background: radial-gradient(circle at 50% 30%, #fff3b0, #f4dfa6); animation: chpop .4s cubic-bezier(.2,1.6,.4,1); }
-  .chest.grand { background: radial-gradient(circle at 50% 30%, #fff, #ffd34d); box-shadow: 0 0 0 3px #ffc61a, 0 0 24px rgba(255,198,26,.9); }
-  .chest.reveal { opacity: .75; box-shadow: 0 0 0 2px #ffc61a; } .chest:disabled:not(.open):not(.reveal) { opacity: .55; }
-  @keyframes chpop { 0% { transform: scale(.8); } }
-  .chin { position: absolute; left: 0; right: 0; top: 4px; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 15px; color: #5a3a00; animation: chup .5s ease-out; }
-  .chin b { font-size: 18px; }
-  .chin.cv { left: 50%; right: auto; top: 6px; transform: translateX(-50%); background: #fff; border-radius: 999px; padding: 1px 9px; box-shadow: 0 2px 6px rgba(0,0,0,.25); white-space: nowrap; animation: chup2 .5s ease-out; }
-  @keyframes chup2 { from { transform: translate(-50%, 16px); opacity: 0; } } .chico { font-size: 30px; } .chpv { width: 58px; height: 46px; display: flex; align-items: center; justify-content: center; } .chpv svg { max-width: 100%; max-height: 100%; }
-  @keyframes chup { from { transform: translateY(16px); opacity: 0; } }
-  .chres { margin: 10px 0 8px; font-size: 15px; }
+  .chest:not(.open):not(:disabled)::after { content: ''; position: absolute; inset: 0; border-radius: 16px; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%); background-size: 250% 100%; animation: chshine 3s ease-in-out infinite; pointer-events: none; }
+  .chest:nth-child(2n)::after { animation-delay: -1.2s; }
+  @keyframes chshine { 0%, 55% { background-position: 130% 0; } 100% { background-position: -130% 0; } }
+  @keyframes chwig { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-6deg) scale(1.05); } 90% { transform: rotate(6deg) scale(1.05); } 95% { transform: rotate(-3deg); } }
+  .chspk { transform-box: fill-box; transform-origin: center; animation: chspk 1.8s ease-in-out infinite; } @keyframes chspk { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+  .chglow { transform-box: fill-box; transform-origin: center; animation: chglow 1.6s ease-in-out infinite; } @keyframes chglow { 50% { transform: scale(1.12); opacity: .8; } }
+  .chbeam { animation: hurry 1.6s ease-in-out infinite; }
+  .chest.open { background: radial-gradient(circle at 50% 35%, #ffe680, #c98a00 80%); box-shadow: inset 0 0 0 2px #fff3a8, 0 4px 0 #7a4b00, 0 0 18px rgba(255,214,80,.7); animation: chpop .45s cubic-bezier(.2,1.6,.4,1); }
+  .chest.grand { background: radial-gradient(circle at 50% 35%, #fff, #ffc61a 75%); box-shadow: 0 0 0 3px #fff, 0 0 30px 8px rgba(255,214,80,.95); z-index: 2; animation: chpop .45s cubic-bezier(.2,1.6,.4,1), plateglow 1.4s ease-in-out infinite; }
+  .chest.reveal { opacity: .8; box-shadow: inset 0 0 0 2px #ffc61a; } .chest:disabled:not(.open):not(.reveal) { opacity: .45; }
+  @keyframes chpop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } }
+  .chin { position: static; flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 900; color: #5a3a00; background: #fff; border-radius: 999px; padding: 1px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.3); white-space: nowrap; max-width: 100%; animation: chup .5s ease-out; }
+  .chin b { font-size: 15px; } .chin.cv { position: static; transform: none; }
+  .chico { font-size: 18px; line-height: 1; } .chpv { width: 30px; height: 22px; display: flex; align-items: center; justify-content: center; } .chpv svg { max-width: 100%; max-height: 100%; filter: none; }
+  @keyframes chup { from { transform: translateY(10px) scale(.6); opacity: 0; } }
+  .chres { margin: 10px 0 8px; font-size: 15px; } .chestcard .chres { color: #fff; }
   .cfly { position: absolute; z-index: 60; width: 18px; height: 18px; transition: transform .65s cubic-bezier(.5,-.3,.7,1), opacity .65s; pointer-events: none; }
   .chburst { position: absolute; left: 50%; top: 50%; pointer-events: none; z-index: 2; } .chburst i { position: absolute; width: 7px; height: 7px; margin: -3px; border-radius: 50%; background: #ffc61a; box-shadow: 0 0 6px #ffe680; animation: bstar .7s ease-out forwards; }
   .chburst.big i { width: 10px; height: 10px; background: #fff3a8; }
   .chest.open svg { animation: chlid .5s ease-out; } @keyframes chlid { 0% { transform: scale(.9) rotate(-6deg); } 30% { transform: scale(1.12) rotate(5deg); } 60% { transform: scale(.98) rotate(-2deg); } }
+  .ftxt.bad { color: #e8262d; font-size: 22px; } #timer.pen { animation: tpen .6s; } @keyframes tpen { 0%, 100% { transform: none; } 20% { transform: scale(1.3); background: #e8262d; color: #fff; } 40% { transform: translateX(-4px) scale(1.2); } 60% { transform: translateX(4px) scale(1.15); } }
   .ftxt { position: absolute; z-index: 61; transform: translateX(-50%); font-weight: 900; font-size: 20px; color: #2fae62; text-shadow: 0 2px 0 #fff, 0 0 8px #fff; pointer-events: none; animation: ftxt 1.1s ease-out forwards; }
   @keyframes ftxt { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -6px) scale(1.2); } 100% { opacity: 0; transform: translate(-50%, -60px) scale(1); } }
   .quizcard .qkey { font-size: 40px; animation: keyb 1.6s ease-in-out infinite; } .quizcard .chqq { margin: 10px 0 12px; font-size: 19px; }
@@ -703,7 +732,7 @@
   .why, .tipbox { text-align: center; }
   @media (max-height: 760px) {
     .card { padding: 16px 16px 14px; }
-    .card h2 { font-size: 24px; margin: 2px 0 4px; }
+    .card h2 { font-size: 26px; margin: 2px 0 4px; }
     .card p { font-size: 14px; margin-bottom: 10px; }
     .big { font-size: 38px; }
     .mob { height: 110px; }
@@ -839,6 +868,8 @@ Object.assign(I18N.D, {"{n} 🪙": "{0} 🪙", "{n} sn ⏱": "{0} s ⏱", "{n} �
 Object.assign(I18N.D, {"Saat bitmeden doldur, yoksa boş koltuk parası gider.": "Fill it before time runs out, or lose the empty-seat fares.", "Saat sen düşünürken akar. Biterse bölüm biter.": "The clock runs while you think. When it ends, so does the level.", "? işaretli aracın yönü en öne gelince görünür.": "A ? vehicle shows its route when it reaches the front.", "Üstündeki sayı kadar araç gidince açılır.": "Opens after that many vehicles leave.", "Rozetteki hamle içinde gönder: {n} jeton, {n} puan.": "Send it within the badge's moves: {0} coins, {1} points.", "🗺️ {r} hattı": "🗺️ {0} line", "🌅 Sabah işe gidiş": "🌅 Morning commute", "☀️ Öğle arası": "☀️ Lunch break", "🌇 Akşam trafiği": "🌇 Evening rush", "🌙 Gece seferleri": "🌙 Night runs", "Sabah işe gidiş": "Morning commute", "Öğle arası": "Lunch break", "Akşam trafiği": "Evening rush", "Gece seferleri": "Night runs", "Günde bir kez bedava çevir!": "One free spin a day!", "Çevir!": "Spin!", "Bugünkü çarkı çevirdin. Yarın yine gel!": "Spun today. Come back tomorrow!", "Yarın tekrar": "Tomorrow", "📺 {n} sn": "📺 {0} s", "{n} 🪙 · {n} sn": "{0} 🪙 · {1} s", "{n} sn": "{0} s"});
 Object.assign(I18N.D, {"Durağa {n} yer": "{0} stop spot", "Tıkanınca {n} kez kurtarır": "Saves you once when jammed", "Saate {n} sn": "{0} s on the clock", "Doğru hamleyi gösterir": "Shows the right move", "{n} bölüm bilet ×{n}": "{0} levels, fares ×{1}", "Hepsinden {n} + {n} 💡": "{0} of each + {1} 💡"});
 Object.assign(I18N.D, {"Sayı = kaç kişilik.": "Number = seats.", "Aynı renk biner, öndekine dokun.": "Same color boards. Tap the front one.", "rengindeki araca dokun, durağa gelsin!": "vehicle: tap it to bring it to the stop!"});
+Object.assign(I18N.D, {"Saat bitmeden doldur. Dolmadan kalkarsa boş koltuk parası ve {n} sn gider.": "Fill it before the clock ends. Leaving early costs the empty-seat fares and {0} s.", "⏱ {r}: {n} boş koltuk · −{n} 🪙 · −{n} sn": "⏱ {0}: {1} empty seats · −{2} 🪙 · −{3} s", "⏱ {r}: {n} boş koltuk · −{n} 🪙": "⏱ {0}: {1} empty seats · −{2} 🪙", "−{n} sn": "−{0} s"});
+Object.assign(I18N.D, {"🎟️ Bilet Avı": "🎟️ Ticket Hunt", "Bilet Avı": "Ticket Hunt"});
 Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
 Object.assign(I18N.D, {"Her durak {n} bölüm · her {n}'da 🎁": "Each stop is 1 level · 🎁 every {1}", "Hepsi: {n} 🪙 {n} 💎": "All: {0} 🪙 {1} 💎", "✓ Yarın yeni görevler": "✓ New tasks tomorrow", "⭐ {n} · 🏁 {n} · ödüllü araç {n} puan": "⭐ {0} · 🏁 {1} · reward vehicle {2} pts", "Puan ↑ = sıra ↑": "Points ↑ = rank ↑", "Güçlendirici?": "Booster?", "📺 {n} bedava": "📺 {0} free", "Kullan ve başla ▶": "Use and start ▶", "Saat bitmeden doldur, yoksa": "Fill it before the clock ends, or lose", "boş koltuk parası": "the empty-seat fares", "gider.": ".", "📺 {n} 🪙": "📺 {0} 🪙", "✓ {n} 🪙": "✓ {0} 🪙", "{n} koltuk, {n} kişi.": "{0} seats, {1} riders.", "Önce say": "Count first", "arkada kaldı. Öndekileri": "got stuck behind. Send the front ones", "🛟 Tek kurtarma hakkın var": "🛟 You have 1 rescue", "🛟 Kurtarma bitti: baştan!": "🛟 No rescue left: restart!", "↶ Geri al": "↶ Undo", "↶ Geri al · 📺": "↶ Undo · 📺", "↻ Baştan": "↻ Restart", "🎫 Bilet": "🎫 Fares", "Sandık seç!": "Pick a chest!"});
 Object.assign(I18N.D, {"🛟 Bölüm başına": "🛟 One", "tek kurtarma": "rescue", "hakkın var": "per level", "🛟 Kurtarma hakkını kullandın. Ya baştan, ya hiç!": "🛟 Rescue used. Start over or bust!", "⏱ {n} sn kala": "⏱ {0} s left", "💪 Kurtarmasız": "💪 No rescue"});
@@ -2068,12 +2099,12 @@ const ART = (function () {
   const styleBonus = () => Object.keys(SHOP).reduce((a, c) => a + itemBonus(SHOP[c].find(x => x.id === equip[c])), 0);
   // Elmas dükkânı: sadece elmasla alınır, görünüm ürünü yoktur
   const GEMSHOP = [
-    { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri ×3', d: 'Durağa +1 yer', gem: 9, give: { yer: 3 } },
-    { id: 'kalkan', icon: '🛡️', name: 'Kalkan ×3', d: 'Tıkanınca 1 kez kurtarır', gem: 12, give: { kalkan: 3 } },
-    { id: 'sure', icon: '⏱️', name: '+20 saniye ×3', d: 'Saate +20 sn', gem: 8, give: { sure: 3 } },
-    { id: 'ipucu', icon: '💡', name: '5 ipucu', d: 'Doğru hamleyi gösterir', gem: 8, give: { hint: 5 } },
-    { id: 'cift', icon: '🎫', name: 'Çift bilet · 5 bölüm', d: '5 bölüm bilet ×2', gem: 20, give: { cift: 5 } },
-    { id: 'mega', icon: '🎁', name: 'Süper paket', d: 'Hepsinden 3 + 5 💡', gem: 30, give: { yer: 3, kalkan: 3, sure: 3, hint: 5 } },
+    { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri ×3', d: 'Durağa +1 yer', gem: 14, give: { yer: 3 } },
+    { id: 'kalkan', icon: '🛡️', name: 'Kalkan ×3', d: 'Tıkanınca 1 kez kurtarır', gem: 20, give: { kalkan: 3 } },
+    { id: 'sure', icon: '⏱️', name: '+20 saniye ×3', d: 'Saate +20 sn', gem: 12, give: { sure: 3 } },
+    { id: 'ipucu', icon: '💡', name: '5 ipucu', d: 'Doğru hamleyi gösterir', gem: 12, give: { hint: 5 } },
+    { id: 'cift', icon: '🎫', name: 'Çift bilet · 5 bölüm', d: '5 bölüm bilet ×2', gem: 28, give: { cift: 5 } },
+    { id: 'mega', icon: '🎁', name: 'Süper paket', d: 'Hepsinden 3 + 5 💡', gem: 45, give: { yer: 3, kalkan: 3, sure: 3, hint: 5 } },
   ];
   let binv = { yer: 0, kalkan: 0, sure: 0, cift: 0, ...store.get('binv', {}) };
   const ciftX = () => (binv.cift > 0 ? 2 : 1);
@@ -2354,6 +2385,7 @@ const ART = (function () {
 
   // Kalkış saati doldu: araç kim bindiyse onunla kalkar, boş koltuklar kayıp.
   // Kalan yolcular için o kadar koltuklu yedek araç otoparkın en kısa şeridinin sonuna gelir.
+  const TIME_PEN = 3;
   async function earlyDepart(i) {
     busy = true;
     const d = state.dock[i];
@@ -2367,7 +2399,10 @@ const ART = (function () {
     if (empty > 0) {
       const lens = state.lanes.map(l => l.length), li = lens.indexOf(Math.min(...lens));
       state.lanes[li].push({ id: 1000 + Math.floor(Math.random() * 1e6), c: d.c, cap: empty, spare: true });
-      toast(`⏱ ${route(d.c)} aracı dolmadan kalktı: ${empty} koltuk boş, −${lost} jeton`);
+      // begim (2026-12-21): dolmadan kalkan her araç saatten 3 sn götürür
+      const pen = level.time ? TIME_PEN : 0;
+      if (pen) { timeLeft = Math.max(0, timeLeft - pen); const t = $('timer'); t.classList.remove('pen'); void t.offsetWidth; t.classList.add('pen'); floatTxt(t, `−${pen} sn`, 'bad'); buzz([60, 40, 60]); renderTimer(); }
+      toast(`⏱ ${route(d.c)}: ${empty} boş koltuk · −${lost} 🪙${pen ? ` · −${pen} sn` : ''}`);
     }
     busy = false;
     if (state.status !== 'play') tapQ = []; else setTimeout(drainTaps, 0);
@@ -2389,10 +2424,10 @@ const ART = (function () {
   }
   const adRetry = (b, txt) => () => { b.disabled = false; b.textContent = txt; };
 
-  function toast(msg) {
+  function toast(msg, raw) {
     let box = $('toasts'); if (!box) { box = document.createElement('div'); box.id = 'toasts'; $('app').appendChild(box); }
     while (box.children.length > 2) box.firstChild.remove();
-    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; if (raw) t.setAttribute('translate', 'no');
     box.appendChild(t); setTimeout(() => t.remove(), 1900);
   }
 
@@ -2720,7 +2755,7 @@ const ART = (function () {
           <div class="ge"><span>❓</span>Durak sorusu<em>+${GEM_REWARD} 💎</em></div>
           <div class="ge"><span>✅</span>Görevler<em>+3 💎</em></div></div></div>
         <div class="gemhead">💎 <b>Elmas dükkânı</b></div>`
-        + GEMSHOP.map(it => `<button class="gi gemc gshop${gems < it.gem ? ' cant' : ''}" data-g="${it.id}"><span class="rb">${have[it.id] != null ? `Elinde: ${have[it.id]}` : 'Paket'}</span><div class="gico">${it.icon}</div><b>${esc(it.name)}</b><small>${esc(it.d)}</small><span class="gp">${gemSVG(15)} ${it.gem}</span></button>`).join('');
+        + GEMSHOP.map(it => `<button class="gi gemc gshop${gems < it.gem ? ' cant' : ''}" data-g="${it.id}"><span class="rb">${have[it.id] != null ? `Elinde: ${have[it.id]}` : 'Paket'}</span><div class="gico">${boostArt(it.id, it.icon)}</div><b>${esc(it.name)}</b><small>${esc(it.d)}</small><span class="gp">${gemSVG(15)} ${it.gem}</span></button>`).join('');
     } else {
       grid = shopList(gCat).map(({ it, c }) => {
         const key = c + ':' + it.id, has = owned.includes(key), on = equip[c] === it.id, sel = gPrev && gPrev.cat === c && gPrev.id === it.id;
@@ -3101,15 +3136,38 @@ const ART = (function () {
   function quizQ(k = 0) { const list = QUIZ[cityId] || QUIZ.diger; return list[(Math.floor(levelNo / 3 - 1) * 3 + k) % list.length]; }
   // ---- Hazine durağı (Damla'nın fikri, 2026-12-19): her 3 bölümde 3x3 sandık, 3 anahtar.
   // Bir sandıkta büyük ödül (yeni görünüm ürünü), diğerlerinde jeton. Büyük ödül çıkmadıysa soruyu bilen 1 anahtar daha alır.
+  // begim (2026-12-21): sandık göz alıcı olsun → altın kaplamalı, kilitli, parıltılı sandık; açılınca içinden ışık ve altın
   function chestSVG(open) {
-    return `<svg viewBox="0 0 100 86" aria-hidden="true">
-      ${open ? '<path d="M14 36 L22 4 Q50 -4 78 4 L86 36Z" fill="#8a4b1c"/><path d="M20 30 L26 8 Q50 2 74 8 L80 30Z" fill="#3a1d08"/>' : ''}
-      <rect x="10" y="38" width="80" height="44" rx="6" fill="#a0581f"/><rect x="10" y="38" width="80" height="44" rx="6" fill="url(#chw)" opacity=".35"/>
-      <path d="M10 52 H90 M10 68 H90" stroke="#7a3f12" stroke-width="2"/>
-      <rect x="22" y="38" width="8" height="44" fill="#ffc61a"/><rect x="70" y="38" width="8" height="44" fill="#ffc61a"/>
-      ${open ? '' : '<path d="M10 40 Q10 14 50 12 Q90 14 90 40Z" fill="#b8652a"/><path d="M22 40 Q22 18 30 16 L30 40Z M70 16 Q78 18 78 40 L70 40Z" fill="#ffc61a"/><rect x="8" y="36" width="84" height="7" rx="3" fill="#ffc61a"/>'}
-      <rect x="42" y="${open ? 40 : 34}" width="16" height="18" rx="3" fill="#ffd34d" stroke="#a87b00" stroke-width="2"/><circle cx="50" cy="${open ? 47 : 41}" r="3" fill="#5a3a00"/>
-      <defs><linearGradient id="chw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient></defs></svg>`;
+    const gold = 'url(#chGold)';
+    const body = `<rect x="12" y="46" width="76" height="36" rx="5" fill="url(#chWood)"/>
+      <path d="M12 58 H88 M12 70 H88" stroke="#5e2a0b" stroke-width="1.5" opacity=".6"/>
+      <rect x="21" y="46" width="9" height="36" fill="${gold}"/><rect x="70" y="46" width="9" height="36" fill="${gold}"/>
+      <rect x="10" y="78" width="80" height="6" rx="3" fill="${gold}"/><rect x="10" y="44" width="80" height="6" rx="3" fill="${gold}"/>
+      ${[[25.5, 52], [25.5, 74], [74.5, 52], [74.5, 74]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#fff6c8" stroke="#8a5a00" stroke-width=".6"/>`).join('')}`;
+    const defs = `<defs><linearGradient id="chWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9722f"/><stop offset="1" stop-color="#6e3210"/></linearGradient>
+      <linearGradient id="chLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e58a3c"/><stop offset="1" stop-color="#8f4518"/></linearGradient>
+      <linearGradient id="chGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".45" stop-color="#ffc61a"/><stop offset="1" stop-color="#a86b00"/></linearGradient>
+      <radialGradient id="chGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7c0"/><stop offset=".5" stop-color="#ffd34d" stop-opacity=".7"/><stop offset="1" stop-color="#ffd34d" stop-opacity="0"/></radialGradient>
+      <linearGradient id="chBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3a8" stop-opacity=".95"/><stop offset="1" stop-color="#fff3a8" stop-opacity="0"/></linearGradient></defs>`;
+    const star = (x, y, r, d) => `<path class="chspk" style="animation-delay:${d}s" d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="#fff"/>`;
+    if (open) return `<svg viewBox="0 0 100 90" aria-hidden="true">${defs}
+      <ellipse cx="50" cy="86" rx="40" ry="4" fill="#000" opacity=".3"/>
+      <ellipse class="chglow" cx="50" cy="40" rx="48" ry="36" fill="url(#chGlow)"/>
+      <path d="M14 44 L22 8 Q50 0 78 8 L86 44Z" fill="url(#chLid)"/><path d="M20 42 L26 14 Q50 8 74 14 L80 42Z" fill="#3a1606"/>
+      <path d="M22 8 L14 44" stroke="${gold}" stroke-width="5"/><path d="M78 8 L86 44" stroke="${gold}" stroke-width="5"/>
+      <path class="chbeam" d="M22 46 L4 0 H96 L78 46Z" fill="url(#chBeam)" opacity=".75"/>
+      <g><circle cx="38" cy="45" r="6" fill="${gold}" stroke="#a86b00"/><circle cx="50" cy="42" r="7" fill="${gold}" stroke="#a86b00"/><circle cx="62" cy="45" r="6" fill="${gold}" stroke="#a86b00"/><circle cx="44" cy="47" r="5" fill="${gold}" stroke="#a86b00"/><circle cx="57" cy="48" r="5" fill="${gold}" stroke="#a86b00"/></g>
+      ${body}${star(20, 22, 5, 0)}${star(82, 18, 6, .5)}${star(52, 8, 4, 1)}</svg>`;
+    return `<svg viewBox="0 0 100 90" aria-hidden="true">${defs}
+      <ellipse cx="50" cy="86" rx="40" ry="4" fill="#000" opacity=".3"/>
+      ${body}
+      <path d="M10 46 Q10 14 50 12 Q90 14 90 46Z" fill="url(#chLid)"/>
+      <path d="M18 40 Q20 20 46 17" stroke="#fff" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/>
+      <path d="M21 46 Q21 19 30 16 L30 46Z M70 16 Q79 19 79 46 L70 46Z" fill="${gold}"/>
+      <path d="M44 22 L50 16 L56 22 L50 30Z" fill="#e8262d" stroke="#fff6c8" stroke-width="1.2"/><path d="M47 21 L50 18 L52 21Z" fill="#fff" opacity=".7"/>
+      <path d="M44 42 V37 Q44 31 50 31 Q56 31 56 37 V42" stroke="${gold}" stroke-width="3.2" fill="none"/>
+      <rect x="40" y="41" width="20" height="18" rx="4" fill="${gold}" stroke="#8a5a00" stroke-width="1.2"/><circle cx="50" cy="48" r="2.6" fill="#3a1606"/><rect x="49" y="49" width="2" height="5" fill="#3a1606"/>
+      ${star(84, 30, 5, 0)}${star(16, 60, 4, .8)}</svg>`;
   }
   function pickPrize() {
     const pool = [];
@@ -3138,9 +3196,9 @@ const ART = (function () {
     fx.innerHTML = Array.from({ length: big ? 14 : 8 }, (_, k) => `<i style="--a:${k * (360 / (big ? 14 : 8))}deg;--d:${big ? 70 : 42}px"></i>`).join('');
     el.appendChild(fx); setTimeout(() => fx.remove(), 900);
   }
-  function floatTxt(el, txt) {
+  function floatTxt(el, txt, cls = '') {
     const app = $('app'), ab = app.getBoundingClientRect(), b = el.getBoundingClientRect();
-    const t = document.createElement('div'); t.className = 'ftxt'; t.textContent = txt; t.style.left = b.left - ab.left + b.width / 2 + 'px'; t.style.top = b.top - ab.top + 'px';
+    const t = document.createElement('div'); t.className = 'ftxt ' + cls; t.textContent = txt; t.style.left = b.left - ab.left + b.width / 2 + 'px'; t.style.top = b.top - ab.top + 'px';
     app.appendChild(t); setTimeout(() => t.remove(), 1100);
   }
   function showChests(after) {
@@ -3195,7 +3253,7 @@ const ART = (function () {
         else { coins += 300; got += 300; store.set('coins', coins); }
         b.classList.add('grand'); b.innerHTML = chestSVG(true) + `<div class="chin">${prizePv(prize)}</div>`;
         sfx('win'); buzz([40, 60, 40, 60, 140]); confetti(3); renderTop();
-        toast(prize ? `🎉 ${prize.it.name} senin oldu ve takıldı!` : '🎉 +300 🪙');
+        if (!prize) toast('🎉 +300 🪙'); else if (LANG === 'tr') toast(`🎉 ${prize.it.name} senin oldu ve takıldı!`); else toast(`🎉 ${I18N.D[prize.it.name] || prize.it.name} is yours!`, true);
       } else {
         coins += val[i]; got += val[i]; store.set('coins', coins); renderTop();
         b.innerHTML = chestSVG(true) + `<div class="chin cv"><b>+${val[i]}</b>🪙</div>`; sfx('coin'); coinFly(b, Math.min(8, Math.round(val[i] / 6)), renderTop);
@@ -3311,10 +3369,26 @@ const ART = (function () {
 
   const AD_LADDER = [30, 50, 100];
   // ---- Bölüm başı güçlendiriciler ----
+  // begim (2026-12-21): güçlendiriciler daha güzel grafiklerle: parlak çizimli simgeler
+  function boostArt(id, fb) {
+    const shine = '<path d="M14 18 Q20 9 34 8" stroke="#fff" stroke-width="4" fill="none" opacity=".45" stroke-linecap="round"/>';
+    if (id === 'yer') return `<svg class="bart" translate="no" viewBox="0 0 64 64"><defs><linearGradient id="baP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb8ff"/><stop offset="1" stop-color="#1257c4"/></linearGradient></defs>
+      <rect x="29" y="40" width="6" height="22" rx="2" fill="#9aa6b8"/><rect x="6" y="4" width="52" height="40" rx="10" fill="url(#baP)" stroke="#fff" stroke-width="3"/>
+      <text x="32" y="36" text-anchor="middle" font-size="32" font-weight="900" fill="#fff" font-family="Arial,sans-serif">P</text><circle cx="50" cy="14" r="8" fill="#2fae62" stroke="#fff" stroke-width="2"/><path d="M46 14 H54 M50 10 V18" stroke="#fff" stroke-width="2.6"/>${shine}</svg>`;
+    if (id === 'sure') return `<svg class="bart" translate="no" viewBox="0 0 64 64"><defs><radialGradient id="baT" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe3b0"/></radialGradient><linearGradient id="baO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#e8590c"/></linearGradient></defs>
+      <rect x="27" y="2" width="10" height="8" rx="2" fill="#e8590c"/><rect x="46" y="10" width="8" height="6" rx="2" fill="#e8590c" transform="rotate(40 50 13)"/>
+      <circle cx="32" cy="36" r="25" fill="url(#baO)"/><circle cx="32" cy="36" r="19" fill="url(#baT)"/>
+      <path d="M32 36 L32 22" stroke="#e8590c" stroke-width="3.5" stroke-linecap="round"/><path d="M32 36 L42 40" stroke="#1d2a44" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="36" r="3" fill="#1d2a44"/>
+      <rect x="30" y="50" width="34" height="14" rx="7" fill="#2fae62" stroke="#fff" stroke-width="2"/><text x="47" y="61" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="Arial,sans-serif">+20</text></svg>`;
+    if (id === 'kalkan') return `<svg class="bart" translate="no" viewBox="0 0 64 64"><defs><linearGradient id="baS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b98cff"/><stop offset="1" stop-color="#5a1fb8"/></linearGradient><linearGradient id="baG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".5" stop-color="#ffc61a"/><stop offset="1" stop-color="#a86b00"/></linearGradient></defs>
+      <path d="M32 3 L56 11 V30 Q56 50 32 61 Q8 50 8 30 V11Z" fill="url(#baG)"/><path d="M32 9 L50 15 V30 Q50 46 32 55 Q14 46 14 30 V15Z" fill="url(#baS)"/>
+      <path d="M32 19 L35.5 27 L44 27.5 L37.5 33 L39.5 41.5 L32 37 L24.5 41.5 L26.5 33 L20 27.5 L28.5 27Z" fill="url(#baG)" stroke="#fff6c8" stroke-width="1"/><path d="M18 18 Q22 12 30 11" stroke="#fff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/></svg>`;
+    return fb;
+  }
   const BOOSTS = [
-    { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri', d: 'Durak bir araç fazla alır', gem: 4 },
-    { id: 'sure', icon: '⏱️', name: '+20 saniye', d: 'Süre 20 saniye uzar', gem: 3, timed: true },
-    { id: 'kalkan', icon: '🛡️', name: 'Kalkan', d: 'Durak tıkanınca bir kez kurtarır', gem: 5 },
+    { id: 'yer', icon: '🅿️', name: 'Ekstra durak yeri', d: 'Durak bir araç fazla alır', gem: 6 },
+    { id: 'sure', icon: '⏱️', name: '+20 saniye', d: 'Süre 20 saniye uzar', gem: 5, timed: true },
+    { id: 'kalkan', icon: '🛡️', name: 'Kalkan', d: 'Durak tıkanınca bir kez kurtarır', gem: 8 },
   ];
   let shieldOn = false, boostAd = false;
   // Güçlendiriciler elmasla alınır; Elmas dükkânından alınanlar envanterden bedava kullanılır
@@ -3322,7 +3396,7 @@ const ART = (function () {
     const list = BOOSTS.filter(b => !b.timed || level.time);
     const sel = new Set();
     const o = overlay(`<div class="big">🚀</div><h2>Güçlendirici?</h2>
-      <div class="boosts">${list.map(b => `<button class="bst" data-b="${b.id}"><span class="bi">${b.icon}</span><b>${b.name}</b><em>${binv[b.id] > 0 ? `Elinde ${binv[b.id]}` : b.gem + ' 💎'}</em></button>`).join('')}</div>
+      <div class="boosts">${list.map(b => `<button class="bst bst-${b.id}" data-b="${b.id}"><span class="bi">${boostArt(b.id, b.icon)}</span><b>${b.name}</b><em>${binv[b.id] > 0 ? `Elinde ${binv[b.id]}` : b.gem + ' 💎'}</em></button>`).join('')}</div>
       <button class="btn gold" id="bAd" ${boostAd ? 'disabled' : ''}>📺 1 bedava</button>
       <button class="btn green" id="bGo">Başla ▶</button>`);
     o.classList.add('bpick');
@@ -3680,15 +3754,26 @@ const ART = (function () {
     const ev = evOpen() ? curEvent() : null;
     const evLine = ev ? `<div class="evmini">${ev.def.icon} <span>${ev.def.name}</span>: <b>${ev.ev.prog}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
     const extras = [level.time && !o2.timeout ? `⏱ ${Math.ceil(timeLeft)} sn kala` : '', !continued && !undos && levelNo > 3 ? '💪 Kurtarmasız' : '', ciftOn ? `🎫 Çift bilet (${binv.cift} kaldı)` : '', exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
-    const o = overlay(`<div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
-      <h2>${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p class="sub1">${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı` : `${level.queue.length} yolcu yola çıktı`}</p>
+    const o = overlay(`<div class="winrays"></div><div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
+      <h2 class="ribbon">${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p class="sub1">${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı` : `${level.queue.length} yolcu yola çıktı`}</p>
       ${led.html}${extras ? `<div class="chips">${extras}</div>` : ''}
       <button class="rankup${up > 0 ? ' hot' : ''}" id="rk">🏆 Sıran: ${rankTxt} ›</button>
       <div class="adlad"><div class="adsteps">${AD_LADDER.map((v, k) => `<span class="ads" data-k="${k}"><small>${k + 1}. reklam</small><b>+${v} 🪙</b></span>`).join('<i>›</i>')}</div>
       <button class="btn gold x2" id="x2">📺 +${AD_LADDER[0]} 🪙</button></div>
       ${evLine}
       <div class="nextbar"><button class="btn green" id="next">Sonraki bölüm ▶</button></div>`, 'win');
-    o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => s.classList.add('in'), (FAST ? 0 : 350) + i * 280));
+    // begim (2026-12-21): yıldızlar ve tebrik daha şatafatlı: her yıldız inince parıltı patlaması, ses ve titreşim; arkada dönen altın ışınlar
+    o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => {
+      s.classList.add('in'); if (i >= stars) return;
+      setTimeout(() => {
+        const box = s.parentNode, fx = document.createElement('div'); fx.className = 'chburst big starfx';
+        fx.style.left = s.offsetLeft + s.offsetWidth / 2 + 'px'; fx.style.top = s.offsetTop + s.offsetHeight / 2 + 'px';
+        fx.innerHTML = Array.from({ length: 12 }, (_, k) => `<i style="--a:${k * 30}deg;--d:${46 + (k % 3) * 10}px"></i>`).join('');
+        box.appendChild(fx); setTimeout(() => fx.remove(), 900);
+        sfx(i === 2 ? 'bonus' : 'coin'); buzz(i === 2 ? [30, 30, 80] : [25]);
+        if (i === stars - 1) { const c = o.querySelector('.card'); c.classList.add('stamp'); }
+      }, FAST ? 0 : 260);
+    }, (FAST ? 0 : 350) + i * 380));
     const goNext = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showChests(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
     // Uygulamada geçiş reklamı (sıklık kuralı native/adcap.js); kapanınca ya da gösterilmezse hemen devam
     let going = false;
@@ -3860,7 +3945,7 @@ const ART = (function () {
   function mechIntro(kind) {
     if (kind === 'depart') {
       const o = overlay(`<h2>⏱ Dolmuş beklemez!</h2><div class="compare"><div style="max-width:110px">${ART.vehicle({ c: 0, cap: 4, id: 3 }, { label: route(0), seats: 2 })}<b>2 boş koltuk</b></div></div>
-        <p>Saat bitmeden doldur, yoksa boş koltuk parası gider.</p><button class="btn green" id="ok">Anladım</button>`);
+        <p>Saat bitmeden doldur. Dolmadan kalkarsa boş koltuk parası ve 3 sn gider.</p><button class="btn green" id="ok">Anladım</button>`);
       o.querySelector('#ok').onclick = () => { store.set('departSeen', true); o.remove(); };
       return;
     }
