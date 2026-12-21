@@ -1575,6 +1575,36 @@ const COUNTRIES = {
   in: { name: 'India', flag: '🇮🇳', cities: ['mumbai', 'delhi', 'town'] },
   other: { name: 'Other country', flag: '🌍', cities: ['town'] },
 };
+// Takım formaları (begim 2026-12-21): garajda oyuncunun ülkesindeki takım renkleri çıkar. Yalnız renk ve desen;
+// kulüp adı, arma ve sponsor yok (tescilli). Satır: [kimlik, desen, renkler]; ilk renk zemin, ikincisi desen.
+const KIT_COLORS = {
+  sarı: ['yellow', '#ffc61a'], lacivert: ['navy', '#1b2f6b'], kırmızı: ['red', '#d81e2c'], siyah: ['black', '#17191f'], beyaz: ['white', '#f5f7fa'],
+  bordo: ['claret', '#7a1230'], mavi: ['blue', '#1f5fd0'], 'gök mavisi': ['sky blue', '#6cb8ea'], yeşil: ['green', '#128a4a'], turuncu: ['orange', '#f47b20'],
+  mor: ['purple', '#5b2a86'], altın: ['gold', '#d9a521'],
+};
+const KIT_DESC = { cubuk: ['Çubuklu maç forması', 'Striped match jersey'], parca: ['Parçalı maç forması', 'Halved match jersey'], halka: ['Enine çizgili maç forması', 'Hooped match jersey'],
+  kol: ['Kolları farklı renk', 'Contrast sleeves'], serit: ['Göğsü şeritli', 'Chest stripe'], capraz: ['Çapraz kuşaklı', 'Diagonal sash'], duz: ['Düz renk, yakası şeritli', 'Plain with trimmed collar'] };
+const KITS = {
+  tr: [['tr1', 'parca', 'sarı-kırmızı'], ['tr2', 'cubuk', 'siyah-beyaz'], ['tr3', 'cubuk', 'bordo-mavi'], ['tr4', 'halka', 'yeşil-beyaz'], ['tr5', 'serit', 'kırmızı-beyaz']],
+  us: [['us1', 'kol', 'beyaz-lacivert'], ['us2', 'duz', 'mor-altın'], ['us3', 'duz', 'yeşil-beyaz'], ['us4', 'duz', 'kırmızı-siyah'], ['us5', 'kol', 'mavi-turuncu']],
+  gb: [['gb1', 'kol', 'kırmızı-beyaz'], ['gb2', 'duz', 'gök mavisi-beyaz'], ['gb3', 'duz', 'mavi-beyaz'], ['gb4', 'kol', 'bordo-gök mavisi'], ['gb5', 'cubuk', 'siyah-beyaz']],
+  de: [['de1', 'kol', 'sarı-siyah'], ['de2', 'duz', 'kırmızı-beyaz'], ['de3', 'duz', 'mavi-beyaz'], ['de4', 'halka', 'yeşil-beyaz'], ['de5', 'serit', 'beyaz-siyah']],
+  fr: [['fr1', 'serit', 'lacivert-kırmızı'], ['fr2', 'duz', 'beyaz-gök mavisi'], ['fr3', 'duz', 'yeşil-beyaz'], ['fr4', 'kol', 'kırmızı-beyaz'], ['fr5', 'duz', 'mavi-beyaz']],
+  it: [['it1', 'cubuk', 'siyah-beyaz'], ['it2', 'cubuk', 'kırmızı-siyah'], ['it3', 'cubuk', 'mavi-siyah'], ['it4', 'duz', 'bordo-altın'], ['it5', 'duz', 'gök mavisi-beyaz']],
+  es: [['es1', 'duz', 'beyaz-altın'], ['es2', 'cubuk', 'mavi-bordo'], ['es3', 'cubuk', 'kırmızı-beyaz'], ['es4', 'cubuk', 'yeşil-beyaz'], ['es5', 'capraz', 'beyaz-kırmızı']],
+  ru: [['ru1', 'serit', 'kırmızı-beyaz'], ['ru2', 'parca', 'kırmızı-mavi'], ['ru3', 'duz', 'gök mavisi-beyaz'], ['ru4', 'duz', 'yeşil-kırmızı'], ['ru5', 'duz', 'mavi-beyaz']],
+  cn: [['cn1', 'duz', 'kırmızı-altın'], ['cn2', 'duz', 'yeşil-beyaz'], ['cn3', 'duz', 'mavi-beyaz'], ['cn4', 'kol', 'turuncu-siyah'], ['cn5', 'cubuk', 'siyah-mavi']],
+  in: [['in1', 'kol', 'mavi-turuncu'], ['in2', 'duz', 'sarı-mavi'], ['in3', 'duz', 'mor-altın'], ['in4', 'serit', 'kırmızı-siyah'], ['in5', 'halka', 'yeşil-bordo']],
+  other: [['ot1', 'cubuk', 'gök mavisi-beyaz'], ['ot2', 'duz', 'sarı-yeşil'], ['ot3', 'parca', 'kırmızı-beyaz'], ['ot4', 'duz', 'turuncu-siyah'], ['ot5', 'capraz', 'beyaz-mavi']],
+};
+const KIT_BY_ID = {}; // 'forma-tr1' → { pat, a, b }
+const KIT_ITEMS = Object.entries(KITS).flatMap(([land, list]) => list.map(([id, pat, renk]) => {
+  const [a, b] = renk.split('-'), en = KIT_COLORS[a][0] + '-' + KIT_COLORS[b][0];
+  const it = { id: 'forma-' + id, name: renk[0].toLocaleUpperCase('tr') + renk.slice(1) + ' forma', cost: 1800, d: KIT_DESC[pat][0], land };
+  KIT_BY_ID[it.id] = { pat, a: KIT_COLORS[a][1], b: KIT_COLORS[b][1] };
+  I18N.D[it.name] = en[0].toUpperCase() + en.slice(1) + ' jersey'; I18N.D[it.d] = KIT_DESC[pat][1];
+  return it;
+}));
 // Bölümler 5'erli gruplar halinde farklı günün saatlerinde geçer
 const THEMES = [
   { name: 'Sabah işe gidiş', a: '#1d5b8f', b: '#3f88c5', icon: '🌅', sky: ['#7cc4f5', '#ffe2b8'], sil: '#41607d', back: '#8fb0c9', orb: '#fff2c4', orbY: 120 },
@@ -2094,7 +2124,7 @@ const ART = (function () {
     top: [{ id: 'gomlek', name: 'Mavi gömlek', cost: 0, d: 'İşbaşı kıyafeti' }, { id: 'yelek', name: 'Reflektörlü yelek', cost: 450, d: 'Gece seferlerinde görün' },
       { id: 'hawaii', name: 'Havai gömlek', cost: 840, d: 'Sahil hattı tatili' }, { id: 'kazak', name: 'Balıkçı kazak', cost: 900, d: 'Karadeniz rüzgârına karşı' },
       { id: 'esofman', name: 'Eşofman', cost: 1100, d: 'Sabah koşusundan direksiyona' }, { id: 'takim', name: 'Takım elbise', cost: 1350, d: 'VIP transfer' },
-      { id: 'ceket', name: 'Deri ceket', cost: 1500, d: 'Asfaltın kralı' }, { id: 'forma', name: 'Sarı-lacivert forma', cost: 1800, d: 'Maç günü seferi' },
+      { id: 'ceket', name: 'Deri ceket', cost: 1500, d: 'Asfaltın kralı' }, { id: 'forma', name: 'Sarı-lacivert forma', cost: 1800, d: 'Maç günü seferi', land: 'tr' }, ...KIT_ITEMS,
       { id: 'smokin', name: 'Smokin', cost: 2400, d: 'Gala gecesi servisi' }, { id: 'altin', name: 'Pullu altın ceket', cost: 4500, d: 'Sahneye çıkar gibi' }],
     pax: [{ id: 'klasik', name: 'Şehirliler', cost: 0, d: 'Her günkü yolcular' }, { id: 'ogrenci', name: 'Öğrenciler', cost: 450, d: 'Çantalı, şapkalı, okul yolunda' },
       { id: 'isinsani', name: 'İş insanları', cost: 900, d: 'Kravatlı, çantalı, toplantıya geç' }, { id: 'taraftar', name: 'Taraftarlar', cost: 1200, d: 'Atkılı, maç yolunda' },
@@ -2112,6 +2142,8 @@ const ART = (function () {
       { id: 'davul', icon: '🥁', name: 'Davul-zurna', cost: 2200, d: 'Düğün konvoyu gibi' }, { id: 'lazer', icon: '🚀', name: 'Uzay lazeri', cost: 2800, d: 'Pıv pıv, ışık hızında' },
       { id: 'melodi', icon: '🎵', name: 'Neşeli melodi', cost: 3600, d: 'Bütün mahalle duysun' }],
   };
+  // Ülkeye bağlı ürün (forma) yalnız o ülkede satılır ve sandıktan çıkar; alınmış olan ülke değişse de dolapta kalır
+  const inLand = it => !it.land || it.land === countryId;
   // Takılan her görünüm ürünü bilet gelirine nadirliği kadar katkı verir (begim: "ne faydası olduğu anlaşılmıyor")
   const RAR_BONUS = { std: 0, com: 2, rare: 3, epic: 5, leg: 8 };
   const itemBonus = it => (it ? RAR_BONUS[RAR(it)[0]] : 0);
@@ -2659,6 +2691,23 @@ const ART = (function () {
   }
 
 
+  // Takım forması: gövde içinde kalan desen + yaka (gövde yayı x 10-90, y 70-100)
+  function kitSVG({ pat, a, b }, torso) {
+    const top = x => 70 + ((x - 50) / 40) ** 2 * 14; // omuz eğrisi: dikey çubuk gövdeden taşmasın
+    const bar = (x, w) => `<path d="M${x} 100 L${x} ${top(x).toFixed(1)} L${x + w} ${top(x + w).toFixed(1)} L${x + w} 100Z" fill="${b}"/>`;
+    const sleeves = `<path d="M10 100 Q10 78 34 72 L27 100Z M90 100 Q90 78 66 72 L73 100Z" fill="${b}"/>`;
+    const D = {
+      cubuk: () => [22, 38, 54, 70].map(x => bar(x, 8)).join(''),
+      parca: () => `<path d="M50 70 Q90 73 90 100 L50 100Z" fill="${b}"/>`,
+      halka: () => `<path d="M17.5 81 Q22 76 30 73 L70 73 Q78 76 82.5 81Z M11.5 88 L88.5 88 L89.6 95 L10.4 95Z" fill="${b}"/>`,
+      kol: () => sleeves,
+      serit: () => `<path d="M12 87 L88 87 L89.6 95 L10.4 95Z" fill="${b}"/>`,
+      capraz: () => `<path d="M24 75.5 L36 72 L74 100 L56 100Z" fill="${b}"/>`,
+      duz: () => `<path d="M22 100 L24 84 M78 100 L76 84" stroke="${b}" stroke-width="2.4" fill="none"/>`,
+    };
+    return `<path d="${torso}" fill="${a}"/>${D[pat]()}<path d="M41 70 Q50 80 59 70" fill="none" stroke="${pat === 'parca' ? '#f5f7fa' : b}" stroke-width="4"/>`;
+  }
+
   // ---- Şoför avatarı (detaylı, katmanlı) ----
   function driverSVG(eq, size) {
     eq = { who: 'erkek', hat: 'kasket', face: 'yok', eyes: 'yok', top: 'gomlek', ...eq };
@@ -2684,7 +2733,8 @@ const ART = (function () {
       smokin: () => `<path d="${torso}" fill="#14161c"/><path d="M42 70 L50 100 L58 70 L54 69 L50 76 L46 69Z" fill="#fff"/><path d="M40 70 L50 100 L35 83Z M60 70 L50 100 L65 83Z" fill="#2a2d36"/><path d="M40 70 L50 100 L35 83Z M60 70 L50 100 L65 83Z" fill="url(#dtsh)" opacity=".6"/><path d="M43 74 L50 77 L57 74 L57 80 L50 77 L43 80Z" fill="#111"/><circle cx="50" cy="77" r="1.6" fill="#2a2a2a"/>${[84, 90, 96].map(y => `<circle cx="50" cy="${y}" r="1" fill="#222"/>`).join('')}<path d="M66 80 L72 78 L70 84Z" fill="#e5484d"/>`,
       altin: () => `<path d="${torso}" fill="url(#dgold)"/><path d="M42 70 L50 100 L58 70Z" fill="#1d2430"/>${Array.from({ length: 22 }, (_, i) => `<circle cx="${16 + (i * 37) % 70}" cy="${76 + (i * 13) % 22}" r="${i % 3 ? .9 : 1.5}" fill="#fff" opacity=".85"/>`).join('')}<path d="M40 70 L50 100 L34 84Z M60 70 L50 100 L66 84Z" fill="#d99a00"/>`,
     };
-    P.push((TOPS[eq.top] || TOPS.gomlek)());
+    const kit = KIT_BY_ID[eq.top];
+    P.push(kit ? kitSVG(kit, torso) : (TOPS[eq.top] || TOPS.gomlek)());
     P.push(`<path d="${torso}" fill="url(#dtsh)"/><path d="${torso}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/><path d="M26 100 Q27 88 31 82 M74 100 Q73 88 69 82" stroke="rgba(0,0,0,.22)" stroke-width="1.6" fill="none" stroke-linecap="round"/>`);
     const lady = eq.who === 'kadin';
     // kadın şoför: omza inen saç (yüzün ve boynun arkasında)
@@ -2756,7 +2806,7 @@ const ART = (function () {
   // Jetonla alınanlar normal sekmelerde; elmasla alınanlar sadece Elmas Vitrini'nde
   // Kadın şoförde bıyık bölümü yok (alınmış bıyıklar ve bilet katkıları kalır, erkek şoföre dönünce yine takılı)
   const catsOf = tab => CATS[tab].filter(([c]) => !(c === 'face' && equip.who === 'kadin'));
-  const shopList = cat => SHOP[cat].map(it => ({ it, c: cat }));
+  const shopList = cat => SHOP[cat].filter(it => inLand(it) || owned.includes(cat + ':' + it.id)).map(it => ({ it, c: cat }));
   let gTab = 'driver', gCat = 'who', gPrev = null;
   function showGarage(tab, cat) {
     if (tab) { gTab = tab; gCat = cat || CATS[tab][0][0]; gPrev = null; }
@@ -3204,7 +3254,7 @@ const ART = (function () {
   }
   function pickPrize() {
     const pool = [];
-    Object.keys(SHOP).filter(c => !(c === 'face' && equip.who === 'kadin')).forEach(c => SHOP[c].forEach(it => { if (it.cost >= 600 && it.cost <= 3000 && !owned.includes(c + ':' + it.id)) pool.push({ c, it }); }));
+    Object.keys(SHOP).filter(c => !(c === 'face' && equip.who === 'kadin')).forEach(c => SHOP[c].forEach(it => { if (inLand(it) && it.cost >= 600 && it.cost <= 3000 && !owned.includes(c + ':' + it.id)) pool.push({ c, it }); }));
     return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   }
   function prizePv(p) {
@@ -4150,6 +4200,7 @@ const ART = (function () {
   renderTasksBtn();
   window.__dd = { showChests, quizQ, surprise, dbg: { showEvent, boostPick, mechIntro, miniIntro, bonusIntro, showWheel, showCloud, showMap, daily, showQuiz, finale, splash }, setGift(v) { giftAt = v; renderQueue(); }, onWin, onLose, get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
   I18N.addNames({ Taksi: 'Taxi', Dolmuş: 'Van', Midibüs: 'Midibus', Minibüs: 'Minibus', Yedek: 'Backup', taksi: 'taxi', dolmuş: 'van', midibüs: 'midibus', minibüs: 'minibus', yedek: 'backup', 'Başka şehir': 'Other city' });
+  I18N.addNames(Object.fromEntries(['Sarı-lacivert forma', ...KIT_ITEMS.map(k => k.name)].map(n => [n, I18N.D[n]])));
   I18N.setNames(Object.values(CITIES).flatMap(c => [c.name, ...c.routes, ...c.stops]).concat(Object.values(COUNTRIES).map(c => c.name), BOTS));
   I18N.start();
   level = makeLevel(levelNo); state = newState(level); applyTheme(); render();
