@@ -719,6 +719,29 @@
   .cities.many .city svg { height: 40px; }
   .cities.many .city small { display: none; }
   .ctys { gap: 5px !important; }
+  /* Görsel kontrol 21.12: */
+  /* Açılış alt başlığı güneşin açık renginde de okunsun */
+  #splash .logo p { opacity: 1; text-shadow: 0 1px 2px rgba(0,0,0,.55), 0 0 10px rgba(120,40,10,.55); }
+  /* ⌂ ve ses düğmesi açık gökyüzünde silik kalmasın */
+  header .iconbtn:not(.lbl) { background: rgba(8,28,48,.34); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+  #home { font-size: 22px; font-weight: 900; }
+  /* Başlıkta "İ" noktası kesilmesin (overflow:hidden satır yüksekliğini kırpıyordu) */
+  .title b { padding-top: 3px; margin-top: -3px; }
+  /* İpucu parlaması beyaz tabelayı silmesin: sarı hale */
+  .veh.hint { filter: drop-shadow(0 0 5px #ffd21f) drop-shadow(0 0 2px #ffb800) !important; }
+  /* Kalkış saati "8 boş" rozetini örtmesin: rozetin altına */
+  .left { position: relative; }
+  .left .dclock { top: calc(100% + 2px); right: -16px; }
+  /* Tablet (uzun ve geniş ekran): otopark boş kalmasın, araçlar büyüsün */
+  @media (min-width: 600px) and (min-height: 960px) {
+    #app { max-width: 540px; }
+    .lane { max-width: 96px; gap: 14px; }
+    .lane .veh { width: 66px; }
+    .veh.k3 { width: 60px !important; } .veh.k4 { width: 68px !important; } .veh.k6 { width: 74px !important; } .veh.k8 { width: 80px !important; }
+    .slot { max-width: 98px; height: 190px; }
+    .slot .veh.k3 { width: 62px !important; } .slot .veh.k4 { width: 70px !important; } .slot .veh.k6 { width: 76px !important; } .slot .veh.k8 { width: 82px !important; }
+    .lotbg { height: 200px; }
+  }
 </style>
 </head>
 <body>
@@ -2194,7 +2217,7 @@ const ART = (function () {
           const w = Math.max(0, Math.ceil(d.wait)), pct = Math.max(0, d.wait / level.depart);
           const clk = document.createElement('div'); clk.className = 'dclock' + (w <= 4 ? ' low' : ''); clk.style.setProperty('--p', pct);
           clk.innerHTML = `<span>${w}</span>`; clk.title = 'Dolmazsa kalkar';
-          s.appendChild(clk);
+          left.appendChild(clk); // rozetin altında: "8 boş" yazısını örtmesin
         }
         const el = vehEl(d, true);
         if (anim && anim.arrive === i) el.classList.add('arrive');
@@ -2563,6 +2586,7 @@ const ART = (function () {
   }
 
   function overlay(html, cls = '') {
+    const tb = $('toasts'); if (tb) tb.innerHTML = ''; // arkadaki eski bildirim pencere başlığının üstüne binmesin
     const o = document.createElement('div'); o.className = 'overlay'; o.innerHTML = `<div class="card ${cls}">${html}</div>`;
     $('app').appendChild(o); return o;
   }
@@ -3645,7 +3669,7 @@ const ART = (function () {
     const up = before - after;
     const rankTxt = up > 0 ? `<span class="rj"><s>${ordN(before)}</s> → <b class="rjn" data-from="${before}" data-to="${after}">${ordN(before)}</b></span><em>▲${fmtN(up)}</em>` : `<span class="rj"><b>${ordN(after)}</b> sıradasın</span>`;
     const ev = evOpen() ? curEvent() : null;
-    const evLine = ev ? `<div class="evmini">${ev.def.icon} ${ev.def.name}: <b>${ev.ev.prog}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
+    const evLine = ev ? `<div class="evmini">${ev.def.icon} <span>${ev.def.name}</span>: <b>${ev.ev.prog}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
     const extras = [level.time && !o2.timeout ? `⏱ ${Math.ceil(timeLeft)} sn kala` : '', !continued && !undos && levelNo > 3 ? '💪 Kurtarmasız' : '', ciftOn ? `🎫 Çift bilet (${binv.cift} kaldı)` : '', exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
     const o = overlay(`<div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
       <h2>${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p class="sub1">${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı` : `${level.queue.length} yolcu yola çıktı`}</p>
