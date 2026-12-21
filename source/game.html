@@ -274,6 +274,10 @@
   .why b.c, .tipbox b.c { padding: 0 5px; border-radius: 5px; color: #fff; }
   .tipbox { background: #e9f4ff; color: #1d3c5e; border-radius: 14px; padding: 10px 12px; text-align: left; font-size: 14px; line-height: 1.4; margin: 0 0 8px; }
   .near { font-weight: 900; color: #17693a; margin: 0 0 6px; font-size: 15px; }
+  .near.hot { color: #c2410c; }
+  .nearbar { position: relative; height: 22px; border-radius: 11px; background: #e6e1d6; overflow: hidden; margin: 2px 0 6px; }
+  .nearbar i { position: absolute; top: 0; bottom: 0; left: 0; background: linear-gradient(90deg, #2fb15e, #8ee05a); border-radius: 11px; }
+  .nearbar b { position: relative; display: block; line-height: 22px; font-size: 13px; color: #1d2b1f; }
   .waitnote { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.75); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; white-space: nowrap; z-index: 3; }
   #splash .menu .btn.sm { font-size: 16px; padding: 14px 6px; }
   .map { max-height: 52vh; overflow: auto; text-align: left; margin: 4px 0 12px; position: relative; }
@@ -781,7 +785,7 @@
     <div class="title"><b id="ttl">Dolmuş Dolsun</b><span id="lvl"></span></div>
     <button class="iconbtn" id="snd" aria-label="Ses">🔊</button>
     <button class="iconbtn lbl" id="rank" aria-label="Sıralama">🏆<small>Sıra</small></button>
-    <button class="iconbtn lbl" id="tasksBtn" aria-label="Günün görevleri">📅<small>Görev</small></button>
+    <button class="iconbtn lbl" id="tasksBtn" aria-label="Günün görevleri">📋<small>Görev</small></button>
     <div class="coins"><i class="coin"></i><span id="coins">0</span><span class="gem">💎<span id="gems">0</span></span></div>
   </header>
   <div id="lot"><div class="lotlabel">OTOPARK</div><div class="lotlabel r">ÖNDEKİNE DOKUN ↓</div></div>
@@ -862,6 +866,7 @@ Object.assign(I18N.D, {"Sayı = kaç kişilik.": "Number = seats.", "Aynı renk 
 Object.assign(I18N.D, {"Saat bitmeden doldur. Dolmadan kalkarsa boş koltuk parası ve {n} sn gider.": "Fill it before the clock ends. Leaving early costs the empty-seat fares and {0} s.", "⏱ {r}: {n} boş koltuk · −{n} 🪙 · −{n} sn": "⏱ {0}: {1} empty seats · −{2} 🪙 · −{3} s", "⏱ {r}: {n} boş koltuk · −{n} 🪙": "⏱ {0}: {1} empty seats · −{2} 🪙", "−{n} sn": "−{0} s"});
 Object.assign(I18N.D, {"🎟️ Bilet Avı": "🎟️ Ticket Hunt", "Bilet Avı": "Ticket Hunt"});
 Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
+Object.assign(I18N.D, {"Çok yaklaştın!": "So close!", "🔥 {n} seri: baştan dersen biter": "🔥 {0} streak: restarting ends it", "🔥 {n} seri: {n} sn": "🔥 {0} streak: {1} s", "🔥 {n} seri: 🛡️ bedava": "🔥 {0} streak: free 🛡️", "🤝 Bir el: {n} durak yeri": "🤝 A hand: {0} stop spot"});
 Object.assign(I18N.D, {"Her durak {n} bölüm · her {n}'da 🎁": "Each stop is 1 level · 🎁 every {1}", "Hepsi: {n} 🪙 {n} 💎": "All: {0} 🪙 {1} 💎", "✓ Yarın yeni görevler": "✓ New tasks tomorrow", "⭐ {n} · 🏁 {n} · ödüllü araç {n} puan": "⭐ {0} · 🏁 {1} · reward vehicle {2} pts", "Puan ↑ = sıra ↑": "Points ↑ = rank ↑", "Güçlendirici?": "Booster?", "📺 {n} bedava": "📺 {0} free", "Kullan ve başla ▶": "Use and start ▶", "Saat bitmeden doldur, yoksa": "Fill it before the clock ends, or lose", "boş koltuk parası": "the empty-seat fares", "gider.": ".", "📺 {n} 🪙": "📺 {0} 🪙", "✓ {n} 🪙": "✓ {0} 🪙", "{n} koltuk, {n} kişi.": "{0} seats, {1} riders.", "Önce say": "Count first", "arkada kaldı. Öndekileri": "got stuck behind. Send the front ones", "🛟 Tek kurtarma hakkın var": "🛟 You have 1 rescue", "🛟 Kurtarma bitti: baştan!": "🛟 No rescue left: restart!", "↶ Geri al": "↶ Undo", "↶ Geri al · 📺": "↶ Undo · 📺", "↻ Baştan": "↻ Restart", "🎫 Bilet": "🎫 Fares", "Sandık seç!": "Pick a chest!"});
 Object.assign(I18N.D, {"🛟 Bölüm başına": "🛟 One", "tek kurtarma": "rescue", "hakkın var": "per level", "🛟 Kurtarma hakkını kullandın. Ya baştan, ya hiç!": "🛟 Rescue used. Start over or bust!", "⏱ {n} sn kala": "⏱ {0} s left", "💪 Kurtarmasız": "💪 No rescue"});
 Object.assign(I18N.D, {"Büyük ödül:": "Grand prize:", "· Elmas sandığı:": "· Gem chest:", "· Diğerleri jeton": "· Others: coins", "🔑 3 soruyu arka arkaya bil, 1 anahtar kazan!": "🔑 Get 3 questions right in a row, win 1 key!", "🔥 {n} seri": "🔥 {0} streak", "Doğru! +{n} 🪙 · Bir soru daha": "Correct! +{0} 🪙 · One more question", "Üçü de doğru!": "All three correct!", "+{n} 🗝️ · +{n} 💎 · 🔥 {n} seri. Bir sandık seç.": "+{0} 🗝️ · +{1} 💎 · 🔥 {2} streak. Pick a chest.", "💎 Elmas sandığı! +{n} 💎": "💎 Gem chest! +{0} 💎"});
@@ -1171,7 +1176,7 @@ Object.assign(I18N.D, {
 "💡 İpucu (": "💡 Hint (",
 "💡 İpucu ({n})": "💡 Hint ({0})",
 "💰 Bölüm başında kasa": "💰 Till at level start",
-"📅 Günün görevleri": "📅 Daily tasks",
+"📋 Günün görevleri": "📋 Daily tasks",
 "📍 Ülke": "📍 Country",
 "📳 Titreşim": "📳 Vibration",
 "📺 Reklam izle: {n} 🪙": "📺 Watch ad: {0} 🪙",
@@ -1262,10 +1267,14 @@ function levelParams(n) {
 // Hedef zorluk: "normal oyuncu" (çoğunlukla sıradaki yolcunun aracını çağıran) bu oranda kaybetsin
 function targetLoss(n) {
   // Ölçü: düşünen ama ara sıra yanılan oyuncu (smartLoss). İlk 3 bölüm öğretici.
+  // Sanal oyuncu (2026-12-21): eğri düz yükseliyordu, 12. bölümde duvar vardı. Tutan bulmacalar gibi "lunapark":
+  // her 5'te bir zor bölüm, hemen ardından nefes aldıran kolay bölüm, aradakiler yavaş yükselir.
   if (n <= 3) return 0;
-  if (n >= 5 && n % 5 === 0) return Math.min(0.8, 0.5 + n * 0.006);
-  if (n <= 9) return 0.15 + (n - 4) * 0.04;
-  return Math.min(0.6, 0.35 + (n - 10) * 0.01);
+  const base = Math.min(0.45, 0.12 + (n - 4) * 0.007);
+  if (n >= 5 && n % 5 === 0) return Math.min(0.7, base + 0.15 + Math.min(0.15, n * 0.004)); // zor bölüm sıçraması yavaş büyür
+  if (n % 5 === 1) return base * 0.4;          // zor bölümden sonra nefes
+  if (n % 5 === 4) return Math.min(0.55, base + 0.06); // zordan önce ısınma
+  return base;
 }
 
 function shuffle(arr, r) {
@@ -2449,6 +2458,8 @@ const ART = (function () {
   function startLevel(n, opts = {}) {
     clearTimeout(introTimer);
     n = Math.min(MAXLV, Math.max(1, n));
+    if (streakRisk) { streak = 0; store.set('streak', 0); fails[n] = (fails[n] || 0) + 1; store.set('fails', fails); }
+    streakRisk = false;
     levelNo = n; store.set('level', n); playedThisLoad = true;
     level = makeLevel(n);
     state = newState(level);
@@ -2462,6 +2473,12 @@ const ART = (function () {
     applyTheme();
     render();
     if (opts.banner !== false) banner();
+    const gifts = [];
+    // 3. oyun: her bölüm bedava kalkan 20 bölümün 20'sini ilk denemede geçirtti (heyecan kalmadı). Kalkan yalnız zor bölümde; normal bölümde süre.
+    if (streak >= 3 && level.hard) { shieldOn = true; gifts.push(`🔥 ${streak} seri: 🛡️ bedava`); }
+    else if (streak >= 3 && level.time) { timeLeft += 10; gifts.push(`🔥 ${streak} seri: +10 sn`); }
+    if ((fails[n] || 0) >= 2) { state.dock.push(null); render(); gifts.push('🤝 Bir el: +1 durak yeri'); }
+    if (gifts.length) setTimeout(() => { gifts.forEach(g => toast(g)); sfx('bonus'); buzz([30, 40, 60]); }, FAST ? 0 : 1800);
     const needTut = (n === 1 && !store.get('tutDone', false)) || opts.tutorial;
     const seenTypes = store.get('typesSeen', [4]);
     const needMini = !needTut && level.lanes.flat().some(v => !seenTypes.includes(v.cap));
@@ -3300,12 +3317,12 @@ const ART = (function () {
   function renderTasksBtn() {
     const b = $('tasksBtn'); if (!b || !tasks) return;
     const n = tasks.list.filter(x => x.done).length;
-    b.innerHTML = (n === 3 ? '✅' : '📅') + '<small>Görev</small>' + ((!tasks.seen && n < 3) || wheelReady() ? '<i class="dot"></i>' : '');
+    b.innerHTML = (n === 3 ? '✅' : '📋') + '<small>Görev</small>' + ((!tasks.seen && n < 3) || wheelReady() ? '<i class="dot"></i>' : '');
   }
   function showTasks() {
     tasks.seen = true; store.set('tasks', tasks); renderTasksBtn();
     const rows = tasks.list.map(tk => { const d = TASKS.find(x => x.id === tk.id); return `<div class="task${tk.done ? ' ok' : ''}"><div class="row"><span>${d.text}</span><span>${tk.prog}/${d.goal} · +${TREW} 🪙</span></div><div class="tbar"><i style="width:${100 * tk.prog / d.goal}%"></i></div></div>`; }).join('');
-    const o = overlay(`${evOpen() ? evHTML(false) : ''}<h2>📅 Günün görevleri</h2><div class="tasks">${rows}</div><p class="note">${tasks.bonus ? '✓ Yarın yeni görevler' : `Hepsi: +${TALL} 🪙 +3 💎`}</p><button class="btn gold" id="whT">🎡 Günlük çark${wheelReady() ? ' · bugün bedava!' : ''}</button><button class="btn green" id="okT">Oyna</button>`);
+    const o = overlay(`${evOpen() ? evHTML(false) : ''}<h2>📋 Günün görevleri</h2><div class="tasks">${rows}</div><p class="note">${tasks.bonus ? '✓ Yarın yeni görevler' : `Hepsi: +${TALL} 🪙 +3 💎`}</p><button class="btn gold" id="whT">🎡 Günlük çark${wheelReady() ? ' · bugün bedava!' : ''}</button><button class="btn green" id="okT">Oyna</button>`);
     o.querySelector('#whT').onclick = () => { o.remove(); showWheel(); };
     o.querySelector('#okT').onclick = () => o.remove();
   }
@@ -3382,9 +3399,13 @@ const ART = (function () {
     { id: 'kalkan', icon: '🛡️', name: 'Kalkan', d: 'Durak tıkanınca bir kez kurtarır', gem: 8 },
   ];
   let shieldOn = false, boostAd = false;
+  // Seri (Royal Match / Candy Crush'taki win streak): kaybetmeden üst üste geçilen bölüm. 3+ seride zor bölüm bedava 🛡️, süreli bölüm +10 sn ile başlar.
+  // Yardım eli: aynı bölümde 2 kez kaybeden oyuncu sonraki denemelere +1 durak yeriyle başlar (sanal oyuncu 12. bölümde 4 kez takıldı).
+  let streak = store.get('streak', 0), streakRisk = false;
+  const fails = store.get('fails', {});
   // Güçlendiriciler elmasla alınır; Elmas dükkânından alınanlar envanterden bedava kullanılır
   function boostPick() {
-    const list = BOOSTS.filter(b => !b.timed || level.time);
+    const list = BOOSTS.filter(b => (!b.timed || level.time) && !(b.id === 'kalkan' && shieldOn));
     const sel = new Set();
     const o = overlay(`<div class="big">🚀</div><h2>Güçlendirici?</h2>
       <div class="boosts">${list.map(b => `<button class="bst bst-${b.id}" data-b="${b.id}"><span class="bi">${boostArt(b.id, b.icon)}</span><b>${b.name}</b><em>${binv[b.id] > 0 ? `Elinde ${binv[b.id]}` : b.gem + ' 💎'}</em></button>`).join('')}</div>
@@ -3724,6 +3745,7 @@ const ART = (function () {
     if (hintsUsed > 0 || undos > 0) stars--;
     if (continued || o2.timeout) stars = 1;
     stars = Math.max(1, stars);
+    streak++; store.set('streak', streak); delete fails[levelNo]; store.set('fails', fails);
     tprog('win', 1); if (stars === 3) tprog('three', 1); if (!till.early) tprog('noearly', 1); evProg('stars', stars);
     const reward = (level.hard ? 40 : 20) + (stars === 3 ? 10 : 0);
     const ciftOn = binv.cift > 0; if (ciftOn) { binv.cift--; store.set('binv', binv); }
@@ -3744,7 +3766,7 @@ const ART = (function () {
     const rankTxt = up > 0 ? `<span class="rj"><s>${ordN(before)}</s> → <b class="rjn" data-from="${before}" data-to="${after}">${ordN(before)}</b></span><em>▲${fmtN(up)}</em>` : `<span class="rj"><b>${ordN(after)}</b> sıradasın</span>`;
     const ev = evOpen() ? curEvent() : null;
     const evLine = ev ? `<div class="evmini">${ev.def.icon} <span>${ev.def.name}</span>: <b>${ev.ev.prog}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
-    const extras = [level.time && !o2.timeout ? `⏱ ${Math.ceil(timeLeft)} sn kala` : '', !continued && !undos && levelNo > 3 ? '💪 Kurtarmasız' : '', ciftOn ? `🎫 Çift bilet (${binv.cift} kaldı)` : '', exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
+    const extras = [level.time && !o2.timeout ? `⏱ ${Math.ceil(timeLeft)} sn kala` : '', !continued && !undos && levelNo > 3 ? '💪 Kurtarmasız' : '', ciftOn ? `🎫 Çift bilet (${binv.cift} kaldı)` : '', exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', streak >= 2 ? `🔥 ${streak} seri` : '', chest ? '🎁 +100 🪙 +2 ipucu' : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
     const o = overlay(`<div class="winrays"></div><div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
       <h2 class="ribbon">${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p class="sub1">${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı` : `${level.queue.length} yolcu yola çıktı`}</p>
       ${led.html}${extras ? `<div class="chips">${extras}</div>` : ''}
@@ -3834,6 +3856,7 @@ const ART = (function () {
       toast('🛡️ Kalkan devreye girdi: durağa 1 yer eklendi!'); return;
     }
     store.set('coins', coins); sfx('lose'); if (!tut) hideCoach();
+    streakRisk = true; // kurtarıp kazanırsa seri sürer, baştan başlarsa biter
     $('queuewrap').classList.remove('angry');
     // Bölüm başına tek kurtarma: geri al, +1 yer ya da +15 sn'den yalnız biri (begim: "duraklar sadece bir kere boşalsın")
     const canSave = !continued && !undos;
@@ -3869,7 +3892,8 @@ const ART = (function () {
       <div class="why">${stuckLock ? `🔒 Araçlar kilitli, ${nm} aracı yok.` : `Durak dolu, ${nm} aracı yok.`}</div>
       ${stuckLock ? '' : `<div class="tipbox">💡 ${tip}</div>`}
       ${ledgerHTML(0).html}
-      <p class="near">${pct >= 50 ? 'Çok yaklaştın! ' : ''}${state.qi}/${state.queue.length}</p>
+      <div class="nearbar"><i style="width:${pct}%"></i><b>%${pct}</b></div>${pct >= 50 ? '<p class="near">Çok yaklaştın!</p>' : ''}
+      ${streak >= 2 ? `<p class="near hot">🔥 ${streak} seri: baştan dersen biter</p>` : ''}
       ${canSave ? '<p class="save1">🛟 Tek kurtarma hakkın var</p>' : '<p class="save1 none">🛟 Kurtarma bitti: baştan!</p>'}
       ${canSave && history.length ? `<button class="btn green" id="undo">↶ Geri al${freeUndo ? '' : ' · 📺'}</button>` : ''}
       <button class="btn white" id="retry">↻ Baştan</button>`, 'losecard');
@@ -3977,15 +4001,18 @@ const ART = (function () {
     const draw = () => {
       o.querySelector('.cities').classList.toggle('many', COUNTRIES[cty].cities.length > 4);
       o.querySelector('.cities').innerHTML = COUNTRIES[cty].cities.map(id => { const c = CITIES[id]; return `<button class="city${id === sel ? ' sel' : ''}" data-id="${id}">${ART.cityThumb(id)}${esc(c.name)}<small>${esc(c.routes.slice(0, 3).join(', '))}…</small></button>`; }).join('');
-      o.querySelectorAll('.city').forEach(b => b.onclick = () => { sel = b.dataset.id; o.querySelectorAll('.city').forEach(x => x.classList.toggle('sel', x === b)); });
+      // Sanal oyuncu: ilk dokunuşa kadar 4 ekran vardı. Şehre dokunmak yeter, "Devam" gerekmez.
+      o.querySelectorAll('.city').forEach(b => b.onclick = () => { sel = b.dataset.id; o.querySelectorAll('.city').forEach(x => x.classList.toggle('sel', x === b)); setTimeout(go, 220); });
     };
     o.querySelectorAll('.cty').forEach(b => b.onclick = () => { cty = b.dataset.c; sel = COUNTRIES[cty].cities[0]; o.querySelectorAll('.cty').forEach(x => x.classList.toggle('sel', x === b)); draw(); });
     draw();
-    o.querySelector('#ok').onclick = () => { cityId = sel; countryId = cty; store.set('city', sel); store.set('country', cty); document.title = cty === 'tr' ? 'Dolmuş Dolsun' : 'Crazy Riders'; UPL = cty === 'tr' ? 'tr' : 'en'; o.remove();
+    let gone = false;
+    const go = () => { if (gone) return; gone = true; cityId = sel; countryId = cty; store.set('city', sel); store.set('country', cty); document.title = cty === 'tr' ? 'Dolmuş Dolsun' : 'Crazy Riders'; UPL = cty === 'tr' ? 'tr' : 'en'; o.remove();
       // Dil ülkeyi izler: oyuncu Ayarlar'dan dil seçmediyse Türkiye dışı ülkede oyun İngilizce olur
       const want = cty === 'tr' ? 'tr' : 'en';
       if (!store.get('langPicked', false) && want !== LANG) { store.set('lang', want); store.set('autoPlay', true); location.reload(); return; }
       then(); };
+    o.querySelector('#ok').onclick = go;
   }
 
   // ---- Hat haritası ----
