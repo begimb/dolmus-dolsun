@@ -6,9 +6,9 @@ Son güncelleme: 21.12.2026 CEO turu.
 ## Dolmuş Dolsun
 | Durum | İş | Sahibi | Bitti ölçütü |
 |---|---|---|---|
-| BEGİM'DE | PR #20 birleştir: mobil testler (Android sürüm sabitleme + iPhone donma kurtarma, PR #16'yı içerir) | urun-gelistirici → Begim | CI yeşil, main'de "Oyun testleri" yeşil |
-| BEGİM'DE | PR #21 birleştir: 8 görsel düzeltme (tablet otoparkı, rozet, bildirim, ipucu, ⌂, açılış kontrastı, "Ticket Hunt", İ noktası) | urun-gelistirici, CEO görüntülerle doğruladı | CI yeşil |
-| BEGİM'DE | PR #19 birleştir: gerçek reklam anahtarı derleme anında (`ads_live`), CI ve debug hep test reklamı | urun-gelistirici | CI yeşil |
+| BEGİM'DE | PR #20 birleştir (CI yeşil): mobil testler (Android sürüm sabitleme + iPhone donma kurtarma, PR #16'yı içerir) | urun-gelistirici → Begim | CI yeşil, main'de "Oyun testleri" yeşil |
+| BEGİM'DE | PR #21 birleştir (CI yeşil): 8 görsel düzeltme (tablet otoparkı, rozet, bildirim, ipucu, ⌂, açılış kontrastı, "Ticket Hunt", İ noktası) | urun-gelistirici, CEO görüntülerle doğruladı | CI yeşil |
+| BEGİM'DE | PR #19 birleştir (CI yeşil): gerçek reklam anahtarı derleme anında (`ads_live`), CI ve debug hep test reklamı | urun-gelistirici | CI yeşil |
 | BEGİM'DE | PR #18 (Reklam gizliliği düğmesi, AEA/UK) — iPhone işi altyapı donmasıyla kırmızıydı; PR #20 sonrası yeniden koşmalı | urun-gelistirici | CI yeşil |
 | BEGİM'DE | Mağazaya gönderim: App Store incelemesi (eksik: inceleme iletişim telefonu, AB trader beyanı) ve `ads_live=true` mağaza derlemesi | Begim onayı, Atlas yürütür | Uygulama incelemede |
 | BEGİM'DE | Google Play: kimlik doğrulama + Android cihazda Play Console girişi; ardından 12 test kullanıcısıyla 14 gün kapalı test | Begim | Kapalı test başladı |
