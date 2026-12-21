@@ -2,6 +2,7 @@
 """etkilenen_testler.py'nin testi: küçük sahte bir depoda doğru testleri seçiyor mu.  python3 scripts/test_etkilenen_testler.py"""
 import os, subprocess, sys, tempfile, unittest
 
+sys.dont_write_bytecode = True   # __pycache__ depoya düşmesin
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import etkilenen_testler as e
 
