@@ -23,6 +23,10 @@ for (const [d, n] of [['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxhdpi', 3], [
   const m = res + 'mipmap-' + d + '/ic_launcher'; await yaz(m + '.png', 'kose', 48 * n); await yaz(m + '_round.png', 'yuvarlak', 48 * n); await yaz(m + '_foreground.png', 'on', 108 * n);
   await yaz(`${res}drawable-port-${d}/splash.png`, 'acilis', 320 * n, 480 * n); await yaz(`${res}drawable-land-${d}/splash.png`, 'acilis', 480 * n, 320 * n);
 }
-await yaz(res + 'drawable/splash.png', 'acilis', 480, 320); await yaz(ios + 'AppIcon.appiconset/AppIcon-512@2x.png', 'tam', 1024);
+await yaz(res + 'drawable/splash.png', 'acilis', 480, 320); 
+// App Store simgesinde saydamlık kanalı olamaz; toDataURL hep RGBA yazar, ekran görüntüsü RGB'dir.
+await page.setViewportSize({ width: 1024, height: 1024 });
+await page.evaluate(async () => { const i = new Image(); i.src = ciz('tam', 1024, 1024); await i.decode(); document.body.style.margin = 0; i.style.display = 'block'; document.body.replaceChildren(i); });
+await page.screenshot({ path: join(kok, ios, 'AppIcon.appiconset/AppIcon-512@2x.png') });
 for (const e of ['', '-1', '-2']) await yaz(`${ios}Splash.imageset/splash-2732x2732${e}.png`, 'acilis', 2732);
 await b.close();
