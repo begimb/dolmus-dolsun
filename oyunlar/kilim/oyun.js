@@ -212,7 +212,8 @@
   const ga = new ResizeObserver(() => { if ($('cen').offsetHeight !== cen || $('alt').offsetHeight !== alt) yenile(); }); ga.observe($('cen')); ga.observe($('alt'));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kipir(200); else { ac?.suspend?.(); yedekle(); } });
   // Android geri tuşu: açık pencereyi kapatır, oyundayken molayı açar, moladayken uygulamayı küçültür
-  if (window.Capacitor?.isNativePlatform?.()) window.Capacitor.addListener?.('App', 'backButton', () => { if ($('tm')) perdeKapat(); else if (!kilit && !$('perde').classList.contains('a')) menu(); else yerel('App', 'minimizeApp'); });
+  // Capacitor sayfa açılırken dinleyicileri bir kez sıfırlar (Bridge.reset); erken kaydolan silinir, o yüzden yüklendikten sonra kaydolunur
+  if (window.Capacitor?.isNativePlatform?.()) addEventListener('load', () => setTimeout(() => window.Capacitor.addListener?.('App', 'backButton', () => { if ($('tm')) perdeKapat(); else if (!kilit && !$('perde').classList.contains('a')) menu(); else yerel('App', 'minimizeApp'); }), 600));
   { // Kartların üst bordürü oyunun kendi ilmeğinden yapılır
     const c = C.tuval(28 * 8, 28), g = c.getContext('2d'); [1, 1, 4, 3, 2, 3, 4, 1].forEach((r, i) => g.drawImage(C.ilmek(r, 28, i % 3), i * 28, 0)); document.documentElement.style.setProperty('--bordur', `url(${c.toDataURL()})`); }
   // ---- Açılış: doğrudan oyun ----

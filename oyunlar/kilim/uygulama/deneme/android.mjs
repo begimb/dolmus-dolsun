@@ -17,6 +17,7 @@ async function bagla() {
   } catch { await bekle(1000); }
   throw new Error('sayfa açılmadı');
 }
+process.on('uncaughtException', e => { try { cek('hata'); console.log(sh('logcat', '-d', '-t', '400').split('\n').filter(s => /Capacitor|chromium|kilim/i.test(s)).slice(-60).join('\n')); } catch {} console.error(e); process.exit(1); });
 const ac = () => sh('am', 'start', '-n', `${ID}/.MainActivity`);
 adb('install', '-r', apk); ac(); let { S, kapat } = await bagla(); await bekle(2500); cek('1-acilis');
 // Sayfa ekranın neresinde başlıyor: eski WebView'larda durum çubuğunun altından başlar
