@@ -21,7 +21,9 @@ process.on('uncaughtException', e => { try { cek('hata'); console.log(sh('logcat
 const ac = () => sh('am', 'start', '-n', `${ID}/.MainActivity`);
 adb('install', '-r', apk); ac(); let { S, kapat } = await bagla(); await bekle(2500); cek('1-acilis');
 // Sayfa ekranın neresinde başlıyor: eski WebView'larda durum çubuğunun altından başlar
-sh('uiautomator', 'dump', '/sdcard/u.xml'); const [x0, y0, x1] = sh('cat', '/sdcard/u.xml').match(/class="android\.webkit\.WebView"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),/).slice(1).map(Number);
+// Yeni açılan emülatörde pencere listesi bir süre boş dönebilir; hazır olana kadar yeniden sorulur
+let pencere; for (let i = 0; i < 20 && !pencere; i++) { try { sh('uiautomator', 'dump', '/sdcard/u.xml'); const u = sh('cat', '/sdcard/u.xml'); if (u.includes('android.webkit.WebView')) pencere = u; } catch {} if (!pencere) await bekle(2000); }
+assert(pencere, 'WebView ekranda bulunamadı'); const [x0, y0, x1] = pencere.match(/class="android\.webkit\.WebView"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),/).slice(1).map(Number);
 const k = (x1 - x0) / await S('innerWidth'), dokun = (x, y) => sh('input', 'tap', String(Math.round(x0 + x * k)), String(Math.round(y0 + y * k)));
 const orta = async sec => dokun(...await S(`(()=>{const r=document.querySelector('${sec}').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`)), sakin = async () => { for (let i = 0; i < 80 && await S('__kl.mesgul'); i++) await bekle(250); };
 const yol = coz(await S('JSON.parse(JSON.stringify(__kl.s))')).yol; let n = 0;
