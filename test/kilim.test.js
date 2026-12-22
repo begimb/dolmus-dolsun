@@ -50,3 +50,28 @@ test('günün kilimi: listenin hepsi çözülür, her gün ve haftanın her gün
   const h = Array.from({ length: 7 }, (_, i) => M.gunluk(B, 20261228 + (i < 4 ? i : 8869 + i)).t); assert.equal(new Set(h).size, 7); assert.equal(M.gunNo(20270101) - M.gunNo(20261231), 1);
 });
 test('zorluk: 3. bölümden sonra düşünmeden basan çoğunlukla kaybeder', () => { const k = B.slice(3).map(b => olc(M.kur(b, b.t), 25, 3, 'renk').kayip); assert(k.reduce((a, b) => a + b) / k.length > .5); });
+
+// ---- Dükkân, karakterler, süre ----
+const Dk = require('../oyunlar/kilim/dukkan.js'), Kr = require('../oyunlar/kilim/karakter.js');
+test('kese: yeni oyuncu 100 akçeyle, eski oyuncu bitirdiği bölümler kadar fazlasıyla başlar', () => { assert.equal(Dk.bas({}).ak, 100); assert.equal(Dk.bas({ 1: 3, 2: 1 }).ak, 180); });
+test('akçe yetmezse hiçbir şey alınmaz ve kese eksiye düşmez', () => {
+  const K = Dk.bas({}); K.ak = 59; assert(!Dk.gucAl(K, 'raf')); assert(!Dk.sec(K, 'kisi', 'zeynep')); assert(!Dk.sec(K, 'tema', 'gece')); assert.deepEqual([K.ak, K.guc.raf, K.kisi, K.tema], [59, 1, 'elif', 'turkuaz']);
+  K.ak = 60; assert(Dk.gucAl(K, 'raf')); assert.deepEqual([K.ak, K.guc.raf], [0, 2]);
+});
+test('alınan karakter bir kez ödenir, sonra bedava seçilir', () => { const K = Dk.bas({}); K.ak = 350; assert(Dk.sec(K, 'kisi', 'zeynep')); assert.equal(K.ak, 50); assert(Dk.sec(K, 'kisi', 'elif')); assert(Dk.sec(K, 'kisi', 'zeynep')); assert.equal(K.ak, 50); });
+test('günlük hediye günde bir kez', () => { const K = Dk.bas({}); assert.equal(Dk.hediye(K, 20261222), 30); assert.equal(Dk.hediye(K, 20261222), 0); assert.equal(Dk.hediye(K, 20261223), 30); assert.equal(K.ak, 160); });
+test('bölüm sonu akçesi: tekrar oynayan yalnız yeni yıldızı ve küçük payı alır', () => {
+  const a = Dk.odul({ ilk: true, y: 3, kal: 9000, sn: 40, tamlar: 4, yaris: true }); assert.deepEqual(a.p, { bolum: 20, yildiz: 30, sure: 4, tam: 8, yaris: 20 }); assert.equal(a.top, 82);
+  assert.equal(Dk.odul({ ilk: false, y: 3, eski: 3, kal: 9000, sn: 40, tamlar: 9, yaris: true }).top, 5); assert.equal(Dk.odul({ ilk: true, y: 3, kisi: 'zeynep' }).top, 75);
+});
+test('süre 4. bölümde başlar, haftanın kilimi süresiz, dar süre korunur', () => {
+  B.forEach((b, i) => { const s = Dk.hazirla(M.kur(b, b.t), i + 1, 'elif'); if (i < 3) assert(!s.a.sn); else assert.equal(s.a.sn, b.sn || Math.round(s.no * 3.6 / 5) * 5); assert.equal(s.kal, (s.a.sn || 0) * 1000); assert.equal(!!s.rak, i > 2 && !!(b.sn || b.zor)); assert.notEqual(s.rak, 'elif'); if (s.a.sn) assert(b.sn === s.a.sn || b.sn === undefined); });
+  assert(!Dk.hazirla(M.kur(B.gunluk[0], B.gunluk[0].t), 0, 'elif').a.sn);
+});
+test('karakter güçleri bölümün kendisini bozmaz', () => {
+  const kedili = B.findIndex(b => b.kedi), kur = k => Dk.hazirla(M.kur(B[kedili], B[kedili].t), kedili + 1, k); assert(kur('elif').a.kedi); assert(!kur('tekir').a.kedi); assert(B[kedili].kedi, 'bölüm listesi değişmemeli');
+  assert.equal(kur('kemal').tam, 1); assert.equal(kur('ayse').geri, 3); assert.equal(Dk.tamSn(kur('elif')), 3); assert.equal(Dk.tamSn(kur('hasan')), 2); assert.equal(Dk.hazirla(M.kur(B[9], B[9].t), 10, 'hasan').a.sn, B[9].sn + 8);
+});
+test('güçler yalnız işe yarayacakken kullanılır', () => { const s = Dk.hazirla(M.kur(B[9], B[9].t), 10, 'elif'); for (const g of ['sure', 'raf', 'mekik']) { assert(Dk.yarar(s, g)); Dk.uygula(s, g); } assert.equal(s.kal, B[9].sn * 1000 + 15000); assert(!Dk.yarar(s, 'mekik')); Dk.uygula(s, 'raf'); assert.equal(s.yer, 6); assert(!Dk.yarar(s, 'raf')); assert(!Dk.yarar(M.kur(B[0], B[0].t), 'sure')); });
+test('her karakterin dört ifadesi çizilir ve adı iki dilde vardır', () => { assert.deepEqual(Kr.ADLAR.slice().sort(), Object.keys(Dk.KISI).sort()); const g = f => require('fs').readFileSync(`${__dirname}/../oyunlar/kilim/${f}`, 'base64'); for (const k of Kr.ADLAR) assert.equal(new Set(Kr.IFADE.map(m => g(Kr.yol(k, m)))).size, 4, k); for (const t of Object.keys(Dk.TEMA).slice(1)) assert.notEqual(g(`g/duvar-${t}.webp`), g(`g/sandik-${t}.webp`)); const o = require('fs').readFileSync(__dirname + '/../oyunlar/kilim/oyun.js', 'utf8'); for (const k of [...Kr.ADLAR, ...Object.keys(Dk.TEMA)]) assert.equal(o.split(`${k}: [`).length + o.split(`${k}: '`).length - 2, 2, k); });
+test('uygulama kabuğu index.html içindeki bütün betikleri kopyalar', () => { const fs = require('fs'), d = __dirname + '/../oyunlar/kilim/', ko = fs.readFileSync(d + 'uygulama/kopyala.mjs', 'utf8'); for (const [, f] of fs.readFileSync(d + 'index.html', 'utf8').matchAll(/<script src="([^"]+)"/g)) assert(ko.includes(`'${f}'`), f); });

@@ -1,4 +1,4 @@
-# Atölyenin kedisi Mırnav: turuncu tekir. Kullanım: python kedi.py çıktı-klasörü [uyur bak mutlu uzgun]
+# Atölyenin kedisi Püskül: turuncu tekir. Kullanım: python kedi.py çıktı-klasörü [uyur bak mutlu uzgun]
 from ortak import *
 P = math.pi
 def kurk():
@@ -54,15 +54,22 @@ def topu(R, yer, r):
 def mutlu():
     sifirla(460, 520, 2.6, (0, 0, 1.06), 6, 56); isiklar(.72, 1.7, (0, 0, 1)); m = kurk(); kr = mal('krem', '#fff3df', .5, .2, 0, .3); govde(m, kr)
     for e in (-1, 1): ip([(e * .4, -.05, .85), (e * .75, -.15, 1.1), (e * .92, -.2, 1.5)], .17, m, incelt=[1, 1, .95], derece=2); kure((.2, .18, .2), (e * .93, -.21, 1.56), kr)
-    ip([(.45, .3, .3), (1, .35, .3), (1.12, .3, .8), (.95, .3, 1.05)], .13, m, incelt=[1, 1, .95, .7]); isaretle(); kafa((0, -.05, 1.45), 'mutlu', 1, m).rotation_euler = (0, .08, 0)
+    ip([(.45, .3, .3), (1, .35, .3), (1.12, .3, .8), (.95, .3, 1.05)], .13, m, incelt=[1, 1, .95, .7]); isaretle(); kafa((0, -.05, 1.45), 'mutlu', 1, m); takke((0, -.05, 1.45))
     g = altin(.2); ip([(.44 * math.cos(t), -.02 + .42 * math.sin(t), 1 + .02 * math.sin(t)) for t in [i * TAU / 24 for i in range(24)]], .055, mal('tas', '#1f7bff', .2, .8), True); kure(.1, (0, -.5, .95), g)
 def uzgun():
     sifirla(460, 460, 2.7, (0, 0, .95), 6, 56); isiklar(.72, 1.7, (0, 0, 1)); m = kurk(); kr = mal('krem', '#fff3df', .5, .2, 0, .3); govde(m, kr); isaretle(); kafa((0, -.08, 1.36), 'uzgun', 1, m).rotation_euler = (0, -.12, 0)
     for e in (-1, 1): ip([(e * .45, -.1, .8), (e * .52, -.42, .6), (e * .3, -.6, .42)], .15, m, derece=2); kure((.17, .16, .16), (e * .27, -.62, .4), kr)
     for r, z, R, a in [(1, .55, .68, .22), (4, .78, .62, -.25), (2, .38, .74, .1), (5, .68, .66, .35)]: ip([(R * math.cos(t), R * .95 * math.sin(t) - .08, z + a * math.cos(t + r)) for t in [i * TAU / 30 for i in range(30)]], .052, yun(r, 70), True)
     topu(.32, (1, -.35, .3), 1); topu(.25, (-1.02, -.3, .24), 4)
-# Uygulama simgesi: patileriyle kırmızı yumağa yaslanan kedi. Büyük çizilir (1024)
-def simge():
-    sifirla(1024, 1024, 2.75, (0, 0, -.12), 4, 40); isiklar(.62, 1.4); isaretle(); kafa((0, 0, .14), 'bak', 1.12); kr = mal('krem', '#fff3df', .5, .2, 0, .3); topu(.78, (0, -.35, -1.15), 1); [kure((.23, .2, .18), (x, -.95, -.56), kr) for x in (-.42, .42)]
+def takke(c, k=1):
+    """Püsküllü, kilim bordürlü takke. c: kafanın merkezi, k: kafanın ölçeği"""
+    y = lambda x, a, z: (c[0] + x * k, c[1] + a * k, c[2] + z * k); g = mal('puskul', '#ffbe0a', .45, .3, 0, .2)
+    kure((.277 * k, .268 * k, .241 * k), y(0, -.054, .554), mal('takke', '#d8142f', .5, .2, 0, .4)); silindir(.286 * k, .116 * k, y(0, -.054, .527), mal('bant', '#ffbe0a', .4, .3), .045 * k)
+    for j in range(-3, 4):
+        t = j * .36; o = kutu((.067 * k, .036 * k, .067 * k), y(.29 * math.sin(t), -.054 - .29 * math.cos(t), .527), mal('bk', ['#1f62e6', '#e3122b'][j % 2], .3, .6), .011 * k); o.rotation_mode = 'ZXY'; o.rotation_euler = (0, P / 4, t)
+    kure(.054 * k, y(0, -.054, .812), altin()); ip([y(0, -.09, .812), y(.268, -.268, .929), y(.554, -.375, .661), y(.589, -.393, .375)], .031 * k, g); kure((.08 * k, .08 * k, .071 * k), y(.589, -.393, .339), altin())
+    for i in range(13): a = i * TAU / 13; u, v = math.cos(a), math.sin(a); ip([y(.589 + .045 * u, -.393 + .045 * v, .304), y(.589 + .08 * u, -.393 + .08 * v, .152), y(.589 + .107 * u, -.393 + .107 * v, -.018)], .023 * k, g, derece=2)
+# Uygulama simgesi: püsküllü takkesiyle gülen Püskül. Büyük çizilir (1024)
+def simge(): sifirla(1024, 1024, 2.1, (0, 0, .08), 4, 40); isiklar(.62, 1.4); isaretle(); kafa((0, 0, -.12), 'mutlu', 1.12); takke((0, 0, -.12), 1.12)
 if __name__ == '__main__':
     for ad in sys.argv[2:] or ['uyur', 'bak', 'mutlu', 'uzgun']: globals()[ad](); cek(f'{sys.argv[1]}/kedi-{ad}.png', koyu='#4a1c0c')

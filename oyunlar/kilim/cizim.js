@@ -5,7 +5,7 @@
   // [taban, ışık, gölge, parlak, derin, desen kâğıdındaki boya]
   const RENK = [0, ['#e3122b', '#ff5a62', '#9c0a1e', '#ffb0ae', '#5a0714', '#f6b5b3'], ['#1f62e6', '#5b95ff', '#123a96', '#b4d0ff', '#0a1f57', '#a9c4f4'], ['#fff0d0', '#fffaf0', '#d8b682', '#ffffff', '#8a6331', '#fff8e8'], ['#ffbe0a', '#ffdf62', '#c57f04', '#fff2b0', '#7a4702', '#ffe08c'], ['#12a856', '#4fd98a', '#0a6a37', '#b0f3cb', '#053d1f', '#a5dfbd'], ['#ff7a1c', '#ffab66', '#bd4a06', '#ffdab8', '#6e2a02', '#ffc69c'], ['#a033d6', '#cb78f2', '#661a90', '#ebc4ff', '#3a0c55', '#dab4ee']];
   // Resimler: oyun ancak hepsi yüklenince başlar
-  const R = {}, ADLAR = ['makara', 'ilmek', 'acik', 'mekik', 'mkap', 'boncuk', 'tarak', 'tezgah', 'raf', 'yuva', 'sandik', 'duvar', 'kedi-uyur', 'kedi-bak', 'kedi-mutlu', 'kedi-uzgun', 'y1', 'y0'];
+  const R = {}, ADLAR = ['makara', 'ilmek', 'acik', 'mekik', 'mkap', 'boncuk', 'tarak', 'tezgah', 'raf', 'yuva', 'sandik', 'duvar', 'kedi-uyur', 'kedi-bak', 'kedi-mutlu', 'kedi-uzgun', 'y1', 'y0', ...['gunbatimi', 'zeytin', 'gece'].flatMap(t => ['duvar-' + t, 'sandik-' + t])];
   const hazir = Promise.all(ADLAR.map(a => new Promise(r => { const i = R[a] = new Image(); i.onload = i.onerror = r; i.src = 'g/' + a + '.webp'; })));
   const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
   const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
@@ -51,17 +51,22 @@
     const i = R[ad], X = [0, l, i.width - s, i.width], Y = [0, u, i.height - a, i.height], P = [x, x + l * k, x + w - s * k, x + w], Q = [y, y + u * k, y + h - a * k, y + h];
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (X[c + 1] > X[c] && Y[r + 1] > Y[r]) g.drawImage(i, X[c], Y[r], X[c + 1] - X[c], Y[r + 1] - Y[r], P[c], Q[r], P[c + 1] - P[c] + .4, Q[r + 1] - Q[r] + .4);
   }
+  // Atölye görünümleri: duvar ve sandık resmi temaya göre değişir. zemin: sayfa rengi, golge: üst yazının gölgesi, dip: sahnenin altındaki karartı
+  const TEMA = {
+    turkuaz: { ek: '', zemin: '#2c86b8', golge: '#0c3a66', dip: '#0b1f4a' }, gunbatimi: { ek: '-gunbatimi', zemin: '#b8566a', golge: '#6a1d3c', dip: '#4a1030' },
+    zeytin: { ek: '-zeytin', zemin: '#5f8a3c', golge: '#2a4a14', dip: '#1c3a10' }, gece: { ek: '-gece', zemin: '#2a2f78', golge: '#0d1040', dip: '#080a30' }
+  };
   // Durağan sahne: atölye duvarı, tezgâh, raf, çeyiz sandığı
   function sahne(o) {
-    const { W, H, dpr, q, kx, ky, kw, kh, rafY, sx, sw, sy, rk, sk } = o, c = tuval(W * dpr, H * dpr), g = c.getContext('2d'); g.scale(dpr, dpr); g.imageSmoothingQuality = 'high';
-    const b = Math.max(W / 900, H / 1200); g.drawImage(R.duvar, (W - 900 * b) / 2, 0, 900 * b, 1200 * b);
-    g.fillStyle = gec(g, 0, 0, 0, H, [0, '#0b3a6a33'], [.12, '#0b3a6a00'], [.6, '#0b2a5a22'], [1, '#0b1f4a88']); g.fillRect(0, 0, W, H);
+    const { W, H, dpr, q, kx, ky, kw, kh, rafY, sx, sw, sy, rk, sk } = o, te = TEMA[o.tema] || TEMA.turkuaz, c = tuval(W * dpr, H * dpr), g = c.getContext('2d'); g.scale(dpr, dpr); g.imageSmoothingQuality = 'high';
+    const b = Math.max(W / 900, H / 1200); g.drawImage(R['duvar' + te.ek], (W - 900 * b) / 2, 0, 900 * b, 1200 * b);
+    g.fillStyle = gec(g, 0, 0, 0, H, [0, te.golge + '55'], [.12, te.golge + '00'], [.6, te.dip + '22'], [1, te.dip + '88']); g.fillRect(0, 0, W, H);
     // Parça önce ayrı tuvale dizilir: gölge dilimlerin arasına düşmesin
     const golge = (y, bl, f) => { const t = tuval(W * dpr, H * dpr), a = t.getContext('2d'); a.scale(dpr, dpr); a.imageSmoothingQuality = 'high'; f(a); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = '#0a1c40aa'; g.shadowBlur = bl * dpr; g.shadowOffsetY = y * dpr; g.drawImage(t, 0, 0); g.restore(); };
     g.fillStyle = '#7a4a26'; g.fillRect(kx - q * .4, ky - q * .4, kw + q * .8, kh + q * .8);
     golge(7, 14, a => a.drawImage(R.tezgah, kx - 1.5 * q, ky - 1.5 * q, 16 * q, 18 * q));
     golge(5, 10, a => dilim(a, 'raf', sx, rafY - 50 * rk, sw, 224 * rk, [0, 250, 0, 250], rk));
-    golge(-3, 14, a => dilim(a, 'sandik', sx, sy, sw, Math.max(260 * sk, H - sy + 60 * sk), [92, 80, 60, 80], sk));
+    golge(-3, 14, a => dilim(a, 'sandik' + te.ek, sx, sy, sw, Math.max(260 * sk, H - sy + 60 * sk), [92, 80, 60, 80], sk));
     g.fillStyle = gec(g, 0, sy + 80 * sk, 0, sy + 80 * sk + 34, '#1c0a05aa', '#1c0a0500'); g.fillRect(sx + 62 * sk, sy + 80 * sk, sw - 124 * sk, 34); return c;
   }
   // Raftaki yer: altın kenarlı oyuk
@@ -70,5 +75,5 @@
   function kumasIsik(w, h) { const c = tuval(w + 12, h + 12), g = c.getContext('2d'); g.fillStyle = gec(g, 0, 0, 0, 16, '#2a120677', '#2a120600'); g.fillRect(0, 0, w + 12, 16); g.fillStyle = gec(g, 0, 0, 14, 0, '#2a120655', '#2a120600'); g.fillRect(0, 0, 14, h + 12); g.fillStyle = gec(g, w + 12, 0, w, 0, '#2a120655', '#2a120600'); g.fillRect(w - 2, 0, 14, h + 12); return c; }
   // Kutlamadaki dönen ışık
   function isinlar(R) { const c = tuval(2 * R, 2 * R), g = c.getContext('2d'); g.translate(R, R); g.fillStyle = isik(g, 0, 0, R, '#ffd05acc', '#ffd05a00'); for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, i * Math.PI / 6, i * Math.PI / 6 + .26); g.fill(); } return c; }
-  root.Cizim = { hazir, R, yuva, RENK, SAC, tuval, rr, gec, isik, boncuk, kizil, ilmek, acik, desen, makara, mekik, tarak, kedi, kucuk, sahne, kumasIsik, isinlar };
+  root.Cizim = { hazir, R, yuva, TEMA, RENK, SAC, tuval, rr, gec, isik, boncuk, kizil, ilmek, acik, desen, makara, mekik, tarak, kedi, kucuk, sahne, kumasIsik, isinlar };
 })(this);

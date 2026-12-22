@@ -9,6 +9,7 @@ d=json.load(sys.stdin)['devices']
 ios=sorted((k for k in d if 'iOS' in k and any(x['name'].startswith('iPhone') for x in d[k])), key=lambda k:[int(x) for x in k.split('iOS-')[1].split('-')])
 print(next(x['udid'] for x in d[ios[-1]] if x['name'].startswith('iPhone')))")
 xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b
+xcrun simctl uninstall "$UDID" $ID || true # eski kayıt kalırsa deneme hiç oynamadan geçer
 xcrun simctl install "$UDID" "$1"
 cek() { xcrun simctl io "$UDID" screenshot "$2/$1.png"; }
 durum() { python3 - "$(xcrun simctl get_app_container "$UDID" $ID data)" <<'P'

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Kilim</string>
-    <string name="title_activity_main">Kilim</string>
+    <string name="app_name">Püskül</string>
+    <string name="title_activity_main">Püskül</string>
     <string name="package_name">com.begimb.kilim</string>
     <string name="custom_url_scheme">com.begimb.kilim</string>
 </resources>

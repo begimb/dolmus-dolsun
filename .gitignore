@@ -6,3 +6,4 @@ node_modules/
 shots/
 build/
 www/autotest.js
+__pycache__/

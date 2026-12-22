@@ -16,6 +16,9 @@ for ad, w in [('mkap', 240), ('boncuk', 128), ('tarak', 900), ('tezgah', 1024), 
     i = ac(ad)
     if ad in ('d-yesil', 'd-krem'): i = esle(i)
     yaz(i.resize((w, round(i.height * w / i.width)), Image.LANCZOS) if w != i.width else i, ad)
+# Dokumacılar: 240 px
+for k in ('elif', 'zeynep', 'hasan', 'ayse', 'kemal', 'tekir'):
+    for i in ('iyi', 'sevinc', 'telas', 'uzgun'): yaz(ac(f'k-{k}-{i}').resize((240, 240), Image.LANCZOS), f'k-{k}-{i}', 86)
 # Uygulama simgesinin kedisi (uygulama/ikon.mjs kullanır)
 if os.path.exists(f'{K}/kedi-simge.png'): ac('kedi-simge').save(f'{C}/../uygulama/simge.webp', quality=92, method=6)
 # Pencereye gökyüzü: ışıktan bembeyaz çıkan camlar maviye boyanır
