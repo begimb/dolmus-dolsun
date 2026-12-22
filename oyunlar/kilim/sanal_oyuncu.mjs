@@ -5,11 +5,11 @@ import { createRequire } from 'node:module'; import { createServer } from 'node:
 const rq = createRequire(import.meta.url), { chromium, devices } = rq('playwright'), M = rq('./motor.js'), C = rq('./cozum.js'), kok = import.meta.dirname;
 const [ilk, sonB, out, dal, th] = [+(process.argv[2] || 1), +(process.argv[3] || 12), process.argv[4] || '/tmp/kilim-so', +(process.argv[5] || .12), +(process.argv[6] || 1)], q = { tohum: th }, rnd = () => M.rast(q);
 await mkdir(out, { recursive: true });
-const tip = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
+const tip = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
 const srv = createServer(async (a, r) => { try { const b = await readFile(join(kok, a.url === '/' ? 'index.html' : a.url.split('?')[0])); r.writeHead(200, { 'content-type': tip[extname(a.url)] || (a.url === '/' ? tip['.html'] : 'font/woff2') }); r.end(b); } catch { r.writeHead(404); r.end(); } }).listen(0);
 const b = await chromium.launch(), page = await (await b.newContext({ ...devices['Pixel 7'], locale: 'tr-TR', reducedMotion: 'reduce' })).newPage(), hata = []; page.on('pageerror', e => hata.push(e.message));
 const adr = `http://localhost:${srv.address().port}/`;
-await page.goto(adr); if (ilk > 1) await page.evaluate(n => { for (let i = 1; i < n; i++) __kl.K.y[i] = 2; __kl.K.b = n; for (const k of ['kedi', 'bag', 'kap', 'tam', 'bon', 'sure', 'mek', 'seri']) __kl.K.gor[k] = 1; __kl.baslat(n); }, ilk);
+await page.goto(adr); await page.waitForFunction(() => window.__kl); if (ilk > 1) await page.evaluate(n => { for (let i = 1; i < n; i++) __kl.K.y[i] = 2; __kl.K.b = n; for (const k of ['kedi', 'bag', 'kap', 'tam', 'bon', 'sure', 'mek', 'seri']) __kl.K.gor[k] = 1; __kl.baslat(n); }, ilk);
 const gun = []; let g = { deneme: 1, hamle: 0, sn: 0, yer: 0, zincir: 0, bos: 0, sure: 0, mek: 0 };
 for (let n = ilk; n <= sonB;) {
   await page.waitForFunction(() => !__kl.mesgul, null, { timeout: 20000 });
