@@ -943,6 +943,13 @@
   .em { padding: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-position: center !important; background-size: contain !important; background-repeat: no-repeat !important; }
   .setrow .btn { width: auto; flex: 0 1 auto; margin-top: 0; }
   @media (max-height: 700px) { #queue { height: 77px; padding-top: 12px; } .grp.first .cnt { top: -10px; } }
+  /* iPhone simülatör denemesi (22.12.2026): çentik altında logo jeton kutusuna binmesin, ilk karede çevrilmemiş üst çubuk görünmesin */
+  #splash .logo { top: calc(max(12px, env(safe-area-inset-top)) + clamp(40px, 7vh, 62px)); }
+  html:not(.hazir) #app { visibility: hidden; }
+  header .gem .em, .spcoins .gem .em { margin-right: 4px; }
+  header .iconbtn.lbl small { left: -6px; right: -6px; letter-spacing: 0; font-size: 9.5px; }
+  .title span { text-shadow: 0 0 5px rgba(5,18,38,.85), 0 1px 2px rgba(5,18,38,.9); }
+  .slot .left { z-index: 6; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -4959,6 +4966,7 @@ const ART = (function () {
   document.body.insertAdjacentHTML('afterbegin', ART.defs());
   document.head.insertAdjacentHTML('beforeend', `<style>.coin{background-image:url("${GFX.uri(GFX.V.jeton[1])}")}</style>`);
   I18N.start(); GFX.start();
+  document.documentElement.classList.add('hazir');
   level = makeLevel(levelNo); state = newState(level); applyTheme(); render();
   if (params.has('level') || params.has('nosplash')) startLevel(levelNo, { banner: false });
   else splash();
