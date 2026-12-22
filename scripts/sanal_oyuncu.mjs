@@ -4,7 +4,7 @@
 // Reklam izlemez, para/elmas harcamaz (çoğu yeni oyuncu gibi). Kaybedince bedava kurtarma varsa kullanır, yoksa baştan dener.
 //
 // Kullanım: python3 scripts/inject_pwa.py source/game.html www/index.html
-//           node scripts/sanal_oyuncu.mjs [bolum-sayisi=20] [cikti=/tmp/sanal-oyuncu]
+//           [THINK=1200,2200] [START=6] node scripts/sanal_oyuncu.mjs [bolum-sayisi=20] [cikti=/tmp/sanal-oyuncu]
 // Çıktı: rapor.json (bölüm bölüm ölçüm), rapor.md (özet), ekran görüntüleri (her yeni pencere türünün ilki + oyun anları).
 import { chromium, devices } from 'playwright';
 import { createServer } from 'node:http';
@@ -15,7 +15,8 @@ const LEVELS = +(process.argv[2] || 20);
 const out = resolve(process.argv[3] || '/tmp/sanal-oyuncu');
 const MAX_TRY = +(process.env.MAX_TRY || 5);                 // bir bölümde en fazla deneme (gerçek oyuncu 3-4 kayıptan sonra çoğu zaman bırakır)
 const NOISE = +(process.env.NOISE || 0.12);
-const THINK = [600, 1300];         // hamle başına düşünme süresi (ms)
+const THINK = (process.env.THINK || '600,1300').split(',').map(Number); // hamle başına düşünme süresi (ms); yavaş oyuncu: THINK=1200,2200
+const START = +(process.env.START || 1);  // bu bölümden başla (aralıkları paralel koşmak için)
 await mkdir(out, { recursive: true });
 
 const root = resolve('www');
@@ -29,6 +30,7 @@ const url = `http://localhost:${server.address().port}/?nobulut`;
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'tr-TR', serviceWorkers: 'block' });
+if (START > 1) await ctx.addInitScript(n => { if (!localStorage.getItem('dd_level')) { localStorage.setItem('dd_level', n); localStorage.setItem('dd_tutDone', 'true'); } }, START);
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
@@ -121,7 +123,7 @@ async function handleOverlay(st, log) {
   return null;
 }
 
-const log = { cihaz: 'Pixel 7 (Chromium), tr-TR', gurultu: NOISE, screens: [], levels: [], firstTapAt: null, uiTapsBeforeFirstMove: 0, errors };
+const log = { cihaz: `Pixel 7 (Chromium), tr-TR · düşünme ${THINK[0] / 1000}-${THINK[1] / 1000} sn`, gurultu: NOISE, screens: [], levels: [], firstTapAt: null, uiTapsBeforeFirstMove: 0, errors };
 await page.goto(url);
 await sleep(1500);
 await shot('acilis');
