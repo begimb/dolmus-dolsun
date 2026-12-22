@@ -2,6 +2,7 @@
 import bpy, sys, math
 args = sys.argv[sys.argv.index('--') + 1:]
 outdir = args[0]; cols = args[1].split(','); darks = args[2].split(','); styles = [int(x) for x in args[3].split(',')]
+packs = args[4].split(',') if len(args) > 4 else ['klasik']
 SKIN = ['f3c9a3', 'e0a77c', 'b97a52', '8d5a3b']; HAIR = ['2b1d14', '5a3622', 'c98d3a', '1a1a1a']
 def lin(hx):
     c = [int(hx[i:i+2], 16) / 255 for i in (0, 2, 4)]
@@ -9,7 +10,7 @@ def lin(hx):
 u = .1
 X = lambda sx: (sx - 12) * u
 Z = lambda sy: (38 - sy) * u
-def build(col, dark, st):
+def build(col, dark, st, pack='klasik'):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
     def mat(c, rough=.4, coat=0, sss=0):
         m = bpy.data.materials.new('m'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
@@ -25,7 +26,7 @@ def build(col, dark, st):
         md = o.modifiers.new('b', 'BEVEL'); md.width = min(bev, min(size) / 2 - .001); md.segments = 6; md.limit_method = 'NONE'
         o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
     skin = mat(SKIN[st], .5, 0, .15); hair = mat(HAIR[st], .45, .3); shirt = mat(col, .45, .4); shd = mat(dark, .5, .2)
-    pant = mat('2d3748', .6); shoe = mat('1a1d22', .35, .5); eye = mat('2b1d14', .1, 1); white = mat('ffffff', .2)
+    pant = mat({'isinsani': '1f2a44', 'turist': 'c9a46a', 'sef': 'e9edf2'}.get(pack, '2d3748'), .6); shoe = mat('1a1d22', .35, .5); eye = mat('2b1d14', .1, 1); white = mat('ffffff', .2)
     blush = mat('f39a9a', .6)
     # bacaklar, ayakkabı
     for sx in (9.6, 14.4):
@@ -64,10 +65,51 @@ def build(col, dark, st):
     elif st == 2:  # topuz
         sph(7.4 * u, (0, .1, Z(9.2)), hair, (1.0, .98, .8)); sph(2.7 * u, (0, .15, Z(2.6)), hair)
         sph(7.0 * u, (0, -.05, Z(5.4)), hair, (.96, .9, .38))
-    else:  # şapka (güzergâh rengi)
+    elif pack == 'klasik':  # şapka (güzergâh rengi)
         sph(7.25 * u, (0, .04, Z(8.4)), shd, (1, 1, .78))
         o = sph(5.5 * u, (0, -.55, Z(7.4)), shd, (1, .75, .12)); o.rotation_euler = (math.radians(-12), 0, 0)
         sph(1.0 * u, (0, -.02, Z(2.9)), mat('ffffff', .3))
+
+    # paket aksesuarları
+    gold = mat('ffd34d', .25, .8); red = mat('d62f35', .4, .4); brown = mat('7a4a2a', .5, .3); orange = mat('ff8a1a', .4, .5)
+    if pack == 'ogrenci':
+        box((4.6 * u, 3 * u, 9 * u), (X(12), 2.6 * u + .1, Z(23)), .14, orange)  # sırt çantası
+        for sx in (8.2, 15.8): box((1.2 * u, .5 * u, 10 * u), (X(sx), -3.9 * u, Z(22.6)), .04, mat('d96b00', .5))
+        sph(7.6 * u, (0, .05, Z(7.6)), orange, (1, 1, .72)); o = sph(5.6 * u, (0, -.6, Z(8.0)), mat('d96b00', .4), (1, .85, .14)); o.rotation_euler = (math.radians(-10), 0, 0)
+    elif pack == 'isinsani':
+        box((2.2 * u, .6 * u, 7.4 * u), (0, -3.95 * u, Z(22)), .06, mat('e5484d', .4, .3))
+        box((5 * u, 2 * u, 4 * u), (X(21.5), -.1, Z(29.5)), .1, brown)
+        for sx in (9.5, 14.5):
+            bpy.ops.mesh.primitive_torus_add(major_radius=1.7 * u, minor_radius=.34 * u, location=(X(sx), -7.4 * u, Z(10.9)), rotation=(math.radians(90), 0, 0))
+            bpy.context.object.data.materials.append(mat('1d2430', .3))
+    elif pack == 'taraftar':
+        bpy.ops.mesh.primitive_torus_add(major_radius=4.2 * u, minor_radius=1.3 * u, location=(0, 0, Z(17.6)))
+        bpy.context.object.scale = (1, .85, .8); bpy.context.object.data.materials.append(mat('ffffff', .5)); bpy.ops.object.shade_smooth()
+        box((2.6 * u, 1.2 * u, 7 * u), (X(15.4), -4.2 * u, Z(22.4)), .08, mat('ffffff', .5))
+        for z in (21.2, 24.2): box((2.7 * u, 1.3 * u, 1.3 * u), (X(15.4), -4.25 * u, Z(z)), .05, shd)
+        for sx in (8.4, 15.6): box((1.6 * u, .3 * u, .9 * u), (X(sx), -6.4 * u, Z(12.6)), .03, shirt)
+    elif pack == 'sporcu':
+        bpy.ops.mesh.primitive_torus_add(major_radius=7.0 * u, minor_radius=1.2 * u, location=(0, 0, Z(6.9)))
+        bpy.context.object.scale = (1, .95, .5); bpy.context.object.data.materials.append(mat('ffffff', .5)); bpy.ops.object.shade_smooth()
+        box((5 * u, .6 * u, 5.4 * u), (0, -3.9 * u, Z(22.6)), .1, mat('ffffff', .4))
+        box((5.1 * u, .7 * u, 1.2 * u), (0, -3.95 * u, Z(21.4)), .05, shd)
+    elif pack == 'turist':
+        bpy.ops.mesh.primitive_cylinder_add(radius=9.8 * u, depth=.08, location=(0, 0, Z(5.6)), vertices=48); o = bpy.context.object
+        o.data.materials.append(mat('e9c77b', .6)); bpy.ops.object.shade_smooth()
+        sph(5.2 * u, (0, 0, Z(5.2)), mat('f2d58e', .6), (1, 1, .8))
+        bpy.ops.mesh.primitive_cylinder_add(radius=5.25 * u, depth=1.3 * u, location=(0, 0, Z(5.0)), vertices=48); bpy.context.object.data.materials.append(red)
+        box((6.8 * u, 2.6 * u, 4.6 * u), (0, -4.8 * u, Z(23.3)), .1, mat('1d2430', .3, .5))
+        bpy.ops.mesh.primitive_cylinder_add(radius=1.6 * u, depth=1.4 * u, location=(0, -6.6 * u, Z(23.3)), rotation=(math.radians(90), 0, 0)); bpy.context.object.data.materials.append(mat('7fb6ff', .05, 1))
+    elif pack == 'sef':
+        box((10.4 * u, .8 * u, 10.6 * u), (0, -3.85 * u, Z(24.2)), .2, mat('ffffff', .5))
+        bpy.ops.mesh.primitive_cylinder_add(radius=5.4 * u, depth=2.6 * u, location=(0, 0, Z(5.6)), vertices=40); bpy.context.object.data.materials.append(mat('ffffff', .5)); bpy.ops.object.shade_smooth()
+        for sx, sz in ((8.4, 3.4), (12, 2.9), (15.6, 3.4)): sph(2.7 * u, (X(sx), 0, Z(sz)), mat('ffffff', .5))
+    elif pack == 'kahraman':
+        o = box((12.6 * u, .8 * u, 17 * u), (0, 3.6 * u, Z(26)), .2, red); o.rotation_euler = (math.radians(-6), 0, 0)
+        sph(3.0 * u, (0, -3.9 * u, Z(23.5)), gold, (1, .3, 1))
+        box((12.6 * u, .5 * u, 2.8 * u), (0, -6.7 * u, Z(10.8)), .12, mat('111111', .3))
+        for sx in (9.5, 14.5):
+            sph(1.15 * u, (X(sx), -7.1 * u, Z(10.9)), mat('ffffff', .2), (1, .4, .8))
     # ışıklar
     bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0)); bpy.context.object.is_shadow_catcher = True
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 10)); s = bpy.context.object; s.data.energy = 2.6; s.data.angle = math.radians(20)
@@ -87,6 +129,7 @@ def build(col, dark, st):
     sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
     sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = -.1
     return sc
-for i, (c, d) in enumerate(zip(cols, darks)):
-    for st in styles:
-        sc = build(c, d, st); sc.render.filepath = f'{outdir}/p{i}_{st}.png'; bpy.ops.render.render(write_still=True)
+for pk in packs:
+    for i, (c, d) in enumerate(zip(cols, darks)):
+        for st in styles:
+            sc = build(c, d, st, pk); sc.render.filepath = f'{outdir}/{pk}_{i}_{st}.png'; bpy.ops.render.render(write_still=True)
