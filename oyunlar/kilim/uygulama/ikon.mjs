@@ -14,12 +14,12 @@ await page.evaluate(async veri => {
   const kedi = (g, X, Y, a) => { g.save(); g.shadowColor = '#06305a99'; g.shadowBlur = a * .04; g.shadowOffsetY = a * .02; g.imageSmoothingQuality = 'high'; g.drawImage(k, X - a / 2, Y - a / 2, a, a); g.restore(); };
   window.ciz = (tur, w, h) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
-    if (tur === 'on') { kedi(g, w / 2, h * .55, h * .84); return c.toDataURL(); } // Android'in ön katmanı: zemin rengi ayrıdır
+    if (tur === 'on') { kedi(g, w / 2, h * .5, h * .7); return c.toDataURL(); } // Android'in ön katmanı: zemin rengi ayrıdır
     if (tur === 'yuvarlak') { g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, 7); g.clip(); }
     if (tur === 'kose') { g.beginPath(); g.roundRect(0, 0, w, h, w * .2); g.clip(); }
     zemin(g, w, h);
-    if (tur === 'acilis') { const a = Math.min(w, h) * .46; g.save(); g.beginPath(); g.arc(w / 2, h / 2, a / 2, 0, 7); g.clip(); zemin(g, w, h); kedi(g, w / 2, h / 2 + a * .08, a * 1.12); g.restore(); g.beginPath(); g.arc(w / 2, h / 2, a / 2, 0, 7); g.lineWidth = a * .035; g.strokeStyle = '#ffbe2e'; g.stroke(); return c.toDataURL(); }
-    kedi(g, w / 2, h * .575, h * 1.2); return c.toDataURL();
+    if (tur === 'acilis') { const a = Math.min(w, h) * .46; g.save(); g.beginPath(); g.arc(w / 2, h / 2, a / 2, 0, 7); g.clip(); zemin(g, w, h); kedi(g, w / 2, h / 2, a * .92); g.restore(); g.beginPath(); g.arc(w / 2, h / 2, a / 2, 0, 7); g.lineWidth = a * .035; g.strokeStyle = '#ffbe2e'; g.stroke(); return c.toDataURL(); }
+    kedi(g, w / 2, h * .52, h * 1.1); return c.toDataURL();
   };
 }, (await readFile(join(kok, 'simge.webp'))).toString('base64'));
 const yaz = async (yol, tur, w, h = w) => writeFile(join(kok, yol), Buffer.from((await page.evaluate(a => ciz(...a), [tur, w, h])).split(',')[1], 'base64'));

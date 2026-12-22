@@ -1,6 +1,6 @@
 # Dokumacılar: göğüsten yukarı altı karakter, dörder yüz ifadesi. Kullanım: python insan.py çıktı-klasörü [elif zeynep-telas ...]
 from ortak import *
-from kedi import kafa, isaretle, birles, kurk
+from kedi import kafa, isaretle, birles, kurk, takke
 P = math.pi; IFADE = ('iyi', 'sevinc', 'telas', 'uzgun'); Z = .26 # Z: baş merkezinin yüksekliği
 def yay(x, y, z, en, kalk, r, m, egik=0): return ip([(x - en, y + .03, z - egik), (x - en * .45, y - .015, z + kalk), (x + en * .45, y - .015, z + kalk), (x + en, y + .03, z + egik)], r, m)
 def gozler(ifade, renk, kirpik, kas, kalin):
@@ -82,7 +82,7 @@ def kemal(i):
     kure(.07, (0, .04, Z + .72), altin()); govde('#fff0d0'); on_ = mal('onluk', '#1c7fae', .55, .15, 0, .3); kutu((.62, .3, .7), (0, -.24, -1.02), on_, .1); [ip([(e * .25, -.36, -.72), (e * .3, -.22, -.5), (e * .3, .05, -.42)], .05, on_, derece=2) for e in (-1, 1)]; [kure(.045, (e * .24, -.4, -.76), altin()) for e in (-1, 1)]
 def tekir(i):
     m = kurk(); kr = mal('krem', '#fff3df', .5, .2, 0, .3); birles([kure((.6, .42, .5), (0, .08, -.8)), kure((.46, .4, .34), (0, .04, -.5))], m, .03, 10); kure((.34, .16, .4), (0, -.3, -.86), kr)
-    isaretle(); kafa((0, -.02, Z + .02), {'iyi': 'bak', 'sevinc': 'mutlu', 'telas': 'bak', 'uzgun': 'uzgun'}[i], 1)
+    isaretle(); kafa((0, -.02, Z + .02), {'iyi': 'bak', 'sevinc': 'mutlu', 'telas': 'bak', 'uzgun': 'uzgun'}[i], .94); takke((0, -.02, Z), .94)
     if i == 'telas': kure((.075, .05, .09), (0, -.57, Z - .28), mal('ic', '#7a1020', .4, .3)); d = mal('ter', '#7fdcff', .05, 1, isima=.25); kure((.075, .05, .085), (.62, -.4, Z + .3), d); bpy.ops.mesh.primitive_cone_add(radius1=.066, radius2=.005, depth=.15, location=(.62, -.4, Z + .42)); bag(bpy.context.object, d)
     ip([(.42 * math.cos(t), -.04 + .4 * math.sin(t), -.38 + .02 * math.sin(t)) for t in [j * TAU / 24 for j in range(24)]], .06, mal('tasma', '#1f7bff', .2, .8), True); kure(.1, (0, -.5, -.45), altin(.2))
 KISI = {'elif': elif_, 'zeynep': zeynep, 'hasan': hasan, 'ayse': ayse, 'kemal': kemal, 'tekir': tekir}

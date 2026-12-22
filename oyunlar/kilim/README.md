@@ -1,4 +1,6 @@
-# Kilim (prototip)
+# Püskül (klasör ve paket adı: kilim)
+
+22 Aralık 2026'da adı Kilim'den Püskül'e çevrildi; kedisi, logosu ve simgesi aynı karakter. Paket kimliği `com.begimb.kilim` değişmez.
 
 Yol haritasının şubat oyunu. Makaraya dokun, ip kendi rengindeki açık ilmekleri dokusun, bölüm sonunda gerçek bir kilim motifi çıksın.
 
