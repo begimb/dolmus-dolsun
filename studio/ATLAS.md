@@ -7,6 +7,7 @@ Atlas Stüdyo, Begim'in oyun ve uygulamalarını geliştiren, test eden, büyüt
 | Ürün | Tür | Depo | Not |
 |---|---|---|---|
 | Dolmuş Dolsun | Bulmaca oyunu (web/PWA, Android, iOS) | begimb/dolmus-dolsun (herkese açık) | İlk ticari ürün. Prototip: claude.ai artifact 0673e5ea-94a2-4ecf-9e06-4632334a3b71 |
+| Simit Fırını | Bulmaca oyunu (web, Android, iOS) | begimb/simit-firini (özel) | Web sayfası begimb.github.io deposundan yayınlanır |
 | Nivo | Sağlık (şeker takibi) uygulaması, iOS + web | begimb/glucoai (özel) | Sağlık verisi: doz önerisi, tıbbi iddia yok; alarm/insülin mantığına Begim'in açık isteği olmadan dokunulmaz |
 | Tokala | Uygulama | begimb/tokala (özel) | |
 | AI Yönetişim | Araç | begimb/ai-governance (özel) | Yasin Bey ile ortak |
@@ -20,6 +21,7 @@ Atlas Stüdyo, Begim'in oyun ve uygulamalarını geliştiren, test eden, büyüt
 | `reklam-maksimizasyon-ajani` | Reklam yerleşimi, ağ seçimi, oyun ekonomisi, gelir senaryosu |
 | `pazarlama-ajani` | Lansman planı, içerik takvimi, video senaryoları, basın |
 | `finans-ajani` | Bütçe, gelir, kazanım tabloları; YK sorularına rakamla cevap |
+| `oyun-tasarimci` | Oyunları tasarım gözüyle inceler (ilk 30 sn, sadelik, döngü, zorluk, ödül); öncelikli öneri listesi |
 | `urun-gelistirici` | Bulguları ve onaylı özellikleri kodlar, test eder, taslak PR açar |
 
 ## CEO turu (haftalık + Begim istediğinde)
@@ -35,6 +37,12 @@ Atlas Stüdyo, Begim'in oyun ve uygulamalarını geliştiren, test eden, büyüt
 - **Atlas kendisi karar verir:** iş dağıtımı, öncelik, dal/PR açma, test, taslak metinler, analiz, ücretsiz araç seçimi.
 - **Begim'in (YK) onayı gerekir:** para harcama (abonelik, reklam bütçesi, hesap ücreti), mağazaya gönderme/yayınlama, dışarıya mesaj/e-posta/sosyal medya paylaşımı, fiyat değiştirme, main'e birleştirme (ürün deposunun kuralı izin vermiyorsa), sağlık ürününde alarm/doz mantığı.
 - Begim'in genel tercihi: "Onay beklemeden ilerle, kendin yapabildiğini benden isteme, test etmeden bitti deme, önce ücretsiz yolu seç." Yukarıdaki onay listesi dışında her şeyi Atlas ilerletir.
+
+## Her oyunun web sayfası olur (Begim, 22.12.2026)
+- Her yeni oyun, ilk oynanabilir sürümüyle birlikte bir web sayfası alır: tarayıcıda oynanır, ana ekrana eklenir, internetsiz açılır; yanında `indir.html` olur.
+- Adres `https://begimb.github.io/<oyun>/`. Aynı adresteki oyunlar önbelleği paylaşır: her service worker yalnız kendi ön ekli önbelleklerini siler (`dd-`, `simit-`).
+- Yayından önce telefon ve masaüstü boyutunda oynanır, internetsiz denenir. Bir oyunun ilk yayını Begim'in onayını ister.
+- Durum: Dolmuş Dolsun / Crazy Riders tek adreste (`/dolmus-dolsun/`, isim ülkeye göre değişir). Simit Fırını hazır, ilk yayın onayı bekliyor.
 
 ## Dolmuş Dolsun kod kaynağı
 19.12.2026'dan beri oyunun asıl kaynağı bu depodaki `source/game.html`. Değişiklik dalda yapılır, test edilir, PR ile main'e girer; claude.ai prototip artifact'ı gerekirse main'den yayınlanır.

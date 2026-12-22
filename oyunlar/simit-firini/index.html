@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Simit Fırını</title>
+<meta name="claude:search" content="A bakery block puzzle game for phones, in Turkish and English. Drag dough pieces onto an 8x8 tray; a full row or column bakes for two moves, then must be tapped out before it burns. Neighbouring rows taken together multiply the points. Bright illustrated bakery with a red simit cart that fills up. Similar to Block Blast or other block-fitting puzzles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#117a80">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--kirmizi:#d3263a;--koyu:#4a1d16;--krem:#fff3d9;--sari:#ffc83d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#117a80;color:var(--koyu);font:600 17px/1.3 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;font-weight:800;border:0;cursor:pointer;color:inherit;min-height:48px;border-radius:16px;padding:8px 18px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ust{position:fixed;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;pointer-events:none;top:calc(env(safe-area-inset-top,0px) + 6px);padding:0 12px}
+#ust>*{pointer-events:auto}
+#ust>div{background:#0d6268;border-radius:16px;padding:0 14px;min-height:48px;display:flex;align-items:center}
+#gun{font-size:22px;font-weight:800;white-space:nowrap}
+#seri{font-size:16px;color:var(--sari);margin-left:8px}
+#menuB{width:48px;padding:0;background:#0d6268;display:grid;place-items:center}
+#menuB svg{width:24px;height:24px}
+#puan{position:fixed;left:50%;transform:translateX(-50%);color:#fff;font-weight:800;font-size:20px;text-align:center;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ipucu{position:fixed;left:50%;transform:translate(-50%,0);background:var(--krem);padding:8px 18px;border-radius:18px;font-weight:800;font-size:18px;text-align:center;box-shadow:0 5px 0 #00000030;pointer-events:none;width:max-content;max-width:88vw;transition:opacity .2s;opacity:0}
+#ipucu.a{opacity:1}
+#perde{position:fixed;inset:0;background:#062f33b8;display:none;place-items:center;padding:16px;overflow:auto}
+#perde.a{display:grid}
+.kart{background:var(--krem);border-radius:28px;width:min(100%,360px);padding:24px 22px 22px;text-align:center;box-shadow:0 10px 0 #00000038;animation:gel .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gel{from{transform:scale(.7) translateY(40px);opacity:0}}
+.kart h2{margin:0 0 6px;font-size:34px;line-height:1.05;font-weight:800;color:var(--kirmizi)}
+.kart p{margin:6px 0 14px}
+.kart .d{display:grid;gap:10px}
+.ana{background:var(--kirmizi);color:#fff;box-shadow:0 5px 0 #8d1423;font-size:20px;min-height:56px}
+.ana:active{transform:translateY(4px);box-shadow:0 1px 0 #8d1423}
+.yan{background:#f3d9a4}
+.yil{display:flex;justify-content:center;gap:6px;margin:4px 0}
+.yil svg{width:68px;height:68px}.yil svg.v{animation:gel .5s backwards cubic-bezier(.2,1.8,.4,1)}
+.yil svg:nth-child(2){margin-top:-10px;animation-delay:.18s}.yil svg:nth-child(3){animation-delay:.36s}
+.cub{height:20px;border-radius:10px;background:#e8c98d;overflow:hidden;margin:4px 0 12px}.cub i{display:block;height:100%;background:#e88b1a;border-radius:10px}
+.ayar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kural{text-align:left;padding:0;margin:8px 0 16px;list-style:none;display:grid;gap:10px}
+.kural li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}.kural canvas{position:static;width:44px;height:44px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Simit Fırını"></canvas>
+<div id="ust"><div><span id="gun"></span><span id="seri"></span></div><button id="menuB" aria-label="Menü"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+<div id="puan" aria-live="polite"></div>
+<div id="ipucu" role="status"></div>
+<div id="perde" role="dialog" aria-modal="true"></div>
+<script src="motor.js"></script>
+<script src="oyun.js"></script>
+</body></html>
