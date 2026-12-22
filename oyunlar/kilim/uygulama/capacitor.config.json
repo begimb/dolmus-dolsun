@@ -1,0 +1,8 @@
+{
+  "appId": "com.begimb.kilim",
+  "appName": "Kilim",
+  "webDir": "www",
+  "backgroundColor": "#3a6db0",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

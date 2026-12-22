@@ -9,16 +9,18 @@ function ayar(n) {
   if (n >= 12 && n % 3 === 0) a.bag = n < 24 ? 1 : 2;
   if (n >= 17 && n % 4 === 1) { a.kedi = 60 + (n % 3) * 20; a.raf = 5; }
   if (zor && n > 5) a.yigin = 3; if (zor && n > 20) { a.raf = a.kedi ? 5 : 4; a.kapali = 5; }
-  const hedef = n < 4 ? 0 : nefes ? .04 : zor ? Math.min(.7, .28 + n * .011) : Math.min(.4, .03 + n * .01);
+  const hedef = n < 4 ? 0 : nefes ? .04 : zor ? Math.min(.7, .28 + n * .011) : Math.min(.35, .03 + n * .01);
   return { a, hedef, zor };
 }
 const out = [];
 for (let n = 1; n <= SAY; n++) {
-  const { a, hedef, zor } = ayar(n); let en = null;
+  const { a, hedef, zor } = ayar(n); const aday = [];
   for (let t = 1; t <= 150; t++) {
     const s = M.kur(a, n * 1000 + t), o = (C.kayip(s, .12, 20) + C.kayip(s, .35, 20)) / 2, f = Math.abs(o - hedef) + (n < 4 ? s.no / 100 : 0);
-    if (en && f >= en.f) continue; const c = C.coz(s); if (c) en = { f, t, par: c.par };
+    aday.push({ f, t });
   }
+  // İlk elemeden geçen 8 adayı daha çok oyunla ölç: az oyunla ölçülen kayıp yanıltıcı
+  let en = null; for (const { t } of aday.sort((x, y) => x.f - y.f).slice(0, 8)) { const s = M.kur(a, n * 1000 + t), o1 = C.kayip(s, .12, 60, 5), o2 = C.kayip(s, .35, 60, 5), f = Math.abs((o1 + o2) / 2 - hedef) + Math.max(0, o1 - hedef - .06) + (n < 4 ? s.no / 100 : 0); if (en && f >= en.f) continue; const c = C.coz(s); if (c) en = { f, t, par: c.par }; }
   let ilk; // 1. bölüm öğretir: önce tam dokuyan, sonra rafa kalan, sonra zinciri başlatan hamle
   if (n === 1) for (let t = 1; t < 4000 && !ilk; t++) {
     const s = M.kur(a, 1000 + t); if (s.no > 13 || C.kayip(s, .35, 20)) continue;

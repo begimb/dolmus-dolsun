@@ -2,18 +2,23 @@
 {
   const M = window.Motor, B = window.Bolumler, C = window.Cizim, { W: EN, H: BOY, N } = M, $ = i => document.getElementById(i);
   const cv = $('c'), x = cv.getContext('2d'), az = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // Uygulamada telefonun özelliklerine Capacitor köprüsüyle ulaşılır; tarayıcıda null döner.
+  const yerel = (eklenti, is, veri = {}) => { const P = window.Capacitor; return P?.isNativePlatform?.() && P.nativePromise ? P.nativePromise(eklenti, is, veri).catch(() => null) : null; };
   // ---- Kayıt ----
   const KEY = 'kilim1'; let K = {}; try { K = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   K = { b: 1, y: {}, seri: 0, ses: true, vib: true, dil: (navigator.language || 'tr').startsWith('tr') ? 'tr' : 'en', gor: {}, gt: '', gs: 0, ...K };
   const kaydet = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...K, no, s })); } catch (e) {} };
+  // iPhone, yer azalınca sayfa kaydını silebilir: uygulamada ilerlemenin bir kopyası telefonun kendi deposunda durur
+  const yedekle = () => yerel('Preferences', 'set', { key: KEY, value: localStorage.getItem(KEY) || '' });
+  if (!localStorage.getItem(KEY)) yerel('Preferences', 'get', { key: KEY })?.then(o => { if (o?.value && K.b === 1 && !Object.keys(K.y).length) { localStorage.setItem(KEY, o.value); location.reload(); } });
   // ---- Diller ----
   const D = {
     tr: { bol: n => n + '. bölüm', gunluk: 'Günün kilimi', zor: 'Zor bölüm', seri: n => 'Seri ' + n, o1: 'Makaraya dokun, ip dokusun', o2: 'İpi kalan makara rafta bekler', o3: 'Sırası gelince kendi dokur', dolu: 'Raf dolu, bu ip sığmaz', es: 'Bağlı makaranın eşi de önde olmalı', kap: 'Kapalı makara öne gelince açılır', bag: 'Bağlı iki makara birlikte gider', kedi: 'Kedi uyanana kadar rafta yer kaplar', kediG: 'Kedi gitti, raf boşaldı', zin: n => 'Zincir ×' + n, ov: ['Güzel!', 'Harika!', 'Efsane!'],
-      kaz: 'Kilim bitti!', kay: 'İp karıştı!', kayN: 'Rafta yer kalmadı', kayY: n => 'Kilimin %' + n + ' kadarı dokundu', yer: 'Rafa yer aç', bas: 'Baştan dene', sonra: n => n + '. bölüme geç', yilN: n => n > 1 ? 'Üç yıldız için rafta en çok ' + n + ' makara beklet' : 'Üç yıldız için rafta 1 makaradan fazla bekletme', gtS: n => 'Üst üste ' + n + ' gün. Yarın yenisi var', gtO: 'Günün kilimini doku', gtB: 'Yarın yeni kilim var', duvar: 'Kilimlerim', duvarN: (n, t) => n + ' / ' + t + ' kilim', yeni: 'Duvarına asıldı', mola: 'Mola', devam: 'Devam et', nasil: 'Nasıl oynanır?', ses: 'Ses', vib: 'Titreşim', ac: 'açık', kapali: 'kapalı', dil: 'English', tamam: 'Tamam', geriN: 'Son hamle geri alındı', geriY: 'Geri alma hakkın bitti',
+      kaz: 'Kilim bitti!', kay: 'İp karıştı!', kayN: 'Rafta yer kalmadı', kayY: n => 'Kilimin %' + n + ' kadarı dokundu', yer: 'Rafa yer aç', bas: 'Baştan dene', sonra: n => n + '. bölüme geç', yilN: n => n > 1 ? 'Üç yıldız için rafta en çok ' + n + ' makara beklet' : 'Üç yıldız için rafta 1 makaradan fazla bekletme', gtS: n => 'Üst üste ' + n + ' gün. Yarın yenisi var', gtO: 'Günün kilimini doku', gtB: 'Yarın yeni kilim var', duvar: 'Kilimlerim', duvarN: (n, t) => n + ' / ' + t + ' kilim', yeni: 'Duvarına asıldı', mola: 'Mola', devam: 'Devam et', nasil: 'Nasıl oynanır?', ses: 'Ses', vib: 'Titreşim', ac: 'açık', kapali: 'kapalı', dil: 'English', tamam: 'Tamam', geriN: 'Son hamle geri alındı', hedi: 'Bu kez rafta bir yer fazla',
       kural: ['Öndeki makaralardan birine dokun. İp, kendi rengindeki açık ilmekleri dokur.', 'Bir ilmek ancak altı dokunmuşsa açılır.', 'İpi kalan makara rafa çıkar, sırası gelince kendiliğinden dokur.', 'Raf dolar ve hiçbir makara gidemezse ip karışır.'],
       mot: { goz: ['Göz', 'Kem gözden korur'], sandik: ['Sandıklı', 'Çeyiz ve yuva dileği'], yildiz: ['Yıldız', 'Mutluluk ve bereket'], koc: ['Koçboynuzu', 'Güç ve bereket'], muska: ['Muska', 'Koruma ve şans'], eli: ['Eli belinde', 'Annelik ve bereket'], su: ['Su yolu', 'Temiz su ve yaşam'], hayat: ['Hayat ağacı', 'Ölümsüzlük'], pitrak: ['Pıtrak', 'Koruma ve bolluk'], kus: ['Kuş', 'Şans ve mutluluk'], tarak: ['Tarak', 'Yuvayı korur'], el: ['El', 'Beş parmak nazara karşı'] } },
     en: { bol: n => 'Level ' + n, gunluk: 'Daily kilim', zor: 'Hard level', seri: n => 'Streak ' + n, o1: 'Tap a spool to weave', o2: 'Leftover thread waits on the shelf', o3: 'It weaves on when its turn comes', dolu: 'Shelf is full, this won’t fit', es: 'Its tied partner must be in front too', kap: 'Wrapped spools open at the front', bag: 'Tied spools go together', kedi: 'The cat takes a shelf spot until it wakes', kediG: 'The cat left, one more spot', zin: n => 'Chain ×' + n, ov: ['Nice!', 'Great!', 'Legendary!'],
-      kaz: 'Kilim finished!', kay: 'Tangled!', kayN: 'No room left on the shelf', kayY: n => n + '% of the kilim is woven', yer: 'Add a shelf spot', bas: 'Try again', sonra: n => 'Go to level ' + n, yilN: n => 'For three stars, keep at most ' + n + (n > 1 ? ' spools' : ' spool') + ' on the shelf', gtS: n => n + (n > 1 ? ' days' : ' day') + ' in a row. New one tomorrow', gtO: 'Weave the daily kilim', gtB: 'New kilim tomorrow', duvar: 'My kilims', duvarN: (n, t) => n + ' / ' + t + ' kilims', yeni: 'Hung on your wall', mola: 'Paused', devam: 'Continue', nasil: 'How to play', ses: 'Sound', vib: 'Vibration', ac: 'on', kapali: 'off', dil: 'Türkçe', tamam: 'Got it', geriN: 'Last move undone', geriY: 'No undo left',
+      kaz: 'Kilim finished!', kay: 'Tangled!', kayN: 'No room left on the shelf', kayY: n => n + '% of the kilim is woven', yer: 'Add a shelf spot', bas: 'Try again', sonra: n => 'Go to level ' + n, yilN: n => 'For three stars, keep at most ' + n + (n > 1 ? ' spools' : ' spool') + ' on the shelf', gtS: n => n + (n > 1 ? ' days' : ' day') + ' in a row. New one tomorrow', gtO: 'Weave the daily kilim', gtB: 'New kilim tomorrow', duvar: 'My kilims', duvarN: (n, t) => n + ' / ' + t + ' kilims', yeni: 'Hung on your wall', mola: 'Paused', devam: 'Continue', nasil: 'How to play', ses: 'Sound', vib: 'Vibration', ac: 'on', kapali: 'off', dil: 'Türkçe', tamam: 'Got it', geriN: 'Last move undone', hedi: 'One extra shelf spot this time',
       kural: ['Tap one of the front spools. It weaves the open stitches of its colour.', 'A stitch opens once the one below it is woven.', 'Leftover thread waits on the shelf and weaves by itself when its turn comes.', 'If the shelf is full and no spool can go, the thread tangles.'],
       mot: { goz: ['Eye', 'Wards off the evil eye'], sandik: ['Dowry chest', 'A wish for a home'], yildiz: ['Star', 'Happiness and plenty'], koc: ['Ram’s horn', 'Power and plenty'], muska: ['Amulet', 'Protection and luck'], eli: ['Hands on hips', 'Motherhood'], su: ['Running water', 'Fresh water and life'], hayat: ['Tree of life', 'Immortality'], pitrak: ['Burdock', 'Protection and plenty'], kus: ['Bird', 'Luck and happiness'], tarak: ['Comb', 'Protects the home'], el: ['Hand', 'Five fingers against the evil eye'] } }
   };
@@ -23,8 +28,10 @@
   // Hicaz dizisine yakın notalar: dokundukça yükselir
   const NOTA = [294, 311, 370, 392, 440, 466, 554, 587, 622, 740, 784, 880], SES = { bas: () => ton(330, 0, .07, 'sine', .15, 440), ilmek: n => ton(NOTA[n % 12], 0, .07, 'triangle', .05), sira: () => ton(150, 0, .1, 'square', .05, 90), raf: () => ton(200, 0, .1, 'sine', .18, 140), olmaz: () => ton(160, 0, .13, 'square', .04), zincir: n => [0, 2, 4].forEach((k, i) => ton(NOTA[Math.min(11, k + n)], i * .06, .18)), kazan: () => [0, 2, 4, 7, 6, 7, 9, 11].forEach((k, i) => ton(NOTA[k], i * .1, .24)), kaybet: () => [440, 392, 311].forEach((f, i) => ton(f, i * .18, .28)) };
   const TIT = { bas: 10, raf: 14, olmaz: [30, 40, 30], sira: 12, zincir: [20, 30, 30], kazan: [40, 60, 40, 60, 140], kaybet: [200, 80, 200] };
+  // Uygulamada titreşim telefonun dokunsal motorundan gelir, tarayıcıda Vibration API'den
+  const HAP = { bas: ['impact', { style: 'LIGHT' }], raf: ['impact', { style: 'MEDIUM' }], olmaz: ['impact', { style: 'HEAVY' }], sira: ['impact', { style: 'LIGHT' }], zincir: ['impact', { style: 'HEAVY' }], kazan: ['notification', { type: 'SUCCESS' }], kaybet: ['notification', { type: 'ERROR' }] };
   function cal(k, n = 1) {
-    if (K.vib && TIT[k]) try { navigator.vibrate && navigator.userActivation?.hasBeenActive !== false && navigator.vibrate(TIT[k]); } catch (e) {}
+    if (K.vib && TIT[k] && !yerel('Haptics', ...HAP[k])) try { navigator.vibrate && navigator.userActivation?.hasBeenActive !== false && navigator.vibrate(TIT[k]); } catch (e) {}
     if (K.ses) try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); SES[k](n); } catch (e) {}
   }
   // ---- Durum: s motorun gerçek durumu, ekrandaki her şey onu olay sırasıyla izler ----
@@ -124,7 +131,7 @@
   const bir = (k, m) => { if (!K.gor[k]) { K.gor[k] = 1; ipucu(m, 3600); return true; } };
   function baslik() { const T = L(); $('gun').textContent = no ? T.bol(no) : T.gunluk; $('mot').textContent = [T.mot[s.a.ad][0], s.a.zor && T.zor, no && K.seri > 1 && T.seri(K.seri)].filter(Boolean).join(' · '); $('geriB').disabled = !s.geri || !once; document.documentElement.lang = K.dil; }
   function baslat(n) {
-    no = n; const a = n ? bolum(n) : gunlukAyar(); s = M.kur(a, a.t); if (n && K.seri >= 3) s.geri = 2; once = null; kilit = false; el = null; perdeKapat(); $('ipucu').classList.remove('a'); boyutla(); kurGoruntu(); baslik(); kaydet(); ogret(); kipir(400);
+    no = n; const a = n ? bolum(n) : gunlukAyar(); s = M.kur(a, a.t); if (n && K.seri >= 3) s.geri = 2; const hedi = K.kay?.n === n && K.kay.s >= 2; if (hedi) s.yer++; once = null; kilit = false; el = null; perdeKapat(); $('ipucu').classList.remove('a'); boyutla(); kurGoruntu(); baslik(); kaydet(); ogret(); if (hedi) ipucu(L().hedi, 3000); kipir(400);
   }
   const gunlukAyar = () => M.gunluk(B, bugun());
   function ogret() {
@@ -151,7 +158,7 @@
   const yildizlar = n => `<div class="yil">${[0, 1, 2].map(i => `<svg viewBox="0 0 24 24"><path d="M12 1.5l3.2 6.9 7.4.9-5.5 5.1 1.5 7.4L12 18.100l-6.600 3.700 1.500-7.400L1.400 9.300l7.400-.9z" fill="${i < n ? '#e6ac2b' : '#e3cfa6'}" stroke="${i < n ? '#a87310' : '#cdb88c'}" stroke-width="1.200"/></svg>`).join('')}</div>`;
   function kazandi() {
     const T = L(), y = M.yildiz(s), mo = T.mot[s.a.ad]; let alt2;
-    if (!s.odendi) { s.odendi = 1; if (no) { K.y[no] = Math.max(K.y[no] || 0, y); if (no >= K.b) { K.b = no + 1; K.seri++; } } else { K.gs = K.gt === bugun(-1) ? K.gs + 1 : 1; K.gt = s.a.t; } kaydet(); }
+    if (!s.odendi) { s.odendi = 1; K.kay = null; if (no) { K.y[no] = Math.max(K.y[no] || 0, y); if (no >= K.b) { K.b = no + 1; K.seri++; } } else { K.gs = K.gt === bugun(-1) ? K.gs + 1 : 1; K.gt = s.a.t; } kaydet(); yedekle(); }
     alt2 = no ? (y < 3 ? T.yilN(s.a.par) : T.yeni) : T.gtS(K.gs); const gv = no && no > 4 && K.gt !== bugun();
     perde(`${yildizlar(y)}<h2>${T.kaz}</h2><canvas class="kilim" id="kc"></canvas><p><b>${mo[0]}</b><br>${mo[1]}</p><p>${alt2}</p><div class="d"><button id="ileri" class="ana">${T.sonra(K.b)}</button>${gv ? `<button id="gun2" class="yan">${T.gtO}</button>` : ''}</div>`, { ileri: () => baslat(K.b), gun2: () => baslat(0) });
     C.kucuk($('kc'), s.d, EN, BOY, 16);
@@ -159,7 +166,7 @@
   function kaybetti() {
     const T = L(), n = Math.floor(100 * s.dokunan / N);
     perde(`<h2>${T.kay}</h2><p>${T.kayN}</p><div class="cub"><i style="width:${n}%"></i></div><p>${T.kayY(n)}</p><div class="d">${s.ek ? `<button id="yer" class="ana">${T.yer}</button>` : ''}<button id="tekrar" class="${s.ek ? 'yan' : 'ana'}">${T.bas}</button></div>`, {
-      yer: () => { M.ekRaf(s); kilit = false; perdeKapat(); if (M.bitti(s) === 'kaybetti') { kilit = true; isler.push({ tur: 'son', b: 'kaybetti' }); } cal('zincir', 2); kaydet(); kipir(500); }, tekrar: () => { if (no) K.seri = 0; baslat(no); } });
+      yer: () => { M.ekRaf(s); kilit = false; perdeKapat(); if (M.bitti(s) === 'kaybetti') { kilit = true; isler.push({ tur: 'son', b: 'kaybetti' }); } cal('zincir', 2); kaydet(); kipir(500); }, tekrar: () => { if (no) K.seri = 0; K.kay = { n: no, s: (K.kay?.n === no ? K.kay.s : 0) + 1 }; baslat(no); } });
   }
   function menu() {
     const T = L(), g = K.gt === bugun(), t = (a, v) => `${a}: ${v ? T.ac : T.kapali}`;
@@ -176,7 +183,9 @@
   const yenile = () => { boyutla(); kipir(200); }; addEventListener('resize', yenile);
   // iPhone güvenli alanı sayfa açıldıktan sonra bildirir
   const ga = new ResizeObserver(() => { if ($('cen').offsetHeight !== cen || $('alt').offsetHeight !== alt) yenile(); }); ga.observe($('cen')); ga.observe($('alt'));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) kipir(200); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kipir(200); else { ac?.suspend?.(); yedekle(); } });
+  // Android geri tuşu: açık pencereyi kapatır, oyundayken molayı açar, moladayken uygulamayı küçültür
+  if (window.Capacitor?.isNativePlatform?.()) window.Capacitor.addListener?.('App', 'backButton', () => { if ($('tm')) perdeKapat(); else if (!kilit && !$('perde').classList.contains('a')) menu(); else yerel('App', 'minimizeApp'); });
   // ---- Açılış: doğrudan oyun ----
   if (s) { boyutla(); kurGoruntu(); baslik(); ogret(); kipir(400); const b = M.bitti(s); if (b) { kilit = true; isler.push({ tur: 'son', b }); } } else baslat(K.b);
   document.fonts?.ready.then(() => kipir(100));
