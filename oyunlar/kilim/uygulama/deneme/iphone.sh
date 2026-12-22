@@ -12,14 +12,16 @@ xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b
 xcrun simctl uninstall "$UDID" $ID || true # eski kayıt kalırsa deneme hiç oynamadan geçer
 xcrun simctl install "$UDID" "$1"
 cek() { xcrun simctl io "$UDID" screenshot "$2/$1.png"; }
+# Açılışın ilk saniyeleri (açılış resmi görünüyor mu): launch ile aynı anda art arda kareler
+kareler() { for i in 0 1 2 3 4 5 6 7 8 9; do xcrun simctl io "$UDID" screenshot --type=jpeg "$2/$1-$i.jpg" >/dev/null 2>&1; done; }
 durum() { python3 - "$(xcrun simctl get_app_container "$UDID" $ID data)" <<'P'
 import plistlib,sys,json
 p=plistlib.load(open(sys.argv[1]+'/Library/Preferences/com.begimb.kilim.plist','rb')); v=[v for k,v in p.items() if k.endswith('kilim1')]
 print(json.loads(v[0])['b'] if v else 0)
 P
 }
-xcrun simctl launch "$UDID" $ID; sleep 7; cek 1-acilis "$2"; sleep 8; cek 2-oyun "$2"
+kareler 0-ilk "$2" & xcrun simctl launch "$UDID" $ID; wait $!; sleep 5; cek 1-acilis "$2"; sleep 8; cek 2-oyun "$2"
 for i in $(seq 1 60); do [ "$(durum 2>/dev/null || echo 0)" = 2 ] && break; sleep 2; done; sleep 1; cek 3-bitti "$2"
 for i in $(seq 1 60); do [ "$(durum 2>/dev/null || echo 0)" = 3 ] && break; sleep 2; done; sleep 5
-xcrun simctl terminate "$UDID" $ID; sleep 1; xcrun simctl launch "$UDID" $ID; sleep 6; cek 4-yeniden "$2"
+xcrun simctl terminate "$UDID" $ID; sleep 1; kareler 4-yeniden "$2" & xcrun simctl launch "$UDID" $ID; wait $!; sleep 5; cek 4-yeniden "$2"
 test "$(durum)" = 3 && xcrun simctl spawn "$UDID" launchctl list | grep $ID && echo "iPhone denemesi tamam"
