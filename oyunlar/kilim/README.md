@@ -11,4 +11,5 @@ Yol haritasının şubat oyunu. Makaraya dokun, ip kendi rengindeki açık ilmek
 ## Uygulama (`uygulama/`)
 
 Capacitor kabuğu, paket adı `com.begimb.kilim`. Web dosyaları üst klasörden kopyalanır: `npm ci`, sonra `npm run android` ya da `npm run ios` (Node 24).
+MacBook'ta `scripts/ios.zsh kilim-sim` simülatörde oynatır, `scripts/ios.zsh kilim-testflight` main'den TestFlight'a yükler.
 `.github/workflows/kilim.yml` her değişiklikte ikisini de derler, emülatörde ve simülatörde oynatır; APK ile ekran görüntüleri `kilim-uygulama` dalındadır.
