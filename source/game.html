@@ -998,6 +998,19 @@
   .mob svg { filter: drop-shadow(0 4px 3px rgba(0,0,0,.25)); }
   #app footer .btn { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
   @media (max-width: 400px) { #app footer .btn { font-size: 15px; } }
+  /* Royal Match kalitesi, 2. adım: otopark ve animasyonlar */
+  #lot::before { background-color: #3b4555; }
+  .lane { border-width: 0 !important; position: relative; }
+  .lane::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: repeating-linear-gradient(180deg, rgba(255,255,255,.8) 0 16px, transparent 16px 26px); border-radius: 2px; pointer-events: none; z-index: 0; }
+  .lane:last-child { background: repeating-linear-gradient(180deg, rgba(255,255,255,.8) 0 16px, transparent 16px 26px) right top / 3px 100% no-repeat; }
+  .lane .veh { z-index: 1; }
+  .lane .veh.front.ok::before { content: ''; position: absolute; left: -8px; right: -8px; bottom: -10px; height: 26px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,230,120,.55), transparent 70%); pointer-events: none; z-index: -1; animation: spot 1.4s ease-in-out infinite alternate; }
+  @keyframes spot { from { opacity: .45; transform: scaleX(.85); } to { opacity: 1; transform: scaleX(1.05); } }
+  .lane .veh.shift { animation: vshift .38s cubic-bezier(.3,1.5,.5,1) both !important; }
+  @keyframes vshift { from { transform: translateY(var(--sh, -90px)); } 70% { transform: translateY(4px) scaleY(.96); } to { transform: none; } }
+  .veh.arrive { animation: arrive2 .5s cubic-bezier(.2,1.2,.4,1) both; }
+  @keyframes arrive2 { 0% { transform: translateY(-110px) scale(.9, 1.12); opacity: .3; } 55% { transform: translateY(5px) scale(1.1, .88); opacity: 1; } 75% { transform: translateY(-4px) scale(.96, 1.05); } 100% { transform: none; } }
+  .puff { background: radial-gradient(circle at 35% 35%, #fff, #cfd6df 70%); box-shadow: 0 0 0 1.5px rgba(120,130,145,.35); }
 </style>
 </head>
 <body>
@@ -1961,7 +1974,8 @@ const ART = (function () {
     const my = bus ? H - 20 : H - 31;
     s += [[-1, 1], [W + 1, -1]].map(([x, d]) => `<path d="M${x + d * 4} ${my + 2} L${x - d * 2.5} ${my + 1}" stroke="${col.dark}" stroke-width="2.4"/><rect x="${x - 2.6 - d * 2}" y="${my - 1.5}" width="5.2" height="6.5" rx="2" fill="${bus ? '#1c2733' : col.dark}"/>`).join('');
     // gövde
-    s += `<path d="${yol(0, H - 1)}" fill="${col.dark}"/><path d="${yol(1.1, H - 3.4)}" fill="url(#vb${ci})"/>`;
+    // begim (2026-12-22, Royal Match kalitesi): kalın koyu dış kontur, parlak gövde
+    s += `<path d="${yol(0, H - 1)}" fill="${col.dark}" stroke="#141821" stroke-width="2" stroke-linejoin="round"/><path d="${yol(1.1, H - 3.4)}" fill="url(#vb${ci})"/>`;
     if (!bus) s += `<path d="M${M - 9} ${H - 14} Q${M} ${H - 11} ${M + 9} ${H - 14} L${M + 7} ${H - 6} Q${M} ${H - 4.6} ${M - 7} ${H - 6}Z" fill="#fff" opacity=".2"/><path d="M12 ${H - 14} L14 ${H - 5} M${W - 12} ${H - 14} L${W - 14} ${H - 5}" stroke="${col.dark}" stroke-width=".9" opacity=".55"/>`;
     // cam kuşağı (yan camlar + ön cam tek parça)
     const g0 = 8, g1 = bus ? H - 8 : H - 15, gi = 5.2, ry = 15, rh = H - 40;
@@ -1972,6 +1986,7 @@ const ART = (function () {
     // tavan
     s += `<rect x="7.6" y="10" width="${W - 15.2}" height="${rh + 6}" rx="${kind === 3 ? 9 : 6}" fill="${mix(col.dark, '#000000', .15)}" opacity=".75"/><rect x="7.6" y="9" width="${W - 15.2}" height="${rh + 5.4}" rx="${kind === 3 ? 9 : 6}" fill="url(#vr${ci})"/>`;
     s += `<rect x="8.6" y="10" width="${W - 17.2}" height="${rh + 3.4}" rx="${kind === 3 ? 8 : 5}" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="1"/>`;
+    s += `<path d="M10.5 ${13 + (kind === 3 ? 2 : 0)} Q10.5 11 13 11 H${M + 2} Q${M - 6} ${11 + rh * .35} 10.5 ${11 + rh * .7}Z" fill="#fff" opacity=".26"/><ellipse cx="${W - 13}" cy="14" rx="2.2" ry="1.4" fill="#fff" opacity=".7"/>`;
     if (kind === 3) {
       const cy = ry + 1, n = Math.floor((W - 17) / 4); for (let k = 0; k < n; k++) s += `<rect x="${(W - n * 4) / 2 + k * 4}" y="${cy + (k % 2) * 3.4}" width="4" height="3.4" fill="#14171c"/><rect x="${(W - n * 4) / 2 + k * 4}" y="${cy + ((k + 1) % 2) * 3.4}" width="4" height="3.4" fill="#fff"/>`;
       s += `<rect x="${M - 10}" y="${ry + rh - 6.6}" width="20" height="7" rx="3" fill="#000" opacity=".3"/><rect x="${M - 10}" y="${ry + rh - 8}" width="20" height="7" rx="3" fill="url(#vgd)" stroke="#6b4300" stroke-width=".9"/><rect x="${M - 7.5}" y="${ry + rh - 6.9}" width="15" height="1.8" rx=".9" fill="#fff" opacity=".7"/>`;
@@ -2828,6 +2843,8 @@ const ART = (function () {
 
   function renderLot() {
     const lot = $('lot');
+    // Öndeki araç gidince arkadakiler yaylanarak öne kayar (eski ön aracın boyu kadar)
+    const old = [...lot.querySelectorAll('.lane')].map(l => { const f = l.querySelector('.veh.front'); return { n: l.querySelectorAll('.veh').length, h: f ? f.offsetHeight : 0 }; });
     lot.querySelectorAll('.lane').forEach(e => e.remove());
     const canAny = state.dock.some(d => !d) && state.status === 'play';
     state.lanes.forEach((lane, i) => {
@@ -2848,6 +2865,8 @@ const ART = (function () {
         }
         ln.appendChild(el);
       });
+      const o = old[i];
+      if (!FAST && o && lane.length && lane.length === o.n - 1 && o.h) { ln.style.setProperty('--sh', -(o.h + 8) + 'px'); ln.querySelectorAll('.veh').forEach((e, k) => { e.classList.add('shift'); e.style.animationDelay = k * 40 + 'ms'; setTimeout(() => { e.classList.remove('shift'); e.style.animationDelay = ''; }, 450 + k * 40); }); }
       lot.appendChild(ln);
     });
   }
