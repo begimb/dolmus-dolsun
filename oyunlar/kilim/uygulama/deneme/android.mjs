@@ -1,0 +1,35 @@
+// Emülatörde gerçek APK'yı gerçek dokunuşla (adb input tap) oynar: 1. bölümü bitirir, titreşim/geri tuşu/yeniden açılışı dener.
+// Kullanım: node deneme/android.mjs kilim.apk çıktı-klasörü   (Node 24, açık bir emülatör)
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const { coz } = createRequire(import.meta.url)('../../cozum.js'), [apk, out] = process.argv.slice(2), ID = 'com.begimb.kilim';
+const adb = (...a) => execFileSync('adb', a, { maxBuffer: 5e7 }), sh = (...a) => adb('shell', ...a).toString().trim(), bekle = ms => new Promise(r => setTimeout(r, ms));
+mkdirSync(out, { recursive: true }); const cek = n => writeFileSync(`${out}/${n}.png`, adb('exec-out', 'screencap', '-p'));
+// Açık uygulamanın sayfasına bağlanır (yalnız durumu okumak için; oyun dokunuşla oynanır)
+async function bagla() {
+  for (let i = 0; i < 60; i++) try {
+    const pid = sh('pidof', ID); adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
+    const [p] = await (await fetch('http://127.0.0.1:9333/json')).json(), ws = new WebSocket(p.webSocketDebuggerUrl); await new Promise((r, h) => { ws.onopen = r; ws.onerror = h; });
+    let no = 0; const S = ifade => new Promise((r, h) => { const id = ++no, dinle = e => { const m = JSON.parse(e.data); if (m.id !== id) return; ws.removeEventListener('message', dinle); m.result?.exceptionDetails ? h(new Error(JSON.stringify(m.result.exceptionDetails))) : r(m.result.result.value); }; ws.addEventListener('message', dinle); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: ifade, returnByValue: true } })); });
+    if (await S('!!window.__kl && innerWidth > 0')) return { S, kapat: () => ws.close() }; ws.close(); throw 0;
+  } catch { await bekle(1000); }
+  throw new Error('sayfa açılmadı');
+}
+const ac = () => sh('am', 'start', '-n', `${ID}/.MainActivity`);
+adb('install', '-r', apk); ac(); let { S, kapat } = await bagla(); await bekle(2500); cek('1-acilis');
+const [en] = sh('wm', 'size').match(/\d+x\d+/)[0].split('x').map(Number), k = en / await S('innerWidth'), dokun = (x, y) => sh('input', 'tap', String(Math.round(x * k)), String(Math.round(y * k)));
+const orta = async sec => dokun(...await S(`(()=>{const r=document.querySelector('${sec}').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`)), sakin = async () => { for (let i = 0; i < 80 && await S('__kl.mesgul'); i++) await bekle(250); };
+const yol = coz(await S('JSON.parse(JSON.stringify(__kl.s))')).yol; let n = 0;
+for (const y of yol) { await sakin(); await dokun(...await S(`__kl.yer(${y})`)); await bekle(350); assert.equal(await S('__kl.s.hamle'), ++n, `${n}. dokunuş işlemedi`); if (n === 4) cek('2-oyun'); }
+for (let i = 0; i < 80 && !await S("!!document.querySelector('#ileri')"); i++) await bekle(250); await bekle(600); cek('3-bitti');
+assert.match(sh('dumpsys', 'vibrator_manager'), new RegExp(ID), 'titreşim telefona ulaşmadı');
+await orta('#ileri'); await bekle(800); assert.equal(await S('__kl.K.b'), 2);
+sh('input', 'keyevent', '4'); await bekle(800); assert(await S("!!document.querySelector('#devam')"), 'geri tuşu molayı açmadı'); cek('4-mola'); await orta('#devam'); await bekle(500);
+await orta('#duvarB'); await bekle(900); cek('5-duvar'); sh('input', 'keyevent', '4'); await bekle(600); assert(!await S("document.querySelector('#perde').classList.contains('a')"), 'geri tuşu pencereyi kapatmadı');
+await dokun(...await S('__kl.yer(0)')); await sakin(); await bekle(600); const h = await S('__kl.s.hamle'); kapat(); sh('input', 'keyevent', '3'); await bekle(1500); sh('am', 'force-stop', ID); ac(); ({ S, kapat } = await bagla()); await bekle(1500);
+assert.deepEqual(await S('[__kl.K.b,__kl.s.hamle]'), [2, h], 'yeniden açınca kaldığı yerden sürmedi'); cek('6-yeniden');
+// Sayfa kaydı silinse de ilerleme telefonun deposundan döner
+await S("localStorage.clear()"); kapat(); sh('am', 'force-stop', ID); ac(); ({ S, kapat } = await bagla()); await bekle(2500); kapat(); ({ S, kapat } = await bagla()); assert.equal(await S('__kl.K.b'), 2, 'yedek kayıt geri gelmedi');
+kapat(); console.log('Android denemesi tamam:', n, 'dokunuş'); process.exit(0);

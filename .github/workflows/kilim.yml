@@ -1,0 +1,109 @@
+name: Kilim (Android + iPhone)
+
+# Kilim'i derler, Android emülatöründe dokunarak, iPhone simülatöründe kendi kendine oynatır.
+# Test APK'sı ve ekran görüntüleri "kilim-uygulama" dalına konur. Mağazaya hiçbir şey göndermez.
+on:
+  push:
+    branches: [main]
+    paths: ['oyunlar/kilim/**', '.github/workflows/kilim.yml']
+  pull_request:
+    paths: ['oyunlar/kilim/**', '.github/workflows/kilim.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kilim-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: oyunlar/kilim/uygulama
+
+jobs:
+  android:
+    name: Kilim Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: oyunlar/kilim/uygulama/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Test APK'sı ve imzasız AAB derle
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          npm ci && npm run www && npx cap sync android
+          cd android && chmod +x gradlew
+          for i in 1 2 3; do ./gradlew --no-daemon assembleDebug bundleRelease && break; [ $i = 3 ] && exit 1; sleep 20; done
+          mkdir -p ../cikti
+          cp app/build/outputs/apk/debug/*.apk ../cikti/kilim.apk
+          cp app/build/outputs/bundle/release/*.aab ../cikti/kilim-imzasiz.aab
+      - name: Emülatör hızlandırmasını (KVM) aç
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emülatörde dokunarak oyna
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 3
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+          working-directory: oyunlar/kilim/uygulama
+          script: node deneme/android.mjs cikti/kilim.apk cikti/android
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: kilim-android, path: oyunlar/kilim/uygulama/cikti/ }
+
+  iphone:
+    name: Kilim iPhone
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: oyunlar/kilim/uygulama/package-lock.json }
+      - name: Simülatör için derle
+        run: |
+          npm ci && npm run www && node deneme/oto.mjs && npx cap sync ios
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 20
+      - name: Simülatörde oyna
+        run: deneme/iphone.sh build/Build/Products/Debug-iphonesimulator/App.app cikti/iphone
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: kilim-iphone, path: oyunlar/kilim/uygulama/cikti/ }
+
+  teslim:
+    name: Kilim APK ve ekranlar
+    needs: [android, iphone]
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: gelen, merge-multiple: true }
+      - name: "\"kilim-uygulama\" dalına yaz"
+        run: |
+          cd gelen && rm -f ./*.aab
+          printf 'Kilim test APK ve ekran görüntüleri. Kaynak: %s\nAndroid: %s, iPhone: %s\n' "$GITHUB_SHA" "${{ needs.android.result }}" "${{ needs.iphone.result }}" > SONUC.md
+          git init -q -b kilim-uygulama
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Kilim uygulama ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" kilim-uygulama
