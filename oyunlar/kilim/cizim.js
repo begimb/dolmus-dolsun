@@ -75,6 +75,14 @@
     rr(g, -a * .42, -a * .17, a * .84, a * .34, a * .15); g.fillStyle = gec(g, 0, -a * .17, 0, a * .17, RENK[r][1], RENK[r][0], RENK[r][2]); g.fill(); g.strokeStyle = RENK[r][2]; g.lineWidth = a * .03; for (let i = -4; i < 5; i++) { g.beginPath(); g.moveTo(i * a * .09 - a * .02, -a * .16); g.lineTo(i * a * .09 + a * .02, a * .16); g.stroke(); }
     g.strokeStyle = '#fff6e2bb'; g.lineWidth = a * .05; g.lineCap = 'round'; g.beginPath(); g.moveTo(-a * .7, -a * .14); g.quadraticCurveTo(-a * .3, -a * .33, a * .2, -a * .33); g.stroke(); return c;
   }
+  // Nazar boncuğu: cam göz, ince altın halka. Kare a, boncuk ortada
+  function boncuk(a) {
+    const c = tuval(a, a), g = c.getContext('2d'), m = a / 2, d = (r, f, x = 0, y = 0) => { g.fillStyle = f; g.beginPath(); g.arc(m + x * a, m + y * a, r * a, 0, 7); g.fill(); };
+    g.save(); g.shadowColor = '#0e2149cc'; g.shadowBlur = a * .1; g.shadowOffsetY = a * .04; d(.42, '#ffd05a'); g.restore(); d(.385, isik(g, m - a * .12, m - a * .14, a * .6, '#3f8bf0', '#0b2c86')); d(.235, '#fff'); d(.165, '#6cc4f5'); d(.085, '#0a1433');
+    g.fillStyle = '#ffffffbb'; g.beginPath(); g.ellipse(m - a * .17, m - a * .22, a * .11, a * .055, -.7, 0, 7); g.fill(); return c;
+  }
+  // Son saniyelerde kenarlardan gelen kızıllık
+  function kizil() { const c = tuval(64, 64), g = c.getContext('2d'); g.fillStyle = isik(g, 32, 32, 46, '#cf102000', '#cf1020dd', 22); g.fillRect(0, 0, 64, 64); return c; }
   // Tarak: her biten sırayı aşağı vurup sıkıştırır
   function tarak(w, h, dpr) { const c = tuval(w * dpr, h * dpr), g = c.getContext('2d'); g.scale(dpr, dpr); for (let i = 0, n = 26; i < n; i++) { rr(g, 8 + i * (w - 16) / n + 1, h * .4, (w - 16) / n * .45, h * .56, 2); g.fillStyle = '#c47c3a'; g.fill(); } odun(g, 1, 1, w - 2, h * .55, 1, 3); return c; }
   function kedi(g, X, Y, a, z) { // minderinde uyuyan tekir, (X, Y) alt orta
@@ -132,5 +140,5 @@
   function kumasIsik(w, h) { const c = tuval(w + 12, h + 12), g = c.getContext('2d'); g.fillStyle = gec(g, 0, 0, w, h, '#fff3c430', '#fff3c400', '#2a120630'); g.fillRect(6, 6, w, h); g.fillStyle = gec(g, 0, 0, 0, 24, '#2a120699', '#2a120600'); g.fillRect(0, 0, w + 12, 24); g.fillStyle = gec(g, 0, 0, 18, 0, '#2a120677', '#2a120600'); g.fillRect(0, 0, 18, h + 12); return c; }
   // Kutlamadaki dönen ışık
   function isinlar(R) { const c = tuval(2 * R, 2 * R), g = c.getContext('2d'); g.translate(R, R); g.fillStyle = isik(g, 0, 0, R, '#ffd05acc', '#ffd05a00'); for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, i * Math.PI / 6, i * Math.PI / 6 + .26); g.fill(); } return c; }
-  root.Cizim = { RENK, SAC, tuval, rr, gec, ilmek, acik, desen, makara, mekik, tarak, kedi, kucuk, sahne, kumasIsik, isinlar };
+  root.Cizim = { RENK, SAC, tuval, rr, gec, isik, boncuk, kizil, ilmek, acik, desen, makara, mekik, tarak, kedi, kucuk, sahne, kumasIsik, isinlar };
 })(this);

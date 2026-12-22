@@ -34,13 +34,21 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm, cache-dependency-path: oyunlar/kilim/uygulama/package-lock.json }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 21, cache: gradle, cache-dependency-path: oyunlar/kilim/uygulama/android/**/*.gradle }
+      - name: Google'ın Maven Central aynasını öne al (Maven Central ortak makinelere sık sık 429 dönüyor)
+        working-directory: .
+        run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/init.gradle <<'G'
+          def ayna = { maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') } }
+          allprojects { buildscript { repositories(ayna) }; repositories(ayna) }
+          G
       - name: Test APK'sı ve imzasız AAB derle
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           npm ci && npm run www && npx cap sync android
           cd android && chmod +x gradlew
-          for i in 1 2 3; do ./gradlew --no-daemon assembleDebug bundleRelease && break; [ $i = 3 ] && exit 1; sleep 20; done
+          for i in 1 2 3; do ./gradlew --no-daemon assembleDebug bundleRelease && break; [ $i = 3 ] && exit 1; sleep $((i * 45)); done
           mkdir -p ../cikti
           cp app/build/outputs/apk/debug/*.apk ../cikti/kilim.apk
           cp app/build/outputs/bundle/release/*.aab ../cikti/kilim-imzasiz.aab
