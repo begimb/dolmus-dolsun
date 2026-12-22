@@ -950,6 +950,54 @@
   header .iconbtn.lbl small { left: -6px; right: -6px; letter-spacing: 0; font-size: 9.5px; }
   .title span { text-shadow: 0 0 5px rgba(5,18,38,.85), 0 1px 2px rgba(5,18,38,.9); }
   .slot .left { z-index: 6; }
+  /* begim (2026-12-22): "araçlar çok küçülmüş" → araçlar ~%20 büyük, manzara şeridi inceldi, otoparka yer açıldı */
+  #app { --sc: 34px; }
+  .lane { max-width: 86px; gap: 8px; }
+  .veh.k3 { width: 54px !important; } .veh.k4 { width: 60px !important; } .veh.k6 { width: 64px !important; } .veh.k8 { width: 68px !important; }
+  .slot .veh.k3 { width: 56px !important; } .slot .veh.k4 { width: 62px !important; } .slot .veh.k6 { width: 66px !important; } .slot .veh.k8 { width: 70px !important; }
+  .slot { max-width: 86px; height: 140px; }
+  @media (max-height: 700px) {
+    #app { --sc: 22px; }
+    .lane { gap: 6px; }
+    .veh.k3 { width: 46px !important; } .veh.k4 { width: 50px !important; } .veh.k6 { width: 54px !important; } .veh.k8 { width: 56px !important; }
+    .slot .veh.k3 { width: 46px !important; } .slot .veh.k4 { width: 50px !important; } .slot .veh.k6 { width: 52px !important; } .slot .veh.k8 { width: 54px !important; }
+    .slot { height: 108px; }
+  }
+  @media (min-width: 600px) and (min-height: 960px) {
+    #app { --sc: 70px; } .lane { max-width: 110px; }
+    .veh.k3 { width: 70px !important; } .veh.k4 { width: 78px !important; } .veh.k6 { width: 84px !important; } .veh.k8 { width: 90px !important; }
+    .slot .veh.k3 { width: 72px !important; } .slot .veh.k4 { width: 80px !important; } .slot .veh.k6 { width: 86px !important; } .slot .veh.k8 { width: 92px !important; }
+    .slot { max-width: 110px; height: 200px; }
+  }
+  /* begim (2026-12-22): Royal Match kalitesinde his: kalın konturlu parlak düğmeler, altın çerçeveli pencereler, iri yıldızlar */
+  #app .card { background: linear-gradient(180deg, #fffaf0 0, #fff1d2 100%); border: 4px solid #ffcf4a; box-shadow: 0 0 0 3px #8a5314, inset 0 3px 0 rgba(255,255,255,.9), inset 0 -4px 0 rgba(190,130,40,.18), 0 22px 50px rgba(0,0,0,.45); }
+  #app .card.win { background: radial-gradient(circle at 50% 0%, #fff6cf 0%, #fff1d2 55%); }
+  #app .btn { position: relative; overflow: hidden; border: 3px solid rgba(40,25,5,.55); border-radius: 18px; letter-spacing: .3px; transition: transform .08s; }
+  #app .btn::before { content: ''; position: absolute; left: 7px; right: 7px; top: 3px; height: 40%; border-radius: 12px 12px 24px 24px; background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.06)); pointer-events: none; }
+  #app .btn:active { transform: translateY(3px) scale(.98); }
+  #app .btn.green { color: #fff; text-shadow: 0 2px 0 #0d5a2c, 0 0 2px #0d5a2c; border-color: #0f5e2e; }
+  #app .btn.gold { color: #fff; text-shadow: 0 2px 0 #8a4f00, 0 0 2px #8a4f00; border-color: #8a5200; }
+  #app .btn.white { border-color: #b59d78; }
+  #app .btn:disabled { filter: grayscale(.6) brightness(.95); }
+  .card.win .stars { height: 92px; margin: 0 0 4px; display: flex; justify-content: center; align-items: flex-end; gap: 2px; }
+  .card.win .stars svg { width: 70px; height: 70px; } .card.win .stars svg:nth-child(2) { width: 92px; height: 92px; margin-bottom: 12px; }
+  .card.win h2.ribbon { font-size: 30px; padding: 8px 36px 10px; }
+  .wkasa { display: inline-flex; align-items: center; gap: 8px; margin: 10px auto 4px; padding: 8px 18px 8px 10px; border-radius: 999px; background: linear-gradient(180deg, #3a2a6e, #241a4a); border: 3px solid #ffcf4a; box-shadow: 0 4px 0 #8a5314, inset 0 2px 0 rgba(255,255,255,.25); color: #fff; }
+  .wkasa .coin { width: 34px; height: 34px; animation: gbob 1.6s ease-in-out infinite; }
+  .wkasa b { font-size: 32px; font-weight: 900; line-height: 1; text-shadow: 0 2px 0 #000; min-width: 2.4em; text-align: left; }
+  .wkasa em { font-style: normal; font-weight: 900; font-size: 17px; color: #7dff9e; text-shadow: 0 1px 0 #0b3d1a; }
+  .wchips { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .wchip { display: inline-flex; align-items: center; gap: 4px; border: 2px solid #e2c37a; background: #fff; border-radius: 999px; padding: 4px 11px; font: 900 15px/1.2 inherit; font-family: inherit; color: #3b2a00; box-shadow: 0 2px 0 #c9a55a; }
+  .wchip em { font-style: normal; color: #18a34a; } .wchip.hot { background: #fff6d6; border-color: #ffb800; } .wchip.fire { color: #c2410c; }
+  button.wchip { cursor: pointer; }
+  #app .btn.wnext { font-size: 24px; padding: 15px 10px; }
+  .adsmall { display: block; margin: 10px auto 0; border: 2px solid #8a5200; border-radius: 999px; background: linear-gradient(180deg, #ffe37a, #ffb800); color: #fff; text-shadow: 0 1.5px 0 #8a4f00; font: 900 15px/1 inherit; font-family: inherit; padding: 8px 16px; box-shadow: 0 3px 0 #8a5200; cursor: pointer; }
+  .adsmall:disabled { opacity: .7; }
+  .losecard .nearbar { height: 28px; border-radius: 14px; border: 2px solid #b59d78; } .losecard .nearbar b { font-size: 14px; line-height: 24px; }
+  .losecard .why { text-align: center; font-weight: 800; font-size: 15px; }
+  .mob svg { filter: drop-shadow(0 4px 3px rgba(0,0,0,.25)); }
+  #app footer .btn { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+  @media (max-width: 400px) { #app footer .btn { font-size: 15px; } }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1056,7 +1104,8 @@ Object.assign(I18N.D, {"🎟️ Bilet Avı": "🎟️ Ticket Hunt", "Bilet Avı"
 Object.assign(I18N.D, {"Bronz lig": "Bronze league", "Gümüş lig": "Silver league", "Altın lig": "Gold league", "Elmas lig": "Diamond league", "Efsane lig": "Legend league", "Üst lige çıktın!": "Promoted!", "Lig düştü": "Relegated", "Hafta bitti": "Week over", "{r}: {n}.": "{0}: #{1}", "{r}: {n}. → {r}": "{0}: #{1} → {2}", "▲ Üst lig": "▲ Promotion", "▼ Düşme": "▼ Relegation", "{n} gün": "{0} days", "⏳ {n} gün": "⏳ {0} days", "{r} albümü": "{0} album", "✓ Tamamlandı": "✓ Complete", "🏆 Tamamla: {n} 🪙 + {n} 💎": "🏆 Complete it: {0} 🪙 + {1} 💎", "🃏 Yeni kart!": "🃏 New card!", "🃏 Albüm tamam! {n} 🪙 {n} 💎": "🃏 Album complete! {0} 🪙 {1} 💎", "Kumbara": "Piggy bank", "Kır, hepsi senin!": "Break it, it's all yours!", "{n} 🪙 olunca kırılır.": "Breaks at {0} 🪙.", "📺 Kır: {n} 🪙": "📺 Break: {0} 🪙", "Hediye": "Gift", "Albüm": "Album", "Lig": "League", "Hazır!": "Ready!", "{n} lig": "{0} league", "Haftalık lig": "Weekly league", "Süper!": "Super!", "Hafta": "Week"});
 Object.assign(I18N.D, {"🃏 {r} ✨": "🃏 {0} ✨", "🃏 {r}": "🃏 {0}", "{r}: {n} → {r}": "{0}: #{1} → {2}", "🎯 {n} yolcuyu yola çıkar · ⏱ {n} sn": "🎯 Get {0} riders moving · ⏱ {1} s", "🥉 Haftalık lig": "🥉 Weekly league", "🥉 {n} lig": "🥉 {0} league", "🥈 Haftalık lig": "🥈 Weekly league", "🥈 {n} lig": "🥈 {0} league", "🥇 Haftalık lig": "🥇 Weekly league", "🥇 {n} lig": "🥇 {0} league", "💎 Haftalık lig": "💎 Weekly league", "💎 {n} lig": "💎 {0} league", "👑 Haftalık lig": "👑 Weekly league", "👑 {n} lig": "👑 {0} league"});
 Object.assign(I18N.D, { "Çark": "Spin", "▶ Bölüm {n}": "▶ Level {n}", "Harita": "Map", "Etkinlik": "Event", "❔ Nasıl oynanır?": "❔ How to play?", "☁️ Başka cihazda devam": "☁️ Continue on another device", "🔒 Bölüm {n}": "🔒 Level {n}", "Yolcuları doğru araca bindir!": "Get riders on the right van!" });
-Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
+Object.assign(I18N.D, { "Devam ▶": "Continue ▶", "Süre bitti, geçtin!": "Time's up, but you made it!", "🔥 {n} seri riskte": "🔥 {0} streak at risk", "%{n} · Çok yaklaştın!": "{0}% · So close!" });
+  Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
 Object.assign(I18N.D, {"Çok yaklaştın!": "So close!", "💎 yetmiyor": "Not enough 💎", "🔥 {n} seri: baştan dersen biter": "🔥 {0} streak: restarting ends it", "🔥 {n} seri: {n} sn": "🔥 {0} streak: {1} s", "🔥 {n} seri: 🛡️ bedava": "🔥 {0} streak: free 🛡️", "🤝 Bir el: {n} durak yeri": "🤝 A hand: {0} stop spot"});
 Object.assign(I18N.D, {"Her durak {n} bölüm · her {n}'da 🎁": "Each stop is 1 level · 🎁 every {1}", "Hepsi: {n} 🪙 {n} 💎": "All: {0} 🪙 {1} 💎", "✓ Yarın yeni görevler": "✓ New tasks tomorrow", "⭐ {n} · 🏁 {n} · ödüllü araç {n} puan": "⭐ {0} · 🏁 {1} · reward vehicle {2} pts", "Puan ↑ = sıra ↑": "Points ↑ = rank ↑", "Güçlendirici?": "Booster?", "📺 {n} bedava": "📺 {0} free", "Kullan ve başla ▶": "Use and start ▶", "Saat bitmeden doldur, yoksa": "Fill it before the clock ends, or lose", "boş koltuk parası": "the empty-seat fares", "gider.": ".", "📺 {n} 🪙": "📺 {0} 🪙", "✓ {n} 🪙": "✓ {0} 🪙", "{n} koltuk, {n} kişi.": "{0} seats, {1} riders.", "Önce say": "Count first", "arkada kaldı. Öndekileri": "got stuck behind. Send the front ones", "🛟 Tek kurtarma hakkın var": "🛟 You have 1 rescue", "🛟 Kurtarma bitti: baştan!": "🛟 No rescue left: restart!", "↶ Geri al": "↶ Undo", "↶ Geri al · 📺": "↶ Undo · 📺", "↻ Baştan": "↻ Restart", "🎫 Bilet": "🎫 Fares", "Sandık seç!": "Pick a chest!"});
 Object.assign(I18N.D, {"🛟 Bölüm başına": "🛟 One", "tek kurtarma": "rescue", "hakkın var": "per level", "🛟 Kurtarma hakkını kullandın. Ya baştan, ya hiç!": "🛟 Rescue used. Start over or bust!", "⏱ {n} sn kala": "⏱ {0} s left", "💪 Kurtarmasız": "💪 No rescue"});
@@ -3679,35 +3728,47 @@ const ART = (function () {
   const GEM_REWARD = 5;
   // Sinirli yolcu: kıpkırmızı yüz, çatık kaşlar, bağıran ağız, kulaklardan buhar, havada yumruk
   function angrySVG(o = {}) {
-    // Kızgın yolcular çeşitli olsun (begim: hepsi erkek görünüyordu): k = 'm' erkek, 'w' kadın, 'om' yaşlı erkek, 'ow' yaşlı kadın
+    // begim (2026-12-22): "sinirli yolcu grafikleri çok kötü" → kalın konturlu, gölgeli, iri gözlü çizgi film yüzler
+    // k = 'm' erkek, 'w' kadın, 'om' yaşlı erkek, 'ow' yaşlı kadın
     const k = o.k || 'm', old = k === 'om' || k === 'ow', fem = k === 'w' || k === 'ow';
-    const shirt = o.shirt || '#e5484d', skin = o.skin || '#f1c9a5', hair = old ? '#d4d8de' : o.hair || '#2b1f18', id = o.id || 'a';
-    const backHair = k === 'w' ? `<path d="M28 58 Q24 100 36 112 L84 112 Q96 100 92 58 Q92 24 60 22 Q28 24 28 58Z" fill="${hair}"/>` : '';
-    const topHair = k === 'om' ? `<path d="M33 60 Q30 44 38 38 L42 54Z M87 60 Q90 44 82 38 L78 54Z" fill="${hair}"/>`
-      : k === 'ow' ? `<circle cx="60" cy="24" r="11" fill="${hair}"/><path d="M33 54 Q30 28 60 28 Q90 28 87 54 Q80 38 60 38 Q40 38 33 54Z" fill="${hair}"/>`
-      : k === 'w' ? `<path d="M33 54 Q30 24 60 24 Q90 24 87 54 Q78 36 62 36 Q54 44 40 42 Q35 46 33 54Z" fill="${hair}"/>`
-      : `<path d="M33 52 Q30 26 60 26 Q90 26 87 52 Q84 38 72 35 Q60 40 48 35 Q36 38 33 52Z" fill="${hair}"/>`;
-    const extra = (fem ? `<circle cx="33" cy="72" r="3.2" fill="#ffd34d"/><circle cx="87" cy="72" r="3.2" fill="#ffd34d"/><path d="M42 58 L45 55 M52 58 L54 55 M68 58 L66 55 M78 58 L75 55" stroke="#2b1f18" stroke-width="1.6" stroke-linecap="round"/>` : '')
-      + (old ? `<g fill="none" stroke="#3a3f4a" stroke-width="2.2"><circle cx="48" cy="62" r="8.5"/><circle cx="72" cy="62" r="8.5"/><path d="M56.5 62 L63.5 62"/></g>` : '')
-      + (k === 'om' ? `<path d="M46 78 Q60 72 74 78 Q66 76 60 79 Q54 76 46 78Z" fill="#e9ecef"/>` : '');
+    const shirt = o.shirt || '#e5484d', skin = o.skin || '#f1c9a5', hair = old ? '#e3e6ea' : o.hair || '#2b1f18', id = o.id || 'a';
+    const mix = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+    const OL = '#3a1a0e', sh = mix(skin, '#7a2d1a', .28), hd = mix(hair, '#000000', .35);
+    const st = `stroke="${OL}" stroke-width="3" stroke-linejoin="round"`;
+    const backHair = k === 'w' ? `<path d="M26 60 Q18 100 30 114 Q46 106 60 106 Q74 106 90 114 Q102 100 94 60 Q94 20 60 18 Q26 20 26 60Z" fill="${hair}" ${st}/>` : '';
+    const topHair = k === 'om' ? `<path d="M31 62 Q26 44 36 36 Q40 48 42 58Z M89 62 Q94 44 84 36 Q80 48 78 58Z" fill="${hair}" ${st}/>`
+      : k === 'ow' ? `<circle cx="60" cy="20" r="12" fill="${hair}" ${st}/><path d="M31 58 Q28 24 60 24 Q92 24 89 58 Q80 38 60 38 Q40 38 31 58Z" fill="${hair}" ${st}/><path d="M44 30 Q60 26 76 30" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`
+      : k === 'w' ? `<path d="M31 58 Q26 20 60 20 Q94 20 89 58 Q80 34 64 34 Q56 44 40 42 Q34 48 31 58Z" fill="${hair}" ${st}/><path d="M44 28 Q58 23 72 27" stroke="#fff" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/>`
+      : `<path d="M31 56 Q26 22 60 22 Q94 22 89 56 Q86 38 74 34 Q62 42 48 34 Q34 38 31 56Z" fill="${hair}" ${st}/><path d="M42 30 Q56 25 70 28" stroke="#fff" stroke-width="3" fill="none" opacity=".3" stroke-linecap="round"/>`;
+    const extra = (fem ? `<circle cx="31" cy="78" r="4" fill="#ffd34d" ${st.replace('3"', '2"')}/><circle cx="89" cy="78" r="4" fill="#ffd34d" ${st.replace('3"', '2"')}/>` : '')
+      + (old ? `<g fill="rgba(255,255,255,.25)" stroke="${OL}" stroke-width="2.6"><circle cx="47" cy="64" r="10"/><circle cx="73" cy="64" r="10"/><path d="M57 63 L63 63" fill="none"/></g>` : '')
+      + (k === 'om' ? `<path d="M44 82 Q60 74 76 82 Q68 80 60 84 Q52 80 44 82Z" fill="#f1f3f5" ${st.replace('3"', '2"')}/>` : '');
     return `<svg viewBox="0 0 124 150" class="angry1" aria-hidden="true" overflow="visible"><defs>
-      <radialGradient id="anf${id}" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#ffb3a0"/><stop offset=".55" stop-color="#ff6a55"/><stop offset="1" stop-color="#d92e2e"/></radialGradient>
-      <linearGradient id="ans${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>
-      <g class="steam"><path d="M14 46 Q6 40 12 34 Q4 28 12 22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/><path d="M106 46 Q114 40 108 34 Q116 28 108 22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/></g>
-      <path d="M22 150 Q22 104 60 100 Q98 104 98 150Z" fill="${shirt}"/><path d="M22 150 Q22 104 60 100 Q98 104 98 150Z" fill="url(#ans${id})"/>
-      <g class="fist"><path d="M92 112 Q108 80 110 30" stroke="${shirt}" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="110" cy="22" r="10" fill="${skin}" stroke="#b9825c" stroke-width="1.2"/><path d="M103 18 L117 18 M103 23 L117 23" stroke="#b9825c" stroke-width="1.2"/></g>
-      ${backHair}<path d="M52 86 L52 101 Q60 106 68 101 L68 86Z" fill="#d9a47c"/>
-      <ellipse cx="33" cy="62" rx="6" ry="8" fill="#e8574a"/><ellipse cx="87" cy="62" rx="6" ry="8" fill="#e8574a"/>
-      <ellipse cx="60" cy="60" rx="27" ry="30" fill="url(#anf${id})" stroke="#b72424" stroke-width="1.2"/>
+      <radialGradient id="anf${id}" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="${mix(skin, '#ffffff', .25)}"/><stop offset=".6" stop-color="${skin}"/><stop offset="1" stop-color="${sh}"/></radialGradient>
+      <linearGradient id="anr${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2a1a" stop-opacity=".85"/><stop offset=".55" stop-color="#ff3b2a" stop-opacity=".35"/><stop offset="1" stop-color="#ff3b2a" stop-opacity="0"/></linearGradient>
+      <linearGradient id="ans${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(shirt, '#ffffff', .25)}"/><stop offset="1" stop-color="${mix(shirt, '#000000', .3)}"/></linearGradient></defs>
+      <g class="steam" fill="#fff" stroke="#c9d3de" stroke-width="2"><circle cx="12" cy="40" r="7"/><circle cx="7" cy="29" r="5.5"/><circle cx="11" cy="19" r="4"/><circle cx="108" cy="40" r="7"/><circle cx="113" cy="29" r="5.5"/><circle cx="109" cy="19" r="4"/></g>
+      ${backHair}
+      <path d="M20 150 Q20 104 60 100 Q100 104 100 150Z" fill="url(#ans${id})" ${st}/>
+      <path d="M46 102 L60 116 L74 102" fill="${mix(shirt, '#ffffff', .55)}" ${st.replace('3"', '2.4"')}/>
+      <g class="fist"><path d="M92 114 Q108 82 108 34" stroke="${OL}" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M92 114 Q108 82 108 34" stroke="${shirt}" stroke-width="11" fill="none" stroke-linecap="round"/>
+        <rect x="97" y="12" width="23" height="24" rx="9" fill="${skin}" ${st}/><path d="M102 18 V25 M108 17 V25 M114 18 V25" stroke="${OL}" stroke-width="2" stroke-linecap="round"/><path d="M100 30 Q109 34 118 30" stroke="${sh}" stroke-width="2.5" fill="none"/></g>
+      <path d="M51 88 L51 103 Q60 108 69 103 L69 88Z" fill="${sh}" ${st.replace('3"', '2.4"')}/>
+      <ellipse cx="31" cy="66" rx="7" ry="9" fill="${skin}" ${st}/><ellipse cx="89" cy="66" rx="7" ry="9" fill="${skin}" ${st}/>
+      <path d="M60 28 Q90 28 90 62 Q90 96 60 96 Q30 96 30 62 Q30 28 60 28Z" fill="url(#anf${id})" ${st}/>
+      <path d="M60 30 Q88 30 88 62 Q88 72 86 76 Q74 60 60 60 Q46 60 34 76 Q32 72 32 62 Q32 30 60 30Z" fill="url(#anr${id})"/>
       ${topHair}
-      <path d="M38 50 L56 57 M82 50 L64 57" stroke="#2b1f18" stroke-width="${fem ? 3 : 5}" stroke-linecap="round"/>
-      <ellipse cx="48" cy="62" rx="5.5" ry="4.5" fill="#fff"/><ellipse cx="72" cy="62" rx="5.5" ry="4.5" fill="#fff"/><circle cx="49.5" cy="63" r="2.6" fill="#111"/><circle cx="70.5" cy="63" r="2.6" fill="#111"/>
-      <path d="M42 57 L54 61 M78 57 L66 61" stroke="#d92e2e" stroke-width="3" stroke-linecap="round"/>
-      <path d="M60 64 Q56 72 59 74 Q62 75 63 73" stroke="#b72424" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M46 80 Q60 72 74 80 Q72 93 60 94 Q48 93 46 80Z" fill="#5a1010"/>${fem ? '<path d="M45 80 Q60 71 75 80 Q73 94 60 95 Q47 94 45 80Z" fill="none" stroke="#c2185b" stroke-width="2.5"/>' : ''}<path d="M48 80 Q60 75 72 80 L71 83 Q60 79 49 83Z" fill="#fff"/><path d="M52 89 Q60 85 68 89 Q60 93 52 89Z" fill="#ff7a7a"/>
-      <path d="M40 43 L44 38 M78 40 L82 44" stroke="#d92e2e" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M35 51 Q45 50 56 59 L55 62 Q45 56 35 56Z M85 51 Q75 50 64 59 L65 62 Q75 56 85 56Z" fill="${hd}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M38 62 Q47 57 56 63 Q55 72 47 72 Q39 71 38 62Z M82 62 Q73 57 64 63 Q65 72 73 72 Q81 71 82 62Z" fill="#fff" stroke="${OL}" stroke-width="2.4"/>
+      <circle cx="49" cy="66" r="4" fill="#2a160e"/><circle cx="71" cy="66" r="4" fill="#2a160e"/><circle cx="50.4" cy="64.6" r="1.4" fill="#fff"/><circle cx="72.4" cy="64.6" r="1.4" fill="#fff"/>
+      <ellipse cx="39" cy="78" rx="6" ry="3.6" fill="#ff5a4a" opacity=".45"/><ellipse cx="81" cy="78" rx="6" ry="3.6" fill="#ff5a4a" opacity=".45"/>
+      <path d="M60 68 Q57 75 60 77 Q63 77 64 75" stroke="${sh}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M45 82 Q60 76 75 82 Q74 95 60 96 Q46 95 45 82Z" fill="#6b0f12" ${st}/>
+      <path d="M48 82 Q60 78 72 82 L71 86 Q60 82 49 86Z" fill="#fff"/><path d="M51 91 Q60 86 69 91 Q60 95 51 91Z" fill="#ff6f76"/>
+      ${fem ? `<path d="M45 82 Q60 76 75 82" stroke="#d6336c" stroke-width="3" fill="none"/>` : ''}
       ${extra}
-      <g fill="#ff3b3b" class="vein"><path d="M76 34 l4 4 4-4 -4 -4z M80 30 l0 0"/><path d="M84 30 Q88 26 92 30 M86 34 Q90 38 94 34" stroke="#ff3b3b" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+      <g class="vein" transform="translate(84 36)"><path d="M-7 -2 Q-2 -2 -2 -7 M2 -7 Q2 -2 7 -2 M7 2 Q2 2 2 7 M-2 7 Q-2 2 -7 2" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-7 -2 Q-2 -2 -2 -7 M2 -7 Q2 -2 7 -2 M7 2 Q2 2 2 7 M-2 7 Q-2 2 -7 2" stroke="#e8202a" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+      <path d="M27 48 Q24 54 27 57 Q30 54 27 48Z" fill="#7fd0ff" stroke="#2b7bbd" stroke-width="1.6"/>
     </svg>`;
   }
   // Üç kızgın yolcu: her seferinde farklı karışım, en az bir kadın
@@ -4423,14 +4484,17 @@ const ART = (function () {
     const ev = evOpen() ? curEvent() : null;
     const evLine = ev ? `<div class="evmini">${ev.def.icon} <span>${ev.def.name}</span>: <b>${ev.ev.prog}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
     const extras = [level.time && !o2.timeout ? `⏱ ${Math.ceil(timeLeft)} sn kala` : '', !continued && !undos && levelNo > 3 ? '💪 Kurtarmasız' : '', ciftOn ? `🎫 Çift bilet (${binv.cift} kaldı)` : '', exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', streak >= 2 ? `🔥 ${streak} seri` : '', chest ? '🎁 +100 🪙 +2 ipucu' : '', `${LEAGUES[league().tier][0]} +${lgp} lig`, `🐷 ${pig}`, card ? `🃏 ${card.name}${card.isNew ? ' ✨' : ''}` : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
+    // begim (2026-12-22): "oyun sonunda çok yazı var" → yıldız, başlık, kasa, en fazla 3 küçük rozet, tek büyük Devam
+    const delta = coins - startCoins;
+    const lgN = LEAGUES[league().tier][0];
+    const chipsW = [up > 0 ? `<button class="wchip rk hot" id="rk">🏆 <b class="rjn">${ordN(before)}</b><em>▲${fmtN(up)}</em></button>` : `<button class="wchip rk" id="rk">🏆 <b>${ordN(after)}</b></button>`,
+      `<span class="wchip">${lgN} +${lgp}</span>`, streak >= 2 ? `<span class="wchip fire">🔥 ${streak}</span>` : ''].join('');
     const o = overlay(`<div class="winrays"></div><div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
-      <h2 class="ribbon">${o2.timeout ? 'Süre bitti, ama geçtin!' : title}</h2><p class="sub1">${o2.timeout ? `${state.qi}/${level.queue.length} yolcu yola çıktı` : `${level.queue.length} yolcu yola çıktı`}</p>
-      ${led.html}${extras ? `<div class="chips">${extras}</div>` : ''}
-      <button class="rankup${up > 0 ? ' hot' : ''}" id="rk">🏆 Sıran: ${rankTxt} ›</button>
-      <div class="adlad"><div class="adsteps">${AD_LADDER.map((v, k) => `<span class="ads" data-k="${k}"><small>${k + 1}. reklam</small><b>+${v} 🪙</b></span>`).join('<i>›</i>')}</div>
-      <button class="btn gold x2" id="x2">📺 +${AD_LADDER[0]} 🪙</button></div>
-      ${evLine}
-      <div class="nextbar"><button class="btn green" id="next">Sonraki bölüm ▶</button></div>`, 'win');
+      <h2 class="ribbon">${o2.timeout ? 'Süre bitti, geçtin!' : title}</h2>
+      <div class="wkasa" translate="no"><i class="coin"></i><b class="kasaNum" data-from="${startCoins}" data-to="${coins}">${startCoins}</b><em class="kd">${delta >= 0 ? '+' : '−'}${Math.abs(delta)}</em></div>
+      <div class="wchips">${chipsW}</div>
+      <div class="nextbar"><button class="btn green wnext" id="next">Devam ▶</button></div>
+      <button class="adsmall" id="x2">📺 +${AD_LADDER[0]} 🪙</button>`, 'win');
     // begim (2026-12-21): yıldızlar ve tebrik daha şatafatlı: her yıldız inince parıltı patlaması, ses ve titreşim; arkada dönen altın ışınlar
     o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => {
       s.classList.add('in'); if (i >= stars) return;
@@ -4454,20 +4518,19 @@ const ART = (function () {
       const b = e.currentTarget; if (adStep >= AD_LADDER.length) return; const was = b.textContent; b.disabled = true; b.textContent = 'Reklam oynuyor…';
       playAd(o, () => {
         const v = AD_LADDER[adStep]; coins += v; store.set('coins', coins); flyReward(b, v, 0);
-        o.querySelector(`.ads[data-k="${adStep}"]`).classList.add('got'); adStep++;
+        adStep++;
         const kn = o.querySelector('.kasaNum'); if (kn) kn.textContent = coins; const kd = o.querySelector('.kd'); if (kd) kd.textContent = '+' + (coins - startCoins); sfx('cash'); buzz([30, 40, 60]); toast(`+${v} jeton kasaya eklendi`);
-        if (adStep < AD_LADDER.length) { b.disabled = false; b.textContent = `📺 +${AD_LADDER[adStep]} 🪙`; o.querySelector(`.ads[data-k="${adStep}"]`).classList.add('next'); }
+        if (adStep < AD_LADDER.length) { b.disabled = false; b.textContent = `📺 +${AD_LADDER[adStep]} 🪙`; }
         else b.textContent = `✓ +${AD_LADDER.reduce((a, x) => a + x, 0)} 🪙`;
       }, adRetry(b, was));
     };
-    o.querySelector('.ads[data-k="0"]').classList.add('next');
     if (up > 0) { // sıra numarası eskisinden yenisine sayarak iner
       const el = o.querySelector('.rjn'), t0 = performance.now() + (FAST ? 0 : 700), dur = FAST ? 1 : 1200;
       const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / dur)); el.textContent = ordN(Math.round(before - up * k * (2 - k))); if (k < 1) requestAnimationFrame(step); else { el.classList.add('pop'); buzz([30, 40, 30, 40, 90]); } };
       requestAnimationFrame(step);
     }
     countKasa(o);
-    confetti(stars); sfx('win'); if (card && card.isNew) setTimeout(() => cardPop(card), (FAST ? 0 : 1900));
+    confetti(stars); sfx('win'); if (card && card.isNew) setTimeout(() => cardPop(card), (FAST ? 0 : 2600));
   }
 
   let fxRaf = 0;
@@ -4517,10 +4580,8 @@ const ART = (function () {
     // Bölüm başına tek kurtarma: geri al, +1 yer ya da ek süreden yalnız biri (begim: "duraklar sadece bir kere boşalsın")
     const canSave = !continued && !undos;
     if (why.time) {
-      const led = ledgerHTML(0);
       const o = overlay(`<div class="mob"><div class="bub">Nerede kaldı bu dolmuş?!</div>${mobTrio()}</div><h2>Yolcular isyan etti!</h2>
-        <div class="why">⏱ ${state.qi}/${state.queue.length}</div>${led.html}
-        ${canSave ? '<p class="save1">🛟 Tek kurtarma hakkın var</p>' : '<p class="save1 none">🛟 Kurtarma bitti: baştan!</p>'}
+        <div class="nearbar"><i style="width:${Math.round(100 * state.qi / state.queue.length)}%"></i><b>⏱ ${state.qi}/${state.queue.length}</b></div>
         ${!canSave ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +${TIME.rescue} sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +${TIME.rescue} sn</button></div>`}
         <button class="btn white" id="retry">↻ Baştan</button>`, 'losecard');
       countKasa(o);
@@ -4546,11 +4607,8 @@ const ART = (function () {
     const freeUndo = levelNo <= 6;
     const o = overlay(`<div class="big">🚧</div><h2>Durak tıkandı!</h2>
       <div class="why">${stuckLock ? `🔒 Araçlar kilitli, ${nm} aracı yok.` : `Durak dolu, ${nm} aracı yok.`}</div>
-      ${stuckLock ? '' : `<div class="tipbox">💡 ${tip}</div>`}
-      ${ledgerHTML(0).html}
-      <div class="nearbar"><i style="width:${pct}%"></i><b>%${pct}</b></div>${pct >= 50 ? '<p class="near">Çok yaklaştın!</p>' : ''}
-      ${streak >= 2 ? `<p class="near hot">🔥 ${streak} seri: baştan dersen biter</p>` : ''}
-      ${canSave ? '<p class="save1">🛟 Tek kurtarma hakkın var</p>' : '<p class="save1 none">🛟 Kurtarma bitti: baştan!</p>'}
+      <div class="nearbar"><i style="width:${pct}%"></i><b>%${pct}${pct >= 50 ? ' · Çok yaklaştın!' : ''}</b></div>
+      ${streak >= 2 ? `<div class="wchips"><span class="wchip fire">🔥 ${streak} seri riskte</span></div>` : ''}
       ${canSave && history.length ? `<button class="btn green" id="undo">↶ Geri al${freeUndo ? '' : ' · 📺'}</button>` : ''}
       <button class="btn white" id="retry">↻ Baştan</button>`, 'losecard');
     countKasa(o);
@@ -4959,7 +5017,7 @@ const ART = (function () {
   };
 
   renderTasksBtn();
-  window.__dd = { showChests, quizQ, surprise, dbg: { showLeague, showAlbum, showPig, cardPop, dropCard, lgResult, showEvent, boostPick, mechIntro, miniIntro, bonusIntro, showWheel, showCloud, showMap, daily, showQuiz, finale, splash }, setGift(v) { giftAt = v; renderQueue(); }, onWin, onLose, get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
+  window.__dd = { showChests, quizQ, surprise, dbg: { angrySVG, showLeague, showAlbum, showPig, cardPop, dropCard, lgResult, showEvent, boostPick, mechIntro, miniIntro, bonusIntro, showWheel, showCloud, showMap, daily, showQuiz, finale, splash }, setGift(v) { giftAt = v; renderQueue(); }, onWin, onLose, get till() { return till; }, get coins() { return coins; }, get gems() { return gems; }, get tasks() { return tasks; }, showGarage, showQuiz, showTasks, earlyDepart, setTime(v) { timeLeft = v; }, get state() { return state; }, get timeLeft() { return timeLeft; }, get level() { return level; }, get busy() { return busy; }, get tut() { return tut; }, startLevel, onTap, showBoard, myRank };
   I18N.addNames({ Taksi: 'Taxi', Dolmuş: 'Van', Midibüs: 'Midibus', Minibüs: 'Minibus', Yedek: 'Backup', taksi: 'taxi', dolmuş: 'van', midibüs: 'midibus', minibüs: 'minibus', yedek: 'backup', 'Başka şehir': 'Other city' });
   I18N.addNames(Object.fromEntries(['Sarı-lacivert forma', ...KIT_ITEMS.map(k => k.name)].map(n => [n, I18N.D[n]])));
   I18N.setNames(Object.values(CITIES).flatMap(c => [c.name, ...c.routes, ...c.stops]).concat(Object.values(COUNTRIES).map(c => c.name), BOTS));
