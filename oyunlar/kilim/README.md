@@ -3,6 +3,8 @@
 Yol haritasının şubat oyunu. Makaraya dokun, ip kendi rengindeki açık ilmekleri dokusun, bölüm sonunda gerçek bir kilim motifi çıksın.
 
 - `motor.js` kurallar, `cizim.js` çizimler, `oyun.js` ekran, `bolumler.js` 48 bölüm (`bolum_uret.js` yazar).
+- Zorluk: `node bolum_uret.js` her bölüm için 320 dağıtım dener; hedef kayıp oranına yakın, gerilimi sona süren ve düşünmeden oynanınca kaybedilen dağıtımı seçer. Hedefler `ayar(n)` içindedir. Kural değişince yeniden çalıştır.
+- Yenilik sırası: 3 dar raf, 4 renk kuşağı, 5 TAM ve Altın mekik, 6 altı renk, 7 kapalı makara, 8 nazar boncuğu, 10 süre, 12 bağlı makaralar, 17 kedi, 21 üç yerlik raf.
 - `cozum.js` tam çözücü ve zorluk ölçümü, `sanal_oyuncu.mjs` ekrandan oynayan bot, `test/kilim.test.js` testler.
 - Yazı tipi Fredoka (SIL Open Font License). Motif anlamlarının kaynağı: https://en.wikipedia.org/wiki/Kilim_motifs
 

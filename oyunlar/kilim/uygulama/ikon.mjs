@@ -13,8 +13,8 @@ await page.evaluate(() => {
     if (tur === 'on') { kilim(g, w / 2, h / 2, h * .54); return c.toDataURL(); }
     if (tur === 'yuvarlak') { g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, 7); g.clip(); }
     if (tur === 'kose') { g.beginPath(); g.roundRect(0, 0, w, h, w * .2); g.clip(); }
-    if (tur === 'acilis') { g.fillStyle = '#3a6db0'; g.fillRect(0, 0, w, h); kilim(g, w / 2, h / 2, Math.min(w, h) * .3); return c.toDataURL(); }
-    const r = g.createRadialGradient(w / 2, h * .45, 0, w / 2, h * .45, w * .75); r.addColorStop(0, '#5b9bea'); r.addColorStop(1, '#234a86'); g.fillStyle = r; g.fillRect(0, 0, w, h);
+    if (tur === 'acilis') { g.fillStyle = '#6db7bf'; g.fillRect(0, 0, w, h); kilim(g, w / 2, h / 2, Math.min(w, h) * .3); return c.toDataURL(); }
+    const r = g.createRadialGradient(w / 2, h * .45, 0, w / 2, h * .45, w * .75); r.addColorStop(0, '#c4ece6'); r.addColorStop(1, '#4a9aa8'); g.fillStyle = r; g.fillRect(0, 0, w, h);
     kilim(g, w / 2, h / 2, h * (tur === 'yuvarlak' ? .7 : .82)); return c.toDataURL();
   };
 });
