@@ -76,12 +76,16 @@ jobs:
 
   iphone:
     name: Kilim iPhone
-    runs-on: macos-26
+    # macos-26 kuyruğu makine vermeden zaman aşımına uğruyor; macos-15'te de Xcode 26 var
+    runs-on: macos-15
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm, cache-dependency-path: oyunlar/kilim/uygulama/package-lock.json }
+      - name: En yeni Xcode'u seç
+        working-directory: .
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - name: Simülatör için derle
         run: |
           npm ci && npm run www && node deneme/oto.mjs && npx cap sync ios
