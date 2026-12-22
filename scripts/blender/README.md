@@ -10,3 +10,5 @@ kilit ve süs (skin) hâlâ SVG olarak üstte çizilir. `VSPR`'de olmayan araç 
     python3 scripts/blender/kontur.py /tmp/out /tmp/outp   # koyu kontur + yumuşak gölge
     # sonra /tmp/outp/*.png -> %75 küçült -> WebP q80 -> VSPR['<tip>_<renk no | h>']
 Kaynak ayrıntı: Kilim'in hattı `oyunlar/kilim/cizim3b/` (PR 45).
+
+Yolcular: `scripts/blender/yolcular.py` (PSPR), sinirli yolcular: `scripts/blender/kizgin.py` (ASPR); aynı kontur adımı.
