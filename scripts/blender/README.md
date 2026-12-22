@@ -15,3 +15,4 @@ Yolcular: `scripts/blender/yolcular.py` (PSPR), sinirli yolcular: `scripts/blend
 Dükkân yolcuları da `yolcular.py` ile (5. argüman paket listesi), araçta oturanlar `oturan.py` (SSPR).
 Garaj/açılıştaki yandan araç: `yandan_arac.py` (VVAN: gölge=multiply, parıltı=screen, detay katmanı; boya rengi SVG yolundan).
 Şoför: `sofor.py` (DRV: gövde gölge/parıltı + kafa + bıyık + gözlük + şapka katmanları; kıyafet deseni SVG).
+Sandık ve güçlendiriciler: `nesneler.py` (NSPR).
