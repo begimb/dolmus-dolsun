@@ -1,6 +1,8 @@
 // Kilim çizimleri, "güneşli dokuma atölyesi": yün ilmek, sarımlı makara, bal rengi ahşap, badana duvar. Hepsi kodla çizilir, dosya yüklenmez.
 // Işık sol üstten gelir, gölgeler sıcak kahvedir. Pahalı çizimler bir kez hazırlanır, oyun her karede hazır resmi basar.
 (function (root) {
+  // Eski telefonların WebView'ında roundRect yok
+  const CP = root.CanvasRenderingContext2D?.prototype; if (CP && !CP.roundRect) CP.roundRect = function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
   // [taban, ışık, gölge, parlak, derin, desen kâğıdındaki boya]
   const RENK = [0, ['#cf2f3a', '#ee5a5c', '#92182a', '#ff9a8f', '#5e0d1d', '#e9a79c'], ['#2b57a8', '#4f83d6', '#183672', '#93bbf5', '#0e2149', '#9db4da'], ['#f4e3c1', '#fff6e2', '#cfae7c', '#ffffff', '#94733f', '#fbf0d8'], ['#f0ae24', '#ffd05a', '#b87410', '#ffeca8', '#7a4a08', '#f7d58c'], ['#2f8f63', '#57bd8b', '#185a3e', '#a0e6c2', '#0c3726', '#a8d4bb'], ['#ee7430', '#ff9f61', '#ab4513', '#ffcfa3', '#6e2908', '#f6bd98'], ['#8b4aa0', '#b578c8', '#562a68', '#e0b4ec', '#341742', '#cdb0d6']];
   const BEZ = ['#d9bd8c', '#efdab0', '#a98a58', '#fff3d6', '#6b4f28'];

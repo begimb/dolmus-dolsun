@@ -51,7 +51,8 @@ jobs:
       - name: Emülatörde dokunarak oyna
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          # Android 11: ücretsiz makinede kararlı olan; 14 emülatörü ara sıra kendiliğinden kapanıyor (test.yml'deki not)
+          api-level: 30
           target: google_apis
           arch: x86_64
           profile: pixel_6
