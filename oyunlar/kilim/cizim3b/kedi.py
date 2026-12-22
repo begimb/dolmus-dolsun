@@ -1,0 +1,68 @@
+# Atölyenin kedisi Mırnav: turuncu tekir. Kullanım: python kedi.py çıktı-klasörü [uyur bak mutlu uzgun]
+from ortak import *
+P = math.pi
+def kurk():
+    """Kaplan çizgili turuncu kürk: çizgiler nesnenin kendi eksenine göre"""
+    m = mal('kurk', '#ff9a2e', .5, .22, 0, .25, 0, .1); n, l, b = dugum(m); t = n.new('ShaderNodeTexCoord'); w = n.new('ShaderNodeTexWave'); w.bands_direction = 'X'; w.inputs['Scale'].default_value = 1.15; w.inputs['Distortion'].default_value = 1.6; w.inputs['Detail Scale'].default_value = .8; l.new(t.outputs['Object'], w.inputs[0]); l.new(rampa(m, w.outputs[0], (.0, '#e0641a'), (.2, '#e86c1c'), (.34, '#ffa23a'), (1, '#ffa83f')), b.inputs['Base Color']); return m
+def birles(l, m, voksel=.035, yum=10):
+    """Küreleri tek, yumuşak bir gövdede kaynaştırır"""
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in l]; bpy.context.view_layer.objects.active = l[0]; bpy.ops.object.convert(target='MESH'); bpy.ops.object.join(); o = bpy.context.object; bpy.ops.object.transform_apply(location=False)
+    r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = voksel; r.use_smooth_shade = True; s = o.modifiers.new('s', 'SMOOTH'); s.iterations = yum; s.factor = .6; o.data.materials.clear(); o.data.materials.append(m); return o
+def goz_ (x, y, z, k=1, bak=(0, 0), renk='#3fbf3a'):
+    kure((.17 * k, .09 * k, .2 * k), (x, y, z), mal('g', '#ffffff', .08, 1, isima=.15)); kure((.125 * k, .06 * k, .15 * k), (x + bak[0], y - .055 * k, z + bak[1]), mal('i', renk, .06, 1)); kure((.08 * k, .045 * k, .115 * k), (x + bak[0], y - .088 * k, z + bak[1]), mal('b', '#140c08', .05, 1))
+    kure((.038 * k, .02 * k, .045 * k), (x + bak[0] - .045 * k, y - .125 * k, z + bak[1] + .06 * k), mal('p', '#ffffff', .1, 0, isima=1)); kure(.02 * k, (x + bak[0] + .04 * k, y - .125 * k, z + bak[1] - .05 * k), mal('p', '#ffffff', .1, 0, isima=1))
+def kafa(c, ifade, k=1, m=None):
+    """c: merkez; ifade: uyur, bak, mutlu, uzgun"""
+    bas = len(bpy.data.objects); m = m or kurk(); kr = mal('krem', '#fff3df', .5, .2, 0, .3, 0, .1); pe = mal('pembe', '#ff7f95', .3, .6); ko = mal('cizgi', '#5a200c', .4, .4)
+    l = [kure((.62, .52, .5)), kure((.3, .3, .26), (-.36, -.08, -.14)), kure((.3, .3, .26), (.36, -.08, -.14))]
+    for e in (-1, 1):
+        bpy.ops.mesh.primitive_cone_add(radius1=.24, radius2=.05, depth=.44, location=(e * .38, .02, .5), rotation=(0, e * .32, 0)); l.append(bpy.context.object)
+    o = birles(l, m, .03, 8)
+    for e in (-1, 1): # kulak içi
+        bpy.ops.mesh.primitive_cone_add(radius1=.14, radius2=.02, depth=.28, location=(e * .375, -.145, .49), rotation=(-.1, e * .32, 0)); q = bag(bpy.context.object, pe); q.scale.y = .45; q.modifiers.new('b', 'BEVEL').width = .02
+    kure((.2, .15, .15), (-.13, -.44, -.17), kr); kure((.2, .15, .15), (.13, -.44, -.17), kr); kure((.15, .12, .1), (0, -.42, -.29), kr); kure((.075, .06, .05), (0, -.6, -.09), pe)
+    for e in (-1, 1):
+        for i in (-1, 0, 1): ip([(e * .24, -.52, -.17 + i * .045), (e * .5, -.55, -.15 + i * .09), (e * .74, -.45, -.14 + i * .15)], .011, mal('biyik', '#fffdf5', .4, .2), derece=2)
+        ip([(e * .02, -.61, -.17), (e * .09, -.61, -.215), (e * .17, -.575, -.18)], .017, ko, derece=2)
+        x = e * .245
+        if ifade == 'uyur': ip([(x - .13, -.475, .07), (x - .06, -.52, .0), (x + .06, -.52, .0), (x + .13, -.475, .07)], .026, ko)
+        elif ifade == 'mutlu': ip([(x - .14, -.48, .02), (x - .07, -.52, .15), (x + .07, -.52, .15), (x + .14, -.48, .02)], .032, ko)
+        elif ifade == 'uzgun': goz_(x, -.45, .05, 1, (-.01 * e, .02)); ip([(e * .12, -.5, .33), (e * .25, -.5, .3), (e * .38, -.46, .22)], .03, ko, derece=2)
+        else: goz_(x, -.45, .06, 1.08, (0, .01))
+    for i in (-1, 0, 1): ip([(i * .13, -.41, .33), (i * .12, -.33, .42), (i * .1, -.2, .485)], .034, mal('cz', '#d9581a', .5, .2), incelt=[.5, 1, .7], derece=2)
+    if ifade == 'mutlu': kure((.12, .06, .12), (0, -.545, -.28), mal('agiz', '#8e1230', .4, .3)); kure((.075, .04, .055), (0, -.59, -.325), pe)
+    if ifade == 'uzgun': kure((.05, .03, .085), (.33, -.55, -.17), mal('yas', '#8fe0ff', .05, 1, isima=.3))
+    bpy.ops.object.empty_add(location=(0, 0, 0)); u = bpy.context.object
+    for o in list(bpy.data.objects)[:]:
+        if o.name not in ESKI and o is not u and o.parent is None: o.parent = u
+    u.location = c; u.scale = (k,) * 3; return u
+ESKI = set()
+def isaretle(): ESKI.clear(); ESKI.update(o.name for o in bpy.data.objects)
+def minder(yer=(0, 0, 0), k=1):
+    m = mal('min', '#d8142f', .4, .4, 0, .3); g = altin(.22); kutu((2.1 * k, 1.5 * k, .34), yer, m, .17, 10); ip([(yer[0] + 1.1 * k * math.copysign(abs(math.cos(t)) ** .45, math.cos(t)), yer[1] + .8 * k * math.copysign(abs(math.sin(t)) ** .45, math.sin(t)), yer[2]) for t in [i * TAU / 48 for i in range(48)]], .06, g, True)
+def uyur():
+    sifirla(330, 270, 2.5, (0, 0, .62), 14, 48); isiklar(.75, 1.5, (0, 0, .6)); minder((0, 0, 0)); m = kurk(); kr = mal('krem', '#fff3df', .5, .2, 0, .3)
+    birles([kure((.72, .52, .46), (.22, .1, .56)), kure((.45, .44, .38), (.55, .02, .48)), kure((.4, .4, .34), (-.2, 0, .45))], m, .035, 12)
+    ip([(.95, .1, .32), (1, -.35, .3), (.6, -.58, .29), (.1, -.62, .29)], .125, m, incelt=[.9, 1, 1, .9]); kure((.14, .12, .12), (.02, -.62, .29), kr); [kure((.17, .2, .11), (x, -.5, .27), kr) for x in (-.62, -.25)]
+    isaretle(); u = kafa((-.42, -.24, .66), 'uyur', .82, m); u.rotation_euler = (.12, -.1, -.1)
+def bak():
+    sifirla(260, 260, 1.75, (0, 0, .1), 4, 48); isiklar(.62, 1.2); isaretle(); kafa((0, 0, .02), 'bak', 1); kr = mal('krem', '#fff3df', .5, .2, 0, .3); [kure((.17, .2, .14), (x, -.45, -.6), kr) for x in (-.36, .36)]
+def govde(m, kr, z=0):
+    birles([kure((.56, .46, .6), (0, .05, .55 + z)), kure((.62, .52, .42), (0, .02, .36 + z))], m, .035, 10); kure((.38, .2, .46), (0, -.33, .5 + z), kr); [kure((.26, .34, .15), (e * .36, -.4, .14 + z), kr) for e in (-1, 1)]
+def topu(R, yer, r):
+    import nesne; nesne.yunTopu(R, yer, r)
+def mutlu():
+    sifirla(460, 520, 2.6, (0, 0, 1.06), 6, 56); isiklar(.72, 1.7, (0, 0, 1)); m = kurk(); kr = mal('krem', '#fff3df', .5, .2, 0, .3); govde(m, kr)
+    for e in (-1, 1): ip([(e * .4, -.05, .85), (e * .75, -.15, 1.1), (e * .92, -.2, 1.5)], .17, m, incelt=[1, 1, .95], derece=2); kure((.2, .18, .2), (e * .93, -.21, 1.56), kr)
+    ip([(.45, .3, .3), (1, .35, .3), (1.12, .3, .8), (.95, .3, 1.05)], .13, m, incelt=[1, 1, .95, .7]); isaretle(); kafa((0, -.05, 1.45), 'mutlu', 1, m).rotation_euler = (0, .08, 0)
+    g = altin(.2); ip([(.44 * math.cos(t), -.02 + .42 * math.sin(t), 1 + .02 * math.sin(t)) for t in [i * TAU / 24 for i in range(24)]], .055, mal('tas', '#1f7bff', .2, .8), True); kure(.1, (0, -.5, .95), g)
+def uzgun():
+    sifirla(460, 460, 2.7, (0, 0, .95), 6, 56); isiklar(.72, 1.7, (0, 0, 1)); m = kurk(); kr = mal('krem', '#fff3df', .5, .2, 0, .3); govde(m, kr); isaretle(); kafa((0, -.08, 1.36), 'uzgun', 1, m).rotation_euler = (0, -.12, 0)
+    for e in (-1, 1): ip([(e * .45, -.1, .8), (e * .52, -.42, .6), (e * .3, -.6, .42)], .15, m, derece=2); kure((.17, .16, .16), (e * .27, -.62, .4), kr)
+    for r, z, R, a in [(1, .55, .68, .22), (4, .78, .62, -.25), (2, .38, .74, .1), (5, .68, .66, .35)]: ip([(R * math.cos(t), R * .95 * math.sin(t) - .08, z + a * math.cos(t + r)) for t in [i * TAU / 30 for i in range(30)]], .052, yun(r, 70), True)
+    topu(.32, (1, -.35, .3), 1); topu(.25, (-1.02, -.3, .24), 4)
+# Uygulama simgesi: patileriyle kırmızı yumağa yaslanan kedi. Büyük çizilir (1024)
+def simge():
+    sifirla(1024, 1024, 2.75, (0, 0, -.12), 4, 40); isiklar(.62, 1.4); isaretle(); kafa((0, 0, .14), 'bak', 1.12); kr = mal('krem', '#fff3df', .5, .2, 0, .3); topu(.78, (0, -.35, -1.15), 1); [kure((.23, .2, .18), (x, -.95, -.56), kr) for x in (-.42, .42)]
+if __name__ == '__main__':
+    for ad in sys.argv[2:] or ['uyur', 'bak', 'mutlu', 'uzgun']: globals()[ad](); cek(f'{sys.argv[1]}/kedi-{ad}.png', koyu='#4a1c0c')
