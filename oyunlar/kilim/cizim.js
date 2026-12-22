@@ -114,12 +114,20 @@
   // Asılı yün çilesi (geniş ekranlarda duvar süsü)
   function cile(g, x, y, b, r) { const [o, ac, ko, pa, de] = RENK[r]; g.strokeStyle = '#6b3514'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 26); g.lineTo(x, y); g.stroke(); g.save(); g.shadowColor = '#0b344066'; g.shadowBlur = 12; g.shadowOffsetX = 5; g.shadowOffsetY = 8; g.fillStyle = ko; g.beginPath(); g.ellipse(x, y + b / 2, b * .2, b / 2, 0, 0, 7); g.fill(); g.restore(); for (let i = -6; i <= 6; i++) { const k = i / 6; for (const [f, w, d] of [[de, 7, 0], [i % 2 ? o : ac, 4.6, -.6], [pa + '66', 1, -1.6]]) { g.strokeStyle = f; g.lineWidth = w * b / 150; g.beginPath(); g.moveTo(x + k * 4 + d, y + 2); g.bezierCurveTo(x + k * b * .3 + d, y + b * .2, x + k * b * .3 + d, y + b * .8, x + k * 5 + d, y + b - 3); g.stroke(); } } rr(g, x - b * .09, y + b * .1, b * .18, b * .09, 4); g.fillStyle = '#fff6e2'; g.fill(); g.fillStyle = '#cfae7c'; g.fillRect(x - b * .09, y + b * .15, b * .18, 2); }
 
+  // Atölye görünümleri. duvar: üç ton, gun: ışık, dip: köşe gölgesi, kasa: sandık [koyu, açık], sus: baklavalar, yazi: üst çubuk yazısı
+  const TEMA = {
+    turkuaz: { duvar: ['#a9dcdc', '#6db7bf', '#3f8c9b'], gun: '#fff3c4', dip: '#0b3440', kasa: ['#b5303a', '#ee6a6a'], sus: ['#ffd05a', '#fff6e2', '#57bd8b'], yazi: ['#123c49', '#1f5563'] },
+    gunbatimi: { duvar: ['#ffd9ac', '#f2a37c', '#b9636b'], gun: '#fff0b8', dip: '#5a1f33', kasa: ['#1f6f78', '#4fb0b4'], sus: ['#ffd05a', '#fff6e2', '#ff9a8f'], yazi: ['#5a1f33', '#77303f'] },
+    zeytin: { duvar: ['#e3e6b4', '#a9b97c', '#647d4e'], gun: '#fffbd0', dip: '#26371c', kasa: ['#2b57a8', '#6f9be6'], sus: ['#ffd05a', '#fff6e2', '#ff9f61'], yazi: ['#2b3d1d', '#40562b'] },
+    gece: { duvar: ['#4a5a9c', '#2d3a74', '#171f4a'], gun: '#ffcf7a', dip: '#070b22', kasa: ['#7a3b8f', '#b578c8'], sus: ['#ffd05a', '#fff6e2', '#6cc4f5'], yazi: ['#fff6e2', '#d5dbff'], yildiz: 1 }
+  };
   // Durağan sahne: badana duvar, tezgâh, raf, boyalı çeyiz sandığı
   function sahne(o) {
-    const { W, H, dpr, q, kx, ky, kw, kh, rafY, sx, sw, sy } = o, c = tuval(W * dpr, H * dpr), g = c.getContext('2d'), z = zar(7); g.scale(dpr, dpr);
-    g.fillStyle = gec(g, 0, 0, W * .6, H, '#a9dcdc', '#6db7bf', '#3f8c9b'); g.fillRect(0, 0, W, H);
+    const te = TEMA[o.tema] || TEMA.turkuaz, { W, H, dpr, q, kx, ky, kw, kh, rafY, sx, sw, sy } = o, c = tuval(W * dpr, H * dpr), g = c.getContext('2d'), z = zar(7); g.scale(dpr, dpr);
+    g.fillStyle = gec(g, 0, 0, W * .6, H, ...te.duvar); g.fillRect(0, 0, W, H);
     for (let i = 0, n = Math.min(1400, W * H / 1250); i < n; i++) { g.fillStyle = z() < .5 ? '#ffffff10' : '#0d4a5a0e'; g.beginPath(); g.ellipse(z() * W, z() * H, 2 + z() * 16, 1 + z() * 4, z() * 3, 0, 7); g.fill(); }
-    const u = Math.max(430, W * .6); g.fillStyle = isik(g, 40, 20, u, '#fff3c4b0', '#fff3c400'); g.fillRect(0, 0, W, H); g.fillStyle = isik(g, W / 2, H * .42, Math.hypot(W, H) * .62, '#0b344000', '#0b344077', H * .35); g.fillRect(0, 0, W, H);
+    const u = Math.max(430, W * .6); g.fillStyle = isik(g, 40, 20, u, te.gun + (te.yildiz ? '66' : 'b0'), te.gun + '00'); g.fillRect(0, 0, W, H); g.fillStyle = isik(g, W / 2, H * .42, Math.hypot(W, H) * .62, te.dip + '00', te.dip + '77', H * .35); g.fillRect(0, 0, W, H);
+    if (te.yildiz) for (let i = 0; i < 70; i++) { const X = z() * W, Y = z() * rafY, r = .6 + z() * 1.5; g.fillStyle = z() < .3 ? '#ffe9a8' : '#ffffffaa'; g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill(); }
     const bos = kx - 40; if (bos > 110) { const b = Math.min(190, bos * .55); odun(g, bos * .12, ky + 10, bos * .76, 13, 1); odun(g, W - bos * .88, ky + 10, bos * .76, 13, 1); [[.3, 1, 1], [.7, 4, .86], [-.3, 5, .9], [-.7, 7, 1.05]].forEach(([k, r, m]) => cile(g, k > 0 ? bos * k : W + bos * k, ky + 44, b * m, r)); }
     // Tezgâhın içi ve ön yüzü
     g.fillStyle = '#4a2614'; g.fillRect(kx - 6, ky - 8, kw + 12, kh + 16); g.fillStyle = '#e9d6b2'; g.fillRect(kx, ky - 6, kw, kh + 10);
@@ -130,8 +138,8 @@
     for (const X of [sx + 26, sx + sw - 38]) { g.fillStyle = gec(g, X, 0, X + 12, 0, '#c47c3a', '#7c441c'); g.beginPath(); g.moveTo(X, rafY + 8); g.lineTo(X + 12, rafY + 8); g.lineTo(X + 9, rafY + 24); g.quadraticCurveTo(X + 6, rafY + 28, X + 3, rafY + 24); g.fill(); }
     odun(g, sx - 4, rafY - 4, sw + 8, 15, 1);
     // Sandık: baklava süslü boyalı kasa, içi ceviz
-    const dx = sx - 4, dw = sw + 8; g.save(); g.shadowColor = '#1c0a05aa'; g.shadowBlur = 14 * dpr; g.fillStyle = '#b5303a'; rr(g, dx, sy, dw, H, 18); g.fill(); g.restore(); g.fillStyle = gec(g, 0, sy, 0, sy + 16, '#ee6a6a', '#b5303a'); rr(g, dx, sy, dw, 40, 18); g.fill();
-    const n = Math.round((dw - 28) / 19); for (let i = 0; i <= n; i++) { const X = dx + 14 + i * (dw - 28) / n; g.fillStyle = ['#ffd05a', '#fff6e2', '#57bd8b'][i % 3]; g.beginPath(); g.moveTo(X - 5, sy + 8.5); g.lineTo(X, sy + 3.5); g.lineTo(X + 5, sy + 8.5); g.lineTo(X, sy + 13.5); g.fill(); }
+    const dx = sx - 4, dw = sw + 8; g.save(); g.shadowColor = '#1c0a05aa'; g.shadowBlur = 14 * dpr; g.fillStyle = te.kasa[0]; rr(g, dx, sy, dw, H, 18); g.fill(); g.restore(); g.fillStyle = gec(g, 0, sy, 0, sy + 16, te.kasa[1], te.kasa[0]); rr(g, dx, sy, dw, 40, 18); g.fill();
+    const n = Math.round((dw - 28) / 19); for (let i = 0; i <= n; i++) { const X = dx + 14 + i * (dw - 28) / n; g.fillStyle = te.sus[i % 3]; g.beginPath(); g.moveTo(X - 5, sy + 8.5); g.lineTo(X, sy + 3.5); g.lineTo(X + 5, sy + 8.5); g.lineTo(X, sy + 13.5); g.fill(); }
     g.save(); rr(g, dx + 10, sy + 17, dw - 20, H, 12); g.clip(); g.fillStyle = gec(g, 0, sy, 0, H, '#8a5330', '#6d3d22'); g.fillRect(0, sy, W, H); for (let X = dx + 10; X < dx + dw; X += 59) { g.fillStyle = '#3a1a0a66'; g.fillRect(X, sy, 2, H); g.fillStyle = '#e2a25c33'; g.fillRect(X + 2, sy, 1, H); }
     for (let i = 0; i < 40; i++) { g.strokeStyle = '#3a1a0a22'; g.beginPath(); const X = dx + z() * dw, Y = sy + z() * (H - sy); g.moveTo(X, Y); g.lineTo(X + 2, Y + 30 + z() * 50); g.stroke(); }
     g.fillStyle = gec(g, 0, sy + 17, 0, sy + 62, '#1c0a05cc', '#1c0a0500'); g.fillRect(0, sy + 17, W, 45); g.restore(); return c;
@@ -140,5 +148,5 @@
   function kumasIsik(w, h) { const c = tuval(w + 12, h + 12), g = c.getContext('2d'); g.fillStyle = gec(g, 0, 0, w, h, '#fff3c430', '#fff3c400', '#2a120630'); g.fillRect(6, 6, w, h); g.fillStyle = gec(g, 0, 0, 0, 24, '#2a120699', '#2a120600'); g.fillRect(0, 0, w + 12, 24); g.fillStyle = gec(g, 0, 0, 18, 0, '#2a120677', '#2a120600'); g.fillRect(0, 0, 18, h + 12); return c; }
   // Kutlamadaki dönen ışık
   function isinlar(R) { const c = tuval(2 * R, 2 * R), g = c.getContext('2d'); g.translate(R, R); g.fillStyle = isik(g, 0, 0, R, '#ffd05acc', '#ffd05a00'); for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, i * Math.PI / 6, i * Math.PI / 6 + .26); g.fill(); } return c; }
-  root.Cizim = { RENK, SAC, tuval, rr, gec, isik, boncuk, kizil, ilmek, acik, desen, makara, mekik, tarak, kedi, kucuk, sahne, kumasIsik, isinlar };
+  root.Cizim = { RENK, TEMA, SAC, tuval, rr, gec, isik, boncuk, kizil, ilmek, acik, desen, makara, mekik, tarak, kedi, kucuk, sahne, kumasIsik, isinlar };
 })(this);
