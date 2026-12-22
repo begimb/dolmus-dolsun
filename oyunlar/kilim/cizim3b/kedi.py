@@ -54,7 +54,7 @@ def topu(R, yer, r):
 def mutlu():
     sifirla(460, 520, 2.6, (0, 0, 1.06), 6, 56); isiklar(.72, 1.7, (0, 0, 1)); m = kurk(); kr = mal('krem', '#fff3df', .5, .2, 0, .3); govde(m, kr)
     for e in (-1, 1): ip([(e * .4, -.05, .85), (e * .75, -.15, 1.1), (e * .92, -.2, 1.5)], .17, m, incelt=[1, 1, .95], derece=2); kure((.2, .18, .2), (e * .93, -.21, 1.56), kr)
-    ip([(.45, .3, .3), (1, .35, .3), (1.12, .3, .8), (.95, .3, 1.05)], .13, m, incelt=[1, 1, .95, .7]); isaretle(); kafa((0, -.05, 1.45), 'mutlu', 1, m).rotation_euler = (0, .08, 0)
+    ip([(.45, .3, .3), (1, .35, .3), (1.12, .3, .8), (.95, .3, 1.05)], .13, m, incelt=[1, 1, .95, .7]); isaretle(); kafa((0, -.05, 1.45), 'mutlu', 1, m); takke((0, -.05, 1.45))
     g = altin(.2); ip([(.44 * math.cos(t), -.02 + .42 * math.sin(t), 1 + .02 * math.sin(t)) for t in [i * TAU / 24 for i in range(24)]], .055, mal('tas', '#1f7bff', .2, .8), True); kure(.1, (0, -.5, .95), g)
 def uzgun():
     sifirla(460, 460, 2.7, (0, 0, .95), 6, 56); isiklar(.72, 1.7, (0, 0, 1)); m = kurk(); kr = mal('krem', '#fff3df', .5, .2, 0, .3); govde(m, kr); isaretle(); kafa((0, -.08, 1.36), 'uzgun', 1, m).rotation_euler = (0, -.12, 0)
