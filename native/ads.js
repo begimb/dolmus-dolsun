@@ -6,6 +6,8 @@
 //                                 onFail(neden): 'unavailable' (yüklenemedi/gösterilemedi), 'cancel' (yarıda kapatıldı), 'busy'.
 //   interstitialAfterLevel(n)   → Promise<boolean>; sıklık kuralı (adcap.js) izin verirse geçiş reklamı gösterir,
 //                                 reklam kapanınca (ya da gösterilmezse hemen) çözülür.
+//   privacyRequired()           → UMP "gizlilik seçenekleri" girişi istiyorsa (AEA/İngiltere) true: Ayarlar'da düğme gösterilir.
+//   showPrivacyOptions()        → Promise<boolean>; oyuncunun reklam iznini değiştirebileceği Google formunu açar.
 // }
 //
 // GERÇEK REKLAMLAR YALNIZ MAĞAZA DERLEMESİNDE (README "Reklamlar"). Kodda elle true yapılmaz:
@@ -47,6 +49,7 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
   const ids = (live ? IDS : TEST_IDS)[platform === 'ios' ? 'ios' : 'android'];
   const isTesting = !live;
   let npa = false;
+  let privacyReq = false;
   let ready = Promise.resolve(false);
   const loaded = { rew: false, int: false };
   const loading = { rew: null, int: null };
@@ -75,6 +78,7 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
       consent = await AdMob.requestConsentInfo();
       if (consent.isConsentFormAvailable && consent.status === 'REQUIRED') consent = await AdMob.showConsentForm();
     } catch (e) { log('izin bilgisi alınamadı', e && e.message); }
+    privacyReq = !!consent && consent.privacyOptionsRequirementStatus === 'REQUIRED';
     if (consent && !consent.canRequestAds) return false;
     if (!consent) npa = true; // izin durumu bilinmiyor: kişiselleştirilmemiş reklam iste
     // 2) iOS ATT: UMP'nin IDFA mesajı göstermediyse biz soralım
@@ -136,5 +140,11 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
     });
   }
 
-  return { start, rewarded, interstitialAfterLevel };
+  function privacyRequired() { return privacyReq; }
+
+  function showPrivacyOptions() {
+    return AdMob.showPrivacyOptionsForm().then(() => true, e => { log('gizlilik formu açılamadı', e && e.message); return false; });
+  }
+
+  return { start, rewarded, interstitialAfterLevel, privacyRequired, showPrivacyOptions };
 }

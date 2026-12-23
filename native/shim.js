@@ -13,11 +13,11 @@ import { createAds, resolveLive, ADS_LIVE } from './ads.js';
 if (Capacitor.isNativePlatform()) {
   // Uygulamada titreşim her zaman Haptics ile: iOS'ta navigator.vibrate yok, Android WebView'deki ise
   // dokunuş etkinliği kuralları yüzünden sessizce düşebiliyor. Uzun titreşim (≥120 ms) gerçek motoru çalıştırır.
+  // Uzun vuruşta motorun yanında güçlü dokunuş da çalar: Core Haptics motoru açılamazsa bile his kaybolmaz.
   navigator.vibrate = function (p) {
     pulses(p).forEach(({ at, style }) => setTimeout(() => {
-      const r = style === 'LONG' ? Haptics.vibrate({ duration: 220 })
-        : Haptics.impact({ style: ImpactStyle[style === 'LIGHT' ? 'Light' : style === 'MEDIUM' ? 'Medium' : 'Heavy'] });
-      r.catch(() => {});
+      if (style === 'LONG') Haptics.vibrate({ duration: 250 }).catch(() => {});
+      Haptics.impact({ style: style === 'MEDIUM' ? ImpactStyle.Medium : ImpactStyle.Heavy }).catch(() => {});
     }, at));
     return true;
   };
@@ -39,7 +39,7 @@ if (Capacitor.isNativePlatform()) {
     const live = resolveLive({ buildLive: ADS_LIVE, debug });
     if (ADS_LIVE && !live) console.warn('[ddAds] debug derlemesi: canlı derleme olsa da test reklamı isteniyor');
     const ads = createAds({ AdMob, platform: Capacitor.getPlatform(), storage: window.localStorage, live, log: (...a) => console.warn('[ddAds]', ...a) });
-    window.ddAds = { rewarded: ads.rewarded, interstitialAfterLevel: ads.interstitialAfterLevel };
+    window.ddAds = { rewarded: ads.rewarded, interstitialAfterLevel: ads.interstitialAfterLevel, privacyRequired: ads.privacyRequired, showPrivacyOptions: ads.showPrivacyOptions };
     // İzin formu/ATT penceresi arayüz hazır olunca açılsın
     const go = () => setTimeout(() => ads.start(), 1200);
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });

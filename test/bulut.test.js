@@ -51,6 +51,22 @@ test('bulut: hesap, kayıt, skor, cihaz taşıma kodu', { skip: !Miniflare && 'm
     assert.equal(sk[1].n, 'bBegim/b çok uzu');
     assert.equal(sk[1].id, a.id);
 
+    // Uygunsuz ad kabul edilmez; 3 ayrı hesap bildirince ad silinir ve geri yazılamaz
+    await call('/skor', { method: 'PUT', auth: b0, body: { n: 'S1ktir', s: 10, lv: 3 } });
+    assert.equal((await call('/skorlar')).j.find(x => x.id === b0.id).n, 'Oyuncu');
+    await call('/skor', { method: 'PUT', auth: b0, body: { n: 'Malik Klasik', s: 10, lv: 3 } });
+    const ad = async () => (await call('/skorlar')).j.find(x => x.id === b0.id).n;
+    assert.equal(await ad(), 'Malik Klasik', 'masum adlar geçer');
+    assert.equal((await call('/bildir', { method: 'POST', auth: b0, body: { id: b0.id } })).st, 400, 'kendini bildiremez');
+    assert.equal((await call('/bildir', { method: 'POST', body: { id: b0.id } })).st, 401);
+    const c1 = (await call('/hesap', { method: 'POST' })).j, c2 = (await call('/hesap', { method: 'POST' })).j;
+    for (const x of [a, a, a, c1]) await call('/bildir', { method: 'POST', auth: x, body: { id: b0.id } });
+    assert.equal(await ad(), 'Malik Klasik', 'aynı hesap bir kez sayılır');
+    await call('/bildir', { method: 'POST', auth: c2, body: { id: b0.id } });
+    assert.equal(await ad(), 'Oyuncu');
+    await call('/skor', { method: 'PUT', auth: b0, body: { n: 'Malik Klasik', s: 20, lv: 3 } });
+    assert.equal(await ad(), 'Oyuncu');
+
     // Taşıma kodu: yeni cihaz aynı hesaba bağlanır, kod tek kullanımlık, eski cihaz çalışmaya devam eder
     const k = (await call('/kod', { method: 'POST', auth: a })).j;
     assert.match(k.kod, /^[A-Z2-9]{8}$/);
