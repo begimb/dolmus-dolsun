@@ -43,7 +43,7 @@ const OYUN = {
       ['yaris', { tr: 'Rakibinden önce\nbitir', en: 'Finish before\nyour rival' }, 14, p => dokun(p, .5)],
       ['kazandi', { tr: 'Anadolu motiflerini\ntamamla', en: 'Complete Anatolian\nkilim motifs' }, 9, p => dokun(p, 1)],
       ['dokumacilar', { tr: 'Dokumacını seç', en: 'Pick your weaver' }, 9, async p => { await p.evaluate(() => __kl.dukkan(1)); await bekle(900); }],
-      ['duvar', { tr: 'Duvarını kilimle\ndoldur', en: 'Fill your wall\nwith kilims' }, 9, async p => { await p.click('#menuB'); await p.click('#duvarB'); await bekle(900); }],
+      ['duvar', { tr: 'Duvarını kilimle\ndoldur', en: 'Fill your wall\nwith kilims' }, 9, async p => { await p.click('#menuB'); await p.click('#evB'); await p.click('#evS [data-e="0"]'); await bekle(900); }],
     ],
   },
   simit: {
