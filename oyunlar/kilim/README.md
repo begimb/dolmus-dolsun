@@ -7,8 +7,10 @@ Yol haritasının şubat oyunu. Makaraya dokun, ip kendi rengindeki açık ilmek
 - `motor.js` kurallar, `cizim.js` çizimler, `oyun.js` ekran, `bolumler.js` 48 bölüm (`bolum_uret.js` yazar).
 - Zorluk: `node bolum_uret.js` her bölüm için 320 dağıtım dener; hedef kayıp oranına yakın, gerilimi sona süren ve düşünmeden oynanınca kaybedilen dağıtımı seçer. Hedefler `ayar(n)` içindedir. Kural değişince yeniden çalıştır.
 - Yenilik sırası: 3 dar raf, 4 renk kuşağı, 5 TAM ve Altın mekik, 6 altı renk, 7 kapalı makara, 8 nazar boncuğu, 10 dar süre, 12 bağlı makaralar, 17 kedi, 21 üç yerlik raf.
-- Ana ekran Dolmuş Dolsun ile aynı düzendedir: üstte ayarlar ve kese, ortada tezgâh, sağda günlük hediye, altta tek büyük düğme ve dört sekme (Kilimler, Haftalık, Dokumacı, Atölye). Yeni oyuncu görmez, doğrudan 1. bölüme başlar. Denemesi: `node uygulama/deneme/ana_ekran.cjs`.
-- `dukkan.js` akçe, güçler, karakterler, süre ve yarış kuralları (ekrandan bağımsız, testli). `karakter.js` altı dokumacının resimlerini verir (dörder yüz ifadesi, `cizim3b/insan.py` ile çizilir).
+- Ana ekran Dolmuş Dolsun ile aynı düzendedir: üstte ayarlar ve kese, ortada tezgâh, önünde canlı kedi (koşarak gelir, oynar, dokununca sevilir), solda kilim sandığı, sağda günlük hediye, altta tek büyük düğme ve dört sekme (Kilimler, Haftalık, Dokumacı, Atölye). Yeni oyuncu görmez, doğrudan 1. bölüme başlar. Denemesi: `node uygulama/deneme/ana_ekran.cjs`.
+- `dukkan.js` akçe, güçler, karakterler, süre ve yarış kuralları (ekrandan bağımsız, testli). `karakter.js` 12 dokumacının (ikisi hayvan dostu: Karabaş, Pamuk) resimlerini verir (dörder yüz ifadesi, `cizim3b/insan.py` ile çizilir).
+- Ödüller: 7 adımlık günlük hediye (gün kaçınca sıfırlanmaz), her 5 kilimde bir sandık (2. sandıkta Defne, 4. ve 8. sandıkta atölye, 6. sandıkta Karabaş), haftanın kilimi bitince 300 akçe ve dört güç. Sayılar `dukkan.js` içindedir.
+- Kedi oyunda da canlıdır: zincir 3 olunca, boncukta, altın mekikte ve son koşuda yumağın peşinden rafın üstünden koşar; ipuçlarını o verir.
 - Süre: 4. bölümden itibaren her bölümde. Dar süreli ve zor bölümler yarıştır; rakip süre dolunca bitirir. Haftanın kilimi süresizdir.
 - Akçe yalnız oynayarak kazanılır, gerçek para yoktur. Akçe güçlere, yeni dokumacılara ve atölye görünümlerine gider.
 - `cozum.js` tam çözücü ve zorluk ölçümü, `sanal_oyuncu.mjs` ekrandan oynayan bot, `test/kilim.test.js` testler.

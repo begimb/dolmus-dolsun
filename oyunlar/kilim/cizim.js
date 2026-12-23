@@ -69,19 +69,16 @@
     golge(-3, 14, a => dilim(a, 'sandik' + te.ek, sx, sy, sw, Math.max(260 * sk, H - sy + 60 * sk), [92, 80, 60, 80], sk));
     g.fillStyle = gec(g, 0, sy + 80 * sk, 0, sy + 80 * sk + 34, '#1c0a05aa', '#1c0a0500'); g.fillRect(sx + 62 * sk, sy + 80 * sk, sw - 124 * sk, 34); return c;
   }
-  // Ana ekran: duvarda büyük tezgâh, üstünden bakan kedi, altta sandık. d desen, y sütun başına dokunmuş ilmek, p sandığın yeri
+  // Ana ekran: duvarda büyük tezgâh, altta sandık. d desen, y sütun başına dokunmuş ilmek, p sandığın yeri
   function evSahne(o) {
     const { W, H, dpr, q, kx, ky, EN, BOY, d, y, p } = o, te = TEMA[o.tema] || TEMA.turkuaz, c = tuval(W * dpr, H * dpr), g = c.getContext('2d'), kw = q * EN, kh = q * BOY; g.scale(dpr, dpr); g.imageSmoothingQuality = 'high';
     const b = Math.max(W / 900, H / 1200); g.drawImage(R['duvar' + te.ek], (W - 900 * b) / 2, 0, 900 * b, 1200 * b);
     g.fillStyle = gec(g, 0, 0, 0, H, [0, te.golge + '88'], [.2, te.golge + '00'], [.6, te.dip + '22'], [1, te.dip + '88']); g.fillRect(0, 0, W, H);
     g.fillStyle = isik(g, kx + kw / 2, ky + kh * .4, kh * 1.05, '#fff3b099', '#fff3b000'); g.fillRect(0, 0, W, H);
     const golge = (m, f) => { g.save(); g.shadowColor = '#0a1c40aa'; g.shadowBlur = m * 2 * dpr; g.shadowOffsetY = m * dpr; f(); g.restore(); };
-    const a = q * 6.2, ke = R['kedi-bak']; golge(3, () => g.drawImage(ke, kx + kw / 2 - a / 2, ky - 1.15 * q - a * .86, a, a * ke.height / ke.width));
     g.fillStyle = '#7a4a26'; g.fillRect(kx - q * .4, ky - q * .4, kw + q * .8, kh + q * .8); g.drawImage(desen(d, EN, BOY, q, dpr), kx, ky, kw, kh);
     d.forEach((r, i) => { const s = i % EN, u = Math.floor(i / EN); if (u < y[s]) g.drawImage(ilmek(r, q * dpr), kx + s * q, ky + (BOY - 1 - u) * q, q + .4, q + .4); }); g.drawImage(kumasIsik(kw, kh), kx, ky, kw, kh);
     golge(7, () => g.drawImage(R.tezgah, kx - 1.5 * q, ky - 1.5 * q, 16 * q, 18 * q));
-    // Pençeler tezgâhın üstünde kalsın
-    g.drawImage(ke, 0, ke.height * .8, ke.width, ke.height * .2, kx + kw / 2 - a / 2, ky - 1.15 * q - a * .86 + a * .8 * ke.height / ke.width, a, a * .2 * ke.height / ke.width);
     const sk = Math.min(.5, p.w / 1024), t = tuval(W * dpr, H * dpr), tg = t.getContext('2d'); tg.scale(dpr, dpr); tg.imageSmoothingQuality = 'high'; dilim(tg, 'sandik' + te.ek, p.x, p.y, p.w, H - p.y + 60 * sk, [92, 80, 60, 80], sk); golge(-4, () => g.drawImage(t, 0, 0, W, H)); return c;
   }
   // Raftaki yer: altın kenarlı oyuk

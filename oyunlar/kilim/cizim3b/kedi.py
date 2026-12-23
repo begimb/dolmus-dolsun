@@ -71,5 +71,32 @@ def takke(c, k=1):
     for i in range(13): a = i * TAU / 13; u, v = math.cos(a), math.sin(a); ip([y(.589 + .045 * u, -.393 + .045 * v, .304), y(.589 + .08 * u, -.393 + .08 * v, .152), y(.589 + .107 * u, -.393 + .107 * v, -.018)], .023 * k, g, derece=2)
 # Uygulama simgesi: püsküllü takkesiyle gülen Püskül. Büyük çizilir (1024)
 def simge(): sifirla(1024, 1024, 2.1, (0, 0, .08), 4, 40); isiklar(.62, 1.4); isaretle(); kafa((0, 0, -.12), 'mutlu', 1.12); takke((0, 0, -.12), 1.12)
-if __name__ == '__main__':
+# ---- Canlandırma kareleri: tek şeritte yan yana dizilir (paket.py), sayfada CSS steps() ile oynar ----
+def govde2(m, kr, kuy, on=(0, 0)): # oturan gövde. kuy: kuyruk açısı, on: iki ön patinin (yan, yukarı) kayması
+    govde(m, kr); ip([(.42, .3, .25), (.95, .32, .2), (1.12 + .1 * kuy, .3, .62), (1.02 + .3 * kuy, .3, 1.02 + .05 * abs(kuy))], .125, m, incelt=[1, 1, .95, .7]); kure((.1, .1, .11), (1.02 + .3 * kuy, .3, 1.05 + .05 * abs(kuy)), kr)
+    g = altin(.2); ip([(.44 * math.cos(q), -.02 + .42 * math.sin(q), 1 + .02 * math.sin(q)) for q in [i * TAU / 24 for i in range(24)]], .055, mal('tas', '#1f7bff', .2, .8), True); kure(.1, (0, -.5, .95), g)
+def bacak(m, kr, e, x, y, z): ip([(e * .34, -.12, .8), (e * .4 + x * .5, -.36 + y * .5, .5 + z * .5), (e * .27 + x, -.5 + y, .2 + z)], .15, m, derece=2); kure((.17, .18, .14), (e * .27 + x, -.55 + y, .17 + z), kr)
+KARE = {'otur': 12, 'pati': 12, 'kos': 8}
+def otur(i): # kuyruk sallar, başını hafif yatırır, bir kez göz kırpar
+    sifirla(330, 380, 2.72, (.12, 0, 1.13), 6, 28); isiklar(.72, 1.7, (0, 0, 1)); t = i / 12 * TAU; m = kurk(); kr = mal('krem', '#fff3df', .5, .2, 0, .3); govde2(m, kr, math.sin(t)); [bacak(m, kr, e, 0, 0, 0) for e in (-1, 1)]
+    isaretle(); u = kafa((0, -.05, 1.45 + .012 * math.cos(2 * t)), 'mutlu' if i in (8, 9) else 'bak', 1, m); isaretle(); takke((0, -.05, 1.45 + .012 * math.cos(2 * t))); u.rotation_euler = (0, 0, .1 * math.sin(t))
+def pati(i): # yumağı iki patisi arasında yuvarlar
+    sifirla(330, 380, 2.72, (.12, 0, 1.13), 6, 28); isiklar(.72, 1.7, (0, 0, 1)); t = i / 12 * TAU; b = math.sin(t); m = kurk(); kr = mal('krem', '#fff3df', .5, .2, 0, .3); govde2(m, kr, -b)
+    for e in (-1, 1): k = max(0, math.cos(t) * e); bacak(m, kr, e, e * .12 - e * .16 * k, -.12, .1 + .42 * k)
+    n = len(bpy.data.objects); eski = set(bpy.data.objects); topu(.27, (0, 0, 0), 1); bpy.ops.object.empty_add(location=(0, 0, 0)); u = bpy.context.object
+    for o in list(bpy.data.objects):
+        if o not in eski and o is not u: o.parent = u
+    u.location = (.34 * b, -.86, .26); u.rotation_euler = (0, 1.25 * b, 0); isaretle(); kafa((.06 * b, -.1, 1.38), 'mutlu' if i in (0, 1, 6, 7) else 'bak', 1, m).rotation_euler = (.08, .1 * b, .22 * b); takke((.06 * b, -.1, 1.38))
+def kos(i): # sola doğru koşar, başı bize dönük
+    sifirla(400, 330, 3.3, (.1, 0, .92), 6, 28); isiklar(.72, 1.7, (0, 0, 1)); t = i / 8 * TAU; h = .1 * abs(math.sin(t)); m = kurk(); kr = mal('krem', '#fff3df', .5, .2, 0, .3)
+    birles([kure((.62, .42, .4), (.15, 0, .78 + h)), kure((.44, .4, .4), (.62, .02, .76 + h)), kure((.4, .38, .4), (-.32, 0, .82 + h))], m, .035, 10)
+    for x, y, f in [(-.42, -.22, 0), (-.34, .22, .9), (.66, -.22, math.pi), (.74, .22, math.pi + .9)]:
+        s = math.sin(t + f) * .42; k = max(0, math.cos(t + f)) * .2; ip([(x, y, .7 + h), (x + s * .5, y, .42 + h * .5), (x + s, y - .02, .16 + k)], .14, m, derece=2); kure((.18, .15, .12), (x + s - .05, y - .03, .13 + k), kr)
+    ip([(.95, .05, .85 + h), (1.3, .05, 1.0 + h), (1.45, .05, 1.3 + .1 * math.sin(t)), (1.35 + .08 * math.cos(t), .05, 1.62 + .08 * math.sin(t))], .12, m, incelt=[1, 1, .95, .7])
+    isaretle(); kafa((-.62, -.18, 1.22 + h * .7), 'mutlu', .82, m).rotation_euler = (0, .06 * math.sin(t), -.25); takke((-.62, -.18, 1.22 + h * .7), .82)
+if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[2].partition('-')[0] in KARE:
+    for ad in sys.argv[2:]:
+        k, _, i = ad.partition('-')
+        for i in [int(i)] if i else range(KARE[k]): globals()[k](i); cek(f'{sys.argv[1]}/ked-{k}-{i}.png', koyu='#4a1c0c')
+elif __name__ == '__main__':
     for ad in sys.argv[2:] or ['uyur', 'bak', 'mutlu', 'uzgun']: globals()[ad](); cek(f'{sys.argv[1]}/kedi-{ad}.png', koyu='#4a1c0c')
