@@ -46,7 +46,7 @@ test('izin kapalı başlar: bilgi alınamazsa ya da "reklam istenebilir" denmezs
   const kotu = [null, { status: 'REQUIRED', isConsentFormAvailable: false, canRequestAds: false }, { status: 'UNKNOWN' }, { status: 'OBTAINED', canRequestAds: 'true' }, { status: 'NOT_REQUIRED', canRequestAds: undefined }];
   for (const izin of kotu) for (const platform of ['android', 'ios']) {
     const A = sahte({ izin }), r = kur(A, { platform }); assert.equal(await r.baslat(), false, JSON.stringify(izin)); assert.equal(await r.odullu(), 'yok');
-    assert.deepEqual(A.adlar(), ['requestConsentInfo'], 'izin sorgusundan başka çağrı yok: ' + JSON.stringify(izin)); assert.deepEqual(A.dinleyen, {});
+    assert.deepEqual([...new Set(A.adlar())], ['requestConsentInfo'], 'izin sorgusundan başka çağrı yok: ' + JSON.stringify(izin)); assert.deepEqual(A.dinleyen, {}); assert.equal(A.say('requestConsentInfo'), izin ? 1 : 2, 'izin yoksa yeniden sorulmaz; ağ hatası basışta bir kez yeniden denenir');
   }
   // Form gösterildi ama oyuncu izin vermedi
   const F = sahte({ izin: { status: 'REQUIRED', isConsentFormAvailable: true, canRequestAds: false } }); F.cagir = (eski => (is, v) => is === 'showConsentForm' ? (F.cagri.push([is, v]), Promise.resolve({ status: 'OBTAINED', canRequestAds: false })) : eski(is, v))(F.cagir);
@@ -265,4 +265,23 @@ test('reklam yazıları iki dilde ve kısa', () => {
   const o = oku('oyunlar/kilim/oyun.js'), tr = o.slice(o.indexOf('    tr: {'), o.indexOf('    en: {')), en = o.slice(o.indexOf('    en: {'), o.indexOf('  const L = '));
   for (const k of ['rkIzle', 'rkKat', 'rkAkce', 'rkKalan', 'rkBitti', 'rkYok', 'rkIptal', 'rkGiz']) for (const [d, m] of [['tr', tr], ['en', en]]) { const e = m.match(new RegExp(`\\b${k}: (?:\\w+ => )?'([^']*)'`)); assert(e, `${d}.${k}`); assert(e[1].length <= 34, `${d}.${k} uzun: ${e[1]}`); }
   assert.match(tr, /rkYok: 'Reklam şu an yok'/); assert.match(en, /rkYok: 'No ad right now'/);
+});
+
+test('açılış takılırsa düğme süresiz beklemez; internetsiz açılıştan sonra basınca yeniden dener', async () => {
+  const A = sahte(), eski = A.cagir; A.cagir = (is, v) => is === 'requestConsentInfo' ? (A.cagri.push([is, v]), new Promise(() => {})) : eski(is, v);
+  const r = kur(A, { bekleMs: 30 }); r.baslat(); await akit();
+  assert.equal(await r.odullu(), 'yok', 'izin sorgusu dönmüyor: bekleMs sonunda biter'); assert.equal(A.say('requestConsentInfo'), 1, 'açılış sürerken ikinci sorgu yok');
+  const B = sahte({ izin: null }), rb = kur(B, { bekleMs: 30 }); await rb.baslat(); await akit();
+  assert.equal(await rb.odullu(), 'yok'); assert.equal(B.say('initialize'), 0);
+  B.izin = { status: 'NOT_REQUIRED', isConsentFormAvailable: false, canRequestAds: true };
+  const p = rb.odullu(); await akit(); await akit(); B.olay(R.EV.odul); B.olay(R.EV.kapandi); assert.equal(await p, 'ok', 'internet gelince basış yeniden başlatır');
+  assert.equal(B.say('initialize'), 1); assert.equal(B.dinleyen[R.EV.kapandi].length, 1, 'olaylar bir kez dinlenir');
+});
+
+test('gösterim sözü hiç çözülmese de (eklenti ödüle kadar bekler) takılı oturum temizlenir; eskiyen reklam yeniden yüklenir', async () => {
+  const A = sahte(), r = kur(A, { takiliMs: 60 }); await r.baslat(); await akit();
+  A.goster = () => new Promise(() => {}); assert.equal(await r.odullu(), 'yok');
+  let t = 0; const B = sahte(), rb = kur(B, { omurMs: 1000, simdi: () => t }); await rb.baslat(); await akit();
+  assert.equal(B.say('prepareRewardVideoAd'), 1); t = 5000;
+  const p = rb.odullu(); await akit(); assert.equal(B.say('prepareRewardVideoAd'), 2, 'eski reklam gösterilmez'); B.olay(R.EV.kapandi); assert.equal(await p, 'iptal');
 });

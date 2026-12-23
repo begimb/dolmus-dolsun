@@ -29,14 +29,16 @@
   const canliMi = ({ derleme = DERLEME_CANLI, debug = false } = {}) => derleme === true && debug !== true;
 
   // cagir(is, veri) eklenti metodunu çağırır (söz döner), dinle(olay, f) eklenti olayına kaydolur
-  function kur({ cagir, dinle, platform, canli = false, ayar = AYAR, bekleMs = 8000, takiliMs = 600000, log = () => {} }) {
+  function kur({ cagir, dinle, platform, canli = false, ayar = AYAR, bekleMs = 8000, takiliMs = 600000, omurMs = 3000000, simdi = Date.now, log = () => {} }) {
     koru(canli, ayar);
     const ios = platform === 'ios', adId = (canli ? ayar.canli : ayar.test)[ios ? 'ios' : 'android'].odullu;
-    let gizlilik = false, hazir = Promise.resolve(false), yuklu = false, yukleniyor = null, otr = null;
+    let gizlilik = false, hazir = Promise.resolve(false), aciliyor = false, hata = false, dinlendi = false, yuklu = false, yukZaman = 0, yukleniyor = null, otr = null;
     const bekle = ms => new Promise(r => setTimeout(() => r(false), ms));
     function yukle() {
+      // Yüklü reklam 1 saatte eskir (Google); 50 dakikadan eskiyse yenisi istenir
+      if (yuklu && simdi() - yukZaman > omurMs) yuklu = false;
       if (yuklu) return Promise.resolve(true);
-      if (!yukleniyor) yukleniyor = cagir('prepareRewardVideoAd', { adId, isTesting: !canli }).then(() => (yuklu = true), e => { log('reklam yüklenemedi', e && e.message); return false; }).finally(() => { yukleniyor = null; });
+      if (!yukleniyor) yukleniyor = cagir('prepareRewardVideoAd', { adId, isTesting: !canli }).then(() => { yukZaman = simdi(); return (yuklu = true); }, e => { log('reklam yüklenemedi', e && e.message); return false; }).finally(() => { yukleniyor = null; });
       return yukleniyor;
     }
     // Gösterilen ya da gösterilemeyen reklam bir daha kullanılmaz: yenisi yüklenir
@@ -51,27 +53,36 @@
       if (ios) try { const t = await cagir('trackingAuthorizationStatus', {}); if (t.status === 'notDetermined') await cagir('requestTrackingAuthorization', {}); } catch (e) { log('izleme izni', e && e.message); }
       // 3) SDK, olaylar, ilk reklamı önceden yükle
       await cagir('initialize', { maxAdContentRating: 'General' });
-      await Promise.all([
-        dinle(EV.odul, () => { if (otr) otr.odul = true; }),
-        dinle(EV.kapandi, () => { const o = otr; dustu(); if (o) o.bitir(o.odul ? 'ok' : 'iptal'); }),
-        dinle(EV.gosterilemedi, () => { const o = otr; dustu(); if (o) o.bitir('yok'); })
-      ]);
+      if (!dinlendi) {
+        dinlendi = true;
+        await Promise.all([
+          dinle(EV.odul, () => { if (otr) otr.odul = true; }),
+          dinle(EV.kapandi, () => { const o = otr; dustu(); if (o) o.bitir(o.odul ? 'ok' : 'iptal'); }),
+          dinle(EV.gosterilemedi, () => { const o = otr; dustu(); if (o) o.bitir('yok'); })
+        ]);
+      }
       hazirMi = true; yukle(); return true;
     }
-    const baslat = () => (hazir = ac().catch(e => { log('reklam başlatılamadı', e && e.message); return false; }));
+    const baslat = () => { aciliyor = true; hata = false; return (hazir = ac().catch(e => { hata = true; log('reklam başlatılamadı', e && e.message); return false; }).finally(() => { aciliyor = false; })); };
+    // Açılış sürüyorsa ya da (ör. internetsiz açılışta) başarısız olduysa düğme süresiz beklemez: başarısızsa bir kez yeniden dener,
+    // bekleMs içinde hazır olmazsa 'yok'
+    async function hazirla() {
+      if (await Promise.race([hazir, bekle(bekleMs)])) return true;
+      if (aciliyor || !hata) return false; // izin verilmediyse yeniden sorulmaz; yalnız hata (ağ) yeniden denenir
+      return Promise.race([baslat(), bekle(bekleMs)]);
+    }
     function odullu() {
       if (otr) return Promise.resolve('mesgul');
       return new Promise(coz => {
         const o = otr = { odul: false, bitti: false, z: 0 };
         o.bitir = son => { if (o.bitti) return; o.bitti = true; clearTimeout(o.z); if (otr === o) otr = null; coz(son); };
         (async () => {
-          if (!(await hazir) || !(await Promise.race([yukle(), bekle(bekleMs)]))) return o.bitir('yok');
-          try {
-            await cagir('showRewardVideoAd', {});
-            // Ödül olayla gelir, yalnız reklam kapanınca verilir; reklam açıkken hiçbir şey verilmez. Kapanma olayı çok uzun süre
-            // (10 dk) gelmezse oturum temizlenir: ödül olayı gelmişse ödül verilir, gelmemişse verilmez
-            if (!o.bitti) o.z = setTimeout(() => o.bitir(o.odul ? 'ok' : 'yok'), takiliMs);
-          } catch (e) { const iptal = !!e && e.code === 'REWARDED_AD_CANCELLED'; if (!iptal) dustu(); o.bitir(iptal ? 'iptal' : 'yok'); }
+          if (!(await hazirla()) || !(await Promise.race([yukle(), bekle(bekleMs)]))) return o.bitir('yok');
+          // Ödül olayla gelir, yalnız reklam kapanınca verilir; reklam açıkken hiçbir şey verilmez. Kapanma olayı çok uzun süre
+          // (10 dk) gelmezse oturum temizlenir: ödül olayı gelmişse ödül verilir, gelmemişse verilmez. Zamanlayıcı gösterimden ÖNCE
+          // kurulur: eklentide gösterim sözü ancak ödül kazanılınca çözülür
+          if (!o.bitti) o.z = setTimeout(() => o.bitir(o.odul ? 'ok' : 'yok'), takiliMs);
+          try { await cagir('showRewardVideoAd', {}); } catch (e) { const iptal = !!e && e.code === 'REWARDED_AD_CANCELLED'; if (!iptal) dustu(); o.bitir(iptal ? 'iptal' : 'yok'); }
         })();
       });
     }

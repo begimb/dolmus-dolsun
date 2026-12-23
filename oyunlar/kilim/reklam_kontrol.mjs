@@ -107,7 +107,7 @@ for (const [dil, boy, platform] of [['tr', [390, 844], 'ios'], ['en', [390, 844]
     await q.addInitScript(() => { const eski = Capacitor.nativePromise; Capacitor.nativePromise = (e, is, v) => e === 'AdMob' && is === 'requestConsentInfo' ? (__rk.cagri.push([is, v]), Promise.reject(new Error('ağ yok'))) : eski(e, is, v); });
     await q.goto(adr); await q.waitForFunction(() => window.__kl && !__kl.mesgul); await q.waitForTimeout(1800); assert.deepEqual(await q.evaluate(() => __rk.cagri.map(c => c[0])), ['requestConsentInfo']);
     const a0 = await q.evaluate(() => __kl.K.ak); await q.evaluate(() => __kl.dukkan(0)); await q.locator('#rkAkce').tap(); await q.waitForFunction(() => document.querySelector('.kese span')); assert.equal(await q.evaluate(() => document.querySelector('.kese span').textContent), T.yok); assert.equal(await q.evaluate(() => __kl.K.ak), a0);
-    assert.deepEqual(await q.evaluate(() => __rk.cagri.map(c => c[0])), ['requestConsentInfo'], 'izin yokken reklam istenmez'); await sigar(q, ad('izin-yok'), true); p = q; }
+    assert.deepEqual(await q.evaluate(() => __rk.cagri.map(c => c[0])), ['requestConsentInfo', 'requestConsentInfo'], 'izin alınamadıysa reklam istenmez; basışta yalnız izin sorgusu bir kez yeniden denenir'); await sigar(q, ad('izin-yok'), true); p = q; }
   await p.context().close(); console.log('tamam:', dil, boy.join('x'), platform);
 }
 await b.close(); srv.close(); assert.deepEqual(hata, [], 'sayfa hatası'); console.log('Reklam kontrolü geçti →', out);

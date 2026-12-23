@@ -36,8 +36,9 @@ Uygulamada (Android/iOS) `@capacitor-community/admob` 9.1.0; web/PWA'da reklam y
 
 **Gerçek reklam yalnız mağaza derlemesinde.** Depodaki kod her zaman Google'ın test birimlerini ister (`DERLEME_CANLI = false`, elle değiştirilmez).
 İki kilit: (1) derleme anında `PUSKUL_ADS_LIVE=1 npm run www` (`uygulama/kopyala.mjs`) yalnız `www/` kopyasına canlı bayrağı yazar; (2) çalışma anında
-debug derleme (`Capacitor.DEBUG`: Android debuggable APK, iOS Debug/simülatör) canlı bayrakla bile test birimi ister. `kilim.yml` ve TestFlight derlemeleri
-bayrağı vermez, hep test reklamlıdır. Kendi reklamımıza kendi cihazımızdan tıklamak geçersiz trafik sayılır, hesap kapanabilir.
+debug derleme (`Capacitor.DEBUG`: Android debuggable APK, iOS Debug/simülatör) canlı bayrakla bile test birimi ister. `kilim.yml` ve `kilim-testflight` derlemeleri
+bayrağı vermez, hep test reklamlıdır. Canlı bayraklı mağaza derlemesi TestFlight'ta da görünür ve gerçek reklam ister: o sürümde reklama dokunulmaz,
+yüklemeden sonra `npm run www` bayraksız yeniden çalıştırılır (yoksa sonraki `cap sync` de canlı kopyayı taşır). Kendi reklamımıza kendi cihazımızdan tıklamak geçersiz trafik sayılır, hesap kapanabilir.
 
 Kontrol: `npm test` (kökte; `test/puskul-reklam.test.js` her `test:hizli` koşusunda da çalışır), `node oyunlar/kilim/reklam_kontrol.mjs <çıktı>` (tarayıcı, sahte köprü, TR/EN ekran görüntüleri).
 Yayından önce: AdMob'da UMP/GDPR mesajı, `app-ads.txt`, uygulamanın mağaza kaydına bağlanması.
