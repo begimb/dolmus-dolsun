@@ -2,7 +2,7 @@
 (function (root) {
   // Güçler: bölüm içinde harcanır. f = fiyat (akçe)
   const GUC = { geri: 30, sure: 40, raf: 60, mekik: 80 };
-  // Karakterler: seçilen kişi dokur, ötekiler yarışlarda rakip olur
+  // Karakterler: seçilen kişi dokur, ötekiler yarışlarda rakip olur (Püskül hariç: o hep senin yanındadır)
   const KISI = { elif: 0, zeynep: 300, hasan: 450, defne: 500, ayse: 600, mert: 700, tekir: 800, nazli: 950, kemal: 1100, efe: 1400, karabas: 1800, pamuk: 2400 };
   const TEMA = { turkuaz: 0, gunbatimi: 400, zeytin: 600, gece: 900 };
   const YER_EN = 6;
@@ -42,7 +42,7 @@
   const sure = (n, a, makara) => a.sn || (n > 3 ? Math.round(makara * 3.6 / 5) * 5 : 0);
   // Yarış: dar süreli ve zor bölümler
   const yaris = (n, a) => n > 3 && !!(a.sn || a.zor);
-  const rakip = (n, kisi) => { const l = Object.keys(KISI).filter(k => k !== kisi); return l[Math.floor(n * 7 / 5) % l.length]; };
+  const rakip = (n, kisi) => { const l = Object.keys(KISI).filter(k => k !== kisi && k !== 'tekir'); return l[Math.floor(n * 7 / 5) % l.length]; };
   // Karakter gücünü ve süreyi kurulmuş bölüme işler
   function hazirla(s, n, kisi) {
     s.kisi = kisi; const sn = sure(n, s.a, s.no); if (yaris(n, s.a)) s.rak = rakip(n, kisi);

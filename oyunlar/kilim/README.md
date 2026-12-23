@@ -10,6 +10,7 @@ Yol haritasının şubat oyunu. Makaraya dokun, ip kendi rengindeki açık ilmek
 - Ana ekran Dolmuş Dolsun ile aynı düzendedir: üstte ayarlar ve kese, ortada tezgâh, önünde canlı kedi (koşarak gelir, oynar, dokununca sevilir), solda kilim sandığı, sağda günlük hediye, altta tek büyük düğme ve dört sekme (Kilimler, Haftalık, Dokumacı, Atölye). Yeni oyuncu görmez, doğrudan 1. bölüme başlar. Denemesi: `node uygulama/deneme/ana_ekran.cjs`.
 - `dukkan.js` akçe, güçler, karakterler, süre ve yarış kuralları (ekrandan bağımsız, testli). `karakter.js` 12 dokumacının (ikisi hayvan dostu: Karabaş, Pamuk) resimlerini verir (dörder yüz ifadesi, `cizim3b/insan.py` ile çizilir).
 - Ödüller: 7 adımlık günlük hediye (gün kaçınca sıfırlanmaz), her 5 kilimde bir sandık (2. sandıkta Defne, 4. ve 8. sandıkta atölye, 6. sandıkta Karabaş), haftanın kilimi bitince 300 akçe ve dört güç. Sayılar `dukkan.js` içindedir.
+- Sahnede hep tek Püskül vardır. Oyunda rafın sağ ucunda oturur, raf dolarken telaşlanır, 7 saniye beklenirse bir makara gösterir, kaybedince ipe dolanır. Rakip olmaz.
 - Kedi oyunda da canlıdır: zincir 3 olunca, boncukta, altın mekikte ve son koşuda yumağın peşinden rafın üstünden koşar; ipuçlarını o verir.
 - Süre: 4. bölümden itibaren her bölümde. Dar süreli ve zor bölümler yarıştır; rakip süre dolunca bitirir. Haftanın kilimi süresizdir.
 - Akçe yalnız oynayarak kazanılır, gerçek para yoktur. Akçe güçlere, yeni dokumacılara ve atölye görünümlerine gider.

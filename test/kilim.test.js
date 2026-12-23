@@ -75,7 +75,7 @@ test('süre 4. bölümde başlar, haftanın kilimi süresiz, dar süre korunur',
   assert(!Dk.hazirla(M.kur(B.gunluk[0], B.gunluk[0].t), 0, 'elif').a.sn);
 });
 test('karakter güçleri bölümün kendisini bozmaz', () => {
-  const kedili = B.findIndex(b => b.kedi), kur = k => Dk.hazirla(M.kur(B[kedili], B[kedili].t), kedili + 1, k); assert(kur('elif').a.kedi); assert(!kur('tekir').a.kedi); assert(B[kedili].kedi, 'bölüm listesi değişmemeli');
+  const kedili = B.findIndex(b => b.kedi), kur = k => Dk.hazirla(M.kur(B[kedili], B[kedili].t), kedili + 1, k); assert(kur('elif').a.kedi); assert(!kur('tekir').a.kedi); for (let n = 1; n < 60; n++) assert.notEqual(Dk.rakip(n, 'elif'), 'tekir', 'Püskül rakip olmaz'); assert(B[kedili].kedi, 'bölüm listesi değişmemeli');
   assert.equal(kur('pamuk').yer, Math.min(6, kur('elif').yer + 1)); { const s = kur('mert'); s.kal = 0; assert(Dk.sonSans(s)); assert.equal(s.kal, 10000); assert(!Dk.sonSans(s)); assert(!Dk.sonSans(kur('elif'))); } assert.equal(kur('kemal').tam, 1); assert.equal(kur('ayse').geri, 3); assert.equal(Dk.tamSn(kur('elif')), 3); assert.equal(Dk.tamSn(kur('hasan')), 2); assert.equal(Dk.hazirla(M.kur(B[9], B[9].t), 10, 'hasan').a.sn, B[9].sn + 8);
 });
 test('güçler yalnız işe yarayacakken kullanılır', () => { const s = Dk.hazirla(M.kur(B[9], B[9].t), 10, 'elif'); for (const g of ['sure', 'raf', 'mekik']) { assert(Dk.yarar(s, g)); Dk.uygula(s, g); } assert.equal(s.kal, B[9].sn * 1000 + 15000); assert(!Dk.yarar(s, 'mekik')); Dk.uygula(s, 'raf'); assert.equal(s.yer, 6); assert(!Dk.yarar(s, 'raf')); assert(!Dk.yarar(M.kur(B[0], B[0].t), 'sure')); });

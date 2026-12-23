@@ -91,7 +91,7 @@ ol{text-align:left;margin:4px 0;padding:0;list-style:none;counter-reset:n}li{mar
 @keyframes kare12{to{background-position:109.0909% 0}}@keyframes kare8{to{background-position:114.2857% 0}}
 #evP2{position:absolute;padding:0;min-height:0;border-radius:0;filter:drop-shadow(0 5px 5px #0a1c4077)}#evP2.gel{margin-top:calc(var(--k)*.24);animation:kare8 .42s steps(8) infinite,gelk 1.15s cubic-bezier(.2,.6,.4,1)}@keyframes gelk{from{transform:translateX(70vw)}}
 .kalp{position:absolute;top:0;font:700 26px/1 Fredoka,sans-serif;color:#ff3b55;text-shadow:0 0 3px #fff,0 0 3px #fff;opacity:0;animation:kalp 1.1s ease-out}@keyframes kalp{20%{opacity:1}to{transform:translateY(-80px) scale(1.3);opacity:0}}
-.kosu{position:fixed;overflow:hidden;height:calc(var(--k)*1);pointer-events:none}.kosu>div{display:flex;align-items:flex-end;position:absolute;bottom:0;left:0;animation:gec 2s linear forwards}.kosu img{width:calc(var(--k)*.36);animation:yuvar .5s linear infinite}@keyframes yuvar{to{transform:rotate(-360deg)}}@keyframes gec{from{transform:translateX(640px)}to{transform:translateX(-260px)}}
+
 .kb{position:absolute;top:-101px;left:50%;width:108px;margin-left:-54px}.kedili{margin-top:70px}
 .rk{width:44px;height:44px;vertical-align:middle;margin:-8px 4px -4px 0}.sahne .ked{--k:122px;flex:none;margin:0 -14px 0 -26px;z-index:2}
 .odul #say{font-size:inherit}.odul div{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:5px}.odul div span{padding:2px 9px;border-radius:10px;background:#fff6e2;box-shadow:inset 0 0 0 1.5px #ecc66a;font-size:14.5px}.odul div b{display:inline;font-size:15px}
@@ -113,10 +113,19 @@ ol{text-align:left;margin:4px 0;padding:0;list-style:none;counter-reset:n}li{mar
 @media(max-width:350px){#evN,#evH{zoom:.8}#evP{padding-left:24px;padding-right:24px}#evS{gap:5px}#evS button{font-size:12.5px}}
 @media(orientation:landscape) and (max-height:560px){#evP{left:auto;right:calc(12px + env(safe-area-inset-right,0px));transform:none;width:min(48vw,420px);bottom:0}#evAd{left:26%;width:180px;margin-left:-90px;top:6px}#evT{width:100%}.kb{display:none}.kedili{margin-top:0}.sanS,.acik{height:110px}.sanS>img{max-height:110px}}
 @media(max-height:700px){.kb{width:76px;margin-left:-38px;top:-76px}.kedili{margin-top:46px}.sanS{height:140px}.sanS>img{max-height:140px}.acik{height:160px}.acik>img{max-height:160px}.sahne .ked{--k:80px}.sanC img{width:40px}}
+.uz{width:calc(var(--k)*1.5);height:calc(var(--k)*1.5);margin:calc(var(--k)*-.3) 0 0 calc(var(--k)*-.55);background:url(g/kedi-uzgun.webp) 50% 100%/contain no-repeat;animation:zip .35s cubic-bezier(.3,1.8,.5,1)}@keyframes zip{from{transform:translateY(-26px) scale(.8,1.15)}}
+#oyK{position:fixed;padding:0;min-height:0;border-radius:0;pointer-events:auto;filter:drop-shadow(0 3px 3px #1a0a3a66)}#oyK.yok{display:none}#oyK.telas{animation-duration:.5s}
+body.vsA #ipucu{opacity:0}#evK[hidden]{display:none}
+.kart>.d{position:relative;z-index:1;padding:0 8px 4px}
+.ucK{position:fixed;z-index:60;top:calc(8px + env(safe-area-inset-top,0px));right:10px;display:flex;align-items:center;gap:6px;padding:6px 14px 6px 8px;border-radius:22px;background:linear-gradient(180deg,#fffdf6,#f6e3c0);box-shadow:inset 0 0 0 2px #e2a25c,0 6px 14px #2a120688;font-size:20px;color:#4a2411}.ucK .ak{width:28px;height:28px}.ucA{position:fixed;z-index:61;width:32px;height:32px;pointer-events:none}
+.titre img{animation:titre .12s linear infinite}@keyframes titre{0%,100%{transform:rotate(-2.5deg) scale(1.03)}50%{transform:rotate(2.5deg) scale(1.06,1)}}.sanS .ked{--k:84px;margin:0 -26px 0 -18px;align-self:flex-end}.titre .ked{animation-duration:.4s}
+.acik s{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px;border-radius:50%;background:radial-gradient(#fff3b0,#ffd05a88 30%,#ffd05a00 65%);animation:parla .9s ease-out both;pointer-events:none}@keyframes parla{from{transform:scale(.1);opacity:1}35%{opacity:1}to{transform:scale(1.25);opacity:.45}}.acik{position:relative}.acik>img{position:relative}
+.ods .od1,.od1.oz{animation-name:firla}@keyframes firla{from{transform:translateY(-150px) scale(.1) rotate(-25deg);opacity:0}60%{opacity:1}}
 </style></head><body>
 <canvas id="c" aria-label="Püskül"></canvas><div id="cen"></div><div id="alt"></div>
 <div id="ust"><button id="kisiB"></button><div id="ad"><div id="gun"></div><div id="mot"></div></div><button id="akceB"></button><button id="menuB" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
 <div id="guc"></div><div id="yukle"><img src="g/logo.webp" alt="Püskül"></div>
+<button id="oyK" class="yok" aria-label="Püskül"></button>
 <div id="ipucu" role="status"></div>
 <div id="vs"></div>
 <div id="ev" hidden><canvas id="evC"></canvas><img id="evAd" src="g/ad.webp" alt="Püskül"><img id="evK" alt="">
