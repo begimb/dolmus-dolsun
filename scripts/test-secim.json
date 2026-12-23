@@ -31,7 +31,7 @@
     "package-lock.json"
    ],
    "her_zaman_adi": "reklam kuralları",
-   "her_zaman": "test/(ads|adcap)\\.test",
+   "her_zaman": "test/(ads|adcap|puskul-reklam)\\.test",
    "kos": [
     "node",
     "--test",

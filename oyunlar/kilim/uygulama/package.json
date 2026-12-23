@@ -10,6 +10,7 @@
     "ios": "npm run www && cap sync ios && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath build/ios build"
   },
   "dependencies": {
+    "@capacitor-community/admob": "9.1.0",
     "@capacitor/android": "^9.2.0",
     "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.0",
@@ -18,5 +19,6 @@
     "@capacitor/preferences": "^9.0.3"
   },
   "devDependencies": { "@capacitor/cli": "^9.2.0" },
+  "overrides": { "@webview-native-ui/engine": "1.2.1" },
   "engines": { "node": ">=24" }
 }
