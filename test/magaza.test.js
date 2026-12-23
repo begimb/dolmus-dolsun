@@ -22,3 +22,12 @@ test('takma ad süzgeci oyunda ve sunucuda aynı liste', () => {
   const l = f => oku(f).match(/const KOTU = .*;/)[0]; assert.equal(l('source/game.html'), l('bulut/worker.js'));
 });
 test('Püskül yalnız iPhone', () => { assert.deepEqual([...new Set(oku('oyunlar/kilim/uygulama/ios/App/App.xcodeproj/project.pbxproj').match(/TARGETED_DEVICE_FAMILY = .*;/g))], ['TARGETED_DEVICE_FAMILY = 1;']); });
+test('İngilizce sözlük: çeviride {n}/{r} kalmaz, sayı {0} ile gelir', () => {
+  const h = oku('source/game.html');
+  assert.doesNotMatch(h, /"[^"\n]*\{[nr]\}[^"\n]*": ?"[^"\n]*\{[nr]\}/);
+  assert(h.includes('"💡 İpucu ·"'));
+});
+test('sanal rakip notu küçük ekranda da görünür', () => {
+  const h = oku('source/game.html');
+  assert(h.includes('class="note sanal">"gerçek" yazmayan rakipler sanaldır.')); assert(h.includes('.lbo .note:not(.sanal) { display: none; }'));
+});
