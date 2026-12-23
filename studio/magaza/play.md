@@ -22,19 +22,27 @@ Hedef sürüm: üç oyunda `targetSdkVersion 37`, en düşük Android 8 (`minSdk
 
 | Soru | Dolmuş Dolsun | Püskül | Simit Fırını |
 |---|---|---|---|
-| Reklam içeriyor mu | Evet (AdMob ödüllü reklam, oyuncu isterse) | Hayır | Hayır |
+| Reklam içeriyor mu | Evet (AdMob ödüllü reklam, oyuncu isterse) | Evet (AdMob ödüllü reklam, oyuncu isterse) | Hayır |
 | Uygulama erişimi | Tümü girişsiz açık | Tümü girişsiz açık | Tümü girişsiz açık |
 | Hedef kitle | 13 yaş ve üstü | 13 yaş ve üstü | 13 yaş ve üstü |
 | İçerik derecelendirme anketi | Oyun; şiddet, korku, cinsellik, kumar, uyuşturucu yok; oyuncular arası etkileşim: yalnız sıralamada takma ad | Oyun; hepsi yok; etkileşim yok | Oyun; hepsi yok; etkileşim yok |
 | Uygulama içi satın alma | Yok | Yok | Yok |
 | Haber, sağlık, finans, devlet uygulaması | Hayır | Hayır | Hayır |
-| Reklam kimliği (AD_ID) | Kullanır (AdMob) | Kullanmaz | Kullanmaz |
+| Reklam kimliği (AD_ID) | Kullanır (AdMob) | Kullanır (AdMob) | Kullanmaz |
 
 Hedef kitle neden 13+: çocuklara yönelik seçilirse Aileler politikası devreye girer (reklam ağı sertifikası, ek inceleme). Oyunların içeriği her yaşa uygundur; yaş derecelendirmesini anket belirler.
 
 ## Veri güvenliği formu
 
-**Püskül, Simit Fırını:** veri toplanmıyor, paylaşılmıyor. (Destek formu web sayfasındadır, uygulamanın içinde değildir.)
+**Simit Fırını:** veri toplanmıyor, paylaşılmıyor. (Destek formu web sayfasındadır, uygulamanın içinde değildir.)
+
+**Püskül:** veri toplanıyor ve paylaşılıyor (yalnız AdMob); aktarımda şifreli (HTTPS). Oyunun kendisi veri toplamaz, hesap ve sunucu kaydı yoktur; silinecek bir sunucu verisi olmadığı için "silme isteği" yolu gizlilik sayfasındaki destek formudur.
+
+| Veri türü | Toplanıyor | Paylaşılıyor | Amaç | Zorunlu |
+|---|---|---|---|---|
+| Cihaz veya diğer kimlikler (reklam kimliği, AdMob) | Evet | Evet | Reklam, analiz | Hayır |
+| Yaklaşık konum (IP'den, AdMob) | Evet | Evet | Reklam | Hayır |
+| Uygulama etkileşimleri, tanılama (AdMob) | Evet | Evet | Reklam, analiz | Hayır |
 
 **Dolmuş Dolsun:** veri toplanıyor ve paylaşılıyor; aktarımda şifreli (HTTPS); kullanıcı silme isteyebilir (Ayarlar › "Verilerimi sil").
 

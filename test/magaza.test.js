@@ -8,8 +8,14 @@ test('gizlilik ve destek sayfaları iki dilde, üç oyunu da anlatır', () => {
 test('oyunların içinden gizlilik ve destek sayfasına gidilir', () => {
   for (const f of ['source/game.html', 'oyunlar/kilim/oyun.js']) for (const s of SAYFA) assert(oku(f).includes(`https://begimb.github.io/dolmus-dolsun/${s}.html`), f + ' ' + s);
 });
-test('Püskül veri toplamıyor: kodda ağ isteği yok', () => {
-  for (const f of fs.readdirSync(path.join(__dirname, '../oyunlar/kilim')).filter(f => /^(motor|cizim|oyun|dukkan|karakter|bolumler)\.js$/.test(f))) assert.doesNotMatch(oku('oyunlar/kilim/' + f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket/, f);
+test('Püskül\'ün kendi kodu veri toplamıyor: ağ isteği yok (uygulamada veri yalnız AdMob eklentisinden)', () => {
+  for (const f of fs.readdirSync(path.join(__dirname, '../oyunlar/kilim')).filter(f => /^(motor|cizim|oyun|dukkan|karakter|bolumler|reklam)\.js$/.test(f))) assert.doesNotMatch(oku('oyunlar/kilim/' + f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket/, f);
+});
+test('Püskül reklamlı: gizlilik sayfası ve mağaza cevapları bunu söyler', () => {
+  const g = oku('www/gizlilik.html'), tr = g.slice(g.indexOf('id="puskul"'), g.indexOf('id="simit"')), en = g.slice(g.indexOf('id="puskul-en"'), g.indexOf('id="simit-en"'));
+  assert(tr.includes('AdMob') && tr.includes('Reklam gizliliği') && !tr.includes('Reklam yoktur')); assert(en.includes('AdMob') && en.includes('Ad privacy') && !en.includes('has no ads. Your'));
+  const m = oku('studio/magaza/puskul.md'); assert(m.includes('"Veri toplanmıyor" SEÇİLMEZ') && m.includes('Cihaz kimliği (AdMob)')); assert.doesNotMatch(m, /REKLAM YOK|NO ADS|no ads,|collects no data|hiçbir verini toplamaz/);
+  const p = oku('studio/magaza/play.md'); assert.match(p, /\| Reklam kimliği \(AD_ID\) \| Kullanır \(AdMob\) \| Kullanır \(AdMob\) \|/); assert.match(p, /\*\*Püskül:\*\* veri toplanıyor ve paylaşılıyor/);
 });
 test('iPhone: gizlilik dosyası pakette, izin metni iki dilde, SKAdNetwork listesi tam', () => {
   const p = oku('ios/App/App.xcodeproj/project.pbxproj'), i = oku('ios/App/App/Info.plist');
