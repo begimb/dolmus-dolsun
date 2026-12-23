@@ -31,3 +31,8 @@ test('sanal rakip notu küçük ekranda da görünür', () => {
   const h = oku('source/game.html');
   assert(h.includes('class="note sanal">"gerçek" yazmayan rakipler sanaldır.')); assert(h.includes('.lbo .note:not(.sanal) { display: none; }'));
 });
+test('destek formu hesap istemez, iki dilde; gizlilik sayfası formu anlatır', () => {
+  const h = oku('www/destek.html'), g = oku('www/gizlilik.html');
+  assert.equal(h.match(/class="df"/g).length, 2); assert(h.includes('/v1/destek')); assert.doesNotMatch(h, /github\.com/);
+  assert(g.includes('Destek formu') && g.includes('Support form'));
+});
