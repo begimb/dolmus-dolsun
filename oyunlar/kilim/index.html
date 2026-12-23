@@ -114,13 +114,15 @@ ol{text-align:left;margin:4px 0;padding:0;list-style:none;counter-reset:n}li{mar
 @media(orientation:landscape) and (max-height:560px){#evP{left:auto;right:calc(12px + env(safe-area-inset-right,0px));transform:none;width:min(48vw,420px);bottom:0}#evAd{left:26%;width:180px;margin-left:-90px;top:6px}#evT{width:100%}.kb{display:none}.kedili{margin-top:0}.sanS,.acik{height:110px}.sanS>img{max-height:110px}}
 @media(max-height:700px){.kb{width:76px;margin-left:-38px;top:-76px}.kedili{margin-top:46px}.sanS{height:140px}.sanS>img{max-height:140px}.acik{height:160px}.acik>img{max-height:160px}.sahne .ked{--k:80px}.sanC img{width:40px}}
 .uz{width:calc(var(--k)*1.5);height:calc(var(--k)*1.5);margin:calc(var(--k)*-.3) 0 0 calc(var(--k)*-.55);background:url(g/kedi-uzgun.webp) 50% 100%/contain no-repeat;animation:zip .35s cubic-bezier(.3,1.8,.5,1)}@keyframes zip{from{transform:translateY(-26px) scale(.8,1.15)}}
-#oyK{position:fixed;padding:0;min-height:0;border-radius:0;pointer-events:auto;filter:drop-shadow(0 3px 3px #1a0a3a66)}#oyK.yok{display:none}#oyK.telas{animation-duration:.5s}
+#oyK{position:fixed;padding:0;min-height:0;border-radius:0;pointer-events:auto;filter:drop-shadow(0 3px 3px #1a0a3a66)}#oyK.yok,#evP2.yok{display:none}#oyK.telas{animation-duration:.5s}
 body.vsA #ipucu{opacity:0}#evK[hidden]{display:none}
 .kart>.d{position:relative;z-index:1;padding:0 8px 4px}
 .ucK{position:fixed;z-index:60;top:calc(8px + env(safe-area-inset-top,0px));right:10px;display:flex;align-items:center;gap:6px;padding:6px 14px 6px 8px;border-radius:22px;background:linear-gradient(180deg,#fffdf6,#f6e3c0);box-shadow:inset 0 0 0 2px #e2a25c,0 6px 14px #2a120688;font-size:20px;color:#4a2411}.ucK .ak{width:28px;height:28px}.ucA{position:fixed;z-index:61;width:32px;height:32px;pointer-events:none}
 .titre img{animation:titre .12s linear infinite}@keyframes titre{0%,100%{transform:rotate(-2.5deg) scale(1.03)}50%{transform:rotate(2.5deg) scale(1.06,1)}}.sanS .ked{--k:84px;margin:0 -26px 0 -18px;align-self:flex-end}.titre .ked{animation-duration:.4s}
 .acik s{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px;border-radius:50%;background:radial-gradient(#fff3b0,#ffd05a88 30%,#ffd05a00 65%);animation:parla .9s ease-out both;pointer-events:none}@keyframes parla{from{transform:scale(.1);opacity:1}35%{opacity:1}to{transform:scale(1.25);opacity:.45}}.acik{position:relative}.acik>img{position:relative}
 .ods .od1,.od1.oz{animation-name:firla}@keyframes firla{from{transform:translateY(-150px) scale(.1) rotate(-25deg);opacity:0}60%{opacity:1}}
+/* Eski Android WebView'da esnek kutu boşluğu (gap) yok: kenar boşluğu kullanılır */
+.sanC,.sanC u,.ods,.oz,.ucK,#ipucu{gap:0!important}.sanC img,.oz img,.oz canvas{margin-right:10px}.sanC i+i{margin-left:4px}.ods .od1+.od1{margin-left:9px}.ucK .ak{margin-right:6px}#ipucu img{margin-right:8px}
 </style></head><body>
 <canvas id="c" aria-label="Püskül"></canvas><div id="cen"></div><div id="alt"></div>
 <div id="ust"><button id="kisiB"></button><div id="ad"><div id="gun"></div><div id="mot"></div></div><button id="akceB"></button><button id="menuB" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>

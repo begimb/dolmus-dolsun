@@ -231,6 +231,8 @@ window.Cizim.hazir.then(() => {
   const bir = (k, m) => { if (!K.gor[k]) { K.gor[k] = 1; ipucu(m, 3600); return true; } };
   function baslik() { const T = L(); $('gun').textContent = no ? T.bol(no) : T.gunluk; $('mot').textContent = [s.rak ? T.yaris : T.mot[s.a.ad][0], s.a.zor && T.zor, no && K.seri > 1 && T.seri(K.seri)].filter(Boolean).join(' · '); document.documentElement.lang = K.dil; akceYaz(); gucYaz(); }
   // Püskül'ün hareketli resmi (g/ked-*.webp şeritleri). hal: otur, pati, kos
+  // Şerit tam inmeden kedi görünmez, yoksa soğuk açılışta bir an yalnız fesi çizilir
+  let kedHaz = false; Promise.all(['otur', 'pati', 'kos'].map(h => { const i = new Image(); i.src = `g/ked-${h}.webp`; return i.decode().catch(() => {}); })).then(() => { kedHaz = true; if (s) kediYaz(); if (evde()) kediGel(); });
   const ked = (hal, ek = '') => `<i class="ked ${hal} ${ek}"></i>`;
   // Sahnede hep tek Püskül vardır. Oyunda rafın sağ ucunda oturur; büyük anlarda yumağın peşinden rafın üstünde, makaraların arkasından koşar
   const KOS = 1900, kosR = new Image(), yumR = new Image(); kosR.src = 'g/ked-kos.webp'; yumR.src = 'g/o-yumak.webp';
@@ -243,7 +245,7 @@ window.Cizim.hazir.then(() => {
   // Oturan Püskül: dokunuşa bakar, TAM'da oynar, raf dolarken telaşlanır, kaybedince ipe dolanır
   let kosT = 0, oyK = '', durtT = 0;
   function kediYaz() {
-    if (!s) return; const e = $('oyK'), son = is?.o.tur === 'son' && is.o.b, w = kedW(), h = evde() || !w || kosT || kediCik > 0 || kilit && !son && !is && !isler.length || son === 'kazandi' ? 'yok' : son ? 'uz' : ruh === 'sevinc' ? 'pati' : dar() ? 'otur telas' : 'otur', a = h + [w, sx, sw, rafY];
+    if (!s) return; const e = $('oyK'), son = is?.o.tur === 'son' && is.o.b, w = kedW(), h = !kedHaz || evde() || !w || kosT || kediCik > 0 || kilit && !son && !is && !isler.length || son === 'kazandi' ? 'yok' : son ? 'uz' : ruh === 'sevinc' ? 'pati' : dar() ? 'otur telas' : 'otur', a = h + [w, sx, sw, rafY];
     if (a === oyK) return; oyK = a; e.className = h === 'uz' || h === 'yok' ? h : 'ked ' + h; e.style.cssText = `--k:${w}px;left:${sx + sw - w * .97}px;top:${rafY + 9 - w * 1.15}px`;
   }
   // Yedi saniye hamle yoksa Püskül oynanabilir bir makarayı gösterir
@@ -400,7 +402,7 @@ window.Cizim.hazir.then(() => {
   // Püskül ana ekrana yumağının peşinden koşarak girer, oturur, arada yumakla oynar; dokununca mırlar
   let kedT = 0; const kedHal = (h, ms2) => { clearTimeout(kedT); $('evP2').className = 'ked ' + h; if (ms2) kedT = setTimeout(() => { kedHal('otur'); kedT = setTimeout(kedOyna, 6000); }, ms2); };
   const kedOyna = () => { if (evde() && !document.hidden) kedHal('pati', 3600); };
-  function kediGel() { if (az) return kedHal('otur'); kedHal('kos gel', 1150); }
+  function kediGel() { if (!kedHaz) return kedHal('yok'); if (az) return kedHal('otur'); kedHal('kos gel', 1150); }
   function kediSev() { cal('miyav'); kedHal('pati', 2400); if (az) return; for (let i = 0; i < 5; i++) { const k = document.createElement('i'); k.className = 'kalp'; k.textContent = '♥'; k.style.cssText = `left:${20 + i * 14}%;animation-delay:${i * .09}s`; $('evP2').append(k); setTimeout(() => k.remove(), 1500); } }
   // Sahne resmi: tezgâhta sıradaki kilim durur, yarım kalan bölümde gerçekten dokunduğu kadarı görünür
   function evCiz() {
