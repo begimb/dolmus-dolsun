@@ -15,9 +15,11 @@ claude.ai prototipinde ise artifact veritabanı kullanılır; ikisi de `source/g
 | `GET/PUT /v1/kayit` | Kaydı oku / yaz (yalnız daha yenisi üstüne yazar) |
 | `PUT /v1/skor`, `GET /v1/skorlar` | Gerçek oyuncu puanı / ilk 200 |
 | `POST /v1/kod`, `POST /v1/kod/kullan` | Taşıma kodu al / kullan |
+| `POST /v1/bildir` | Uygunsuz takma adı bildir (3 ayrı hesap → ad silinir) |
+| `POST /v1/destek` | Destek formu mesajı (hesapsız; günde en çok 200, 180 gün saklanır). Mesajlar yalnız D1'deki `destek` tablosundan okunur |
 | `DELETE /v1/hesap` | Hesabı ve tüm verisini sil |
 
 ## Güncelleme
 1. `bulut/worker.js` değiştir, `node --test test/bulut.test.js` ve `node test/bulut-e2e.mjs` (Miniflare + Playwright gerekir).
 2. Cloudflare'e yükle: `npx wrangler deploy` (bu klasördeki `wrangler.toml` ile) ya da Cloudflare panelinden.
-3. Tablo değişikliği varsa `bulut/schema.sql`'i D1'de çalıştır.
+3. Tablo değişikliği varsa **Worker'dan önce** (yoksa puan yazma hata verir) `bulut/schema.sql`'i D1'de çalıştır.

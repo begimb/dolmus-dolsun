@@ -1,3 +1,5 @@
 /* Ana ekranda görünen uygulama adı */
 "CFBundleDisplayName" = "Crazy Riders";
 "CFBundleName" = "Crazy Riders";
+/* Reklam izni penceresi */
+"NSUserTrackingUsageDescription" = "This lets us show you more relevant ads. The game works the same if you say no.";

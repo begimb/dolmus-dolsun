@@ -1,105 +1,124 @@
-# Dolmuş Dolsun – mağaza sayfası taslağı (oyuncu-kazanim-ajani, 19.12.2026)
+# Dolmuş Dolsun / Crazy Riders: App Store sayfası (23.12.2026)
 
-Yayınlanmadı. Karakter sayıları python3 ile ölçüldü. Rakip adı kullanılmadı (Apple 2.3.7).
+Yayınlanmadı, mağazaya gönderilmedi. Uzunluklar ölçülerek yazıldı. Metinler oyunun bugünkü hâline göre; oyun değişirse güncellenir.
 
-## App Store
-| Alan | TR | Kar. | EN | Kar. |
+Türkçede adı Dolmuş Dolsun, İngilizcede Crazy Riders. Paket `com.begimb.dolmusdolsun`.
+
+## Alanlar
+
+| Alan (sınır) | Türkçe | Uz. | English (U.S.) | Len |
 |---|---|---|---|---|
-| Başlık (≤30) | Dolmuş Dolsun: Yolcu Bindir | 27 | Dolmuş Dolsun: Bus Stop Puzzle | 30 |
-| Alt başlık (≤30) | Otobüs ve Minibüs Bulmacası | 27 | Sort Passengers by Color | 24 |
-| Anahtar kelime (≤100) | bulmaca,trafik,park,renk,eşleştirme,sıralama,zeka,mantık,taksi,durak,istanbul,ankara,izmir,araba | 96 kar. / 100 bayt | jam,traffic,parking,seat,match,escape,car,brain,logic,minibus,taxi,istanbul,turkey,commute,game | 95 |
+| Ad (≤30) | Dolmuş Dolsun: Yolcu Bindir | 27 | Crazy Riders: Bus Stop Puzzle | 29 |
+| Alt başlık (≤30) | Renkli otobüs bulmacası | 23 | Seat every rider by color | 25 |
+| Anahtar kelime (≤100 bayt) | durak,trafik,park,araba,taksi,minibüs,zeka,mantık,sıralama,eşleştirme,istanbul,ankara,izmir | 96 | jam,traffic,parking,sort,match,brain,logic,taxi,van,minibus,passenger,city,london,paris,istanbul | 96 |
+| Tanıtım metni (≤170) | Durakta kuyruk var! Yolcuları kendi rengindeki araca bindir, koltuk boş kalmasın. İstanbul'dan New York'a 10 ülkede oyna. | 121 | There is a queue at the stop! Send each rider to the vehicle of their color and leave no seat empty. Play through 10 countries, from London to Istanbul. | 152 |
 
-Promosyon metni (≤170)
-- TR (131): İstanbul, Ankara ve İzmir duraklarında yolcular seni bekliyor! Herkesi doğru dolmuşa bindir, koltuk boş kalmasın, 100 bölümü bitir.
-- EN (147): Passengers are waiting at stops in Istanbul, Ankara and Izmir. Match each group to the right minibus, leave no empty seat and clear all 100 levels.
+Ana dil Türkçe, ek dil English (U.S.). Kategori: Oyunlar › Bulmaca, ikinci: Gündelik. Fiyat: ücretsiz.
+Gizlilik adresi: https://begimb.github.io/dolmus-dolsun/gizlilik.html (İngilizce: `#en`). Destek adresi: https://begimb.github.io/dolmus-dolsun/destek.html (İngilizce: `#en`).
 
-## Google Play
-| Alan | TR | Kar. | EN | Kar. |
-|---|---|---|---|---|
-| Başlık (≤30) | Dolmuş Dolsun: Yolcu Bulmacası | 30 | Dolmuş Dolsun: Bus Stop Puzzle | 30 |
-| Kısa açıklama (≤80) | Yolcuları renklerine göre doğru dolmuşa bindir, durağı boşalt. 100 bölüm! | 73 | Sort passengers by color into the right minibus and clear the stop. 100 levels! | 79 |
+## Açıklama (Türkçe)
 
-## Uzun açıklama (TR, 1509 kar.)
-Durakta kuyruk var, dolmuşlar otoparkta sırada. Yolcuları doğru araca bindir, durağı boşalt!
+Durakta kuyruk var, araçlar otoparkta sırada. Herkesi doğru araca bindir, durağı boşalt!
 
-Dolmuş Dolsun, Türkiye şehirlerinde geçen sakin ama kafa çalıştıran bir yolcu bindirme bulmacası. Her renk bir güzergâh: Taksim, Kadıköy, Kızılay, Alsancak... Sıradaki yolcuların nereye gideceğine bak, o renkteki aracı durağa çağır, aynı yöne giden herkes biner, dolan araç yola çıkar.
+Her renk bir güzergâh. Sıradaki yolcunun nereye gittiğine bak, o renkteki aracı durağa çağır. Dolan araç yola çıkar.
 
 NASIL OYNANIR
-• Otoparktaki araca dokun, durağa gelsin.
-• Aynı renkteki yolcu grubu araca biner.
-• Taksi 3, dolmuş 4, midibüs 6, minibüs 8 kişilik. Bekleyenleri say, toplamı tutan araçları seç.
-• Durak dolarsa bölüm biter. Önünü düşün, sırayı iyi kur.
+• Otoparkın önündeki araca dokun, durağa gelsin.
+• Aynı renkteki yolcular biner.
+• Araçlar 3, 4, 6 ya da 8 kişilik. Bekleyenleri say, toplamı tutan aracı seç.
+• Durak dolarsa ya da süre biterse bölüm biter. Sırayı iyi kur.
 
-TAM HESAP
-7 kişi mi bekliyor? 3 + 4 ile boş koltuk bırakmadan taşı, "Tam hesap!" bonusunu kap. Küçük bir toplama, büyük bir rahatlama.
-
-ACELE YOK, CEZA YOK
-• Bölümün genel bir süre sayacı yok, düşünerek oyna.
-• Kaybedersen oyun nedenini gösterir: hangi araç neden sıkıştı, açıkça görürsün.
-• Son 2 hamleyi geri al, hatayı düzelt, devam et.
-
-ÜÇ ŞEHİR, 100 BÖLÜM
-• İstanbul, Ankara ve İzmir: her şehrin kendi durakları, güzergâhları ve manzarası.
-• Kolaydan zora 100 bölüm; kilitli araçlar, ödüllü araçlar ve kalkış saati olan dolmuşlar yolda seni bekliyor.
+10 ÜLKE, 100 BÖLÜM
+• İstanbul, Ankara, İzmir, Londra, Paris, New York, Roma ve daha fazlası.
+• Her şehrin kendi durakları ve manzarası var.
+• Kapalı, kilitli ve ödüllü araçlar bölümler ilerledikçe gelir.
 
 GARAJ VE ÖDÜLLER
-• Jeton ve elmas topla.
-• Garajda şoförünü, yolcularını ve araçlarını süsle.
-• Günlük çarkı çevir, günün görevlerini bitir.
-• Haftanın etkinliğine katıl, sıralamada yüksel.
+• Jeton ve elmas topla, şoförünü, yolcularını ve aracını süsle.
+• Günlük görevleri bitir, çarkı çevir, anahtarla sandık aç.
+• Durak sorularını bil, elmas kazan.
+• Sıralamada ve haftalık ligde yüksel. "gerçek" yazmayan rakipler sanaldır.
 
-Kısa molalar için ideal: tek elle, dikey ekranda, birkaç dakikada bir bölüm.
+BİLMEN İYİ OLUR
+• Oyun ücretsizdir. Gerçek parayla satılan bir şey yoktur.
+• Bazı ödüller için istersen reklam izlersin.
+• İnternetsiz de oynanır; bulut kaydı, sıralama ve reklam internet ister.
+• Verilerini Ayarlar'dan tek dokunuşla silebilirsin.
 
-Dolmuş dolsun, yolcu kalmasın. Haydi direksiyona!
+Dolmuş dolsun, yolcu kalmasın!
 
-## Long description (EN, 1623 chars)
-There is a queue at the stop and the minibuses are lined up in the lot. Get every passenger on the right ride and clear the stop!
+## Description (English)
 
-Dolmuş Dolsun is a calm but clever passenger sorting puzzle set in the cities of Türkiye. Every color is a route: Taksim, Kadıköy, Kızılay, Alsancak... Check where the next passengers are going, call a vehicle of that color to the stop, everyone heading that way hops on, and a full vehicle drives off.
+There is a queue at the stop and the vehicles are lined up in the lot. Get everyone on the right ride and clear the stop!
+
+Every color is a route. See where the next riders are going and call a vehicle of that color. A full vehicle drives off.
 
 HOW TO PLAY
-• Tap a vehicle in the lot to bring it to the stop.
-• Passengers of the same color board it.
-• Taxi seats 3, dolmuş 4, midibus 6, minibus 8. Count who is waiting and pick vehicles that add up.
-• If the stop fills up, the level ends. Think ahead and plan your order.
+• Tap a vehicle at the front of the lot to bring it to the stop.
+• Riders of the same color get on.
+• Vehicles seat 3, 4, 6 or 8. Count who is waiting and pick the ones that add up.
+• The level ends if the stop fills up or time runs out, so plan the order.
 
-EXACT CHANGE
-7 people waiting? Carry them with 3 + 4 and no empty seat to earn the "Exact change!" bonus. A little sum, a big satisfaction.
-
-NO RUSH, NO PUNISHMENT
-• No overall level timer: play at your own pace.
-• Lose a level and the game shows you why, so you see exactly which vehicle got stuck.
-• Undo your last 2 moves, fix the mistake and keep going.
-
-THREE CITIES, 100 LEVELS
-• Istanbul, Ankara and Izmir, each with its own stops, routes and skyline.
-• 100 levels from easy to hard, with locked vehicles, reward vehicles and minibuses that leave on a schedule.
+10 COUNTRIES, 100 LEVELS
+• London, Paris, New York, Rome, Berlin, Istanbul and more.
+• Each city has its own stops and skyline.
+• Hidden, locked and reward vehicles join as you go.
 
 GARAGE AND REWARDS
-• Collect coins and gems.
-• Customize your driver, passengers and vehicles in the garage.
-• Spin the daily wheel and finish daily tasks.
-• Join the weekly event and climb the leaderboard.
+• Collect coins and gems, then style your driver, riders and vehicle.
+• Finish daily tasks, spin the wheel and open chests with keys.
+• Answer stop quiz questions to earn gems.
+• Climb the leaderboard and the weekly league. Rivals without a "real" tag are computer players.
 
-Perfect for short breaks: one hand, portrait mode, a level in a few minutes.
+GOOD TO KNOW
+• The game is free. Nothing is sold for real money.
+• You can choose to watch an ad for some rewards.
+• You can play offline; cloud save, the leaderboard and ads need a connection.
+• Delete your data any time in Settings.
 
-Fill the dolmuş, leave no one behind. Take the wheel!
+Fill every seat, leave no one behind!
 
-## 6 ekran görüntüsü
-| # | Ekranda | TR yazı | EN yazı |
+## Ekran görüntüleri
+
+`node scripts/magaza_gorsel.mjs <çıktı> dolmus` üretir: iPhone 6,9 inç, 1320×2868 JPEG, Türkçe ve İngilizce. Dosya sırası mağaza sırasıdır. Oyunlar yalnız iPhone olduğu için iPad görüntüsü istenmez.
+
+## İnceleme notu (App Review, İngilizce yazılır)
+
+No sign-in is needed. The app creates an anonymous ID by itself.
+Core gameplay works offline on the device. The network is used for cloud save, the leaderboard and Google AdMob rewarded ads.
+Rewarded ads are optional: they start only when the player taps a button with the video icon.
+There are no in-app purchases. Coins, gems, keys and chests are earned by playing and cannot be bought or cashed out.
+Leaderboard names: typed by the player (16 characters max), filtered in the app and on the server. Tap the flag next to a "real" player to hide and report them. Rivals without the "real" tag are computer players, as stated on the screen.
+Delete data: Home > gear icon > "Delete my data". It removes the server record and the local progress.
+
+## Yaş sınırı soruları
+
+- Reklam: var (ödüllü).
+- Kullanıcı içeriği: var, yalnız sıralamada 16 harflik takma ad (süzgeç, gizleme ve bildirme var). Mesajlaşma yok.
+- Kumar, gerçek parayla sandık (loot box): yok. Çark ve sandık yalnız oyunda kazanılan hakla açılır; soru "benzetilmiş kumar" diye sorarsa gerçeği yaz: para ya da bahis yok.
+- Şiddet, korku, cinsellik, alkol, sağlık: yok. Sınırsız web erişimi: yok (gizlilik ve destek bağlantıları Safari'de açılır).
+- Çocuklar kategorisi SEÇİLMEZ (reklam ağı var).
+- Çıkan yaş sınırını App Store Connect hesaplar; kendin düşürme.
+
+## App Privacy cevapları
+
+"Veri toplanmıyor" SEÇİLMEZ.
+
+| Veri | Amaç | Kimliğe bağlı | İzleme |
 |---|---|---|---|
-| 1 | İstanbul durağı dolu, araç doluyor | Herkesi doğru dolmuşa bindir | Get everyone on the right ride |
-| 2 | Tabela ve renkler, hat haritası | Renk = güzergâh | Color = route |
-| 3 | "3 + 4 = 7 Tam hesap!" anı | 3 + 4 = 7: Tam hesap! | 3 + 4 = 7: Exact change! |
-| 4 | "Neden kaybettin?" ekranı + geri al | Kaybedersen nedenini gösterir | Lost? See exactly why |
-| 5 | Şehir seçimi | İstanbul, Ankara, İzmir | Istanbul, Ankara, Izmir |
-| 6 | Garaj ve günlük çark | Garajını süsle, çarkı çevir | Style your garage, spin daily |
+| Kullanıcı kimliği (rastgele oyuncu no) | Uygulama işlevi | Evet | Hayır |
+| Oyun içeriği (ilerleme, puan, takma ad) | Uygulama işlevi | Evet | Hayır |
+| Cihaz kimliği (AdMob) | Üçüncü taraf reklam | Evet | Evet, izin verilirse |
+| Yaklaşık konum (AdMob, IP adresinden) | Üçüncü taraf reklam | Evet | Evet |
+| Reklam verisi, ürün etkileşimi (AdMob) | Üçüncü taraf reklam, analiz | Evet | Evet |
+| Çökme ve performans verisi (AdMob) | Analiz | Hayır | Hayır |
 
-## Ücretsiz kazanım önerileri
-1. Türkçe yerel aramayı sahiplen: rakipler İngilizce kalmış (etki yüksek, emek düşük).
-2. "Tam hesap" paylaşma kartı: bölüm sonu görseli + mağaza linki, WhatsApp/Instagram (yüksek, orta).
-3. Arkadaşını davet et: iki tarafa elmas, basit referans kodu (orta-yüksek, orta).
-4. Topluluk ve basın: Ekşi Sözlük, r/Turkey, r/WebGames, Webtekno, ShiftDelete (orta, düşük).
-5. Ölçüm: Firebase Analytics veya GameAnalytics huni olayları (şart, düşük).
+AdMob satırlarını göndermeden önce Google'ın güncel tablosuyla karşılaştır: https://developers.google.com/admob/ios/privacy/data-disclosure
 
-Kaynaklar: rakip sayfaları (apps.apple.com: Bus Jam id6450176534, Bus Jam Traffic Escape 3D id6748133500, Bus Away id6757699707, Passenger Sort id6747178784, Bus Sort Jam TR id6475570718), https://developer.apple.com/app-store/search , https://www.apptweak.com/en/aso-blog/how-to-optimize-your-ios-keyword-field
+## Göndermeden önce
+
+1. Bu dal main'e girer, gizlilik ve destek sayfaları açılır.
+2. `bulut/schema.sql` D1'e uygulanır, SONRA Worker yayınlanır (sıra ters olursa puan kaydı hata verir).
+3. AdMob'da GDPR mesajı açılır ve uygulama mağaza kaydına bağlanır.
+4. TestFlight sürümünde gerçek iPhone'da: reklam izni, bir ödüllü reklam, veri silme, bildirme.
+5. Mağaza adı başkasında olabilir: "Crazy Riders" uygunluğunu yalnız App Store Connect kesin söyler (23.12.2026 aramasında aynı adlı oyun çıkmadı).

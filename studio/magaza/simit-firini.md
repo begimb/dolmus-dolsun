@@ -1,0 +1,90 @@
+# Simit Fırını: App Store sayfası (23.12.2026)
+
+Yayınlanmadı, mağazaya gönderilmedi. Uzunluklar ölçülerek yazıldı. Metinler oyunun bugünkü hâline göre; oyun değişirse güncellenir.
+
+Depo begimb/simit-firini, paket `com.begimb.simitfirini`.
+
+## Alanlar
+
+| Alan (sınır) | Türkçe | Uz. | English (U.S.) | Len |
+|---|---|---|---|---|
+| Ad (≤30) | Simit Fırını: Tepsi Bulmacası | 29 | Simit Bakery: Tray Puzzle | 25 |
+| Alt başlık (≤30) | Hamuru diz, yanmadan al | 23 | Place dough, bake, tap in time | 30 |
+| Anahtar kelime (≤100 bayt) | blok,hamur,ekmek,pişirme,fırıncı,zeka,mantık,yerleştirme,börek,poğaça,açma,kedi,günlük | 98 | block,bagel,bread,dough,baking,brain,logic,grid,row,combo,food,turkish,daily,streak,cat,oven | 92 |
+| Tanıtım metni (≤170) | Hamurları tepsiye diz, dolan sıra pişsin, yanmadan al. Yan yana sıraları birlikte çıkar, puanın katlansın! | 106 | Place the dough, let full rows bake and tap them out before they burn. Take touching rows together to multiply your points! | 123 |
+
+Ana dil Türkçe, ek dil English (U.S.). Kategori: Oyunlar › Bulmaca, ikinci: Gündelik. Fiyat: ücretsiz.
+Gizlilik adresi: https://begimb.github.io/dolmus-dolsun/gizlilik.html (İngilizce: `#en`). Destek adresi: https://begimb.github.io/dolmus-dolsun/destek.html (İngilizce: `#en`).
+
+## Açıklama (Türkçe)
+
+Tezgâhı aç, fırını yak! Hamurları tepsiye diz, dolan sıra pişsin, yanmadan al.
+
+NASIL OYNANIR
+• Hamuru sürükle, tepsiye koy.
+• Dolan satır ya da sütun iki hamlede pişer.
+• Pişince dokun ve al. Çok beklersen yanar.
+• Yan yana sıralar birlikte çıkar, puan katlanır.
+• Yanan sıradan kömür kalır, yer kaplar.
+
+BEKLE Mİ, AL MI?
+Sırayı hemen alırsan güvendesin. Bir hamle daha beklersen zinciri büyütürsün. Ama fırın affetmez!
+
+HER GÜN YENİ HEDEF
+• Günleri üç yıldızla bitir, eksik yıldızı sonra topla.
+• 12 rozet kazan, simit arabanı süsle.
+• Her gün herkese aynı tepsi: Günün tepsisi.
+• Hedefsiz oynamak istersen Sonsuz.
+
+REKLAM YOK, SATIN ALMA YOK
+Oyun ücretsizdir, internetsiz çalışır, hiçbir verini toplamaz.
+
+## Description (English)
+
+Open the stall and light the oven! Place dough on the tray, let full rows bake and take them out before they burn.
+
+HOW TO PLAY
+• Drag a piece of dough onto the tray.
+• A full row or column bakes in two moves.
+• Tap it once baked. Wait too long and it burns.
+• Touching rows come out together and multiply your points.
+• A burnt row leaves coal that takes up space.
+
+WAIT OR TAKE?
+Take the row now and you are safe. Wait one more move and the chain grows. But the oven does not forgive!
+
+A NEW GOAL EVERY DAY
+• Finish days with three stars and come back for the ones you missed.
+• Earn 12 badges and decorate your simit cart.
+• Daily tray: the same tray for everyone, every day.
+• Endless mode when you want no goal at all.
+
+NO ADS, NO PURCHASES
+The game is free, works offline and collects no data.
+
+## Ekran görüntüleri
+
+`node scripts/magaza_gorsel.mjs <çıktı> simit` üretir: iPhone 6,9 inç, 1320×2868 JPEG, Türkçe ve İngilizce. Dosya sırası mağaza sırasıdır. Oyunlar yalnız iPhone olduğu için iPad görüntüsü istenmez.
+
+## İnceleme notu (App Review, İngilizce yazılır)
+
+No sign-in, no ads, no in-app purchases, no network requests. The whole game runs on the device and works in airplane mode.
+Simit is a Turkish sesame bread ring.
+The first day teaches the rules step by step. Menu (top right) > "How to play" shows them again.
+"Share" opens the iOS share sheet with an image made on the device.
+
+## Yaş sınırı soruları
+
+- Bütün içerik sorularına "Yok". Reklam yok, kullanıcı içeriği yok, mesajlaşma yok, satın alma yok, sınırsız web erişimi yok.
+- Çocuklar kategorisi seçilmez (ayrı kurallar getirir, gerek yok).
+- Beklenen: en düşük yaş basamağı; sonucu App Store Connect hesaplar.
+
+## App Privacy cevapları
+
+"Veri toplanmıyor" (Data Not Collected). Kodda ağ isteği, reklam, analiz ve hesap yoktur; ilerleme telefonda durur.
+
+## Göndermeden önce
+
+1. dolmus-dolsun main'e girer (gizlilik ve destek sayfaları orada), sonra simit-firini main'e girer.
+2. TestFlight sürümü gerçek iPhone'da oynanır.
+3. Mağazada "Simit Fırını: Birleştir" adlı başka bir oyun var (23.12.2026 araması). Ad farklı olduğu için engel beklenmez ama karışabilir; kesin cevabı App Store Connect verir.

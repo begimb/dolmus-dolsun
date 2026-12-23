@@ -30,6 +30,7 @@ function fakeAdMob({ loadOk = true, consent = { status: 'NOT_REQUIRED', isConsen
     prepareInterstitial: rec('prepareInterstitial', () => (A.loadOk ? Promise.resolve({}) : Promise.reject(new Error('no fill')))),
     showRewardVideoAd: rec('showRewardVideoAd', {}),
     showInterstitial: rec('showInterstitial'),
+    showPrivacyOptionsForm: rec('showPrivacyOptionsForm'),
     loadOk,
   };
   return A;
@@ -198,4 +199,23 @@ test('anahtar: iş akışları — test.yml asla canlı değil; build/ios yalnı
   const sim = ios.slice(ios.indexOf('  simulator:'), ios.indexOf('  testflight:'));
   assert.match(sim, /DD_ADS_LIVE: '0'/, 'simülatör işi her zaman test');
   assert.match(wf('build.yml'), /npm run shim/, 'Android derlemesi shim\'i yeniden üretir');
+});
+
+test('gizlilik seçenekleri: UMP isterse ayarlarda düğme gerekir, basınca form açılır', async () => {
+  const A = fakeAdMob({ consent: { status: 'OBTAINED', isConsentFormAvailable: true, canRequestAds: true, privacyOptionsRequirementStatus: 'REQUIRED' } });
+  const ads = createAds({ AdMob: A, platform: 'android', storage: memStore() });
+  assert.equal(ads.privacyRequired(), false, 'izin bilgisi gelmeden düğme yok');
+  await ads.start();
+  assert.equal(ads.privacyRequired(), true);
+  assert.equal(await ads.showPrivacyOptions(), true);
+  assert.ok(A.calls.some(c => c[0] === 'showPrivacyOptionsForm'));
+});
+
+test('gizlilik seçenekleri: gerekmiyorsa düğme yok; form hata verirse false', async () => {
+  const A = fakeAdMob({ consent: { status: 'NOT_REQUIRED', isConsentFormAvailable: false, canRequestAds: true, privacyOptionsRequirementStatus: 'NOT_REQUIRED' } });
+  const ads = createAds({ AdMob: A, platform: 'ios', storage: memStore() });
+  await ads.start();
+  assert.equal(ads.privacyRequired(), false);
+  A.showPrivacyOptionsForm = () => Promise.reject(new Error('form yok'));
+  assert.equal(await ads.showPrivacyOptions(), false);
 });

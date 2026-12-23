@@ -4,8 +4,13 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright'), kok = import.meta.dirname, res = 'android/app/src/main/res/', ios = 'ios/App/App/Assets.xcassets/';
 const b = await chromium.launch(), page = await b.newPage();
-await page.evaluate(async veri => {
-  const k = new Image(); k.src = 'data:image/webp;base64,' + veri; await k.decode();
+await page.evaluate(async ([veri, ilm]) => {
+  const k = new Image(); k.src = 'data:image/webp;base64,' + veri; await k.decode(); const il = new Image(); il.src = 'data:image/webp;base64,' + ilm; await il.decode();
+  // Simgenin zemini: oyunun mavi ilmeğinden örgü, ortası aydınlık
+  const orgu = (g, X, Y, w) => {
+    g.imageSmoothingQuality = 'high'; const a = w / 12; for (let y = 0; y < 13; y++) for (let x = 0; x < 12; x++) g.drawImage(il, 96, 0, 96, 96, X + x * a, Y + y * a, a + 1, a + 1);
+    const r = g.createRadialGradient(X + w / 2, Y + w / 2, w * .2, X + w / 2, Y + w / 2, w * .75); r.addColorStop(0, '#ffffff30'); r.addColorStop(.6, '#ffffff00'); r.addColorStop(1, '#00103a88'); g.fillStyle = r; g.fillRect(X, Y, w, w);
+  };
   // Güneş ışınlı turkuaz zemin
   const zemin = (g, w, h) => {
     const r = g.createRadialGradient(w / 2, h * .42, 0, w / 2, h * .42, Math.max(w, h) * .72); r.addColorStop(0, '#8df0f0'); r.addColorStop(.5, '#22b4d6'); r.addColorStop(1, '#0f6fb4'); g.fillStyle = r; g.fillRect(0, 0, w, h);
@@ -14,17 +19,18 @@ await page.evaluate(async veri => {
   const kedi = (g, X, Y, a) => { g.save(); g.shadowColor = '#06305a99'; g.shadowBlur = a * .04; g.shadowOffsetY = a * .02; g.imageSmoothingQuality = 'high'; g.drawImage(k, X - a / 2, Y - a / 2, a, a); g.restore(); };
   window.ciz = (tur, w, h) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
-    if (tur === 'on') { kedi(g, w / 2, h * .55, h * .84); return c.toDataURL(); } // Android'in ön katmanı: zemin rengi ayrıdır
+    if (tur === 'on') { kedi(g, w / 2, h * .5, h * .7); return c.toDataURL(); } // Android'in ön katmanı: zemin ayrı katmandır
+    if (tur === 'zemin') { orgu(g, 0, 0, w); return c.toDataURL(); }
     if (tur === 'yuvarlak') { g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, 7); g.clip(); }
     if (tur === 'kose') { g.beginPath(); g.roundRect(0, 0, w, h, w * .2); g.clip(); }
+    if (tur !== 'acilis') { orgu(g, 0, 0, w); kedi(g, w / 2, h * .52, h * 1.1); return c.toDataURL(); }
     zemin(g, w, h);
-    if (tur === 'acilis') { const a = Math.min(w, h) * .46; g.save(); g.beginPath(); g.arc(w / 2, h / 2, a / 2, 0, 7); g.clip(); zemin(g, w, h); kedi(g, w / 2, h / 2 + a * .08, a * 1.12); g.restore(); g.beginPath(); g.arc(w / 2, h / 2, a / 2, 0, 7); g.lineWidth = a * .035; g.strokeStyle = '#ffbe2e'; g.stroke(); return c.toDataURL(); }
-    kedi(g, w / 2, h * .575, h * 1.2); return c.toDataURL();
+    { const a = Math.min(w, h) * .46; g.save(); g.beginPath(); g.arc(w / 2, h / 2, a / 2, 0, 7); g.clip(); orgu(g, w / 2 - a / 2, h / 2 - a / 2, a); kedi(g, w / 2, h / 2, a * .92); g.restore(); g.beginPath(); g.arc(w / 2, h / 2, a / 2, 0, 7); g.lineWidth = a * .035; g.strokeStyle = '#ffbe2e'; g.stroke(); return c.toDataURL(); }
   };
-}, (await readFile(join(kok, 'simge.webp'))).toString('base64'));
+}, await Promise.all(['simge.webp', '../g/ilmek.webp'].map(async d => (await readFile(join(kok, d))).toString('base64'))));
 const yaz = async (yol, tur, w, h = w) => writeFile(join(kok, yol), Buffer.from((await page.evaluate(a => ciz(...a), [tur, w, h])).split(',')[1], 'base64'));
 for (const [d, n] of [['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxhdpi', 3], ['xxxhdpi', 4]]) {
-  const m = res + 'mipmap-' + d + '/ic_launcher'; await yaz(m + '.png', 'kose', 48 * n); await yaz(m + '_round.png', 'yuvarlak', 48 * n); await yaz(m + '_foreground.png', 'on', 108 * n);
+  const m = res + 'mipmap-' + d + '/ic_launcher'; await yaz(m + '.png', 'kose', 48 * n); await yaz(m + '_round.png', 'yuvarlak', 48 * n); await yaz(m + '_foreground.png', 'on', 108 * n); await yaz(m + '_background.png', 'zemin', 108 * n);
   await yaz(`${res}drawable-port-${d}/splash.png`, 'acilis', 320 * n, 480 * n); await yaz(`${res}drawable-land-${d}/splash.png`, 'acilis', 480 * n, 320 * n);
 }
 await yaz(res + 'drawable/splash.png', 'acilis', 480, 320); 

@@ -6,3 +6,8 @@ CREATE TABLE IF NOT EXISTS skor (id TEXT PRIMARY KEY, n TEXT NOT NULL, s INTEGER
 CREATE INDEX IF NOT EXISTS skor_s ON skor (s DESC);
 CREATE TABLE IF NOT EXISTS kod (kod TEXT PRIMARY KEY, id TEXT NOT NULL, bitis INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS kod_id ON kod (id);
+-- Uygunsuz ad bildirimleri: id = bildirilen, kim = bildiren hesap
+CREATE TABLE IF NOT EXISTS bildirim (id TEXT NOT NULL, kim TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (id, kim));
+-- Destek formu (www/destek.html): iletisim isteğe bağlı; satırlar 180 gün sonra silinir. Uçtan okunmaz, yalnız D1'den bakılır
+CREATE TABLE IF NOT EXISTS destek (no INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, oyun TEXT NOT NULL, mesaj TEXT NOT NULL, iletisim TEXT NOT NULL, dil TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS destek_t ON destek (t);
