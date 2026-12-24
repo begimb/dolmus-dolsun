@@ -22,21 +22,19 @@ Hedef sürüm: üç oyunda `targetSdkVersion 37`, en düşük Android 8 (`minSdk
 
 | Soru | Dolmuş Dolsun | Püskül | Simit Fırını |
 |---|---|---|---|
-| Reklam içeriyor mu | Evet (AdMob ödüllü reklam, oyuncu isterse) | Evet (AdMob ödüllü reklam, oyuncu isterse) | Hayır |
+| Reklam içeriyor mu | Evet (AdMob ödüllü reklam, oyuncu isterse) | Evet (AdMob ödüllü reklam, oyuncu isterse) | Evet (AdMob ödüllü reklam, oyuncu isterse; reklamlı sürümle) |
 | Uygulama erişimi | Tümü girişsiz açık | Tümü girişsiz açık | Tümü girişsiz açık |
 | Hedef kitle | 13 yaş ve üstü | 13 yaş ve üstü | 13 yaş ve üstü |
 | İçerik derecelendirme anketi | Oyun; şiddet, korku, cinsellik, kumar, uyuşturucu yok; oyuncular arası etkileşim: yalnız sıralamada takma ad | Oyun; hepsi yok; etkileşim yok | Oyun; hepsi yok; etkileşim yok |
 | Uygulama içi satın alma | Yok | Yok | Yok |
 | Haber, sağlık, finans, devlet uygulaması | Hayır | Hayır | Hayır |
-| Reklam kimliği (AD_ID) | Kullanır (AdMob) | Kullanır (AdMob) | Kullanmaz |
+| Reklam kimliği (AD_ID) | Kullanır (AdMob) | Kullanır (AdMob) | Kullanır (AdMob; reklamlı sürümle) |
 
 Hedef kitle neden 13+: çocuklara yönelik seçilirse Aileler politikası devreye girer (reklam ağı sertifikası, ek inceleme). Oyunların içeriği her yaşa uygundur; yaş derecelendirmesini anket belirler.
 
 ## Veri güvenliği formu
 
-**Simit Fırını:** veri toplanmıyor, paylaşılmıyor. (Destek formu web sayfasındadır, uygulamanın içinde değildir.)
-
-**Püskül:** veri toplanıyor ve paylaşılıyor (yalnız AdMob); aktarımda şifreli (HTTPS). Oyunun kendisi veri toplamaz, hesap ve sunucu kaydı yoktur; silinecek bir sunucu verisi olmadığı için "silme isteği" yolu gizlilik sayfasındaki destek formudur.
+**Püskül ve Simit Fırını** (Simit'te reklamlı sürümle; eldeki 1.0/1 AAB reklamsızdır, o yüklenirse "veri toplanmıyor"): veri toplanıyor ve paylaşılıyor (yalnız AdMob); aktarımda şifreli (HTTPS). Oyunun kendisi veri toplamaz, hesap ve sunucu kaydı yoktur; silinecek bir sunucu verisi olmadığı için "silme isteği" yolu gizlilik sayfasındaki destek formudur.
 
 | Veri türü | Toplanıyor | Paylaşılıyor | Amaç | Zorunlu |
 |---|---|---|---|---|
