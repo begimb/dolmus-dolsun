@@ -31,3 +31,19 @@ test('her bölüm hızlı oyuncuyla (hamle 1 sn) ek süresiz bitirilebilir', () 
     assert.ok(left > 0, `bölüm ${n}: ${left}`);
   }
 });
+
+// Sanal oyuncu (2026-12-24): 36. bölümde hedef %14 iken ölçülen kayıp %86'ydı; duvar geri gelmesin.
+test('zorluk lunapark gibi: zor bölümden sonraki bölüm nefes aldırır, duvar yok', () => {
+  const { smartLoss } = mod.exports;
+  const loss = n => smartLoss(generateLevel(n), 300, n * 7 + 1, 0.12);
+  for (const n of [11, 16, 21, 26, 31, 36, 41]) {
+    const hard = loss(n - 1), easy = loss(n);
+    assert.ok(easy < hard - 0.1, `bölüm ${n}: ${easy}, önceki zor: ${hard}`);
+    assert.ok(easy <= 0.6, `bölüm ${n}: ${easy}`);
+  }
+});
+
+// Oyunu yeniden açan oyuncu (6. bölüm ve sonrası) bölümü açılış ekranının arkasında kaybediyor, serisi siliniyordu.
+test('saat açılış ekranında durur', () => {
+  assert.match(html, /function paused\(\) \{[^}]*'#splash,/);
+});
