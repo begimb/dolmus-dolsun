@@ -142,7 +142,7 @@
     log('STEP bolum-sonu');
     await sleep(1500);
     check(win1.querySelectorAll('.stars svg').length === 3, 'bölüm sonunda 3 yıldız yeri');
-    check(/Toplam|kasa/i.test(win1.textContent), 'bölüm sonunda kasa toplamı');
+    check(!!win1.querySelector('.kasaNum') && +win1.querySelector('.kasaNum').dataset.to === dd().coins, 'bölüm sonunda kasa toplamı'); // 2026-12-22: yazı yerine jeton rozeti
     await shot('bolum-sonu');
     check(+localStorage.getItem('dd_maxLevel') >= 2, 'bölüm 2 açıldı');
 
