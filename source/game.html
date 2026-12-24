@@ -1124,7 +1124,6 @@ Object.assign(I18N.D, {
 "Damalı bant": "Checkered band",
 "Deri ceket": "Leather jacket",
 "Devam": "Continue",
-"Dikkat: durakta tek yer kaldı!": "Careful: only one spot left at the stop!",
 "Dikkat: fazla araç var!": "Careful: there are extra vehicles!",
 "Doldurup gönderdiğin her {n} kişilik {r}. Hedeflere ulaştıkça ödül otomatik gelir.": "Every {0}-seat {1} you fill and send counts. Rewards arrive automatically as you hit goals.",
 "Dolmayan araç durakta bekler ve bir yer kaplar.": "A vehicle that isn't full waits at the stop and takes up a spot.",
@@ -1320,7 +1319,7 @@ Object.assign(I18N.D, {
 "{r} Dolsun": "{0} Dolsun",
 "{r} Haftası": "{0} Week",
 "{r} durağı": "{0} stop",
-"{r} yolcusu sırada değil, araç durakta bekleyecek": "{0} riders aren't next, the vehicle will wait at the stop",
+"{r} sırada değil, araç bekler": "{0} isn't next, it will wait",
 "{r} yönüne {n} yolcu": "{1} riders to {0}",
 "{r} {r}, {n} kişilik": "{0} {1}, {2} seats",
 "{r} {r}, {n} kişilik, kilitli": "{0} {1}, {2} seats, locked",
@@ -1486,8 +1485,10 @@ function shuffle(arr, r) {
   return arr;
 }
 
-function buildCandidate(n, attempt) {
+// ease: yolcu sırası bu kadar az karışır (sıradaki gruplar daha düzenli gelir, bölüm kolaylaşır)
+function buildCandidate(n, attempt, ease = 0) {
   const p = levelParams(n);
+  p.window = Math.max(1, p.window - ease);
   const r = rng(n * 7919 + attempt * 104729 + 17);
   const lanes = [];
   let vid = 0;
@@ -1593,7 +1594,22 @@ function generateLevel(n) {
     lv.loss = smartLoss(lv, 50, n * 13 + attempt);
     pool.push(lv);
   }
-  pool.sort((a, b) => Math.abs(a.loss - target) - Math.abs(b.loss - target));
+  const off = lv => Math.abs(lv.loss - target);
+  pool.sort((a, b) => off(a) - off(b));
+  // Sanal oyuncu (2026-12-24): 21, 26 ve 36+ bölümlerde adayların hepsi hedeften çok zordu (36. bölüm: hedef %14, ölçülen %86).
+  // Yer sayısı aynı kalır; hedefe inene kadar yolcu sırası daha az karışır.
+  for (let ease = 1; ease <= 3 && pool[0].loss > target + 0.08; ease++) {
+    for (let attempt = 0; attempt < 16; attempt++) {
+      const lv = buildCandidate(n, attempt, ease);
+      lv.loss = smartLoss(lv, 50, n * 13 + attempt);
+      pool.push(lv);
+    }
+    pool.sort((a, b) => off(a) - off(b));
+  }
+  // 50 oyunluk ölçüm şansa açık (19. bölüm %32 göründü, gerçekte %46 idi): en yakın 8 adayı daha çok oyunla yeniden ölç
+  const top = pool.splice(0, 8);
+  top.forEach(lv => { lv.loss = smartLoss(lv, 200, n * 17 + 3, 0.12); });
+  pool.unshift(...top.sort((a, b) => off(a) - off(b)));
   for (let attempt = 24; attempt < 400; attempt++) pool.push(buildCandidate(n, attempt));
   for (const lv of pool) {
     const sol = solve(lv);
@@ -3215,8 +3231,8 @@ const ART = (function () {
     else if (state.status === 'play' && levelNo <= 6) {
       const free = state.dock.filter(d => !d).length;
       const arrived = state.dock[slot];
-      if (free === 1) toast('Dikkat: durakta tek yer kaldı!');
-      else if (arrived && arrived.c !== state.queue[state.qi]) toast(`${route(arrived.c)} yolcusu sırada değil, araç durakta bekleyecek`);
+      // tek yer kalınca durağın üstündeki kırmızı uyarı yeter; aynı şeyi ikinci kez yazma
+      if (free > 1 && arrived && arrived.c !== state.queue[state.qi]) toast(`${route(arrived.c)} sırada değil, araç bekler`);
     }
     if (state.status === 'win') { tapQ = []; onWin(); }
     else if (state.status === 'lose') { tapQ = []; onLose(); }
