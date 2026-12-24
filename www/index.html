@@ -2955,8 +2955,9 @@ const ART = (function () {
   }
   function render(anim) { if (!document.querySelector('.gar')) $('app').classList.remove('garopen'); renderTop(); renderLot(); renderDock(anim); renderQueue(); renderTotals(); renderTimer(); }
 
-  // Saat: sadece oyuncu düşünürken akar (araç animasyonu, kartlar ve öğretici sırasında durur)
-  function paused() { return busy || tut || document.hidden || document.querySelector('.overlay,#coach,.banner,.gar,.gemfx'); }
+  // Saat: sadece oyuncu düşünürken akar (açılış ekranı, araç animasyonu, kartlar ve öğretici sırasında durur).
+  // #splash yokken, oyunu yeniden açan oyuncu bölümü açılış ekranının arkasında kaybediyor, serisi siliniyordu.
+  function paused() { return busy || tut || document.hidden || document.querySelector('#splash,.overlay,#coach,.banner,.gar,.gemfx'); }
   setInterval(() => {
     const now = performance.now(), dt = (now - lastTick) / 1000; lastTick = now;
     if (!level || !state || state.status !== 'play' || paused()) return;

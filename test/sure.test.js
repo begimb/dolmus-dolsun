@@ -42,3 +42,8 @@ test('zorluk lunapark gibi: zor bölümden sonraki bölüm nefes aldırır, duva
     assert.ok(easy <= 0.6, `bölüm ${n}: ${easy}`);
   }
 });
+
+// Oyunu yeniden açan oyuncu (6. bölüm ve sonrası) bölümü açılış ekranının arkasında kaybediyor, serisi siliniyordu.
+test('saat açılış ekranında durur', () => {
+  assert.match(html, /function paused\(\) \{[^}]*'#splash,/);
+});
