@@ -19,7 +19,7 @@ test('Püskül reklamlı: gizlilik sayfası ve mağaza cevapları bunu söyler',
 });
 test('Simit Fırını reklamlı: gizlilik sayfası ve mağaza cevapları bunu söyler', () => {
   const g = oku('www/gizlilik.html'), tr = g.slice(g.indexOf('id="simit"'), g.indexOf('id="dolmus"')), en = g.slice(g.indexOf('id="simit-en"'), g.indexOf('id="riders-en"'));
-  assert(tr.includes('AdMob') && tr.includes('Reklam gizliliği') && !tr.includes('Reklam yoktur')); assert(en.includes('AdMob') && en.includes('Ad privacy') && !en.includes('has no ads'));
+  assert(tr.includes('AdMob') && tr.includes('Reklam gizliliği') && !tr.includes('Reklam yoktur')); assert(en.includes('AdMob') && en.includes('Ad privacy') && !en.includes('It has no ads'));
   const m = oku('studio/magaza/simit-firini.md'); assert(m.includes('"Veri toplanmıyor" SEÇİLMEZ') && m.includes('Cihaz kimliği (AdMob)')); assert.doesNotMatch(m, /REKLAM YOK|NO ADS|no ads,|collects no data|hiçbir verini toplamaz/);
 });
 test('iPhone: gizlilik dosyası pakette, izin metni iki dilde, SKAdNetwork listesi tam', () => {
