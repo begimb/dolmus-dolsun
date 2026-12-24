@@ -1,0 +1,4 @@
+/* Ana ekranda görünen uygulama adı */
+"CFBundleDisplayName" = "Püskül";
+/* Reklam izni penceresi */
+"NSUserTrackingUsageDescription" = "Bu izin, sana daha ilgili reklamlar göstermek için kullanılır. İzin vermesen de oyun aynen çalışır.";

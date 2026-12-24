@@ -37,6 +37,24 @@
   // Bir güç bu durumda işe yarar mı. geri'yi ekran bilir (önceki hamle)
   const yarar = (s, g) => g === 'sure' ? !!s.a.sn && s.kal > 0 : g === 'raf' ? s.yer < YER_EN : g === 'mekik' ? !!s.a.tam && !s.mek : true;
   const uygula = (s, g) => { if (g === 'sure') s.kal += 15000; if (g === 'raf') s.yer++; if (g === 'mekik') s.mek = 1; };
-  const api = { GUC, KISI, TEMA, HEDIYE, bas, gucAl, sec, hediye, harca, odul, sure, yaris, rakip, hazirla, tamSn, yarar, uygula };
+  // Ödüllü reklam (yalnız uygulamada, oyuncu isterse). Ödül oynayarak kazanılanla aynı ölçüdedir; satın alma yoktur.
+  // ilk: öğretici bölümlerde (ilk 3) teklif yok. akce: dükkân videosu, en ucuz güçten biraz fazla. enAz: bundan küçük bölüm ödülü ikiye katlanmaz
+  // gun: yer başına günlük sınır (kat: bölüm sonu 2 kat akçe, devam: kaybedince sürdür, dukkan: video izle akçe kazan)
+  const REKLAM = { ilk: 3, akce: 40, enAz: 20, gun: { kat: 4, devam: 4, dukkan: 3 } };
+  const rkGun = (K, gun) => K.rk && K.rk.g === gun ? K.rk : (K.rk = { g: gun, kat: 0, devam: 0, dukkan: 0 });
+  const reklamKalan = (K, yer, gun) => Math.max(0, REKLAM.gun[yer] - (rkGun(K, gun)[yer] || 0));
+  // no: oynanan bölüm (günün kiliminde 0, dükkânda verilmez; o zaman oyuncunun vardığı bölüme bakılır)
+  const reklamOlur = (K, yer, gun, no) => (no || K.b) > REKLAM.ilk && reklamKalan(K, yer, gun) > 0;
+  const rkSay = (K, yer, gun) => { rkGun(K, gun)[yer]++; };
+  function reklamAkce(K, gun) { if (!reklamOlur(K, 'dukkan', gun)) return 0; rkSay(K, 'dukkan', gun); K.ak += REKLAM.akce; return REKLAM.akce; }
+  // 2 kat akçe: bölümün kazandırdığı kadar daha, bölüm başına bir kez
+  const katOlur = (K, s, gun, no) => !!s.od && !s.od.kat && s.od.top >= REKLAM.enAz && reklamOlur(K, 'kat', gun, no);
+  function reklamKat(K, s, gun, no) { if (!katOlur(K, s, gun, no)) return 0; rkSay(K, 'kat', gun); s.od.kat = s.od.top; K.ak += s.od.top; return s.od.top; }
+  // Videoyla devam: güçle aynı etki (rafta bir yer ya da 15 saniye), bölüm başına bir kez, bölümün bedava hakkı (ek) bittikten sonra.
+  // bitti (Motor.bitti) verilirse ödülün oyunu gerçekten sürdüreceğine bakılır: kurtarmayacaksa teklif edilmez, reklam boşa izletilmez
+  const surer = (s, sureBitti, bitti) => !bitti || bitti(sureBitti ? s : { ...s, yer: s.yer + 1 }) !== 'kaybetti';
+  const devamOlur = (K, s, gun, no, sureBitti, bitti) => !s.ek && !s.rk && (!!sureBitti || s.yer < YER_EN) && surer(s, sureBitti, bitti) && reklamOlur(K, 'devam', gun, no);
+  function reklamDevam(K, s, gun, no, sureBitti, bitti) { if (!devamOlur(K, s, gun, no, sureBitti, bitti)) return false; rkSay(K, 'devam', gun); s.rk = 1; if (sureBitti) s.kal = 15000; else s.yer++; return true; }
+  const api = { GUC, KISI, TEMA, HEDIYE, REKLAM, bas, gucAl, sec, hediye, harca, odul, sure, yaris, rakip, hazirla, tamSn, yarar, uygula, reklamKalan, reklamOlur, reklamAkce, katOlur, reklamKat, devamOlur, reklamDevam };
   if (typeof module !== 'undefined') module.exports = api; else root.Dukkan = api;
 })(this);

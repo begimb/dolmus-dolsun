@@ -6,6 +6,7 @@
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
+	<!-- Oyunun kendisi veri toplamaz. Reklam verisini Google eklentisinin kendi bildirimi anlatır (AdMob SDK PrivacyInfo). -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>

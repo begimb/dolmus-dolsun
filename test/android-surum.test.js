@@ -49,3 +49,16 @@ test('uygulamaya giren eklentilerde ezilmemiş dinamik bağımlılık sürümü 
   }
   assert.deepEqual(bad, [], 'dinamik sürümü android/gradle.properties ile sabitleyin');
 });
+
+// Püskül (oyunlar/kilim/uygulama) aynı eklentiyi kullanır: aynı sabitleme. Kabuğun node_modules'u kökteki testte kurulu olmayabilir,
+// o yüzden burada yalnız depodaki dosyalara bakılır.
+test('Püskül: webview-native-ui motoru sabit, JS tarafıyla ve Dolmuş Dolsun\'la aynı', () => {
+  const kabuk = path.join(root, 'oyunlar/kilim/uygulama');
+  const v = fs.readFileSync(path.join(kabuk, 'android/gradle.properties'), 'utf8').match(/^nativeUIEngineVersion=(.*)$/m)?.[1].trim();
+  assert.match(v || '', FIXED, 'oyunlar/kilim/uygulama/android/gradle.properties: nativeUIEngineVersion sabit olmalı');
+  const lock = JSON.parse(fs.readFileSync(path.join(kabuk, 'package-lock.json'), 'utf8'));
+  const js = Object.entries(lock.packages).filter(([k]) => k.endsWith('node_modules/@webview-native-ui/engine')).map(([, p]) => p.version);
+  assert.deepEqual(js, [v], 'package-lock.json motor sürümü aynı olmalı');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(kabuk, 'package.json'), 'utf8')).overrides['@webview-native-ui/engine'], v);
+  assert.equal(v, props.nativeUIEngineVersion);
+});

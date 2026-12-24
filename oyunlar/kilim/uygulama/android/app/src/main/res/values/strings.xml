@@ -4,4 +4,6 @@
     <string name="title_activity_main">Püskül</string>
     <string name="package_name">com.begimb.kilim</string>
     <string name="custom_url_scheme">com.begimb.kilim</string>
+    <!-- AdMob uygulama kimliği (Püskül, Android). Reklam birimleri oyunlar/kilim/reklam.js AYAR'da -->
+    <string name="admob_app_id">ca-app-pub-2412456517134353~5716989708</string>
 </resources>

@@ -41,8 +41,10 @@ DOKUMACILAR
 HER GÜN YENİ KİLİM
 Haftanın kilimini yedi günde parça parça tamamla.
 
-REKLAM YOK, SATIN ALMA YOK
-Oyun ücretsizdir, internetsiz çalışır, hiçbir verini toplamaz.
+BİLMEN İYİ OLUR
+• Oyun ücretsizdir. Gerçek parayla satılan bir şey yoktur.
+• Bazı ödüller için istersen reklam izlersin; araya giren reklam yoktur.
+• İnternetsiz de oynanır; yalnız reklam internet ister.
 
 ## Description (English)
 
@@ -69,8 +71,10 @@ WEAVERS
 A NEW KILIM EVERY DAY
 Complete the kilim of the week piece by piece in seven days.
 
-NO ADS, NO PURCHASES
-The game is free, works offline and collects no data.
+GOOD TO KNOW
+• The game is free. Nothing is sold for real money.
+• You can choose to watch an ad for some rewards. No ads interrupt your game.
+• You can play offline; only ads need a connection.
 
 ## Ekran görüntüleri
 
@@ -78,22 +82,35 @@ The game is free, works offline and collects no data.
 
 ## İnceleme notu (App Review, İngilizce yazılır)
 
-No sign-in, no ads, no in-app purchases, no network requests. The whole game runs on the device and works in airplane mode.
-Coins are earned by playing only and cannot be bought.
+No sign-in and no in-app purchases. The whole game runs on the device and works in airplane mode; the network is used only for Google AdMob rewarded ads.
+Rewarded ads are optional: they start only when the player taps a button with the video icon (double coins after a level, continue after losing, coins in the shop). There are no interstitial or banner ads, and no ad offers in the first three levels.
+The ad consent form and the tracking prompt appear when level 4 opens, not at first launch.
+Coins are earned by playing or by watching a rewarded ad and cannot be bought.
 Levels unlock in order; the first levels teach the rules. Menu (top right) > "How to play" shows them again.
 
 ## Yaş sınırı soruları
 
-- Bütün içerik sorularına "Yok". Reklam yok, kullanıcı içeriği yok, mesajlaşma yok, satın alma yok, sınırsız web erişimi yok.
-- Çocuklar kategorisi seçilmez (ayrı kurallar getirir, gerek yok).
+- Reklam: var (yalnız ödüllü, oyuncu isterse). Öbür içerik sorularına "Yok": kullanıcı içeriği yok, mesajlaşma yok, satın alma yok, sınırsız web erişimi yok.
+- Çocuklar kategorisi SEÇİLMEZ (reklam ağı var).
 - Beklenen: en düşük yaş basamağı; sonucu App Store Connect hesaplar.
 
 ## App Privacy cevapları
 
-"Veri toplanmıyor" (Data Not Collected). Kodda ağ isteği, reklam, analiz ve hesap yoktur; ilerleme telefonda durur.
+"Veri toplanmıyor" SEÇİLMEZ (23.12.2026'dan beri uygulamada AdMob ödüllü reklamı var). Oyunun kendisi veri toplamaz, hesap yoktur, ilerleme telefonda durur; aşağıdaki satırların hepsi Google'ın reklam eklentisinden gelir.
+
+| Veri | Amaç | Kimliğe bağlı | İzleme |
+|---|---|---|---|
+| Cihaz kimliği (AdMob) | Üçüncü taraf reklam | Evet | Evet, izin verilirse |
+| Yaklaşık konum (AdMob, IP adresinden) | Üçüncü taraf reklam | Evet | Evet |
+| Reklam verisi, ürün etkileşimi (AdMob) | Üçüncü taraf reklam, analiz | Evet | Evet |
+| Çökme ve performans verisi (AdMob) | Analiz | Hayır | Hayır |
+
+AdMob satırlarını göndermeden önce Google'ın güncel tablosuyla karşılaştır: https://developers.google.com/admob/ios/privacy/data-disclosure
 
 ## Göndermeden önce
 
 1. Bu dal main'e girer, gizlilik ve destek sayfaları açılır.
-2. TestFlight sürümü gerçek iPhone'da oynanır (açılış, ses, titreşim).
-3. Sürüm yalnız iPhone olarak yüklenir (aile ayarı 1).
+2. AdMob'da GDPR mesajı açılır, uygulama mağaza kaydına bağlanır, `app-ads.txt` yayınlanır.
+3. TestFlight sürümü gerçek iPhone'da oynanır (açılış, ses, titreşim; 4. bölümde reklam izni, bir ödüllü test reklamı).
+4. Mağaza derlemesi canlı reklamla alınır: `PUSKUL_ADS_LIVE=1` (`oyunlar/kilim/README.md` "Reklamlar"). Öbür her derleme test reklamlıdır.
+5. Sürüm yalnız iPhone olarak yüklenir (aile ayarı 1).
