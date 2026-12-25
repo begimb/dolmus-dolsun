@@ -1504,11 +1504,13 @@ function rng(seed) {
 function levelParams(n) {
   // Zorluk hızlı artar. Begim (2026-12-19): bu tür oyunlarda toplam kapasite ihtiyaçla örtüşür;
   // otoparkta fazla (yolcusuz) araç yok, her aracın koltukları tam dolacak kadar yolcu var.
-  const hard = n >= 5 && n % 5 === 0;
+  // Begim (2026-12-25): 1-4 kolay, 5'ten itibaren giderek zor. İlk "ZOR" bölüm 10; 5-9 arası her bölüm bir öncekinden zor.
+  const hard = n >= 10 && n % 5 === 0;
   let p;
   // begim (2026-12-19, 2. tur): "bölümler çok kolay geçiliyor". İlk 3 bölüm öğretici, sonra hızla sıkılaşır.
   if (n <= 2) p = { colors: 2, lanes: 3, depth: 2, caps: [4], window: 1, slots: 5, extra: 0 };
   else if (n === 3) p = { colors: 3, lanes: 3, depth: 2, caps: [3, 4], window: 1, slots: 5, extra: 0 };
+  else if (n === 4) p = { colors: 4, lanes: 4, depth: 2, caps: [3, 4], window: 1, slots: 5, extra: 0 };
   else if (n <= 6) p = { colors: 4, lanes: 4, depth: 3, caps: [3, 4, 8], window: 2, slots: 5, extra: 0 };
   else if (n <= 9) p = { colors: 4, lanes: 5, depth: 3, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 0 };
   else if (n <= 14) p = { colors: 5, lanes: 5, depth: 3, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 0 };
@@ -1517,14 +1519,14 @@ function levelParams(n) {
   else if (n <= 60) p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 4, slots: 4, extra: 0 };
   else p = { colors: 6, lanes: 6, depth: 5, caps: [3, 4, 6, 8], window: 4, slots: 4, extra: 0 };
   p.extra = 0;
-  // begim (2026-12-20): park yerleri azalsın → 4. bölümden itibaren durakta 1 yer eksik (en az 3)
-  if (n >= 4) p.slots = Math.max(3, p.slots - 1);
+  // begim (2026-12-20): park yerleri azalsın → 5. bölümden itibaren durakta 1 yer eksik (en az 3)
+  if (n >= 5) p.slots = Math.max(3, p.slots - 1);
   if (hard) { p = { ...p, window: Math.min(4, p.window + 1), slots: Math.max(3, p.slots - 1) }; }
   p.hidden = n >= 7 ? (n >= 60 ? 0.4 : n >= 14 ? 0.3 : 0.2) : 0;   // "?" gizli araç: öne gelene kadar güzergâhı görünmez
   p.locks = n >= 10 ? (n >= 70 ? 3 : n >= 18 ? 2 : 1) : 0;        // kilitli araç: N araç kalkınca açılır
   // Süre: hamle başına düşünme süresi (araç animasyonu sırasında saat durur)
-  // Kalkış saati: durakta bekleyen her araç bu kadar düşünme süresi sonra dolmasa da kalkar (4. bölümden itibaren)
-  p.depart = n < 4 ? 0 : Math.round(Math.max(12, 22 - (n - 4) * 0.4) * (hard ? 0.9 : 1));
+  // Kalkış saati: durakta bekleyen her araç bu kadar düşünme süresi sonra dolmasa da kalkar (5. bölümden itibaren)
+  p.depart = n < 5 ? 0 : Math.round(Math.max(12, 22 - (n - 4) * 0.4) * (hard ? 0.9 : 1));
   // Süre (begim 2026-12-19): ilk 10 bölüm süresiz; 11. bölümden itibaren hamle başına 6 sn'den 2,5 sn'ye iner
   // begim (2026-12-19 akşam): daha heyecanlı → saat 6. bölümden başlar ve daha sıkı
   // begim (2026-12-20): süre kısalsın ki ek süre istesin
@@ -1540,14 +1542,15 @@ const TIME = { boost: 10, gift: 4, rescue: 10, penalty: 5, streak: 3 };
 
 // Hedef zorluk: "normal oyuncu" (çoğunlukla sıradaki yolcunun aracını çağıran) bu oranda kaybetsin
 function targetLoss(n) {
-  // Ölçü: düşünen ama ara sıra yanılan oyuncu (smartLoss). İlk 3 bölüm öğretici.
-  // Sanal oyuncu (2026-12-21): eğri düz yükseliyordu, 12. bölümde duvar vardı. Tutan bulmacalar gibi "lunapark":
-  // her 5'te bir zor bölüm, hemen ardından nefes aldıran kolay bölüm, aradakiler yavaş yükselir.
+  // Ölçü: düşünen ama ara sıra yanılan oyuncu (smartLoss).
+  // Begim (2026-12-25): "oyun basit diyorlar; 1-4 kolay olsun, 5'ten itibaren zorlaşsın" → 5-10 basamak basamak yükselir.
+  // 10'dan sonra "lunapark" (sanal oyuncu, 2026-12-21): her 5'te bir zor bölüm, ardından nefes; nefes de 5. bölümden kolay değil.
   if (n <= 3) return 0;
-  const base = Math.min(0.45, 0.12 + (n - 4) * 0.007);
-  if (n >= 5 && n % 5 === 0) return Math.min(0.7, base + 0.15 + Math.min(0.15, n * 0.004)); // zor bölüm sıçraması yavaş büyür
-  if (n % 5 === 1) return base * 0.4;          // zor bölümden sonra nefes
-  if (n % 5 === 4) return Math.min(0.55, base + 0.06); // zordan önce ısınma
+  if (n <= 10) return [0.03, 0.16, 0.22, 0.28, 0.34, 0.4, 0.48][n - 4];
+  const base = Math.min(0.5, 0.32 + (n - 11) * 0.005);
+  if (n % 5 === 0) return Math.min(0.7, base + 0.17);
+  if (n % 5 === 1) return base * 0.65;         // zor bölümden sonra nefes
+  if (n % 5 === 4) return base + 0.05;         // zordan önce ısınma
   return base;
 }
 
@@ -1660,7 +1663,8 @@ function smartLoss(lv, sims, seed, noise = 0.1) {
 function generateLevel(n) {
   const target = targetLoss(n);
   const pool = [];
-  for (let attempt = 0; attempt < 24; attempt++) {
+  const ilk = n > 4 && n < 11, aday = ilk ? 48 : 24; // 5-10 basamakları birbirine yakın: sıra bozulmasın diye daha çok aday, daha kesin ölçü
+  for (let attempt = 0; attempt < aday; attempt++) {
     const lv = buildCandidate(n, attempt);
     lv.loss = smartLoss(lv, 50, n * 13 + attempt);
     pool.push(lv);
@@ -1679,9 +1683,9 @@ function generateLevel(n) {
   }
   // 50 oyunluk ölçüm şansa açık (19. bölüm %32 göründü, gerçekte %46 idi): en yakın 8 adayı daha çok oyunla yeniden ölç
   const top = pool.splice(0, 8);
-  top.forEach(lv => { lv.loss = smartLoss(lv, 200, n * 17 + 3, 0.12); });
+  top.forEach(lv => { lv.loss = smartLoss(lv, ilk ? 600 : 200, n * 17 + 3, 0.12); });
   pool.unshift(...top.sort((a, b) => off(a) - off(b)));
-  for (let attempt = 24; attempt < 400; attempt++) pool.push(buildCandidate(n, attempt));
+  for (let attempt = aday; attempt < 400; attempt++) pool.push(buildCandidate(n, attempt));
   for (const lv of pool) {
     const sol = solve(lv);
     if (!sol) continue;

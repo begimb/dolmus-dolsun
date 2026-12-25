@@ -226,7 +226,7 @@ window.Cizim.hazir.then(() => {
   if (window.Capacitor?.getPlatform?.() === 'ios' && Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) > 2) { for (const [v, y, n] of [['--u', 'top', 60], ['--a', 'bottom', 30]]) document.documentElement.style.setProperty(v, `max(env(safe-area-inset-${y},0px),${n}px)`); }
   function ipucu(m, ms2 = 2300) { const e = $('ipucu'); e.innerHTML = Kr.html(s.kisi || K.kisi, ruh || 'iyi'); e.append(m); e.style.top = ky + kh * .12 + 'px'; e.style.left = kx + kw / 2 + 'px'; e.style.maxWidth = Math.min(W * .88, 2 * Math.min(kx + kw / 2, W - kx - kw / 2) - 12) + 'px'; e.classList.add('a'); clearTimeout(ipT); ipT = setTimeout(() => e.classList.remove('a'), ms2); }
   const bir = (k, m) => { if (!K.gor[k]) { K.gor[k] = 1; ipucu(m, 3600); return true; } };
-  function baslik() { const T = L(); $('gun').textContent = no ? T.bol(no) : T.gunluk; $('mot').textContent = [s.rak ? T.yaris : T.mot[s.a.ad][0], s.a.zor && T.zor, no && K.seri > 1 && T.seri(K.seri)].filter(Boolean).join(' · '); document.documentElement.lang = K.dil; akceYaz(); gucYaz(); }
+  function baslik() { const T = L(); $('gun').textContent = no ? T.bol(no) : T.gunluk; $('mot').textContent = [s.rak ? T.yaris : T.mot[s.a.ad][0], s.a.zor && T.zor, no && K.seri > 1 && T.seri(K.seri)].filter(Boolean).join(' · '); document.documentElement.lang = K.dil; $('menuB').setAttribute('aria-label', T.mola); akceYaz(); gucYaz(); }
   function baslat(n, tarih = bugun()) {
     no = n; const a = n ? bolum(n) : M.gunluk(B, tarih); s = Dk.hazirla(M.kur(a, a.t), n, K.kisi);
     // Zor bölümde kazanma serisi TAM göstergesini dolu başlatır; üç kayıptan sonra raf bir yer geniştir
