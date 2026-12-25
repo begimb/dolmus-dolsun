@@ -1023,6 +1023,73 @@
   .veh.arrive { animation: arrive2 .5s cubic-bezier(.2,1.2,.4,1) both; }
   @keyframes arrive2 { 0% { transform: translateY(-110px) scale(.9, 1.12); opacity: .3; } 55% { transform: translateY(5px) scale(1.1, .88); opacity: 1; } 75% { transform: translateY(-4px) scale(.96, 1.05); } 100% { transform: none; } }
   .puff { background: radial-gradient(circle at 35% 35%, #fff, #cfd6df 70%); box-shadow: 0 0 0 1.5px rgba(120,130,145,.35); }
+  /* Tasarım turu (2026-12-25): okunabilirlik, tutarlılık, derinlik, his. Yalnız görünüm; kural, ekonomi ve reklam aynı. */
+  /* 1) Üst çubuk: açılıştaki lacivert 3B düğme dili; şehir çiziminin üstünde okunur, dokunma alanı 44+ */
+  #app > .lotbg::after { background: linear-gradient(180deg, rgba(5,18,38,.84) 0, rgba(5,18,38,.6) 62%, transparent); }
+  header .iconbtn, header .iconbtn:not(.lbl) { width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(180deg, #4d648d, #2b3b5c); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.12), 0 3px 0 #0e1728, 0 5px 8px rgba(0,0,0,.3); transition: transform .08s, box-shadow .08s; }
+  header .iconbtn::after { content: ''; position: absolute; top: -5px; bottom: -6px; left: -3px; right: -3px; }
+  header .iconbtn:active { transform: translateY(3px); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.12), 0 0 0 #0e1728; }
+  header .iconbtn.lbl { padding-bottom: 11px; }
+  header .iconbtn.lbl small { font-size: 10.5px; bottom: 3px; left: -2px; right: -2px; }
+  header .coins { background: linear-gradient(180deg, #16233f, #0c1629); box-shadow: inset 0 0 0 1.5px rgba(255,207,74,.55), inset 0 2px 4px rgba(0,0,0,.5), 0 2px 5px rgba(0,0,0,.25); min-height: 40px; justify-content: center; }
+  .title span { align-self: flex-start; max-width: 100%; margin-top: 2px; padding: 1px 9px 2px; border-radius: 999px; background: linear-gradient(180deg, #ffe37a, #ffc21a); color: #3b2a00; font-size: 12.5px !important; font-weight: 900; opacity: 1 !important; text-shadow: none !important; box-shadow: 0 2px 0 rgba(90,50,0,.55); }
+  .title span .hardtag { margin: 0 -5px 0 6px; vertical-align: 0; font-size: 10.5px; padding: 1px 5px; }
+  @media (max-width: 370px) {
+    header .iconbtn, header .iconbtn:not(.lbl) { width: 36px; height: 36px; }
+    header .iconbtn.lbl small { font-size: 10px; }
+    .title b { font-size: 18px; }
+  }
+  /* 2) Alt düğmeler: soluk cam yerine aynı lacivert 3B düğme */
+  #app footer .btn.light { background: linear-gradient(180deg, #4d648d, #2b3b5c); border-color: #0e1728; box-shadow: inset 0 2px 0 rgba(255,255,255,.3), inset 0 -3px 0 rgba(0,0,0,.14), 0 5px 0 #0e1728, 0 9px 14px rgba(0,0,0,.22); }
+  /* 3) Altın düğmede beyaz yazı okunmuyordu (1,6:1): koyu kahve (9:1), hazır rozetlerle aynı */
+  #app .btn.gold, .adsmall { color: #4a2c00; text-shadow: 0 1px 0 rgba(255,255,255,.55); }
+  /* 4) Kaldırım: bilgi satırları bir boy büyük ve koyu */
+  .goal span { font-size: 13px; color: #3b2f22; }
+  .goal .bar { height: 12px; }
+  .qhead { font-size: 12px; color: #5d4a35; letter-spacing: .6px; }
+  .qall { font-size: 12px; color: #3b2a00; }
+  .more { font-size: 14px; color: #5d4a35; }
+  /* 5) Boş durak yeri: yol boyası gibi, ortada ve okunur */
+  .slot .empty { position: absolute; left: 0; right: 0; top: 50%; margin: -9px 0 0; text-align: center; color: rgba(255,224,120,.88); font-size: 14px; letter-spacing: 1.5px; }
+  /* 6) Bölüm kartı otoparkın üstünde açılır; durak şeridini ve "yer boş" sayacını kesmez */
+  .banner { justify-content: flex-start; padding-top: calc(var(--hdr, 76px) + var(--sc) + 26px); }
+  .banner .brays, .banner .bst { top: calc(var(--hdr, 76px) + var(--sc) + 96px); }
+  .banner .plate { border: 3px solid #8a5200; background: linear-gradient(180deg, #ffe37a, #ffc21a); box-shadow: inset 0 2px 0 rgba(255,255,255,.65), 0 6px 0 #8a5200, 0 14px 24px rgba(0,0,0,.35); max-width: calc(100% - 28px); }
+  .banner .plate small { opacity: .9; }
+  .banner .road { margin-top: 10px; }
+  @media (max-height: 700px) {
+    .banner { padding-top: calc(var(--hdr, 60px) + var(--sc) + 4px); }
+    .banner .brays, .banner .bst { top: calc(var(--hdr, 60px) + var(--sc) + 64px); }
+    .banner .plate { font-size: 30px; padding: 7px 20px 9px; } .banner .plate small { font-size: 13.5px; }
+  }
+  /* 7) Açılış: kilitli sekmeler gömük ve okunur (soluk değil), açık olanlar kabarık; sekmeler sırayla yaylanarak gelir */
+  .xb.lock { opacity: 1; background: linear-gradient(180deg, #202c45, #263351); box-shadow: inset 0 2px 4px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.08); transform: translateY(3px); color: #b4c0d6; }
+  .xb.lock span { opacity: .6; }
+  .xb.lock small { opacity: 1; margin-top: 2px; padding: 1px 6px; border-radius: 999px; background: rgba(8,14,28,.55); color: #ffd98a; font-size: 11px; white-space: nowrap; }
+  .xb.lock:active { transform: translateY(3px); }
+  #splash .xrow .xb:not(.lock) { animation: tabin .42s cubic-bezier(.2,1.5,.4,1) both; }
+  #splash .xrow .xb:nth-child(2) { animation-delay: .05s; } #splash .xrow .xb:nth-child(3) { animation-delay: .1s; } #splash .xrow .xb:nth-child(4) { animation-delay: .15s; }
+  @keyframes tabin { from { transform: translateY(14px) scale(.9); opacity: 0; } }
+  /* Oyna düğmesinde ara sıra geçen ışık: gözü tek ana eyleme çeker */
+  #splash .playbig::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 28%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-18deg); animation: shine 3.6s ease-in-out 1.2s infinite; pointer-events: none; }
+  @keyframes shine { 0% { left: -40%; } 28%, 100% { left: 120%; } }
+  /* 8) Otopark: gün batımı yönünden sıcak ışık, kenarlarda koyulaşma (derinlik) */
+  #lot::before { background-image: linear-gradient(180deg, rgba(0,0,0,.42) 0, transparent 22px), radial-gradient(ellipse 130% 95% at 50% 42%, transparent 52%, rgba(6,14,30,.42) 100%), radial-gradient(ellipse 80% 62% at 16% 10%, rgba(255,190,110,.2), transparent 72%), radial-gradient(ellipse 60px 30px at 22% 64%, rgba(0,0,0,.14), transparent 70%), radial-gradient(ellipse 46px 26px at 76% 82%, rgba(0,0,0,.13), transparent 70%), radial-gradient(rgba(255,255,255,.055) 1px, transparent 1.5px), radial-gradient(rgba(0,0,0,.16) 1px, transparent 1.5px);
+    background-size: auto, auto, auto, auto, auto, 7px 7px, 11px 11px; }
+  @media (prefers-reduced-motion: reduce) { #splash .playbig::after { display: none; } }
+  /* 9) Yazı ölçeği: 11 px altı kalmasın (oyun ekranında 9,5-10,5 px vardı) */
+  .qhead > span:first-child { font-size: 12px !important; }
+  .lotlabel { font-size: 11.5px; }
+  .stoplabel .free { font-size: 12px; }
+  .dest { font-size: 11px; } .grp.first .dest { font-size: 12px; }
+  @media (max-width: 370px) {
+    header .iconbtn, header .iconbtn:not(.lbl) { width: 38px; height: 38px; }
+    .xb b { font-size: 13px; white-space: nowrap; }
+  }
+  /* 10) His: boş yer sayısı değişince sayaç zıplar, pencereler arkasıyla birlikte yumuşak açılır */
+  .stoplabel .free.bump { animation: bump .24s ease-out; }
+  .overlay { animation: ovfade .18s ease-out; }
+  @keyframes ovfade { from { background-color: transparent; opacity: .4; } }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1051,7 +1118,7 @@
   </div>
   <div id="queuewrap">
     <div class="goal"><span id="goaltxt">🎯 Hedef: herkesi yola çıkar</span><span id="timer" hidden></span><div class="bar"><i id="gbar"></i></div><span id="gtxt"></span></div>
-    <div class="qhead"><span>SIRADA BEKLEYENLER · NEREYE?</span><button id="qall" class="qall"><span class="qpill"><span id="qcount"></span><span class="qtum"> · TÜMÜ</span> ›</span></button></div>
+    <div class="qhead"><span>SIRADAKİLER · NEREYE?</span><button id="qall" class="qall"><span class="qpill"><span id="qcount"></span><span class="qtum"> · TÜMÜ</span> ›</span></button></div>
     <div id="queue"></div>
   </div>
   <footer>
@@ -1279,7 +1346,7 @@ Object.assign(I18N.D, {
 "Reflektörlü yelek": "Reflective vest",
 "Retro iki renk": "Retro two-tone",
 "Riders!": "Riders!",
-"SIRADA BEKLEYENLER · NEREYE?": "WAITING IN LINE · WHERE TO?",
+"SIRADAKİLER · NEREYE?": "IN LINE · WHERE TO?",
 "Sarı-lacivert forma": "Yellow-navy jersey",
 "Satın al · {n} 🪙": "Buy · {0} 🪙",
 "Sen": "You",
@@ -2984,6 +3051,7 @@ const ART = (function () {
     dock.querySelectorAll('.slot').forEach((el, i) => { const d = state.dock[i]; if (d && d.c !== nextC && !(anim && anim.depart === i) && state.qi < state.queue.length) { const w = document.createElement('div'); w.className = 'waitnote'; w.textContent = '⏳ bekliyor'; el.appendChild(w); } });
     const fi = $('slotinfo');
     fi.textContent = `${free} / ${state.dock.length} YER BOŞ`;
+    if (fi.dataset.f !== String(free)) { if (fi.dataset.f) { fi.classList.remove('bump'); void fi.offsetWidth; fi.classList.add('bump'); } fi.dataset.f = free; }
     fi.classList.toggle('warn', free <= 1 && state.status === 'play');
   }
 
@@ -5216,7 +5284,7 @@ const ART = (function () {
     const s = document.createElement('div'); s.id = 'splash';
     const lv = store.get('level', 1), mx = Math.max(lv, store.get('maxLevel', 1));
     syncCity(lv);
-    const tab = (id, ic, nm, need) => mx >= need ? `<button class="xb" id="${id}"><span>${ic}</span><b>${nm}</b><small></small></button>` : `<button class="xb lock" id="${id}" data-need="${need}"><span>${ic}</span><b>${nm}</b><small>🔒 ${need}</small></button>`;
+    const tab = (id, ic, nm, need) => mx >= need ? `<button class="xb" id="${id}"><span>${ic}</span><b>${nm}</b><small></small></button>` : `<button class="xb lock" id="${id}" data-need="${need}"><span>${ic}</span><b>${nm}</b><small>🔒 Bölüm ${need}</small></button>`;
     s.innerHTML = `<div class="scene">${ART.splashScene(cid(), lv - 1)}<div class="logo"><h1 translate="no">${gameName()[0]}<span>${gameName()[1]}</span></h1>${lv <= 1 ? '<p>Yolcuları doğru araca bindir!</p>' : ''}</div>
       <div class="sptop"><button class="spset" id="spset" aria-label="Ayarlar">⚙️</button><div class="spcoins" translate="no"><span class="cr"><i class="coin"></i><span id="spc">${coins}</span></span><span class="gem">💎<span id="spg">${gems}</span></span></div></div>
       ${cityId ? `<button class="citytag" id="chcity">${mixMode() === 'off' ? '' : '🔀 '}${cityFlag(cid())} ${esc(city().name)}</button>` : ''}
