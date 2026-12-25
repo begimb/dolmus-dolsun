@@ -18,3 +18,11 @@ Yol haritasının şubat oyunu. Makaraya dokun, ip kendi rengindeki açık ilmek
 Capacitor kabuğu, paket adı `com.begimb.kilim`. Web dosyaları üst klasörden kopyalanır: `npm ci`, sonra `npm run android` ya da `npm run ios` (Node 24).
 MacBook'ta `scripts/ios.zsh kilim-sim` simülatörde oynatır, `scripts/ios.zsh kilim-testflight` main'den TestFlight'a yükler.
 `.github/workflows/kilim.yml` her değişiklikte ikisini de derler, emülatörde ve simülatörde oynatır; APK ile ekran görüntüleri `kilim-uygulama` dalındadır.
+
+## Web sayfası
+
+Adres (yayınlanınca): `https://begimb.github.io/puskul/`, indirme sayfası `indir.html`. `begimb/begimb.github.io` deposunun `puskul/` klasöründen yayınlanır:
+
+1. `node web.mjs && node web_kontrol.mjs`
+2. `web-cikti/` içeriği `begimb.github.io/puskul/` klasörüne kopyalanır, main'e gider.
+3. `node web_kontrol.mjs /tmp/puskul-web https://begimb.github.io/puskul/` ile canlı sayfa denenir.

@@ -1,0 +1,12 @@
+// Püskül service worker: oyunu internetsiz de açar. SURUM ve DOSYALAR web.mjs tarafından doldurulur.
+// Aynı adreste (begimb.github.io) başka oyunlar da var: yalnız "puskul-" ile başlayan önbelleklere dokunulur.
+const SURUM = 'puskul-__SURUM__', DOSYALAR = __DOSYALAR__;
+self.addEventListener('install', e => e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('puskul-') && k !== SURUM).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const q = e.request;
+  if (q.method !== 'GET' || new URL(q.url).origin !== location.origin) return;
+  // Sayfa: önce ağ (güncel sürüm), internet yoksa önbellek. Diğer dosyalar sürüm numaralı adresle geldiği için önce önbellek.
+  if (q.mode === 'navigate') e.respondWith(fetch(q).catch(async () => (await caches.match(q, { ignoreSearch: true })) || caches.match('./index.html')));
+  else e.respondWith(caches.match(q).then(v => v || fetch(q)));
+});

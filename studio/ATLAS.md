@@ -41,9 +41,9 @@ Atlas Stüdyo, Begim'in oyun ve uygulamalarını geliştiren, test eden, büyüt
 
 ## Her oyunun web sayfası olur (Begim, 22.12.2026)
 - Her yeni oyun, ilk oynanabilir sürümüyle birlikte bir web sayfası alır: tarayıcıda oynanır, ana ekrana eklenir, internetsiz açılır; yanında `indir.html` olur.
-- Adres `https://begimb.github.io/<oyun>/`. Aynı adresteki oyunlar önbelleği paylaşır: her service worker yalnız kendi ön ekli önbelleklerini siler (`dd-`, `simit-`).
+- Adres `https://begimb.github.io/<oyun>/`. Aynı adresteki oyunlar önbelleği paylaşır: her service worker yalnız kendi ön ekli önbelleklerini siler (`dd-`, `simit-`, `puskul-`).
 - Yayından önce telefon ve masaüstü boyutunda oynanır, internetsiz denenir. Bir oyunun ilk yayını Begim'in onayını ister.
-- Durum: Dolmuş Dolsun / Crazy Riders tek adreste (`/dolmus-dolsun/`, isim ülkeye göre değişir). Simit Fırını hazır, ilk yayın onayı bekliyor.
+- Durum: Dolmuş Dolsun / Crazy Riders tek adreste (`/dolmus-dolsun/`, isim ülkeye göre değişir). Simit Fırını yayında (`/simit-firini/`). Püskül hazır (`oyunlar/kilim/web.mjs`), ilk yayın onayı bekliyor (`/puskul/`).
 
 ## Dolmuş Dolsun kod kaynağı
 19.12.2026'dan beri oyunun asıl kaynağı bu depodaki `source/game.html`. Değişiklik dalda yapılır, test edilir, PR ile main'e girer; claude.ai prototip artifact'ı gerekirse main'den yayınlanır.
