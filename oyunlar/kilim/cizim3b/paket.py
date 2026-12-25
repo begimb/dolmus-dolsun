@@ -17,8 +17,13 @@ for ad, w in [('mkap', 240), ('boncuk', 128), ('tarak', 900), ('tezgah', 1024), 
     if ad in ('d-yesil', 'd-krem'): i = esle(i)
     yaz(i.resize((w, round(i.height * w / i.width)), Image.LANCZOS) if w != i.width else i, ad)
 # Dokumacılar: 240 px
-for k in ('elif', 'zeynep', 'hasan', 'ayse', 'kemal', 'tekir'):
+for k in ('elif', 'zeynep', 'hasan', 'ayse', 'kemal', 'tekir', 'defne', 'mert', 'nazli', 'efe', 'karabas', 'pamuk'):
     for i in ('iyi', 'sevinc', 'telas', 'uzgun'): yaz(ac(f'k-{k}-{i}').resize((240, 240), Image.LANCZOS), f'k-{k}-{i}', 86)
+# Kedinin hareketleri: kareler yan yana. Ödüller ve güç simgeleri
+for k, n, w, h in (('otur', 12, 300, 345), ('pati', 12, 300, 345), ('kos', 8, 280, 231)): serit([f'ked-{k}-{i}' for i in range(n)], w, h, f'ked-{k}')
+for a, w in (('sandikk', 380), ('sandika', 380), ('kese', 240), ('hediye', 200), ('akce', 120), ('sure', 120), ('geri', 120), ('rafarti', 120), ('yumak', 120), ('ad', 760)):
+    i = ac('o-' + a); i = i.crop(i.getbbox()) if a in ('ad', 'sandikk', 'sandika', 'kese', 'hediye') else i; yaz(i.resize((w, round(i.height * w / i.width)), Image.LANCZOS), 'ad' if a == 'ad' else 'o-' + a)
+i = ac('k0').resize((192, 112), Image.LANCZOS); yaz(i.crop(i.getbbox()), 'o-mekik')
 # Uygulama simgesinin kedisi (uygulama/ikon.mjs kullanır)
 if os.path.exists(f'{K}/kedi-simge.png'): ac('kedi-simge').save(f'{C}/../uygulama/simge.webp', quality=92, method=6)
 # Pencereye gökyüzü: ışıktan bembeyaz çıkan camlar maviye boyanır

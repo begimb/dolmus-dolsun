@@ -59,18 +59,24 @@ test('akçe yetmezse hiçbir şey alınmaz ve kese eksiye düşmez', () => {
   K.ak = 60; assert(Dk.gucAl(K, 'raf')); assert.deepEqual([K.ak, K.guc.raf], [0, 2]);
 });
 test('alınan karakter bir kez ödenir, sonra bedava seçilir', () => { const K = Dk.bas({}); K.ak = 350; assert(Dk.sec(K, 'kisi', 'zeynep')); assert.equal(K.ak, 50); assert(Dk.sec(K, 'kisi', 'elif')); assert(Dk.sec(K, 'kisi', 'zeynep')); assert.equal(K.ak, 50); });
-test('günlük hediye günde bir kez', () => { const K = Dk.bas({}); assert.equal(Dk.hediye(K, 20261222), 30); assert.equal(Dk.hediye(K, 20261222), 0); assert.equal(Dk.hediye(K, 20261223), 30); assert.equal(K.ak, 160); });
+test('günlük hediye günde bir kez', () => { const K = Dk.bas({}); assert.equal(Dk.hediye(K, 20261222).ak, 30); assert.equal(Dk.hediye(K, 20261222), null); assert.equal(Dk.hediye(K, 20261225).ak, 40, 'gün kaçırınca başa dönmez'); assert.equal(K.ak, 170); K.kisi = 'defne'; assert.deepEqual(Dk.hediye(K, 20261226), { ak: 100, guc: 'geri' }); assert.equal(K.guc.geri, 2); });
+test('kilim sandığı: beş kilimde bir, bir kez açılır, eski oyuncunun hakkı da durur', () => {
+  const K = Dk.bas({}); K.b = 5; assert.equal(Dk.sandikVar(K), 0); assert.equal(Dk.sandikDolu(K), 4); assert.equal(Dk.sandikAc(K), null); assert.equal(K.ak, 100);
+  K.b = 11; assert.equal(Dk.sandikVar(K), 2); const a = Dk.sandikAc(K); assert.equal(K.ak, 100 + a.ak); assert.equal(a.guc.length, 1); const b = Dk.sandikAc(K); assert.equal(b.kisi, 'defne'); assert(K.kisiler.includes('defne')); assert.equal(b.guc.length, 2); assert.equal(Dk.sandikAc(K), null);
+  const T = Dk.bas({}); T.b = 11; T.san = 1; T.kisiler.push('defne'); T.kisi = 'karabas'; const c = Dk.sandikAc(T); assert.equal(c.kisi, undefined); assert.equal(c.ak, b.ak + 250, 'zaten varsa akçe verir'); assert.equal(c.guc.length, 3);
+});
+test('hafta bitince akçe ve her güçten bir tane', () => { const K = Dk.bas({}); assert.equal(Dk.haftaOdul(K), 300); assert.equal(K.ak, 400); assert.deepEqual(K.guc, { geri: 2, sure: 2, raf: 2, mekik: 2 }); });
 test('bölüm sonu akçesi: tekrar oynayan yalnız yeni yıldızı ve küçük payı alır', () => {
-  const a = Dk.odul({ ilk: true, y: 3, kal: 9000, sn: 40, tamlar: 4, yaris: true }); assert.deepEqual(a.p, { bolum: 20, yildiz: 30, sure: 4, tam: 8, yaris: 20 }); assert.equal(a.top, 82);
-  assert.equal(Dk.odul({ ilk: false, y: 3, eski: 3, kal: 9000, sn: 40, tamlar: 9, yaris: true }).top, 5); assert.equal(Dk.odul({ ilk: true, y: 3, kisi: 'zeynep' }).top, 75);
+  const a = Dk.odul({ ilk: true, y: 3, kal: 9000, sn: 40, tamlar: 4, yaris: true }); assert.deepEqual(a.p, { bolum: 30, yildiz: 30, sure: 4, tam: 8, yaris: 20 }); assert.equal(a.top, 92);
+  assert.equal(Dk.odul({ ilk: false, y: 3, eski: 3, kal: 9000, sn: 40, tamlar: 9, yaris: true }).top, 5); assert.equal(Dk.odul({ ilk: true, y: 3, kisi: 'zeynep' }).top, 90); assert.equal(Dk.odul({ ilk: true, y: 3, kisi: 'nazli' }).p.yildiz, 45); assert.equal(Dk.odul({ ilk: true, y: 1, yaris: true, kisi: 'efe' }).p.yaris, 60);
 });
 test('süre 4. bölümde başlar, haftanın kilimi süresiz, dar süre korunur', () => {
   B.forEach((b, i) => { const s = Dk.hazirla(M.kur(b, b.t), i + 1, 'elif'); if (i < 3) assert(!s.a.sn); else assert.equal(s.a.sn, b.sn || Math.round(s.no * 3.6 / 5) * 5); assert.equal(s.kal, (s.a.sn || 0) * 1000); assert.equal(!!s.rak, i > 2 && !!(b.sn || b.zor)); assert.notEqual(s.rak, 'elif'); if (s.a.sn) assert(b.sn === s.a.sn || b.sn === undefined); });
   assert(!Dk.hazirla(M.kur(B.gunluk[0], B.gunluk[0].t), 0, 'elif').a.sn);
 });
 test('karakter güçleri bölümün kendisini bozmaz', () => {
-  const kedili = B.findIndex(b => b.kedi), kur = k => Dk.hazirla(M.kur(B[kedili], B[kedili].t), kedili + 1, k); assert(kur('elif').a.kedi); assert(!kur('tekir').a.kedi); assert(B[kedili].kedi, 'bölüm listesi değişmemeli');
-  assert.equal(kur('kemal').tam, 1); assert.equal(kur('ayse').geri, 3); assert.equal(Dk.tamSn(kur('elif')), 3); assert.equal(Dk.tamSn(kur('hasan')), 2); assert.equal(Dk.hazirla(M.kur(B[9], B[9].t), 10, 'hasan').a.sn, B[9].sn + 8);
+  const kedili = B.findIndex(b => b.kedi), kur = k => Dk.hazirla(M.kur(B[kedili], B[kedili].t), kedili + 1, k); assert(kur('elif').a.kedi); assert(!kur('tekir').a.kedi); for (let n = 1; n < 60; n++) assert.notEqual(Dk.rakip(n, 'elif'), 'tekir', 'Püskül rakip olmaz'); assert(B[kedili].kedi, 'bölüm listesi değişmemeli');
+  assert.equal(kur('pamuk').yer, Math.min(6, kur('elif').yer + 1)); { const s = kur('mert'); s.kal = 0; assert(Dk.sonSans(s)); assert.equal(s.kal, 10000); assert(!Dk.sonSans(s)); assert(!Dk.sonSans(kur('elif'))); } assert.equal(kur('kemal').tam, 1); assert.equal(kur('ayse').geri, 3); assert.equal(Dk.tamSn(kur('elif')), 3); assert.equal(Dk.tamSn(kur('hasan')), 2); assert.equal(Dk.hazirla(M.kur(B[9], B[9].t), 10, 'hasan').a.sn, B[9].sn + 8);
 });
 test('güçler yalnız işe yarayacakken kullanılır', () => { const s = Dk.hazirla(M.kur(B[9], B[9].t), 10, 'elif'); for (const g of ['sure', 'raf', 'mekik']) { assert(Dk.yarar(s, g)); Dk.uygula(s, g); } assert.equal(s.kal, B[9].sn * 1000 + 15000); assert(!Dk.yarar(s, 'mekik')); Dk.uygula(s, 'raf'); assert.equal(s.yer, 6); assert(!Dk.yarar(s, 'raf')); assert(!Dk.yarar(M.kur(B[0], B[0].t), 'sure')); });
 test('her karakterin dört ifadesi çizilir ve adı iki dilde vardır', () => { assert.deepEqual(Kr.ADLAR.slice().sort(), Object.keys(Dk.KISI).sort()); const g = f => require('fs').readFileSync(`${__dirname}/../oyunlar/kilim/${f}`, 'base64'); for (const k of Kr.ADLAR) assert.equal(new Set(Kr.IFADE.map(m => g(Kr.yol(k, m)))).size, 4, k); for (const t of Object.keys(Dk.TEMA).slice(1)) assert.notEqual(g(`g/duvar-${t}.webp`), g(`g/sandik-${t}.webp`)); const o = require('fs').readFileSync(__dirname + '/../oyunlar/kilim/oyun.js', 'utf8'); for (const k of [...Kr.ADLAR, ...Object.keys(Dk.TEMA)]) assert.equal(o.split(`${k}: [`).length + o.split(`${k}: '`).length - 2, 2, k); });
