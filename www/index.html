@@ -1085,11 +1085,18 @@
   @media (max-width: 370px) {
     header .iconbtn, header .iconbtn:not(.lbl) { width: 38px; height: 38px; }
     .xb b { font-size: 13px; white-space: nowrap; }
+    .slot .empty { font-size: 12.5px; letter-spacing: 1px; }
   }
   /* 10) His: boş yer sayısı değişince sayaç zıplar, pencereler arkasıyla birlikte yumuşak açılır */
   .stoplabel .free.bump { animation: bump .24s ease-out; }
   .overlay { animation: ovfade .18s ease-out; }
-  @keyframes ovfade { from { background-color: transparent; opacity: .4; } }
+  @keyframes ovfade { from { opacity: .4; } }
+  /* 11) Açılış üst köşe: ayar, kasa ve şehir etiketi yan düğmelerle aynı lacivert dilde (üçüncü bir stil yerine) */
+  .spset, .spcoins, .citytag { background: linear-gradient(180deg, rgba(58,78,116,.94), rgba(30,43,70,.94)); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), inset 0 0 0 1.5px rgba(255,255,255,.18), 0 3px 0 rgba(12,20,38,.85), 0 6px 10px rgba(80,20,0,.28); text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .spset:active, .citytag:active { transform: translateY(2px); }
+  .citytag { font-size: 14px; padding: 8px 13px; min-height: 36px; }
+  /* 12) Kaybedince tek seçenek "Baştan" ise ana eylem gibi görünür (kurtarma düğmesi varken beyaz kalır) */
+  #app .losecard > .nearbar + .btn.white, #app .losecard > .wchips + .btn.white { background: linear-gradient(180deg, #5ddc86 0, #2fb765 48%, #1f9d50 100%); color: #fff; border-color: #0f5e2e; text-shadow: 0 2px 0 #0d5a2c, 0 0 2px #0d5a2c; box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,60,20,.18), 0 5px 0 #13703a, 0 9px 14px rgba(0,0,0,.22); }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
