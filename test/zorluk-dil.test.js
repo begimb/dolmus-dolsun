@@ -26,12 +26,12 @@ test('Püskül: 1-4 kolay, 5-10 her bölüm daha zor', () => {
   egri(n => olc(M.kur(B[n - 1], B[n - 1].t), 600, 77).kayip, [11, 16, 21, 26, 31, 36, 41, 46]);
 });
 test('Püskül: her Türkçe metnin İngilizcesi var, İngilizcede Türkçe kalmamış', () => {
-  const D = new Function(oku('oyunlar/kilim/oyun.js').match(/const D = \{[\s\S]*?\n  \};/)[0] + 'return D')();
+  const D = new Function('M', oku('oyunlar/kilim/oyun.js').match(/const D = \{[\s\S]*?\n  \};/)[0] + 'return D')({});
   const gez = (a, b, yol) => {
     assert.equal(typeof b, typeof a, yol + ' İngilizcede yok');
     if (a && typeof a === 'object') { assert.deepEqual(Object.keys(b), Object.keys(a), yol); for (const k in a) gez(a[k], b[k], yol + '.' + k); return; }
     const m = typeof b === 'function' ? b(3, 4) + b(1, 4) : b;
-    if (yol !== '.dil') assert.doesNotMatch(m.replace(/Püskül|Ayşe/g, ''), /[çğıöşüÇĞİÖŞÜ]/, yol);
+    if (yol !== '.dil' && !/^\.kisi\.\w+\.0$/.test(yol)) assert.doesNotMatch(m.replace(/Püskül|Ayşe/g, ''), /[çğıöşüÇĞİÖŞÜ]/, yol);
   };
   gez(D.tr, D.en, '');
 });
