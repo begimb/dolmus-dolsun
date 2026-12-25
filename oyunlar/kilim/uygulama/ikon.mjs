@@ -38,5 +38,6 @@ await yaz(res + 'drawable/splash.png', 'acilis', 480, 320);
 await page.setViewportSize({ width: 1024, height: 1024 });
 await page.evaluate(async () => { const i = new Image(); i.src = ciz('tam', 1024, 1024); await i.decode(); document.body.style.margin = 0; i.style.display = 'block'; document.body.replaceChildren(i); });
 await page.screenshot({ path: join(kok, ios, 'AppIcon.appiconset/AppIcon-512@2x.png') });
-for (const e of ['', '-1', '-2']) await yaz(`${ios}Splash.imageset/splash-2732x2732${e}.png`, 'acilis', 2732);
+// iOS açılış ekranı 25 MB'tan büyük (açılmış hâliyle) resmi göstermeyip siyah bırakabilir: 2732 px 30 MB, 2048 px 17 MB
+await yaz(`${ios}Splash.imageset/splash.png`, 'acilis', 2048);
 await b.close();
