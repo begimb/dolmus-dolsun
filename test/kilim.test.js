@@ -64,8 +64,8 @@ test('bölüm sonu akçesi: tekrar oynayan yalnız yeni yıldızı ve küçük p
   const a = Dk.odul({ ilk: true, y: 3, kal: 9000, sn: 40, tamlar: 4, yaris: true }); assert.deepEqual(a.p, { bolum: 20, yildiz: 30, sure: 4, tam: 8, yaris: 20 }); assert.equal(a.top, 82);
   assert.equal(Dk.odul({ ilk: false, y: 3, eski: 3, kal: 9000, sn: 40, tamlar: 9, yaris: true }).top, 5); assert.equal(Dk.odul({ ilk: true, y: 3, kisi: 'zeynep' }).top, 75);
 });
-test('süre 4. bölümde başlar, haftanın kilimi süresiz, dar süre korunur', () => {
-  B.forEach((b, i) => { const s = Dk.hazirla(M.kur(b, b.t), i + 1, 'elif'); if (i < 3) assert(!s.a.sn); else assert.equal(s.a.sn, b.sn || Math.round(s.no * 3.6 / 5) * 5); assert.equal(s.kal, (s.a.sn || 0) * 1000); assert.equal(!!s.rak, i > 2 && !!(b.sn || b.zor)); assert.notEqual(s.rak, 'elif'); if (s.a.sn) assert(b.sn === s.a.sn || b.sn === undefined); });
+test('süre 5. bölümde başlar, haftanın kilimi süresiz, dar süre korunur', () => {
+  B.forEach((b, i) => { const s = Dk.hazirla(M.kur(b, b.t), i + 1, 'elif'); if (i < 4) assert(!s.a.sn); else assert.equal(s.a.sn, b.sn || Math.round(s.no * 3.6 / 5) * 5); assert.equal(s.kal, (s.a.sn || 0) * 1000); assert.equal(!!s.rak, i > 3 && !!(b.sn || b.zor)); assert.notEqual(s.rak, 'elif'); if (s.a.sn) assert(b.sn === s.a.sn || b.sn === undefined); });
   assert(!Dk.hazirla(M.kur(B.gunluk[0], B.gunluk[0].t), 0, 'elif').a.sn);
 });
 test('karakter güçleri bölümün kendisini bozmaz', () => {

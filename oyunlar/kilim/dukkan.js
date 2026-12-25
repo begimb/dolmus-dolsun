@@ -22,10 +22,10 @@
     if (kisi === 'zeynep') p.kisi = Math.ceil(Object.values(p).reduce((a, b) => a + b, 0) / 2);
     return { p, top: Object.values(p).reduce((a, b) => a + b, 0) };
   }
-  // Süre: 4. bölümden itibaren her bölümde. Bölümün kendi süresi varsa dardır, yoksa makara başına 3,6 saniyelik rahat süre
-  const sure = (n, a, makara) => a.sn || (n > 3 ? Math.round(makara * 3.6 / 5) * 5 : 0);
+  // Süre: 5. bölümden itibaren her bölümde. Bölümün kendi süresi varsa dardır, yoksa makara başına 3,6 saniyelik rahat süre
+  const sure = (n, a, makara) => a.sn || (n > 4 ? Math.round(makara * 3.6 / 5) * 5 : 0);
   // Yarış: dar süreli ve zor bölümler
-  const yaris = (n, a) => n > 3 && !!(a.sn || a.zor);
+  const yaris = (n, a) => n > 4 && !!(a.sn || a.zor);
   const rakip = (n, kisi) => { const l = Object.keys(KISI).filter(k => k !== kisi); return l[Math.floor(n * 7 / 5) % l.length]; };
   // Karakter gücünü ve süreyi kurulmuş bölüme işler
   function hazirla(s, n, kisi) {
