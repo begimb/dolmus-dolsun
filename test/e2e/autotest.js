@@ -121,17 +121,10 @@
     await sleep(800);
     await shot('acilis');
 
-    log('STEP sehir-secimi');
+    // begim (2026-12-26): şehir seçimi artık 1. bölümden sonra
     click(sp, 'Oyna');
-    const cities = await until(() => $('.overlay .cities'), 'şehir seçimi');
-    check(cities.querySelectorAll('.city').length >= 4, 'en az 4 şehir');
-    click(cities.querySelector(`.city[data-id="${CITY}"]`), 'şehir ' + CITY);
-    await sleep(300);
-    check(cities.querySelector(`.city[data-id="${CITY}"]`).classList.contains('sel'), 'seçilen şehir işaretli');
-    await shot('sehir-secimi');
-    click(cities.closest('.overlay').querySelector('#ok'), 'Devam');
     await until(() => !$('#splash') && dd().state && dd().state.status === 'play', 'bölüm 1 açılması');
-    check(localStorage.getItem('dd_city') && localStorage.getItem('dd_city').includes(CITY), 'şehir kaydedildi');
+    check(!$('.overlay .cities'), 'ilk bölümden önce şehir sorulmamalı');
 
     log('STEP ogretici');
     await until(() => $('#coach'), 'öğretici (ilk bölüm)', 8000);
@@ -146,8 +139,19 @@
     await shot('bolum-sonu');
     check(+localStorage.getItem('dd_maxLevel') >= 2, 'bölüm 2 açıldı');
 
+    log('STEP sehir-secimi');
+    click(win1.querySelector('#next'), 'Devam');
+    const cities = await until(() => $('.overlay .cities'), 'şehir seçimi (1. bölümden sonra)');
+    check(cities.querySelectorAll('.city').length >= 4, 'en az 4 şehir');
+    await shot('sehir-secimi');
+    click(cities.querySelector(`.city[data-id="${CITY}"]`), 'şehir ' + CITY);
+    await sleep(300);
+    check(cities.querySelector(`.city[data-id="${CITY}"]`).classList.contains('sel'), 'seçilen şehir işaretli');
+    if ($('.overlay .cities')) click(cities.closest('.overlay').querySelector('#ok'), 'Devam');
+    await until(() => localStorage.getItem('dd_city'), 'şehrin kaydedilmesi');
+    check(localStorage.getItem('dd_city').includes(CITY), 'şehir kaydedildi');
+
     log('STEP bolum-2');
-    click(win1.querySelector('#next'), 'Sonraki bölüm');
     await until(() => dd().state && dd().state.status === 'play' && !document.querySelector('.overlay #next'), 'bölüm 2 açılması');
     check(JSON.parse(localStorage.getItem('dd_level')) === 2, 'kayıtlı bölüm 2');
     const win2 = await playLevel({ shotAfter: 1, name: 'bolum-2' });

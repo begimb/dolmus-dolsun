@@ -4781,7 +4781,9 @@ const ART = (function () {
         if (i === stars - 1) { const c = o.querySelector('.card'); c.classList.add('stamp'); }
       }, FAST ? 0 : 260);
     }, (FAST ? 0 : 350) + i * 380));
-    const goNext = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showChests(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
+    const goOn = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showChests(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
+    // begim (2026-12-26): şehir ilk bölüm bittikten sonra sorulur (oyuncu önce oyunu tanısın); level önceden yazılır ki dil değişip sayfa yenilenirse 2. bölümden devam etsin
+    const goNext = () => { if (!store.get('city', null) && !params.get('city') && levelNo < MAXLV) { o.remove(); store.set('level', levelNo + 1); pickCity(goOn); } else goOn(); };
     // Uygulamada geçiş reklamı (sıklık kuralı native/adcap.js); kapanınca ya da gösterilmezse hemen devam
     let going = false;
     o.querySelector('#next').onclick = () => { if (!window.ddAds || levelNo >= MAXLV) return goNext(); if (going) return; going = true; window.ddAds.interstitialAfterLevel(levelNo).then(goNext, goNext); };
@@ -5215,7 +5217,8 @@ const ART = (function () {
     $('app').appendChild(s);
     const go = (tutorial) => {
       const run = () => { s.classList.add('fadeout'); setTimeout(() => { s.remove(); startLevel(tutorial ? 1 : store.get('level', 1), { tutorial }); }, FAST ? 0 : 330); };
-      if (!cityId) pickCity(run); else run();
+      // begim (2026-12-26): şehir seçimi ilk bölümden sonra; ilk bölüm ülkenin ilk şehrinde oynanır
+      run();
     };
     splashGo = go;
     s.querySelector('#play').onclick = () => go(false);
