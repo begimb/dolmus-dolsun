@@ -1,6 +1,6 @@
-// Kilim karakterleri: altı dokumacı, dörder yüz ifadesi. 3B çizilir (cizim3b/insan.py), resimler g/k-<ad>-<ifade>.webp
+// Kilim karakterleri: on iki dokumacı, dörder yüz ifadesi. 3B çizilir (cizim3b/insan.py), resimler g/k-<ad>-<ifade>.webp
 (function (root) {
-  const ADLAR = ['elif', 'zeynep', 'hasan', 'ayse', 'kemal', 'tekir'], IFADE = ['iyi', 'sevinc', 'telas', 'uzgun'], res = {};
+  const ADLAR = ['elif', 'zeynep', 'hasan', 'ayse', 'kemal', 'tekir', 'defne', 'mert', 'nazli', 'efe', 'karabas', 'pamuk'], IFADE = ['iyi', 'sevinc', 'telas', 'uzgun'], res = {};
   const yol = (ad, m = 'iyi') => `g/k-${ad}-${m}.webp`;
   const html = (ad, m, ek = '') => `<img src="${yol(ad, m)}" alt="" ${ek}>`;
   // Tuval için resim; yüklenene kadar null
