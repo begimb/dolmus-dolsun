@@ -1,9 +1,9 @@
 // Dolmuş Dolsun service worker: oyunu internetsiz de açar.
 // Aynı adreste başka oyunlar da var: yalnız kendi (dd-) önbellekleri silinir.
-const VERSION = 'dd-v46';
+const VERSION = 'dd-v47';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './manifest-tr.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png',
-  './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './indir.html', './native-shim.js'];
+  './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './indir.html', './destek.html', './gizlilik.html', './native-shim.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -16,9 +16,10 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (req.mode === 'navigate') {
-    // Önce ağ (güncel sürüm), yoksa önbellek
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put('./index.html', c)); return r; })
-      .catch(() => caches.match('./index.html')));
+    // Önce ağ (güncel sürüm), yoksa önbellek. Yalnız oyunun kendisi index.html'e yazılır; Destek, Gizlilik, İndir oyunun yerine geçmez
+    const oyun = /\/(index\.html)?$/.test(new URL(req.url).pathname);
+    e.respondWith(fetch(req).then(r => { if (oyun && r.ok) { const c = r.clone(); caches.open(VERSION).then(x => x.put('./index.html', c)); } return r; })
+      .catch(() => (oyun ? Promise.resolve() : caches.match(req, { ignoreSearch: true })).then(hit => hit || caches.match('./index.html'))));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
