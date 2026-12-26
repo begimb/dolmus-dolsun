@@ -34,7 +34,7 @@ const dil = l => page.waitForFunction(l => window.__dd && document.documentEleme
 // Şehre dokununca oyun kendiliğinden başlar; karıştırmada Devam'a basılır
 const tamam = async () => { await page.waitForTimeout(300); if (await page.evaluate(() => !!document.querySelector('.overlay .mix'))) await page.click('.overlay #ok'); await page.waitForTimeout(900); };
 const sehirler = (a, b) => page.evaluate(([a, b]) => { const r = []; for (let n = a; n <= b; n++) { __dd.startLevel(n, { banner: false }); r.push(document.getElementById('ttl').textContent); } return r; }, [a, b]);
-await page.goto(url + '?fast&noboost&nosurprise');
+await page.goto(url + '?fast&noboost&nosurprise&nobulut');
 await dil('tr');
 
 // 1) İspanya / Barselona, hep aynı şehir → Türkçe seçili kalmış olsa da oyun İngilizce
