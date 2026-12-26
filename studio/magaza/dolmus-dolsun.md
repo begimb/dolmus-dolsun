@@ -41,7 +41,7 @@ GARAJ VE ÖDÜLLER
 
 BİLMEN İYİ OLUR
 • Oyun ücretsizdir. Gerçek parayla satılan bir şey yoktur.
-• Bazı ödüller için istersen reklam izlersin.
+• Bazı ödüller için istersen reklam izlersin. 8. bölümden sonra bölüm aralarında ara sıra kısa bir reklam çıkabilir.
 • İnternetsiz de oynanır; bulut kaydı, sıralama ve reklam internet ister.
 • Verilerini Ayarlar'dan tek dokunuşla silebilirsin.
 
@@ -72,7 +72,7 @@ GARAGE AND REWARDS
 
 GOOD TO KNOW
 • The game is free. Nothing is sold for real money.
-• You can choose to watch an ad for some rewards.
+• You can choose to watch an ad for some rewards. After level 8, a short ad may appear between levels now and then.
 • You can play offline; cloud save, the leaderboard and ads need a connection.
 • Delete your data any time in Settings.
 
@@ -85,15 +85,16 @@ Fill every seat, leave no one behind!
 ## İnceleme notu (App Review, İngilizce yazılır)
 
 No sign-in is needed. The app creates an anonymous ID by itself.
-Core gameplay works offline on the device. The network is used for cloud save, the leaderboard and Google AdMob rewarded ads.
+Core gameplay works offline on the device. The network is used for cloud save, the leaderboard and Google AdMob ads (rewarded and interstitial; no banners).
 Rewarded ads are optional: they start only when the player taps a button with the video icon.
+Interstitial ads appear only between levels, never during play: none in the first 8 levels, then at most one every 3 levels, at least 120 seconds apart, at most 6 a day.
 There are no in-app purchases. Coins, gems, keys and chests are earned by playing and cannot be bought or cashed out.
 Leaderboard names: typed by the player (16 characters max), filtered in the app and on the server. Tap the flag next to a "real" player to hide and report them. Rivals without the "real" tag are computer players, as stated on the screen.
 Delete data: Home > gear icon > "Delete my data". It removes the server record and the local progress.
 
 ## Yaş sınırı soruları
 
-- Reklam: var (ödüllü).
+- Reklam: var (ödüllü ve bölüm arası geçiş reklamı).
 - Kullanıcı içeriği: var, yalnız sıralamada 16 harflik takma ad (süzgeç, gizleme ve bildirme var). Mesajlaşma yok.
 - Kumar, gerçek parayla sandık (loot box): yok. Çark ve sandık yalnız oyunda kazanılan hakla açılır; soru "benzetilmiş kumar" diye sorarsa gerçeği yaz: para ya da bahis yok.
 - Şiddet, korku, cinsellik, alkol, sağlık: yok. Sınırsız web erişimi: yok (gizlilik ve destek bağlantıları Safari'de açılır).

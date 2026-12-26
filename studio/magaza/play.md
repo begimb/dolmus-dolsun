@@ -22,7 +22,7 @@ Hedef sürüm: üç oyunda `targetSdkVersion 37`, en düşük Android 8 (`minSdk
 
 | Soru | Dolmuş Dolsun | Püskül | Simit Fırını |
 |---|---|---|---|
-| Reklam içeriyor mu | Evet (AdMob ödüllü reklam, oyuncu isterse) | Evet (AdMob ödüllü reklam, oyuncu isterse) | Evet (AdMob ödüllü reklam, oyuncu isterse; reklamlı sürümle) |
+| Reklam içeriyor mu | Evet (AdMob: oyuncu isterse ödüllü reklam; 8. bölümden sonra bölüm aralarında geçiş reklamı) | Evet (AdMob ödüllü reklam, oyuncu isterse) | Evet (AdMob ödüllü reklam, oyuncu isterse; reklamlı sürümle) |
 | Uygulama erişimi | Tümü girişsiz açık | Tümü girişsiz açık | Tümü girişsiz açık |
 | Hedef kitle | 13 yaş ve üstü | 13 yaş ve üstü | 13 yaş ve üstü |
 | İçerik derecelendirme anketi | Oyun; şiddet, korku, cinsellik, kumar, uyuşturucu yok; oyuncular arası etkileşim: yalnız sıralamada takma ad | Oyun; hepsi yok; etkileşim yok | Oyun; hepsi yok; etkileşim yok |
