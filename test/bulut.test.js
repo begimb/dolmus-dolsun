@@ -53,9 +53,15 @@ test('bulut: hesap, kayıt, skor, cihaz taşıma kodu', { skip: !Miniflare && 'm
 
     // Uygunsuz ad kabul edilmez; 3 ayrı hesap bildirince ad silinir ve geri yazılamaz
     await call('/skor', { method: 'PUT', auth: b0, body: { n: 'S1ktir', s: 10, lv: 3 } });
-    assert.equal((await call('/skorlar')).j.find(x => x.id === b0.id).n, 'Oyuncu');
+    assert.equal((await db.prepare('SELECT n FROM skor WHERE id = ?').bind(b0.id).first()).n, 'Oyuncu');
+    // Adsız ('Oyuncu') hesap sıralamada dönmez; yüzlercesi olsa da adlı oyuncunun yerini almaz (26.12.2026: ilk 200'ün 197'si adsızdı)
+    assert.equal((await call('/skorlar')).j.some(x => x.id === b0.id), false);
+    await db.batch(Array.from({ length: 250 }, (_, i) => db.prepare("INSERT INTO skor (id, n, s, lv, t) VALUES (?, 'Oyuncu', ?, 1, 1)").bind('adsiz-' + i, 900000 + i)));
+    const adli = (await call('/skorlar')).j;
+    assert.deepEqual(adli.map(x => x.id), [a.id]); assert.equal(adli.every(x => x.n !== 'Oyuncu'), true);
+    await db.prepare("DELETE FROM skor WHERE id LIKE 'adsiz-%'").run();
     await call('/skor', { method: 'PUT', auth: b0, body: { n: 'Malik Klasik', s: 10, lv: 3 } });
-    const ad = async () => (await call('/skorlar')).j.find(x => x.id === b0.id).n;
+    const ad = async () => (await db.prepare('SELECT n FROM skor WHERE id = ?').bind(b0.id).first()).n; // adsız olunca /skorlar'da dönmez
     assert.equal(await ad(), 'Malik Klasik', 'masum adlar geçer');
     assert.equal((await call('/bildir', { method: 'POST', auth: b0, body: { id: b0.id } })).st, 400, 'kendini bildiremez');
     assert.equal((await call('/bildir', { method: 'POST', body: { id: b0.id } })).st, 401);
@@ -80,7 +86,8 @@ test('bulut: hesap, kayıt, skor, cihaz taşıma kodu', { skip: !Miniflare && 'm
     // Hesap silme: kayıt, skor ve anahtarlar gider
     assert.equal((await call('/hesap', { method: 'DELETE', auth: b })).st, 200);
     assert.equal((await call('/kayit', { auth: a })).st, 401);
-    assert.equal((await call('/skorlar')).j.length, 1);
+    assert.equal((await db.prepare('SELECT COUNT(*) c FROM skor').first()).c, 1); // kalan: adı silinmiş (adsız) hesap
+    assert.equal((await call('/skorlar')).j.length, 0);
 
     // Destek formu: hesapsız yazılır, okunamaz; bot tuzağı ve eksik mesaj kaydedilmez; eski mesaj silinir; günlük sınır
     const D = body => call('/destek', { method: 'POST', body }), say = async () => (await db.prepare('SELECT * FROM destek ORDER BY no').all()).results;
