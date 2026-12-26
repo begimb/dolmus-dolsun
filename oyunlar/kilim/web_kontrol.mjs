@@ -34,6 +34,8 @@ try {
     // İnternetsiz: oyun yine açılır
     await c.setOffline(true); await p.reload(); await p.waitForFunction(() => window.__kl?.s && !__kl.mesgul); await p.waitForTimeout(800); await cek('4-internetsiz');
     const eksik = await p.evaluate(() => [...document.querySelectorAll('img[src]')].filter(i => !(i.complete && i.naturalWidth)).map(i => i.getAttribute('src'))); assert.deepEqual(eksik, [], 'resim internetsiz gelmedi');
+    await p.goto(url + 'indir.html'); await p.evaluate(() => document.fonts.ready); await cek('5-indir-internetsiz'); // tanıtım sayfası internetsiz de kendi yazı tipiyle açılır
+    assert(await p.evaluate(() => [...document.fonts].some(f => /Fredoka/.test(f.family) && f.status === 'loaded')), 'tanıtım sayfasında yazı tipi internetsiz gelmedi');
     assert.deepEqual((await p.evaluate(() => caches.keys())).map(k => k.split('-')[0]).sort(), ['dd', 'puskul', 'simit']);
     assert.deepEqual(hata, []); console.log(ad, 'tamam'); await c.close();
   }

@@ -15,6 +15,10 @@
   uygula(adres() || oyunDili() || (/^tr/i.test(navigator.language || 'tr') ? 'tr' : 'en'));
   addEventListener('hashchange', () => { const d = adres(); if (d) { uygula(d); scrollTo(0, 0); } });
 
+  // Ekran şeridi yalnız yana kaydırılabiliyorken klavye odağı alır
+  const serit = document.querySelector('.serit'), odak = () => { serit.tabIndex = serit.scrollWidth > serit.clientWidth ? 0 : -1; };
+  if (serit) { odak(); addEventListener('resize', odak); }
+
   // Destek formu: Atlas Stüdyo'nun ortak destek ucuna yazar (okuma ucu yok). `web` gizli tuzak alandır.
   const f = document.querySelector('form[data-uc]'); if (!f) return;
   const b = f.querySelector('button'), d = f.querySelector('.durum'), m = f.querySelector('textarea');
@@ -28,7 +32,7 @@
     surer = true; b.setAttribute('aria-disabled', 'true'); yaz(''); // disabled değil: klavye odağı yerinde kalsın
     try {
       const r = await fetch(f.dataset.uc, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000), body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), oyun: 'puskul', dil: kok.lang }) });
-      yaz(r.ok ? 'tamam' : r.status === 429 ? 'cok' : r.status === 400 ? 'kisa' : 'olmadi'); if (r.ok) f.reset();
+      yaz(r.ok ? 'tamam' : r.status === 429 ? 'cok' : 'hata'); if (r.ok) f.reset();
     } catch (h) { yaz('olmadi'); }
     surer = false; b.removeAttribute('aria-disabled');
   });

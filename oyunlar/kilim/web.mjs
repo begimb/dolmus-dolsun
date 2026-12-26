@@ -19,8 +19,9 @@ s = degis(s, '</head>', `<meta name="description" content="Makaraya dokun, ip ke
 </head>`);
 s = degis(s, '</body>', `<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>\n</body>`);
 await writeFile(join(out, 'index.html'), s);
+for (const y of ['indir.html', 'gizlilik.html', 'destek.html']) await writeFile(join(out, y), degis(await readFile(join(out, y), 'utf8'), '"fonts/fredoka.css"', `"${v('fonts/fredoka.css')}"`)); // önbellekteki sürümlü adresle aynı olsun: internetsiz de yazı tipi gelir
 const surumlu = new Set(KOD);
-const liste = ['./', ...dosyalar.filter(d => d !== 'sw.js').map(d => './' + (surumlu.has(d) ? v(d) : d))];
+const liste = ['./', ...dosyalar.filter(d => d !== 'sw.js' && !/^tanitim\/|-512\.png$|LICENSE$/.test(d)) /* oyun için gerekmeyenler ilk kurulumda inmez */.map(d => './' + (surumlu.has(d) ? v(d) : d))];
 let sw = await readFile(join(out, 'sw.js'), 'utf8');
 sw = degis(degis(sw, '__SURUM__', surum), '__DOSYALAR__', JSON.stringify(liste)); await writeFile(join(out, 'sw.js'), sw);
 await writeFile(join(out, 'surum.txt'), surum + '\n');

@@ -15,8 +15,10 @@
   <form method="post" data-uc="https://dolmus-bulut.nivo-web.workers.dev/v1/destek"
     data-tamam="Gönderildi. Teşekkürler!" data-tamam-en="Sent. Thank you!"
     data-olmadi="Gönderilemedi. İnternetini kontrol edip yeniden gönder." data-olmadi-en="Couldn't send. Check your connection and send again."
+    data-hata="Gönderilemedi. Biraz sonra yeniden dene." data-hata-en="Couldn't send. Try again a little later."
     data-kisa="Mesaj çok kısa. Birkaç kelime daha yaz." data-kisa-en="Too short. Add a few more words."
     data-cok="Bugün çok mesaj geldi. Yarın yeniden gönder." data-cok-en="Too many messages today. Send it again tomorrow.">
+    <noscript><p class="durum">Bu form JavaScript ile çalışır; tarayıcında açıp yeniden dene. This form needs JavaScript; turn it on and try again.</p></noscript>
     <label><span data-en="What happened?">Ne oldu?</span><textarea name="mesaj" rows="5" minlength="5" maxlength="1000" required placeholder="Hangi telefon ya da tarayıcı, kaçıncı bölüm? Adını ya da şifreni yazma." data-en-placeholder="Which phone or browser, which level? Leave out your name and passwords."></textarea></label>
     <label><span data-en="Email for a reply (optional)">Cevap için e-posta (isteğe bağlı)</span><input name="iletisim" type="email" maxlength="100" autocomplete="email"></label>
     <label class="tuzak" aria-hidden="true">Web<input name="web" tabindex="-1" autocomplete="off"></label>
