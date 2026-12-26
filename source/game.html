@@ -2773,7 +2773,8 @@ const ART = (function () {
   let countryId = store.get('country', null) || (cityId && COUNTRIES.tr.cities.includes(cityId) ? 'tr' : guessCountry());
   if (!COUNTRIES[countryId]) countryId = 'other';
   const gameName = () => countryId === 'tr' ? ['Dolmuş', 'Dolsun!'] : ['Crazy', 'Riders!'];
-  document.title = countryId === 'tr' ? 'Dolmuş Dolsun' : 'Crazy Riders';
+  const sayfaAdi = c => c === 'tr' ? 'Dolmuş Dolsun: yolcu bindirme bulmacası, hemen oyna' : 'Crazy Riders: free bus stop puzzle game, play online'; // sekme ve arama sonucu başlığı
+  document.title = sayfaAdi(countryId);
   const cid = () => cityId || COUNTRIES[countryId].cities[0];
   // ---- Şehir karıştırma (begim 2026-12-21): 'off' hep aynı şehir, 'country' ülke içinde, 'world' dünyada; her bölüm yeni şehir.
   // Şehir, bölüm numarası + tohumdan hesaplanır: bölümü baştan oynayınca ve haritada aynı şehir çıkar.
@@ -5104,7 +5105,7 @@ const ART = (function () {
       const moved = cty !== countryId, trSwap = (cty === 'tr') !== (countryId === 'tr'), want = cty === 'tr' ? 'tr' : 'en';
       if (mix !== 'off' && (mix !== mixMode() || moved)) store.set('mixSeed', 1 + Math.floor(Math.random() * 1e6));
       countryId = cty; store.set('city', sel); store.set('country', cty); store.set('mix', mix); syncCity(store.get('level', 1));
-      document.title = cty === 'tr' ? 'Dolmuş Dolsun' : 'Crazy Riders'; o.remove();
+      document.title = sayfaAdi(cty); o.remove();
       // Dil ülkeyi izler: ülke değişince Türkiye'de Türkçe, diğerlerinde İngilizce. Oyuncu sonra Ayarlar'dan değiştirebilir.
       if (moved || !store.get('langPicked', false)) { store.set('lang', want); store.set('langPicked', false); if (want !== LANG || trSwap) { store.set('autoPlay', true); location.reload(); return; } }
       then(); };

@@ -1,5 +1,5 @@
 // Tanıtım, Destek ve Gizlilik sayfalarının ortak betiği.
-// Dil: adresin sonundaki #en / #tr, yoksa tarayıcının dili. Oyun: ?oyun=dolmus|puskul|simit (bulut/worker.js OYUNLAR ile aynı anahtarlar).
+// Dil: adresin sonundaki #en / #tr, yoksa tarayıcının dili (tanıtım sayfasında adresin kendisi: indir.html Türkçe, download.html İngilizce). Oyun: ?oyun=dolmus|puskul|simit (bulut/worker.js OYUNLAR ile aynı anahtarlar).
 (function () {
   var d = document, h = d.documentElement;
   var OYUN = {
@@ -10,9 +10,13 @@
   var oyun = new URLSearchParams(location.search).get('oyun');
   if (!Object.prototype.hasOwnProperty.call(OYUN, oyun)) oyun = 'dolmus';
   var o = OYUN[oyun]; h.dataset.oyun = oyun;
+  // İkizi olan sayfa (indir.html ↔ download.html): dil adrese bağlıdır, tarayıcının diline göre çevrilmez; arama motoru iki dili ayrı adreste görür
+  var es = h.dataset.es;
   function dilSec() {
     var k = location.hash.slice(1);
-    return k === 'en' || /-en$/.test(k) ? 'en' : k === 'tr' ? 'tr' : /^tr\b/i.test(navigator.language || 'tr') ? 'tr' : 'en';
+    var ist = k === 'en' || /-en$/.test(k) ? 'en' : k === 'tr' ? 'tr' : '';
+    if (es) { if (ist && ist !== h.lang) location.replace(es + location.search); return h.lang; }
+    return ist || (/^tr\b/i.test(navigator.language || 'tr') ? 'tr' : 'en');
   }
   function uygula(dil) {
     var en = dil === 'en';
@@ -24,7 +28,7 @@
       e.src = en ? e.dataset.enSrc : e.dataset.trSrc; e.alt = en ? e.dataset.enAlt : e.dataset.trAlt;
     });
     // Sayfalar arası bağlantılar dili ve oyunu taşır
-    d.querySelectorAll('a[data-sayfa]').forEach(function (a) { a.href = a.dataset.sayfa + (oyun === 'dolmus' ? '' : '?oyun=' + oyun) + (en ? '#en' : ''); });
+    d.querySelectorAll('a[data-sayfa]').forEach(function (a) { a.href = (en && a.dataset.sayfa === 'indir.html' ? 'download.html' : a.dataset.sayfa) + (oyun === 'dolmus' ? '' : '?oyun=' + oyun) + (en ? '#en' : ''); });
     d.querySelectorAll('.oyun-ad').forEach(function (e) { e.textContent = o[dil]; });
     d.querySelectorAll('.dil').forEach(function (b) { b.textContent = en ? 'Türkçe' : 'English'; b.lang = en ? 'tr' : 'en'; b.hidden = false; });
   }
@@ -35,7 +39,7 @@
   d.querySelectorAll('img.oyun-simge').forEach(function (i) { if (!o.simge) i.remove(); });
   d.querySelectorAll('select[name=oyun] option').forEach(function (s) { s.defaultSelected = s.selected = s.value === oyun; }); // form sıfırlanınca da seçili kalır
   d.querySelectorAll('.dil').forEach(function (b) {
-    b.addEventListener('click', function () { var yeni = h.dataset.dil === 'en' ? 'tr' : 'en'; history.replaceState(null, '', location.pathname + location.search + '#' + yeni); uygula(yeni); });
+    b.addEventListener('click', function () { if (es) { location.href = es + location.search; return; } var yeni = h.dataset.dil === 'en' ? 'tr' : 'en'; history.replaceState(null, '', location.pathname + location.search + '#' + yeni); uygula(yeni); });
   });
   addEventListener('hashchange', function () { uygula(dilSec()); });
   uygula(dilSec());
