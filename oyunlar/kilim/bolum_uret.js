@@ -4,17 +4,18 @@ const M = require('./motor.js'), C = require('./cozum.js'), fs = require('fs'), 
 const SAY = 48, GUN = 56;
 function ayar(n) {
   const zor = n % 5 === 0, nefes = n > 5 && n % 5 === 1, i = n - 1;
-  const a = { ad: M.SIRA[i % 12], palet: (i * 3 + Math.floor(i / 12)) % 8, kenar: (i + Math.floor(i / 12)) % 4, yigin: n < 2 ? 3 : 4, raf: n === 3 || n > 20 && !nefes ? 3 : 4, boy: n < 4 ? [12, 20] : [10, 17] };
+  const a = { ad: M.SIRA[i % 12], palet: (i * 3 + Math.floor(i / 12)) % 8, kenar: (i + Math.floor(i / 12)) % 4, yigin: n < 2 ? 3 : 4, raf: n === 3 || n > 11 && !nefes ? 3 : 4, boy: n < 4 ? [12, 20] : n < 9 ? [10, 17] : n < 24 ? [9, 15] : [8, 14] };
   if (n > 3) a.serit = n < 6 ? 1 : n >= 25 && n % 4 === 3 ? 3 : 2;
   if (n > 4) a.tam = 1;
-  // Bir bölümde en çok iki özel şey (süre dahil); yalnız zor bölümlerde üç
-  const O = { 7: 'k', 8: 'b', 9: 'kb', 10: 's', 11: 'b', 12: 'g', 13: 'bs', 14: 'ks', 15: 'bs', 16: 'g', 17: 'c', 18: 'bs', 19: 'gs', 20: 'kbs' }[n] || (n < 7 ? '' : ['kbs', 'b', 'cs', 'bs', n % 2 ? 'gs' : 'ks'][n % 5]);
-  if (O.includes('k')) a.kapali = Math.min(6, 2 + Math.floor(n / 9)); if (O.includes('b')) a.boncuk = zor && n > 25 ? 3 : 2; if (O.includes('g')) a.bag = n < 24 ? 1 : 2; if (O.includes('c')) a.kedi = 107;
-  const hedef = n < 3 ? 0 : n === 3 ? .15 : n === 4 ? .3 : nefes ? .2 : zor ? Math.min(.8, .5 + n * .01) : Math.min(.6, .32 + n * .008);
-  return { a, hedef, zor, sn: O.includes('s') ? n < 21 ? 2.8 : n < 31 ? 2.5 : n < 41 ? 2.2 : 2 : 0 };
+  // Bir bölümde en çok iki özel şey (süre dahil); 21. bölümden sonra üç
+  const O = { 7: 'k', 8: 'b', 9: 'kb', 10: 's', 11: 'b', 12: 'g', 13: 'bs', 14: 'ks', 15: 'bs', 16: 'g', 17: 'c', 18: 'bs', 19: 'gs', 20: 'kbs' }[n] || (n < 7 ? '' : ['kbs', 'kb', 'cks', 'bgs', n % 2 ? 'gs' : 'ks'][n % 5]);
+  if (O.includes('k')) a.kapali = Math.min(6, 2 + Math.floor(n / 9)); if (O.includes('b')) a.boncuk = zor && n > 25 ? 3 : 2; if (O.includes('g')) a.bag = n < 19 ? 1 : 2; if (O.includes('c')) a.kedi = 107;
+  // 26.12.2026: Begim "zorlaştırmamız lazım" dedi. İlk üç bölüm öğretir, sonrası dik çıkar; nefes bölümleri de artık kendiliğinden geçilmez
+  const hedef = n < 3 ? 0 : n === 3 ? .15 : n === 4 ? .35 : nefes ? Math.min(.45, .3 + n * .004) : zor ? Math.min(.85, .62 + n * .006) : Math.min(.74, .46 + n * .008);
+  return { a, hedef, zor, sn: O.includes('s') ? n < 21 ? 2.1 : n < 31 ? 1.9 : n < 41 ? 1.8 : 1.7 : 0 };
 }
 // Puan: hedefe uzaklık, artık kaybedilemeyen kuyruk, sona yakın kayıp (küçük olan iyi)
-const puan = (o, h) => 2 * Math.abs(o.kayip - h) + o.kuyruk + 1.5 * Math.max(0, o.kuyruk - .4) - .5 * o.gec * (o.kayip > 0) + 4 * Math.max(0, o.kayip - .8);
+const puan = (o, h) => 2 * Math.abs(o.kayip - h) + o.kuyruk + 1.5 * Math.max(0, o.kuyruk - .4) - .5 * o.gec * (o.kayip > 0) + 4 * Math.max(0, o.kayip - .88);
 function sec(a, hedef, bas, kolay) {
   const aday = []; for (let t = 1; t <= 320; t++) { const s = M.kur(a, bas + t); aday.push([kolay ? s.no / 100 + C.olc(s, 12).kayip : puan(C.olc(s, 14, 1, 'dusunen', 2), hedef), t]); }
   let en = null; for (const [, t] of aday.sort((x, y) => x[0] - y[0]).slice(0, 14)) { const s = M.kur(a, bas + t), o = C.olc(s, 80, 5, 'dusunen', 10), r = kolay || C.olc(s, 40, 5, 'renk').kayip, f = kolay ? s.no / 100 + o.kayip * 3 : puan(o, hedef) + 1.5 * Math.max(0, hedef + .1 - r); // düşünmeden renge basan geçemesin
@@ -23,7 +24,7 @@ function sec(a, hedef, bas, kolay) {
 }
 function uret(n) {
   if (n > SAY) { // günün kilimi: süresiz, 6 renk
-    const i = n - SAY - 1, a = { ad: M.SIRA[(i * 5 + 3) % 12], palet: (i * 3 + 1) % 8, kenar: i % 4, yigin: 4, raf: 4, boy: [10, 17], serit: 2, tam: 1, boncuk: 2 }, e = sec(a, .3, 100000 + n * 1000); return { ...a, par: e.par, t: e.t };
+    const i = n - SAY - 1, a = { ad: M.SIRA[(i * 5 + 3) % 12], palet: (i * 3 + 1) % 8, kenar: i % 4, yigin: 4, raf: 4, boy: [10, 17], serit: 2, tam: 1, boncuk: 2 }, e = sec(a, .5, 100000 + n * 1000); return { ...a, par: e.par, t: e.t };
   }
   const { a, hedef, zor, sn } = ayar(n); let en = sec(a, hedef, n * 1000, n < 3), ilk;
   // 1. bölüm öğretir: önce tam dokuyan, sonra rafa kalan, sonra zinciri başlatan hamle

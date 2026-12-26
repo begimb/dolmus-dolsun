@@ -49,7 +49,19 @@ test('günün kilimi: listenin hepsi çözülür, her gün ve haftanın her gün
   B.gunluk.forEach((g, i) => { const c = coz(M.kur(g, g.t)); assert(c && c.par === g.par, 'gün ' + i); });
   const h = Array.from({ length: 7 }, (_, i) => M.gunluk(B, 20261228 + (i < 4 ? i : 8869 + i)).t); assert.equal(new Set(h).size, 7); assert.equal(M.gunNo(20270101) - M.gunNo(20261231), 1);
 });
-test('zorluk: 3. bölümden sonra düşünmeden basan çoğunlukla kaybeder', () => { const k = B.slice(3).map(b => olc(M.kur(b, b.t), 25, 3, 'renk').kayip); assert(k.reduce((a, b) => a + b) / k.length > .5); });
+test('zorluk: 3. bölümden sonra düşünmeden basan çoğunlukla kaybeder', () => { const k = B.slice(3).map(b => olc(M.kur(b, b.t), 25, 3, 'renk').kayip); assert(k.reduce((a, b) => a + b) / k.length > .7); });
+test('zorluk eğrisi: ilk üç bölüm öğretir, düşünen oyuncu da sonra giderek daha çok kaybeder', () => {
+  const k = B.map(b => olc(M.kur(b, b.t), 40, 3).kayip), ort = (a, b) => k.slice(a, b).reduce((x, y) => x + y) / (b - a);
+  assert(k[0] === 0 && k[1] === 0 && k[2] < .3); assert(ort(3, 12) > .38, 'başı ' + ort(3, 12)); assert(ort(12, 24) > .48, 'ortası ' + ort(12, 24)); assert(ort(24, 48) > .55, 'sonu ' + ort(24, 48));
+  assert(k.every(v => v < .97), 'şansa kalan bölüm yok');
+});
+test('bağlı makara: patlayan boncuk eşin ipini bitirirse sıradaki makara kendiliğinden gitmez', () => {
+  const a = { ad: 'el', palet: 1, kenar: 3, yigin: 4, raf: 6, boy: [8, 14], serit: 2, tam: 1, bag: 2, boncuk: 3 };
+  for (const [t, yol] of [[806, [0, 3, 3, 2, 2, 0, 1, 2, 3, 3, 1, 3, 0]], [1333, [3, 3, 3, 1, 0, 3, 0, 1, 0, 2, 2, 1, 0]]]) {
+    const s = M.kur(a, t); yol.slice(0, -1).forEach(k => assert(M.yolla(s, k))); const k = yol.at(-1), m = s.yig[k][0], es = s.yig[M.es(s, k)][0]; assert(m.bag && es.bag === m.bag);
+    const g = M.yolla(s, k).filter(o => o.tur === 'yolla'); assert.deepEqual(g.map(o => o.id), [m.id]); assert(!s.yig.flat().some(z => z.id === es.id), 'eşin ipi bitti, kalktı');
+  }
+});
 
 // ---- Dükkân, karakterler, süre ----
 const Dk = require('../oyunlar/kilim/dukkan.js'), Kr = require('../oyunlar/kilim/karakter.js');
@@ -70,8 +82,10 @@ test('bölüm sonu akçesi: tekrar oynayan yalnız yeni yıldızı ve küçük p
   const a = Dk.odul({ ilk: true, y: 3, kal: 9000, sn: 40, tamlar: 4, yaris: true }); assert.deepEqual(a.p, { bolum: 30, yildiz: 30, sure: 4, tam: 8, yaris: 20 }); assert.equal(a.top, 92);
   assert.equal(Dk.odul({ ilk: false, y: 3, eski: 3, kal: 9000, sn: 40, tamlar: 9, yaris: true }).top, 5); assert.equal(Dk.odul({ ilk: true, y: 3, kisi: 'zeynep' }).top, 90); assert.equal(Dk.odul({ ilk: true, y: 3, kisi: 'nazli' }).p.yildiz, 45); assert.equal(Dk.odul({ ilk: true, y: 1, yaris: true, kisi: 'efe' }).p.yaris, 60);
 });
+test('kaybedince devam ilk on bölümde bir kez bedava, sonra ücretli; raf altı yeri geçmez', () => { const s = M.kur(B[11], B[11].t); assert(Dk.devamBedava(s, 0) && Dk.devamBedava(s, 10)); assert(!Dk.devamBedava(s, 11)); s.ek = 0; assert(!Dk.devamBedava(s, 5)); assert(Dk.devamOlur(s, 'raf')); s.yer = 6; assert(!Dk.devamOlur(s, 'raf') && Dk.devamOlur(s, 'sure')); });
+test('süre bölümler ilerledikçe daralır', () => { assert(Dk.makSn(4) > Dk.makSn(15) && Dk.makSn(15) > Dk.makSn(30)); const o = (a, b) => { const l = B.slice(a, b).filter(x => x.sn).map(x => x.sn / M.kur(x, x.t).no); return l.reduce((p, q) => p + q) / l.length; }; assert(o(9, 20) > o(30, 48)); });
 test('süre 4. bölümde başlar, haftanın kilimi süresiz, dar süre korunur', () => {
-  B.forEach((b, i) => { const s = Dk.hazirla(M.kur(b, b.t), i + 1, 'elif'); if (i < 3) assert(!s.a.sn); else assert.equal(s.a.sn, b.sn || Math.round(s.no * 3.6 / 5) * 5); assert.equal(s.kal, (s.a.sn || 0) * 1000); assert.equal(!!s.rak, i > 2 && !!(b.sn || b.zor)); assert.notEqual(s.rak, 'elif'); if (s.a.sn) assert(b.sn === s.a.sn || b.sn === undefined); });
+  B.forEach((b, i) => { const s = Dk.hazirla(M.kur(b, b.t), i + 1, 'elif'); if (i < 3) assert(!s.a.sn); else assert.equal(s.a.sn, b.sn || Math.round(s.no * Dk.makSn(i + 1) / 5) * 5); assert.equal(s.kal, (s.a.sn || 0) * 1000); assert.equal(!!s.rak, i > 2 && !!(b.sn || b.zor)); assert.notEqual(s.rak, 'elif'); if (s.a.sn) assert(b.sn === s.a.sn || b.sn === undefined); });
   assert(!Dk.hazirla(M.kur(B.gunluk[0], B.gunluk[0].t), 0, 'elif').a.sn);
 });
 test('karakter güçleri bölümün kendisini bozmaz', () => {

@@ -38,8 +38,9 @@
     if (kisi === 'zeynep') p.kisi = Math.ceil(Object.values(p).reduce((a, b) => a + b, 0) / 2);
     return { p, top: Object.values(p).reduce((a, b) => a + b, 0) };
   }
-  // Süre: 4. bölümden itibaren her bölümde. Bölümün kendi süresi varsa dardır, yoksa makara başına 3,6 saniyelik rahat süre
-  const sure = (n, a, makara) => a.sn || (n > 3 ? Math.round(makara * 3.6 / 5) * 5 : 0);
+  // Süre: 4. bölümden itibaren her bölümde. Bölümün kendi süresi varsa dardır, yoksa makara başına 2,8 saniyeden başlar, bölümler ilerledikçe 2,2'ye iner.
+  // Saat yalnız düşünürken işler, dokuma canlandırmasında durur
+  const makSn = n => n < 11 ? 2.8 : n < 21 ? 2.5 : 2.2, sure = (n, a, makara) => a.sn || (n > 3 ? Math.round(makara * makSn(n) / 5) * 5 : 0);
   // Yarış: dar süreli ve zor bölümler
   const yaris = (n, a) => n > 3 && !!(a.sn || a.zor);
   const rakip = (n, kisi) => { const l = Object.keys(KISI).filter(k => k !== kisi && k !== 'tekir'); return l[Math.floor(n * 7 / 5) % l.length]; };
@@ -49,12 +50,14 @@
     if (sn || kisi === 'tekir') s.a = { ...s.a }; if (sn) s.a.sn = sn + (kisi === 'hasan' ? 8 : 0); if (kisi === 'tekir') delete s.a.kedi;
     if (kisi === 'pamuk') s.yer = Math.min(YER_EN, s.yer + 1); if (kisi === 'ayse') s.geri = 3; if (kisi === 'kemal' && s.a.tam) s.tam = 1; s.kal = (s.a.sn || 0) * 1000; return s;
   }
+  // Kaybedince devam: ilk on bölümde ve haftanın kiliminde ilki bedava, sonra güçle ya da akçeyle. Raf en çok YER_EN yere büyür
+  const devamBedava = (s, n) => !!s.ek && n <= 10, devamOlur = (s, g) => g !== 'raf' || s.yer < YER_EN;
   // Mert: süre bitince bir kez 10 saniye daha
   const sonSans = s => s.kisi === 'mert' && !s.sans ? (s.sans = 1, s.kal = 10000) : 0;
   const tamSn = s => s.kisi === 'elif' ? 3 : 2;
   // Bir güç bu durumda işe yarar mı. geri'yi ekran bilir (önceki hamle)
   const yarar = (s, g) => g === 'sure' ? !!s.a.sn && s.kal > 0 : g === 'raf' ? s.yer < YER_EN : g === 'mekik' ? !!s.a.tam && !s.mek : true;
   const uygula = (s, g) => { if (g === 'sure') s.kal += 15000; if (g === 'raf') s.yer++; if (g === 'mekik') s.mek = 1; };
-  const api = { GUC, KISI, TEMA, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, yaris, rakip, hazirla, tamSn, yarar, uygula };
+  const api = { GUC, KISI, TEMA, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur };
   if (typeof module !== 'undefined') module.exports = api; else root.Dukkan = api;
 })(this);
