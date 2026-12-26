@@ -94,7 +94,8 @@ export default {
       }
 
       if (yol === '/v1/skorlar' && req.method === 'GET') {
-        const { results } = await db.prepare('SELECT id, n, s, lv FROM skor ORDER BY s DESC LIMIT 200').all();
+        // Adını yazmamış hesaplar ('Oyuncu'; çoğu otomatik deneme) oyunda zaten gösterilmez: 200'lük yeri adlı oyunculardan almasınlar
+        const { results } = await db.prepare("SELECT id, n, s, lv FROM skor WHERE n <> 'Oyuncu' ORDER BY s DESC LIMIT 200").all();
         return json(results);
       }
 

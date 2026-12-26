@@ -4,6 +4,8 @@ CREATE TABLE IF NOT EXISTS anahtar (ozet TEXT PRIMARY KEY, id TEXT NOT NULL, olu
 CREATE TABLE IF NOT EXISTS kayit (id TEXT PRIMARY KEY, t INTEGER NOT NULL, d TEXT NOT NULL, guncelleme INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS skor (id TEXT PRIMARY KEY, n TEXT NOT NULL, s INTEGER NOT NULL, lv INTEGER NOT NULL, t INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS skor_s ON skor (s DESC);
+-- Sıralama yalnız adını yazmış hesapları döndürür (GET /v1/skorlar)
+CREATE INDEX IF NOT EXISTS skor_adli ON skor (s DESC) WHERE n <> 'Oyuncu';
 CREATE TABLE IF NOT EXISTS kod (kod TEXT PRIMARY KEY, id TEXT NOT NULL, bitis INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS kod_id ON kod (id);
 -- Uygunsuz ad bildirimleri: id = bildirilen, kim = bildiren hesap
