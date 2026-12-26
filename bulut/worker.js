@@ -55,23 +55,28 @@ const HESAP_GUN = 60; // aynı ağdan günde en çok bu kadar yeni hesap (operat
 
 // Hesap açma sınırı. Adres saklanmaz: gün + adresin SHA-256 özetinin yalnız ilk 3 baytı durur (tek bir adrese geri
 // götürülemez, ertesi gün başka değer alır), satır bir gün sonra silinir. IPv6'da ağın ilk 64 biti sayılır.
-// Tablo yoksa (şema henüz uygulanmadıysa) sınır uygulanmaz, hesap açma bozulmaz.
-async function hesapSiniri(req, db) {
+// IPv6 yazımı tek biçime getirilir (:: açılır, baştaki sıfırlar atılır, küçük harf): aynı ağ hep aynı anahtarı verir.
+function agOneki(ip) {
+  const v4 = /^(?:::ffff:)?(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (v4 || !ip.includes(':')) return v4 ? v4[1] : ip;
+  const [bas, son] = ip.toLowerCase().split('%')[0].split('::'), a = bas ? bas.split(':') : [], b = son ? son.split(':') : [];
+  const g = son === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  return g.slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':');
+}
+// Yer, hesap açılmadan önce tek sorguda ayrılır (aynı anda gelen istekler sınırı aşamaz). true: yer var, false: sınır doldu.
+// Tablo yoksa (şema henüz uygulanmadıysa) sınır uygulanmaz ki hesap açma bozulmasın; başka her hata yukarı çıkar.
+async function hesapYeriAyir(req, db) {
+  const gun = Math.floor(Date.now() / 86400000), k = (await ozet(gun + '|' + agOneki(req.headers.get('CF-Connecting-IP') || ''))).slice(0, 6);
   try {
-    const ip = req.headers.get('CF-Connecting-IP') || '', gun = Math.floor(Date.now() / 86400000);
-    const ag = ip.includes(':') ? ip.split('::')[0].split(':').slice(0, 4).join(':') : ip;
-    const k = (await ozet(gun + '|' + ag)).slice(0, 6);
-    const r = await db.prepare('SELECT n FROM hesap_sinir WHERE k = ? AND gun = ?').bind(k, gun).first();
-    return {
-      dolu: !!r && r.n >= HESAP_GUN,
-      say: () => db.batch([
-        db.prepare('DELETE FROM hesap_sinir WHERE gun < ?').bind(gun),
-        db.prepare('INSERT INTO hesap_sinir (k, gun, n) VALUES (?1, ?2, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1').bind(k, gun),
-      ]).catch(() => {}),
-    };
+    const [, yer] = await db.batch([
+      db.prepare('DELETE FROM hesap_sinir WHERE gun < ?').bind(gun),
+      db.prepare('INSERT INTO hesap_sinir (k, gun, n) VALUES (?1, ?2, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 WHERE n < ?3 RETURNING n').bind(k, gun, HESAP_GUN),
+    ]);
+    return yer.results.length > 0;
   } catch (e) {
-    console.warn(JSON.stringify({ olay: 'hesap_sinir_yok', hata: String(e && e.message || e) }));
-    return null;
+    if (!/no such table/i.test(String(e && e.message))) throw e;
+    console.warn(JSON.stringify({ olay: 'hesap_sinir_tablosu_yok' }));
+    return true;
   }
 }
 
@@ -84,11 +89,8 @@ export default {
 
       if (yol === '/v1/hesap' && req.method === 'POST') {
         await db.prepare('DELETE FROM destek WHERE t < ?').bind(Date.now() - DESTEK_SAKLA).run(); // form boş kalsa da süresi dolan mesaj silinsin
-        const sinir = await hesapSiniri(req, db);
-        if (sinir && sinir.dolu) return hata(429, 'bugün bu ağdan çok hesap açıldı');
-        const hesap = await anahtarVer(db, crypto.randomUUID());
-        if (sinir) await sinir.say();
-        return json(hesap);
+        if (!await hesapYeriAyir(req, db)) return hata(429, 'bugün bu ağdan çok hesap açıldı');
+        return json(await anahtarVer(db, crypto.randomUUID()));
       }
 
       if (yol === '/v1/skorlar' && req.method === 'GET') {

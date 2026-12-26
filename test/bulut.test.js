@@ -118,9 +118,22 @@ test('bulut: aynı adresten sınırsız hesap açılamaz', { skip: !Miniflare &&
     for (let i = 0; i < SINIR; i++) await ac('2001:db8:1:2::' + (i + 1).toString(16));
     assert.equal(await ac('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), 429);
     assert.equal(await ac('2001:db8:1:3::1'), 200);
+    // Sıfır gruplu önek: sıkıştırılmış, açık ve büyük harfli yazım aynı ağ sayılır
+    for (let i = 0; i < SINIR; i++) await ac(['2001:db8::' + (i + 1).toString(16), '2001:db8:0:0:0:0:0:' + (i + 1).toString(16), '2001:0DB8:0000:0000:1::' + (i + 1).toString(16)][i % 3]);
+    assert.equal(await ac('2001:DB8:0:0:ffff::1'), 429, 'yazım değiştirerek sınır aşılmaz');
+    assert.equal(await ac('2001:db8:0:1::1'), 200, 'komşu ağ etkilenmez');
+    // Yarış: aynı anda gelen istekler sınırı aşamaz, yer hesap açılmadan önce ayrılır
+    const once = await say(), sonuc = await Promise.all(Array.from({ length: SINIR + 15 }, () => ac('198.51.100.9')));
+    assert.equal(sonuc.filter(x => x === 200).length, SINIR); assert.equal(sonuc.filter(x => x === 429).length, 15);
+    assert.equal(await say() - once, SINIR);
+    assert.match(fs.readFileSync(path.join(__dirname, '../bulut/worker.js'), 'utf8'), /WHERE n < \?\d? ?RETURNING n/, 'yer tek sorguda ayrılır');
+    // Sayaç bozulursa (tablo yok dışında bir hata) hesap açılmaz, hata yutulmaz
+    await db.prepare('ALTER TABLE hesap_sinir RENAME COLUMN n TO m').run();
+    const o2 = await say(); assert.notEqual(await ac('192.0.2.1'), 200); assert.equal(await say(), o2);
+    await db.prepare('ALTER TABLE hesap_sinir RENAME COLUMN m TO n').run();
     // Adres ve tam özeti saklanmaz; satır yalnız kısa bir özet parçası ve gün taşır
     const satir = (await db.prepare('SELECT * FROM hesap_sinir').all()).results;
-    assert(satir.length >= 3); for (const r of satir) { assert.match(r.k, /^[0-9a-f]{6}$/); assert.doesNotMatch(JSON.stringify(r), /203\.0|2001:/); }
+    assert(satir.length >= 5); for (const r of satir) { assert.match(r.k, /^[0-9a-f]{6}$/); assert.doesNotMatch(JSON.stringify(r), /203\.0|2001:/); }
     // Ertesi gün sayaç sıfırlanır, eski satırlar silinir
     await db.prepare('UPDATE hesap_sinir SET gun = gun - 1').run();
     assert.equal(await ac('203.0.113.7'), 200);
