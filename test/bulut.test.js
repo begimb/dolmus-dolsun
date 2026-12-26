@@ -82,6 +82,17 @@ test('bulut: hesap, kayıt, skor, cihaz taşıma kodu', { skip: !Miniflare && 'm
     assert.equal((await call('/kayit', { auth: a })).st, 401);
     assert.equal((await call('/skorlar')).j.length, 1);
 
+    // Destek formu: hesapsız yazılır, okunamaz; bot tuzağı ve eksik mesaj kaydedilmez; eski mesaj silinir; günlük sınır
+    const D = body => call('/destek', { method: 'POST', body }), say = async () => (await db.prepare('SELECT * FROM destek ORDER BY no').all()).results;
+    await db.prepare("INSERT INTO destek (t, oyun, mesaj, iletisim, dil) VALUES (1, 'simit', 'çok eski', '', 'tr')").run(); await call('/hesap', { method: 'POST' });
+    assert.equal((await D({ oyun: 'puskul', mesaj: 'x'.repeat(1500), iletisim: 'a@b.co', dil: 'en' })).st, 200);
+    const m = await say(); assert.equal(m.length, 1); assert.equal(m[0].mesaj.length, 1000); assert.deepEqual([m[0].oyun, m[0].iletisim, m[0].dil], ['puskul', 'a@b.co', 'en']);
+    assert.equal((await D({ oyun: 'puskul', mesaj: 'bot mesajı', web: 'http://x' })).st, 200);
+    assert.equal((await D({ oyun: 'baska', mesaj: 'geçerli uzunluk' })).st, 400); assert.equal((await D({ oyun: 'simit', mesaj: 'a' })).st, 400);
+    assert.equal((await call('/destek')).st, 401); assert.equal((await say()).length, 1);
+    await db.prepare("WITH RECURSIVE k(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM k WHERE i < 199) INSERT INTO destek (t, oyun, mesaj, iletisim, dil) SELECT ?, 'simit', 'dolgu', '', 'tr' FROM k").bind(Date.now()).run();
+    assert.equal((await D({ oyun: 'simit', mesaj: 'sınırı aşan' })).st, 429);
+
     // CORS (uygulama capacitor://localhost'tan çağırır)
     assert.equal((await call('/skorlar')).cors, '*');
     const pre = await mf.dispatchFetch(U + '/kayit', { method: 'OPTIONS' });

@@ -49,6 +49,7 @@ function kotuAd(v) {
   const t = v.toLocaleLowerCase('tr').replace(/[ıçşğöü0134578@$]/g, c => HARF[c]).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   return KOTU.some(k => t.replace(/[^a-z]/g, '').includes(k)) || t.split(/[^a-z]+/).some(k => KISA.includes(k));
 }
+const OYUNLAR = ['dolmus', 'puskul', 'simit'], DESTEK_GUN = 200, DESTEK_SAKLA = 180 * 24 * 3600 * 1000; // günde en çok 200 mesaj, 180 gün saklanır
 const BILDIRIM_SINIR = 3; // bu kadar ayrı hesap bildirince ad silinir
 
 export default {
@@ -58,7 +59,10 @@ export default {
     try {
       if (yol === '' || yol === '/v1') return json({ ad: 'dolmus-bulut', surum: 1 });
 
-      if (yol === '/v1/hesap' && req.method === 'POST') return json(await anahtarVer(db, crypto.randomUUID()));
+      if (yol === '/v1/hesap' && req.method === 'POST') {
+        await db.prepare('DELETE FROM destek WHERE t < ?').bind(Date.now() - DESTEK_SAKLA).run(); // form boş kalsa da süresi dolan mesaj silinsin
+        return json(await anahtarVer(db, crypto.randomUUID()));
+      }
 
       if (yol === '/v1/skorlar' && req.method === 'GET') {
         const { results } = await db.prepare('SELECT id, n, s, lv FROM skor ORDER BY s DESC LIMIT 200').all();
@@ -74,6 +78,17 @@ export default {
         // Kod tek kullanımlık; yeni cihaz aynı hesaba kendi anahtarıyla bağlanır, eski cihaz çalışmaya devam eder
         await db.prepare('DELETE FROM kod WHERE kod = ?').bind(kod).run();
         return json(await anahtarVer(db, r.id));
+      }
+
+      // Destek formu: hesap istemez, yalnız yazılır (okuma ucu yok). `web` gizli tuzak alandır, bot doldurur.
+      if (yol === '/v1/destek' && req.method === 'POST') {
+        const b = await govde(req), al = (v, n) => String(v || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n);
+        if (b.web) return json({ tamam: true });
+        const mesaj = al(b.mesaj, 1000), t = Date.now();
+        if (!OYUNLAR.includes(b.oyun) || mesaj.length < 5) return hata(400, 'mesaj eksik');
+        if ((await db.prepare('SELECT COUNT(*) c FROM destek WHERE t > ?').bind(t - 24 * 3600 * 1000).first()).c >= DESTEK_GUN) return hata(429, 'bugün çok mesaj geldi');
+        await db.prepare('INSERT INTO destek (t, oyun, mesaj, iletisim, dil) VALUES (?, ?, ?, ?, ?)').bind(t, b.oyun, mesaj, al(b.iletisim, 100), b.dil === 'en' ? 'en' : 'tr').run();
+        return json({ tamam: true });
       }
 
       const id = await kimlik(req, db);

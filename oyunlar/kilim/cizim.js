@@ -61,6 +61,10 @@
     const { W, H, dpr, q, kx, ky, kw, kh, rafY, sx, sw, sy, rk, sk } = o, te = TEMA[o.tema] || TEMA.turkuaz, c = tuval(W * dpr, H * dpr), g = c.getContext('2d'); g.scale(dpr, dpr); g.imageSmoothingQuality = 'high';
     const b = Math.max(W / 900, H / 1200); g.drawImage(R['duvar' + te.ek], (W - 900 * b) / 2, 0, 900 * b, 1200 * b);
     g.fillStyle = gec(g, 0, 0, 0, H, [0, te.golge + '55'], [.12, te.golge + '00'], [.6, te.dip + '22'], [1, te.dip + '88']); g.fillRect(0, 0, W, H);
+    // Hava perspektifi: duvar ve raftaki yumaklar zemin rengine doğru solar, köşeler kararır; ışık tezgâhın arkasında toplanır, göz oyuna gider
+    g.fillStyle = te.zemin + '59'; g.fillRect(0, 0, W, H);
+    const my = ky + kh * .5, mr = Math.max(W, H) * .78; g.fillStyle = isik(g, W / 2, my, mr, te.dip + '00', te.dip + 'b3', Math.min(W, kw + 3 * q) * .5); g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter'; g.fillStyle = isik(g, W / 2, my, Math.max(kw, kh) * .95, '#fff3c42e', '#fff3c400'); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
     // Parça önce ayrı tuvale dizilir: gölge dilimlerin arasına düşmesin
     const golge = (y, bl, f) => { const t = tuval(W * dpr, H * dpr), a = t.getContext('2d'); a.scale(dpr, dpr); a.imageSmoothingQuality = 'high'; f(a); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = '#0a1c40aa'; g.shadowBlur = bl * dpr; g.shadowOffsetY = y * dpr; g.drawImage(t, 0, 0); g.restore(); };
     g.fillStyle = '#7a4a26'; g.fillRect(kx - q * .4, ky - q * .4, kw + q * .8, kh + q * .8);

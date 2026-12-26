@@ -5,13 +5,20 @@
 *{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f1e7;color:#20303d}
 main{max-width:680px;margin:0 auto;padding:32px 20px 64px}h1{font-size:30px;line-height:1.2;margin:0 0 4px}h2{font-size:21px;margin:36px 0 8px}h3{font-size:17px;margin:20px 0 4px}
 p,ul{margin:0 0 12px}ul{padding-left:22px}a{color:#0b5a86}.alt{color:#54636f}nav{margin:16px 0 0}hr{border:0;border-top:1px solid #d9cfba;margin:48px 0}
-@media(prefers-color-scheme:dark){body{background:#12202b;color:#e9eef2}a{color:#8fd0f5}.alt{color:#aebdc8}hr{border-color:#2d4252}}
+form{display:grid;gap:14px}label{display:grid;gap:4px;font-weight:600}select,input,textarea,button{font:inherit;color:inherit;background:#fff;border:1px solid #8b8371;border-radius:10px;padding:11px 12px;width:100%}
+::placeholder{color:#6a6455;opacity:1}button{background:#0b5a86;color:#fff;border:0;font-weight:700;min-height:48px}button:disabled{opacity:.6}form p{margin:0}.tuzak{position:absolute;left:-9999px}
+@media(prefers-color-scheme:dark){select,input,textarea{background:#1c2f3c;border-color:#6d8292}::placeholder{color:#a9bac6}body{background:#12202b;color:#e9eef2}a{color:#8fd0f5}.alt{color:#aebdc8}hr{border-color:#2d4252}}
 </style></head>
 <body><main>
 <section id="tr">
 <h1>Destek</h1><p class="alt">Dolmuş Dolsun (Crazy Riders), Püskül, Simit Fırını</p>
 <nav><a href="#en">English</a> · <a href="gizlilik.html">Gizlilik</a></nav>
-<h2>Bize ulaş</h2><p><a href="https://github.com/begimb/dolmus-dolsun/issues">Sorununu buraya yaz</a> (herkese açık sayfa, ücretsiz GitHub hesabı ister). Hangi oyun, hangi telefon ve kaçıncı bölüm olduğunu ekle; kişisel bilgi yazma.</p>
+<h2>Bize ulaş</h2><form class="df" data-dil="tr">
+<label>Oyun<select name="oyun"><option value="dolmus">Dolmuş Dolsun</option><option value="puskul">Püskül</option><option value="simit">Simit Fırını</option></select></label>
+<label>Ne oldu?<textarea name="mesaj" rows="5" minlength="5" maxlength="1000" required placeholder="Hangi telefon, kaçıncı bölüm? Adını ya da şifreni yazma."></textarea></label>
+<label>Cevap için e-posta (isteğe bağlı)<input name="iletisim" type="email" maxlength="100" autocomplete="email"></label>
+<label class="tuzak" aria-hidden="true">Başka bir site<input name="web" tabindex="-1" autocomplete="off"></label>
+<button>Gönder</button><p role="status"></p><p class="alt">Mesajın bize gizli gelir, 180 gün sonra silinir.</p></form>
 <h2>Sık sorulanlar</h2>
 <h3>Oyun internetsiz çalışır mı?</h3><p>Evet, üçü de. Dolmuş Dolsun'da reklam, sıralama ve bulut kaydı internet ister.</p>
 <h3>Dolmuş Dolsun'da başka telefona nasıl geçerim?</h3><p>Eski telefonda ⚙️ Ayarlar › Başka cihazda devam. Çıkan kodu yeni telefonda aynı yere yaz. Kod 24 saat geçerlidir.</p>
@@ -22,7 +29,12 @@ p,ul{margin:0 0 12px}ul{padding-left:22px}a{color:#0b5a86}.alt{color:#54636f}nav
 <hr>
 <section id="en" lang="en">
 <h1>Support</h1><p class="alt">Crazy Riders (Dolmuş Dolsun), Püskül, Simit Fırını</p>
-<h2>Contact us</h2><p><a href="https://github.com/begimb/dolmus-dolsun/issues">Post your problem here</a> (a public page that needs a free GitHub account). Tell us the game, your phone and the level. Don't include personal information.</p>
+<h2>Contact us</h2><form class="df" data-dil="en">
+<label>Game<select name="oyun"><option value="dolmus">Crazy Riders</option><option value="puskul">Püskül</option><option value="simit">Simit Fırını</option></select></label>
+<label>What happened?<textarea name="mesaj" rows="5" minlength="5" maxlength="1000" required placeholder="Which phone and level? Leave out your name and passwords."></textarea></label>
+<label>Email for a reply (optional)<input name="iletisim" type="email" maxlength="100" autocomplete="email"></label>
+<label class="tuzak" aria-hidden="true">Website<input name="web" tabindex="-1" autocomplete="off"></label>
+<button>Send</button><p role="status"></p><p class="alt">Your message is private and is deleted after 180 days.</p></form>
 <h2>Common questions</h2>
 <h3>Do the games work offline?</h3><p>Yes, all three. In Crazy Riders, ads, the leaderboard and cloud save need a connection.</p>
 <h3>How do I move Crazy Riders to another phone?</h3><p>On the old phone open ⚙️ Settings › Continue on another device. Enter the code in the same place on the new phone. The code is valid for 24 hours.</p>
@@ -30,4 +42,14 @@ p,ul{margin:0 0 12px}ul{padding-left:22px}a{color:#0b5a86}.alt{color:#54636f}nav
 <h3>The ad didn't open and I got no reward</h3><p>If no ad is available the button becomes active again. Try a little later.</p>
 <h3>No sound or vibration</h3><p>Check that Sound and Vibration are on in the game's settings.</p>
 <h3>How do I delete my data?</h3><p>In Crazy Riders: ⚙️ Settings › Delete my data. For Püskül and Simit Fırını, deleting the game is enough.</p></section>
-</main></body></html>
+</main><script>
+const Y = { tr: ['Gönderildi. Teşekkürler!', 'Gönderilemedi. İnternetini kontrol edip tekrar dene.', 'Bugün çok mesaj geldi. Yarın tekrar dene.'], en: ['Sent. Thank you!', "Couldn't send. Check your connection and try again.", 'Too many messages today. Please try again tomorrow.'] };
+document.querySelectorAll('.df').forEach(f => f.onsubmit = async e => {
+  e.preventDefault(); const b = f.querySelector('button'), d = f.querySelector('[role=status]'), y = Y[f.dataset.dil]; b.disabled = true; d.textContent = '';
+  try {
+    const r = await fetch('https://dolmus-bulut.nivo-web.workers.dev/v1/destek', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), dil: f.dataset.dil }) });
+    d.textContent = r.ok ? y[0] : r.status === 429 ? y[2] : y[1]; if (r.ok) f.reset();
+  } catch { d.textContent = y[1]; }
+  b.disabled = false;
+});
+</script></body></html>
