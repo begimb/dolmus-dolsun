@@ -11,7 +11,7 @@ claude.ai prototipinde ise artifact veritabanı kullanılır; ikisi de `source/g
 
 | Uç | Ne yapar |
 |---|---|
-| `POST /v1/hesap` | Yeni hesap + anahtar |
+| `POST /v1/hesap` | Yeni hesap + anahtar (aynı ağdan günde en çok 60; adres saklanmaz, yalnız günlük kısa özet parçası) |
 | `GET/PUT /v1/kayit` | Kaydı oku / yaz (yalnız daha yenisi üstüne yazar) |
 | `PUT /v1/skor`, `GET /v1/skorlar` | Gerçek oyuncu puanı / ilk 200 |
 | `POST /v1/kod`, `POST /v1/kod/kullan` | Taşıma kodu al / kullan |

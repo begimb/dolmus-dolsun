@@ -11,3 +11,5 @@ CREATE TABLE IF NOT EXISTS bildirim (id TEXT NOT NULL, kim TEXT NOT NULL, t INTE
 -- Destek formu (www/destek.html): iletisim isteğe bağlı; satırlar 180 gün sonra silinir. Uçtan okunmaz, yalnız D1'den bakılır
 CREATE TABLE IF NOT EXISTS destek (no INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, oyun TEXT NOT NULL, mesaj TEXT NOT NULL, iletisim TEXT NOT NULL, dil TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS destek_t ON destek (t);
+-- Hesap açma sınırı (POST /v1/hesap): k = gün + adres özetinin ilk 3 baytı (adresin kendisi ve tam özeti saklanmaz), n = o gün açılan hesap; satır ertesi gün silinir
+CREATE TABLE IF NOT EXISTS hesap_sinir (k TEXT PRIMARY KEY, gun INTEGER NOT NULL, n INTEGER NOT NULL);

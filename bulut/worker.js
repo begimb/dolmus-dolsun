@@ -51,6 +51,34 @@ function kotuAd(v) {
 }
 const OYUNLAR = ['dolmus', 'puskul', 'simit'], DESTEK_GUN = 200, DESTEK_SAKLA = 180 * 24 * 3600 * 1000; // günde en çok 200 mesaj, 180 gün saklanır
 const BILDIRIM_SINIR = 3; // bu kadar ayrı hesap bildirince ad silinir
+const HESAP_GUN = 200; // aynı ağdan günde en çok bu kadar yeni hesap (operatörün ortak adresindeki oyuncular için cömert)
+
+// Hesap açma sınırı. Adres saklanmaz: gün + adresin SHA-256 özetinin yalnız ilk 3 baytı durur (tek bir adrese geri
+// götürülemez, ertesi gün başka değer alır), satır bir gün sonra silinir. IPv6'da ağın ilk 64 biti sayılır.
+// IPv6 yazımı tek biçime getirilir (:: açılır, baştaki sıfırlar atılır, küçük harf): aynı ağ hep aynı anahtarı verir.
+function agOneki(ip) {
+  const v4 = /^(?:::ffff:)?(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (v4 || !ip.includes(':')) return v4 ? v4[1] : ip;
+  const [bas, son] = ip.toLowerCase().split('%')[0].split('::'), a = bas ? bas.split(':') : [], b = son ? son.split(':') : [];
+  const g = son === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  return g.slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':');
+}
+// Yer, hesap açılmadan önce tek sorguda ayrılır (aynı anda gelen istekler sınırı aşamaz). true: yer var, false: sınır doldu.
+// Tablo yoksa (şema henüz uygulanmadıysa) sınır uygulanmaz ki hesap açma bozulmasın; başka her hata yukarı çıkar.
+async function hesapYeriAyir(req, db) {
+  const gun = Math.floor(Date.now() / 86400000), k = (await ozet(gun + '|' + agOneki(req.headers.get('CF-Connecting-IP') || ''))).slice(0, 6);
+  try {
+    const [, yer] = await db.batch([
+      db.prepare('DELETE FROM hesap_sinir WHERE gun < ?').bind(gun),
+      db.prepare('INSERT INTO hesap_sinir (k, gun, n) VALUES (?1, ?2, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 WHERE n < ?3 RETURNING n').bind(k, gun, HESAP_GUN),
+    ]);
+    return yer.results.length > 0;
+  } catch (e) {
+    if (!/no such table/i.test(String(e && e.message))) throw e;
+    console.warn(JSON.stringify({ olay: 'hesap_sinir_tablosu_yok' }));
+    return true;
+  }
+}
 
 export default {
   async fetch(req, env) {
@@ -61,6 +89,7 @@ export default {
 
       if (yol === '/v1/hesap' && req.method === 'POST') {
         await db.prepare('DELETE FROM destek WHERE t < ?').bind(Date.now() - DESTEK_SAKLA).run(); // form boş kalsa da süresi dolan mesaj silinsin
+        if (!await hesapYeriAyir(req, db)) return hata(429, 'bugün bu ağdan çok hesap açıldı');
         return json(await anahtarVer(db, crypto.randomUUID()));
       }
 

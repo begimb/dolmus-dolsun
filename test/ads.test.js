@@ -219,3 +219,52 @@ test('gizlilik seçenekleri: gerekmiyorsa düğme yok; form hata verirse false',
   A.showPrivacyOptionsForm = () => Promise.reject(new Error('form yok'));
   assert.equal(await ads.showPrivacyOptions(), false);
 });
+
+// Tarayıcı sürümü (begim 2026-12-26): yerel kabuk yokken ödüllü reklam yok ve ödül bedava verilmez.
+const oyunKaynak = readFileSync('source/game.html', 'utf8');
+const oyunIslev = (ad, ortam) => {
+  const m = oyunKaynak.match(new RegExp(`\\n  function ${ad}\\([^)]*\\) \\{[\\s\\S]*?\\n  \\}`));
+  assert.ok(m, `source/game.html içinde ${ad} bulunamadı`);
+  return new Function(...Object.keys(ortam), `${m[0]}; return ${ad};`)(...Object.values(ortam));
+};
+
+test('tarayıcı: ödüllü reklam ödülü bedava verilmez; uygulamada akış aynı', async () => {
+  const bildirim = []; let zamanlayici = 0;
+  const ortam = { window: {}, toast: m => bildirim.push(m), setTimeout: () => { zamanlayici++; }, D: 1 };
+  let odul = 0, hata = null;
+  oyunIslev('playAd', ortam)({ isConnected: true }, () => odul++, why => { hata = why; });
+  assert.equal(zamanlayici, 0, 'sahte bekleme kalktı');
+  assert.equal(odul, 0, 'tarayıcıda ödül yok');
+  assert.equal(hata, 'web', 'düğme geri açılsın diye onFail çağrılır');
+  assert.deepEqual(bildirim, ['Reklamlı ödül uygulamada']);
+
+  const cagri = [];
+  ortam.window.ddAds = { rewarded: (ok, fail) => cagri.push([ok, fail]) };
+  odul = 0; hata = null; bildirim.length = 0;
+  const pencere = { isConnected: true };
+  oyunIslev('playAd', ortam)(pencere, () => odul++, why => { hata = why; });
+  assert.equal(cagri.length, 1, 'uygulamada gerçek reklam istenir');
+  cagri[0][1]('unavailable'); assert.equal(odul, 0); assert.equal(hata, 'unavailable'); assert.deepEqual(bildirim, ['Reklam şu an yok']);
+  cagri[0][0](); assert.equal(odul, 1, 'reklam bitince ödül');
+  pencere.isConnected = false; cagri[0][0](); assert.equal(odul, 1, 'pencere kapandıysa ödül yok');
+});
+
+test('tarayıcı: reklam düğmeleri gizlenir, kumbara ve elmas kutusu "Uygulamada" der; uygulamada dokunulmaz', () => {
+  const dugme = (id, yazi) => ({ id, textContent: yazi, disabled: false, hidden: false, alt: { textContent: '5/5' }, querySelector() { return this.alt; } });
+  const kur = () => [dugme('x2', '📺 +30 🪙'), dugme('bAd', '📺 1 bedava'), dugme('cont', '📺 +15 sn'), dugme('undo', '↶ Geri al · 📺'), dugme('undo', '↶ Geri al'), dugme('brk', '📺 Kır: +200 🪙'), dugme('geAd', '📺Reklam izle+3 💎5/5')];
+  const kok = l => ({ querySelectorAll: s => { assert.equal(s, '#x2, #bAd, #cont, #undo, #brk, #geAd'); return l; } });
+
+  let l = kur(); oyunIslev('webAds', { window: {} })(kok(l));
+  assert.deepEqual(l.map(b => b.hidden), [true, true, true, true, false, false, false], 'reklamlı düğmeler gizli, bedava geri al duruyor');
+  assert.equal(l[5].disabled, true); assert.equal(l[5].textContent, 'Uygulamada kırılır');
+  assert.equal(l[6].disabled, true); assert.equal(l[6].alt.textContent, 'Uygulamada');
+
+  l = kur(); oyunIslev('webAds', { window: { ddAds: {} } })(kok(l));
+  assert.ok(l.every(b => !b.hidden && !b.disabled), 'uygulamada hiçbir düğme değişmez');
+  assert.equal(l[5].textContent, '📺 Kır: +200 🪙');
+
+  // Her reklam düğmesi bu süzgeçten geçer: pencereler (overlay) ve garajın elmas sekmesi
+  assert.match(oyunKaynak, /function overlay\(html, cls = ''\) \{[\s\S]{0,400}webAds\(o\)/);
+  assert.match(oyunKaynak, /webAds\(g\)/);
+  for (const [tr, en] of [['Uygulamada', 'In the app'], ['Uygulamada kırılır', 'Breaks in the app'], ['Reklamlı ödül uygulamada', 'Ad rewards are in the app']]) assert.ok(oyunKaynak.includes(`"${tr}": "${en}"`), tr);
+});
