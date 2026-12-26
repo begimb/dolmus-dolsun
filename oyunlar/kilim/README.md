@@ -22,3 +22,14 @@ Yol haritasının şubat oyunu. Makaraya dokun, ip kendi rengindeki açık ilmek
 Capacitor kabuğu, paket adı `com.begimb.kilim`. Web dosyaları üst klasörden kopyalanır: `npm ci`, sonra `npm run android` ya da `npm run ios` (Node 24).
 MacBook'ta `scripts/ios.zsh kilim-sim` simülatörde oynatır, `scripts/ios.zsh kilim-testflight` main'den TestFlight'a yükler.
 `.github/workflows/kilim.yml` her değişiklikte ikisini de derler, emülatörde ve simülatörde oynatır; APK ile ekran görüntüleri `kilim-uygulama` dalındadır.
+
+## Web sayfası
+
+Adres (yayınlanınca): `https://begimb.github.io/puskul/`, indirme sayfası `indir.html`. `begimb/begimb.github.io` deposunun `puskul/` klasöründen yayınlanır:
+
+1. `node web.mjs && node web_kontrol.mjs`
+2. `web-cikti/` içeriği `begimb.github.io/puskul/` klasörüne kopyalanır, main'e gider.
+3. `node web_kontrol.mjs /tmp/puskul-web https://begimb.github.io/puskul/` ile canlı sayfa denenir.
+
+`node oyunlar/kilim/web.mjs` oyun dosyalarını ve `web/` klasörünü `web-cikti/` içinde birleştirir (yayın adresi `https://begimb.github.io/puskul/`), `node oyunlar/kilim/web_kontrol.mjs` çıktıyı alt adreste açıp tanıtım, gizlilik ve destek sayfalarını, ilk hamleyi ve internetsiz açılışı dener.
+`web/indir.html` tanıtım sayfası, `gizlilik.html` ve `destek.html` yan sayfalar; görünüm `sayfa.css`, dil ve destek formu `sayfa.js`. Tanıtım ekran görüntüleri (`web/tanitim/`, Türkçe ve İngilizce) oyundan üretilir: `node oyunlar/kilim/web_ekran.mjs`.
