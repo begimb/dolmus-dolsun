@@ -98,7 +98,9 @@
     const m0 = s.yig[k]?.[0]; if (!m0) return null;
     const e = es(s, k); if (m0.bag && e < 0) return null;
     const olay = [], zin = new Set(); s.hamle++; // zincir: bu hamlede raftan devam eden farklı makara sayısı
+    const esId = e >= 0 ? s.yig[e][0].id : 0;
     for (const q of m0.bag ? [k, e] : [k]) {
+      if (q === e && s.yig[q][0]?.id !== esId) continue; // ilk makaranın patlattığı boncuk eşin ipini bitirdiyse eş kalkmıştır
       const m = { r: s.yig[q][0].r, n: s.yig[q][0].n, id: s.yig[q][0].id }; s.yig[q].shift();
       const h = dokuMakara(s, m), o = { tur: 'yolla', k: q, id: m.id, r: m.r, h, n: m.n }; olay.push(o);
       if (!m.n && s.a.tam) { s.tam++; s.tamlar++; o.tam = Math.min(3, s.tam); o.mek = mekikVer(s); }
