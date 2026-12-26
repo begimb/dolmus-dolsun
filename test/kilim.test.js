@@ -75,3 +75,32 @@ test('karakter güçleri bölümün kendisini bozmaz', () => {
 test('güçler yalnız işe yarayacakken kullanılır', () => { const s = Dk.hazirla(M.kur(B[9], B[9].t), 10, 'elif'); for (const g of ['sure', 'raf', 'mekik']) { assert(Dk.yarar(s, g)); Dk.uygula(s, g); } assert.equal(s.kal, B[9].sn * 1000 + 15000); assert(!Dk.yarar(s, 'mekik')); Dk.uygula(s, 'raf'); assert.equal(s.yer, 6); assert(!Dk.yarar(s, 'raf')); assert(!Dk.yarar(M.kur(B[0], B[0].t), 'sure')); });
 test('her karakterin dört ifadesi çizilir ve adı iki dilde vardır', () => { assert.deepEqual(Kr.ADLAR.slice().sort(), Object.keys(Dk.KISI).sort()); const g = f => require('fs').readFileSync(`${__dirname}/../oyunlar/kilim/${f}`, 'base64'); for (const k of Kr.ADLAR) assert.equal(new Set(Kr.IFADE.map(m => g(Kr.yol(k, m)))).size, 4, k); for (const t of Object.keys(Dk.TEMA).slice(1)) assert.notEqual(g(`g/duvar-${t}.webp`), g(`g/sandik-${t}.webp`)); const o = require('fs').readFileSync(__dirname + '/../oyunlar/kilim/oyun.js', 'utf8'); for (const k of [...Kr.ADLAR, ...Object.keys(Dk.TEMA)]) assert.equal(o.split(`${k}: [`).length + o.split(`${k}: '`).length - 2, 2, k); });
 test('uygulama kabuğu index.html içindeki bütün betikleri kopyalar', () => { const fs = require('fs'), d = __dirname + '/../oyunlar/kilim/', ko = fs.readFileSync(d + 'uygulama/kopyala.mjs', 'utf8'); for (const [, f] of fs.readFileSync(d + 'index.html', 'utf8').matchAll(/<script src="([^"]+)"/g)) assert(ko.includes(`'${f}'`), f); });
+
+// Tarayıcıya özel: iPhone'da titreşim (switch hilesi) ve kalıcı kayıt isteği. Uygulamada ikisi de çalışmaz.
+const oyunJs = require('fs').readFileSync(`${__dirname}/../oyunlar/kilim/oyun.js`, 'utf8');
+const oyunParca = (ad, ortam) => { const m = oyunJs.match(new RegExp(`\\n  function ${ad}\\([^)]*\\) \\{[\\s\\S]*?\\n  \\}`)); assert(m, ad + ' yok'); return new Function(...Object.keys(ortam), `let dokLbl; ${m[0]}; return ${ad};`)(...Object.values(ortam)); };
+test('Püskül tarayıcıda: Vibration API varsa o, yoksa (iPhone) gizli switch kutusuna her vuruş için bir tık', () => {
+  const tit = []; let tik = 0; const bekle = [];
+  const etiket = { style: {}, setAttribute() {}, addEventListener() {}, click: () => tik++, set innerHTML(v) { this.ic = v; } };
+  const document = { createElement: () => etiket, body: { appendChild: e => { document.ekli = e; } } };
+  const ortam = { navigator: { vibrate: p => tit.push(p) }, document, setTimeout: (f, ms) => bekle.push([f, ms]) };
+  oyunParca('webTit', ortam)([12, 40, 12]); assert.deepEqual(tit, [[12, 40, 12]]); assert.equal(tik, 0); assert(!document.ekli, 'Android\'de kutu eklenmez');
+  ortam.navigator = { userActivation: { hasBeenActive: false }, vibrate: p => tit.push(p) };
+  oyunParca('webTit', ortam)(25); assert.equal(tit.length, 1, 'dokunuştan önce titreşim istenmez');
+  ortam.navigator = {};
+  const f = oyunParca('webTit', ortam); f([40, 60, 40, 60, 140]);
+  assert.match(etiket.ic, /type="checkbox" switch/); assert.equal(document.ekli, etiket);
+  assert.equal(tik, 1, 'ilk tık hemen (dokunuş anında)'); bekle.forEach(([g]) => g()); assert.equal(tik, 3, 'üç vuruş, üç tık'); assert.deepEqual(bekle.map(b => b[1]), [120, 240]);
+  f(12); assert.equal(tik, 4);
+  assert.match(oyunJs, /!yerel\('Haptics', \.\.\.HAP\[k\]\)\) try \{ webTit\(TIT\[k\]\)/, 'uygulamada Haptics, yalnız tarayıcıda webTit');
+});
+test('Püskül tarayıcıda kaydın silinmemesini ister; uygulamada ve Firefox\'ta (izin penceresi açar) istemez', () => {
+  const dene = (Capacitor, ua = 'Safari', storage) => { let n = 0; storage = storage === undefined ? { persist: () => { n++; return Promise.resolve(true); } } : storage; oyunParca('kaliciKayit', { window: { Capacitor }, navigator: { userAgent: ua, storage } })(); return n; };
+  assert.equal(dene(undefined), 1); assert.equal(dene({ isNativePlatform: () => false }), 1);
+  assert.equal(dene({ isNativePlatform: () => true }), 0); assert.equal(dene(undefined, 'Mozilla/5.0 Firefox/140'), 0);
+  assert.equal(dene(undefined, 'Safari', null), 0); assert.equal(dene(undefined, 'Safari', {}), 0);
+  assert.match(oyunJs, /\n  kaliciKayit\(\);/);
+});
+test('Püskül\'ün Destek ve Gizlilik bağlantıları Püskül\'ü seçili açar', () => {
+  assert(oyunJs.includes("destek.html?oyun=puskul${K.dil === 'tr' ? '' : '#en'}")); assert(oyunJs.includes("gizlilik.html?oyun=puskul${K.dil === 'tr' ? '' : '#en'}"));
+});

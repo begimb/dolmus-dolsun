@@ -13,6 +13,13 @@ window.Cizim.hazir.then(() => {
   // iPhone, yer azalınca sayfa kaydını silebilir: uygulamada ilerlemenin bir kopyası telefonun kendi deposunda durur
   const yedekle = () => yerel('Preferences', 'set', { key: KEY, value: localStorage.getItem(KEY) || '' });
   if (!localStorage.getItem(KEY)) yerel('Preferences', 'get', { key: KEY })?.then(o => { if (o?.value && K.b === 1 && !Object.keys(K.y).length) { localStorage.setItem(KEY, o.value); location.reload(); } });
+  // Tarayıcıda Safari, uzun süre açılmayan sitenin kaydını silebilir: tarayıcıdan kaydı kalıcı tutmasını iste.
+  // Uygulamada gerekmez (yedek Preferences'ta); Firefox bu istekte izin penceresi açtığı için orada sorulmaz.
+  function kaliciKayit() {
+    if (window.Capacitor?.isNativePlatform?.() || /Firefox/.test(navigator.userAgent)) return;
+    try { navigator.storage?.persist?.()?.catch?.(() => {}); } catch (e) {}
+  }
+  kaliciKayit();
   // ---- Diller ----
   const D = {
     tr: { sureY: g => '+' + g + ' sn', yaris: 'Yarış', yarisN: 'Kilimi önce bitiren kazanır', yarK: a => a + ' senden önce bitirdi', yarW: a => a + ' geride kaldı!', kazN: n => '+' + n + ' akçe', odP: { bolum: 'Kilim', yildiz: 'Yıldız', sure: 'Süre', tam: 'TAM', yaris: 'Yarış', kisi: 'Zeynep' }, dukkan: 'Dükkân', sek: ['Güçler', 'Dokumacılar', 'Atölye'], akce: 'akçe', yetmez: n => n + ' akçe daha gerek', al: 'Al', secB: 'Seç', secili: 'Seçili', hedB: n => 'Hediyeni al, ' + n + ' akçe', hedY: 'Bugünkü hediyeyi aldın, yarın yine gel', var: n => 'Sende ' + n, yaramaz: 'Bu bölümde işe yaramaz', geriY: 'Geri alınacak hamle yok', mekV: 'Mekiğin zaten hazır', bed: 'bedava', kapat: 'Tamam', sonraB: a => a + ' sonraki bölümde seninle',
@@ -38,8 +45,22 @@ window.Cizim.hazir.then(() => {
   const TIT = { akce: [12, 40, 12, 40, 12], tam: [15, 25, 25], altin: [20, 20, 20, 20, 40], patla: [70, 30, 40], miyav: 25, tik: 12, yildiz: 18, bas: 10, raf: 14, olmaz: [30, 40, 30], sira: 12, zincir: [20, 30, 30], kazan: [40, 60, 40, 60, 140], kaybet: [200, 80, 200] };
   // Uygulamada titreşim telefonun dokunsal motorundan gelir, tarayıcıda Vibration API'den
   const HAP = { akce: ['impact', { style: 'LIGHT' }], tam: ['notification', { type: 'SUCCESS' }], altin: ['impact', { style: 'HEAVY' }], patla: ['impact', { style: 'HEAVY' }], miyav: ['impact', { style: 'MEDIUM' }], tik: ['impact', { style: 'LIGHT' }], yildiz: ['impact', { style: 'MEDIUM' }], bas: ['impact', { style: 'LIGHT' }], raf: ['impact', { style: 'MEDIUM' }], olmaz: ['impact', { style: 'HEAVY' }], sira: ['impact', { style: 'LIGHT' }], zincir: ['impact', { style: 'HEAVY' }], kazan: ['notification', { type: 'SUCCESS' }], kaybet: ['notification', { type: 'ERROR' }] };
+  // Tarayıcıda titreşim: Android'de Vibration API. iPhone'da bu API yok; iOS 18+ gizli "switch" kutusuna tıklama hafif bir
+  // dokunuş titreşimi verir (Dolmuş Dolsun'daki hile), her vuruş için bir tık. Uygulamada buraya gelinmez.
+  let dokLbl;
+  function webTit(p) {
+    if (navigator.vibrate) { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(p); return; }
+    if (!dokLbl) {
+      dokLbl = document.createElement('label'); dokLbl.setAttribute('aria-hidden', 'true');
+      dokLbl.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
+      dokLbl.innerHTML = '<input type="checkbox" switch tabindex="-1">'; dokLbl.addEventListener('click', e => e.stopPropagation());
+      document.body.appendChild(dokLbl);
+    }
+    const vurus = Array.isArray(p) ? p.filter((_, i) => i % 2 === 0).length : 1, tik = () => { try { dokLbl.click(); } catch (e) {} };
+    tik(); for (let i = 1; i < vurus; i++) setTimeout(tik, i * 120);
+  }
   function cal(k, n = 1) {
-    if (K.vib && TIT[k] && !yerel('Haptics', ...HAP[k])) try { navigator.vibrate && navigator.userActivation?.hasBeenActive !== false && navigator.vibrate(TIT[k]); } catch (e) {}
+    if (K.vib && TIT[k] && !yerel('Haptics', ...HAP[k])) try { webTit(TIT[k]); } catch (e) {}
     if (K.ses) try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); SES[k](n); } catch (e) {}
   }
   // ---- Durum: s motorun gerçek durumu, ekrandaki her şey onu olay sırasıyla izler ----
@@ -339,7 +360,7 @@ window.Cizim.hazir.then(() => {
   }
   function menu() {
     const T = L();
-    perde(`<h2>${T.mola}</h2><div class="d"><button id="devam" class="ana">${T.devam}</button><div class="iki"><button id="dukB" class="yan">${T.dukkan}</button><button id="duvarB" class="yan">${T.duvar}</button></div><button id="gt" class="yan" ${K.b < 6 ? 'disabled' : ''}>${T.hafta}</button><div class="iki"><button id="tek" class="yan">${T.bas}</button><button id="nas" class="yan">${T.nasil}</button><button id="ses" class="yan anah" role="switch" aria-checked="${!!K.ses}">${T.ses}<i></i></button><button id="vib" class="yan anah" role="switch" aria-checked="${!!K.vib}">${T.vib}<i></i></button></div><button id="dil" class="yan">${T.dil}</button></div><p class="giz"><a href="https://begimb.github.io/dolmus-dolsun/gizlilik.html${K.dil === 'tr' ? '' : '#en'}" target="_blank" rel="noopener">${K.dil === 'tr' ? 'Gizlilik' : 'Privacy'}</a> · <a href="https://begimb.github.io/dolmus-dolsun/destek.html${K.dil === 'tr' ? '' : '#en'}" target="_blank" rel="noopener">${K.dil === 'tr' ? 'Destek' : 'Support'}</a></p>`, {
+    perde(`<h2>${T.mola}</h2><div class="d"><button id="devam" class="ana">${T.devam}</button><div class="iki"><button id="dukB" class="yan">${T.dukkan}</button><button id="duvarB" class="yan">${T.duvar}</button></div><button id="gt" class="yan" ${K.b < 6 ? 'disabled' : ''}>${T.hafta}</button><div class="iki"><button id="tek" class="yan">${T.bas}</button><button id="nas" class="yan">${T.nasil}</button><button id="ses" class="yan anah" role="switch" aria-checked="${!!K.ses}">${T.ses}<i></i></button><button id="vib" class="yan anah" role="switch" aria-checked="${!!K.vib}">${T.vib}<i></i></button></div><button id="dil" class="yan">${T.dil}</button></div><p class="giz"><a href="https://begimb.github.io/dolmus-dolsun/gizlilik.html?oyun=puskul${K.dil === 'tr' ? '' : '#en'}" target="_blank" rel="noopener">${K.dil === 'tr' ? 'Gizlilik' : 'Privacy'}</a> · <a href="https://begimb.github.io/dolmus-dolsun/destek.html?oyun=puskul${K.dil === 'tr' ? '' : '#en'}" target="_blank" rel="noopener">${K.dil === 'tr' ? 'Destek' : 'Support'}</a></p>`, {
       devam: perdeKapat, dukB: () => dukkan(0), duvarB: duvar, gt: hafta, tek: () => { if (no && s.hamle) K.seri = 0; baslat(no, s.a.tarih); }, nas: () => perde(`<h2>${T.nasil}</h2><ol>${T.kural.map(k => `<li>${k}</li>`).join('')}</ol><div class="d"><button id="tm" class="ana">${T.tamam}</button></div>`, { tm: perdeKapat }),
       ses: () => { K.ses = !K.ses; kaydet(); menu(); }, vib: () => { K.vib = !K.vib; kaydet(); menu(); }, dil: () => { K.dil = K.dil === 'tr' ? 'en' : 'tr'; kaydet(); baslik(); ogret(); menu(); } });
   }
