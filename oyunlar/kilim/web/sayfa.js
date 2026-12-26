@@ -12,8 +12,11 @@
     if (!DIL.includes(d)) d = 'tr'; kok.lang = d;
     for (const { e, oz, tr, en } of cevrilen) { const v = d === 'en' ? en : tr; if (oz) e.setAttribute(oz, v); else e.textContent = v; }
   }
-  uygula(adres() || oyunDili() || (/^tr/i.test(navigator.language || 'tr') ? 'tr' : 'en'));
-  addEventListener('hashchange', () => { const d = adres(); if (d) { uygula(d); scrollTo(0, 0); } });
+  // Tanıtım sayfasının her dili ayrı adrestedir (web.mjs üretir): dil düğmesi öbür sayfaya gider, eski #en / #tr bağlantıları oraya yönlenir
+  const dilA = document.querySelector('.dil'), sabit = dilA && !dilA.getAttribute('href').startsWith('#');
+  const git = () => { const d = adres(); if (d && d !== kok.lang) location.replace(dilA.href); };
+  if (sabit) git(); else uygula(adres() || oyunDili() || (/^tr/i.test(navigator.language || 'tr') ? 'tr' : 'en'));
+  addEventListener('hashchange', () => { const d = adres(); if (sabit) git(); else if (d) { uygula(d); scrollTo(0, 0); } });
 
   // Ekran şeridi yalnız yana kaydırılabiliyorken klavye odağı alır
   const serit = document.querySelector('.serit'), odak = () => { serit.tabIndex = serit.scrollWidth > serit.clientWidth ? 0 : -1; };
