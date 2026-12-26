@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-es="indir.html"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crazy Riders: seat every rider by color</title>
+<meta name="description" content="Crazy Riders is a bus stop puzzle: seat every rider in the vehicle of their color and clear the stop. 100 levels, 10 countries. Play it in your browser.">
+<link rel="canonical" href="https://begimb.github.io/dolmus-dolsun/download.html">
+<link rel="alternate" hreflang="tr" href="https://begimb.github.io/dolmus-dolsun/indir.html"><link rel="alternate" hreflang="en" href="https://begimb.github.io/dolmus-dolsun/download.html"><link rel="alternate" hreflang="x-default" href="https://begimb.github.io/dolmus-dolsun/download.html">
+<link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e9573a">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Crazy Riders">
+<meta property="og:title" content="Crazy Riders: seat every rider by color">
+<meta property="og:description" content="Seat every rider in the vehicle of their color and clear the stop. 100 levels, 10 countries. Play it in your browser.">
+<meta property="og:url" content="https://begimb.github.io/dolmus-dolsun/download.html">
+<meta property="og:image" content="https://begimb.github.io/dolmus-dolsun/tanitim/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three screens from Crazy Riders: start, a level and the garage">
+<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Crazy Riders: seat every rider by color">
+<meta name="twitter:description" content="Seat every rider in the vehicle of their color and clear the stop. 100 levels, 10 countries. Play it in your browser.">
+<meta name="twitter:image" content="https://begimb.github.io/dolmus-dolsun/tanitim/og.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://begimb.github.io/dolmus-dolsun/#studyo", "name": "Atlas Stüdyo"}, {"@type": "VideoGame", "@id": "https://begimb.github.io/dolmus-dolsun/#oyun", "name": "Crazy Riders", "alternateName": "Dolmuş Dolsun", "description": "Crazy Riders is a bus stop puzzle: seat every rider in the vehicle of their color and clear the stop. 100 levels, 10 countries. Play it in your browser.", "url": "https://begimb.github.io/dolmus-dolsun/", "image": "https://begimb.github.io/dolmus-dolsun/tanitim/og.jpg", "genre": "Puzzle", "gamePlatform": "Web browser", "playMode": "SinglePlayer", "inLanguage": ["tr", "en"], "publisher": {"@id": "https://begimb.github.io/dolmus-dolsun/#studyo"}}]}</script>
+<link rel="stylesheet" href="sayfa.css">
+<style>
+/* Açılış: oyunun açılış ekranındaki gün batımı ve yazı */
+.ust { padding-bottom: 0; overflow: hidden; }
+.sahne { max-width: 1080px; margin: 0 auto; display: grid; gap: 8px; }
+.gezin { justify-content: flex-end; }
+.gezin .oyun { font-size: 16px; }
+.giris { text-align: center; padding: 10px 0 26px; }
+.giris h1 { margin: 6px 0 0; font-size: clamp(50px, 16vw, 84px); line-height: .95; font-weight: 900; letter-spacing: -1.5px; transform: rotate(-4deg); text-shadow: 0 4px 0 #a53a1c, 0 10px 18px rgba(90, 15, 5, .3); }
+.giris h1 span { display: block; }
+.giris h1 .sari { color: var(--gold); text-shadow: 0 4px 0 #8a5200, 0 10px 18px rgba(90, 15, 5, .3); }
+.giris .soz { display: inline-block; max-width: 30ch; margin: 26px 0 20px; padding: 8px 16px; border-radius: 18px; background: rgba(60, 20, 8, .72); font-size: 17px; line-height: 1.4; text-wrap: balance; }
+.giris .dugme { max-width: 380px; margin: 0 auto; font-size: 22px; min-height: 62px; }
+.giris .not { margin: 14px 0 0; font-size: 15px; font-weight: 800; color: #4a1608; }
+.vitrin { display: none; }
+/* Durak: ekran görüntüleri asfaltın üstünde, kesik çizgi boyunca */
+.durak { background: var(--asphalt); padding: 0 0 26px; }
+.serit { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 22px 20px 8px; margin: 0; list-style: none; -webkit-overflow-scrolling: touch; }
+.serit li { flex: 0 0 62%; max-width: 250px; scroll-snap-align: center; }
+.tel { display: block; width: 100%; height: auto; aspect-ratio: 540 / 1173; border-radius: 22px; border: 4px solid #101820; background: #101820; box-shadow: 0 10px 0 rgba(0, 0, 0, .28); }
+.serit p { margin: 16px 0 0; text-align: center; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.3; }
+.cizgi { height: 4px; margin: 14px 0 0; background: repeating-linear-gradient(90deg, var(--line) 0 22px, transparent 22px 40px); }
+/* Güzergâh: her özellik bir durak, noktalar oyundaki hat renkleri */
+.iki { display: grid; gap: 22px; }
+.hat { list-style: none; margin: 14px 0 0; padding: 0; }
+.hat li { position: relative; padding: 0 0 18px 34px; }
+.hat li::before { content: ""; position: absolute; left: 3px; top: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--r); box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); z-index: 1; }
+.hat li::after { content: ""; position: absolute; left: 9px; top: 12px; bottom: -8px; width: 4px; background: var(--ink); }
+.hat li:last-child { padding-bottom: 0; } .hat li:last-child::after { display: none; }
+.hat b { display: block; font-weight: 900; font-size: 18px; line-height: 1.3; }
+.hat span { color: var(--muted); font-size: 16px; line-height: 1.45; display: block; }
+.kur h3 { margin-top: 18px; } .kur ol { margin: 4px 0 0; padding-left: 22px; } .kur li { margin: 0 0 4px; }
+.kur .dugme { margin-top: 18px; font-size: 17px; }
+.kur .kucuk { font-size: 15px; margin: 10px 0 0; }
+@media (min-width: 900px) {
+  .sahne { grid-template-columns: minmax(0, 1fr) 470px; column-gap: 40px; align-items: end; }
+  .gezin { grid-column: 1 / -1; }
+  .giris { text-align: left; padding: 30px 0 70px; align-self: center; }
+  .giris h1 { font-size: 104px; transform-origin: left center; margin-left: 6px; }
+  .giris .soz { font-size: 20px; margin-top: 40px; }
+  .giris .dugme { margin: 0; }
+  /* Masaüstünde iki telefon gün batımının önünde durur, alt kenarları yola girer */
+  .vitrin { display: block; position: relative; height: 520px; }
+  .vitrin .tel { position: absolute; width: 250px; }
+  .vitrin .tel:first-child { left: 0; bottom: -70px; transform: rotate(-5deg); }
+  .vitrin .tel:last-child { right: 0; bottom: -110px; transform: rotate(4deg); }
+  .durak { padding-bottom: 40px; }
+  .serit { max-width: 1080px; margin: 0 auto; padding: 44px 0 8px; overflow: visible; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; }
+  .serit li { max-width: none; }
+  .govde.genis { max-width: 1108px; }
+  .iki { grid-template-columns: 1.1fr .9fr; gap: 0 56px; }
+  .dip { max-width: 1108px; }
+}
+</style></head>
+<body>
+<header class="ust"><div class="sahne">
+<nav class="gezin" aria-label="Dil"><button class="hap dil" type="button" hidden>English</button></nav>
+<div class="giris">
+<h1><span>Crazy</span> <span class="sari">Riders!</span></h1>
+<p class="soz">Send each rider to the vehicle of their color and clear the stop.</p>
+<a class="dugme yesil" href="./">▶ Play in your browser</a>
+<p class="not">Free. No sign-up, no ads in the browser.</p>
+</div>
+<div class="vitrin" aria-hidden="true">
+<img class="tel" src="tanitim/acilis-en.jpg" alt="" width="540" height="1173">
+<img class="tel" src="tanitim/oyun-en.jpg" alt="" width="540" height="1173">
+</div>
+</div></header>
+<main>
+<section class="durak" aria-labelledby="goruntu">
+<h2 id="goruntu" hidden>Screenshots</h2>
+<ul class="serit" tabindex="0" aria-labelledby="goruntu">
+<li><img class="tel" loading="lazy" src="tanitim/oyun-en.jpg" alt="A level: numbered vehicles in the lot, the stop and the waiting riders below" width="540" height="1173"><p>Put everyone on the right ride</p></li>
+<li><img class="tel" loading="lazy" src="tanitim/kazandi-en.jpg" alt="Level complete: three stars and the coins you earned" width="540" height="1173"><p>Clear the stop, grab three stars</p></li>
+<li><img class="tel" loading="lazy" src="tanitim/garaj-en.jpg" alt="The garage: a blue minibus and the paints you can pick" width="540" height="1173"><p>Make the garage your own</p></li>
+<li><img class="tel" loading="lazy" src="tanitim/acilis-en.jpg" alt="Start screen: a city skyline, riders at the stop and the level button" width="540" height="1173"><p>Drive from city to city</p></li>
+</ul>
+<div class="cizgi"></div>
+</section>
+<div class="govde genis"><div class="kart iki">
+<section>
+<h2>What's in the game</h2>
+<ul class="hat">
+<li style="--r:#e5484d"><b>100 levels</b><span>Vehicles seat 3, 4, 6 or 8. Count who is waiting and plan the order.</span></li>
+<li style="--r:#f5b700"><b>10 countries</b><span>London, Paris, New York, Rome, Istanbul and more, each with its own stops and skyline.</span></li>
+<li style="--r:#2fae62"><b>Your garage</b><span>Spend coins and gems on your driver, your riders and your vehicle.</span></li>
+<li style="--r:#2f7fe0"><b>Something new every day</b><span>Daily tasks, the prize wheel, treasure chests and stop quizzes.</span></li>
+<li style="--r:#8b5cf6"><b>League and leaderboard</b><span>Climb the weekly league from Bronze to Legend and fill your card album.</span></li>
+<li style="--r:#10293f"><b>Works offline</b><span>Your progress is saved. A code moves it to another device.</span></li>
+</ul>
+</section>
+<section class="kur">
+<h2>Put it on your phone</h2>
+<p>The game opens like an app and works offline.</p>
+<h3>iPhone, iPad</h3>
+<ol><li>Open the game in Safari.</li><li>Tap Share, then <b>Add to Home Screen</b>.</li></ol>
+<h3>Android</h3>
+<ol><li>Open the game in Chrome.</li><li>Open the menu and tap <b>Install app</b>.</li></ol>
+<a class="dugme altin" id="apk" href="dolmus-dolsun.apk" download>Download for Android (APK)</a>
+<p class="alt kucuk">After the download, open the file. If the phone warns about an unknown source, allow it for this once.</p>
+</section>
+</div></div>
+</main>
+<footer class="dip"><a href="gizlilik.html" data-sayfa="gizlilik.html">Privacy</a><a href="destek.html" data-sayfa="destek.html">Support</a><span id="ver"></span></footer>
+<script src="sayfa.js"></script>
+<script>fetch('version.txt').then(r => r.ok ? r.text() : '').then(t => { if (/^[\w.\- ]{1,20}$/.test(t.trim())) document.getElementById('ver').textContent = 'v' + t.trim(); }).catch(() => {});</script>
+</body></html>
