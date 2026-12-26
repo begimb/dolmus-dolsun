@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dolmuş Dolsun / Crazy Riders — İndir</title><link rel="icon" href="icons/favicon-32.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#123047">
+<style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(#1f5a85,#10293f);color:#fff8ec;min-height:100vh;display:flex;align-items:center;justify-content:center}
+main{max-width:420px;padding:28px;text-align:center}img{width:120px;border-radius:28px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+h1{font-size:30px;margin:16px 0 4px}p{color:#cfe0ee;line-height:1.5}
+a.btn{display:block;margin:12px 0;padding:16px;border-radius:16px;font-weight:700;font-size:18px;text-decoration:none}
+.play{background:#2fae5b;color:#fff}.apk{background:#ffd84a;color:#1d2430}
+.card{background:rgba(255,255,255,.08);border-radius:16px;padding:14px;margin-top:16px;text-align:left;font-size:14px}.card b{color:#ffd84a}
+small{color:#9fb6c9}</style></head>
+<body><main>
+<img src="icons/icon-512.png" alt="Dolmuş Dolsun simgesi">
+<h1>Dolmuş Dolsun</h1>
+<p>Yolcuları doğru dolmuşa bindir, araçları doldur, şehri gez!</p>
+<a class="btn play" href="./">▶ Tarayıcıda oyna</a>
+<a class="btn apk" id="apk" href="dolmus-dolsun.apk" download>🤖 Android için indir (APK)</a>
+<div class="card"><b>iPhone / iPad:</b> Safari'de <i>Tarayıcıda oyna</i>'ya dokun, sonra Paylaş ⬆️ → <i>Ana Ekrana Ekle</i>. Oyun uygulama gibi açılır, internetsiz de çalışır.</div>
+<div class="card"><b>Android APK:</b> İndirdikten sonra dosyayı aç. Telefon "bilinmeyen kaynak" uyarısı verirse bu seferlik izin ver. Ya da Chrome'da oyunu açıp menüden <i>Uygulamayı yükle</i>'ye dokun.</div>
+<p><small id="ver"></small></p>
+</main>
+<script>fetch('version.txt').then(r=>r.ok?r.text():'').then(t=>{if(t)document.getElementById('ver').textContent='Sürüm '+t.trim()}).catch(()=>{})</script>
+</body></html>
