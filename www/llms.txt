@@ -1,0 +1,13 @@
+# Dolmuş Dolsun / Crazy Riders
+
+> Atlas Stüdyo'nun yolcu bindirme bulmaca oyunu. Yolcular kendi rengindeki araca bindirilir, durak boşaltılır. 100 bölüm, 10 ülke.
+> Türkiye'de adı Dolmuş Dolsun, diğer ülkelerde Crazy Riders. Tarayıcıda oynanır, telefona uygulama gibi kurulur, internetsiz de açılır.
+> A bus stop puzzle game by Atlas Stüdyo: seat every rider in the vehicle of their color and clear the stop. Playable in the browser.
+
+## Sayfalar / Pages
+
+- [Oyun hakkında (Türkçe)](https://begimb.github.io/dolmus-dolsun/indir.html): oyunda neler var, telefona nasıl kurulur
+- [About the game (English)](https://begimb.github.io/dolmus-dolsun/download.html): what is in the game, how to put it on your phone
+- [Oyun / Play](https://begimb.github.io/dolmus-dolsun/): oyunun kendisi; dil ve isim cihaza göre seçilir
+- [Destek / Support](https://begimb.github.io/dolmus-dolsun/destek.html): sık sorulanlar ve destek formu (Türkçe ve İngilizce)
+- [Gizlilik / Privacy](https://begimb.github.io/dolmus-dolsun/gizlilik.html): gizlilik politikası (Türkçe ve İngilizce)

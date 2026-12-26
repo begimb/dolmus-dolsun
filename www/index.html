@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#123047">
-<title>Crazy Riders</title>
+<title>Crazy Riders: free bus stop puzzle game, play online</title>
 <meta name="claude:search" content="Dolmuş Dolsun: 100 bölümlük yolcu bindirme bulmacası. Dolan araçlar bilet parası kazandırır, dolmadan kalkanlar para kaybettirir; garajda şoför kıyafeti ve araç bakımı alınır, şehir soruları elmas verir. Telefonda oynanan yolcu bindirme bulmaca oyunu prototipi. Açılışta şehir seçimi (İstanbul, Ankara, İzmir) ve şehrin silüeti; her renk bir güzergâh (Taksim, Kadıköy gibi). Oyuncu otoparktaki 3, 4, 6 ve 8 kişilik renkli araçlara dokunup durağa getirir, aynı yöne giden yolcu grupları biner. Otoparktaki araçların toplam koltuğu bekleyen yolcu sayısına eşittir; doğru sırayla çağırmak gerekir. İlk bölümde öğretici, gizli ve kilitli araçlar, ödüllü araçlar, hat haritası, günlük ödül, bölüm sonunda konfeti, yıldızlar ve birikmiş kasa. Sıralamada gerçek oyuncular ve sanal rakipler birlikte; yükselince patlayan grafik. Garaj vitrini: şoför, yolcu, araç boyası ve elmasla alınan özel ürünler. Her hamlede titreşim, kaldığı yerden devam. Bölüm başında güçlendirici seçimi, haftalık dönen etkinlik, günlük çark ve ödülü ikiye katlama.">
 <style>
   /* Nunito (SIL OFL 1.1, Copyright 2014 The Nunito Project Authors): yuvarlak sistem yazısı olmayan cihazlar için, yalnız Türkçe/Batı harfleri */
@@ -1109,8 +1109,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Crazy Riders">
-<meta name="description" content="Yolcuları doğru dolmuşa bindir, araçları doldur, şehri gez! 100 bölümlük yolcu bindirme bulmacası.">
-<script>(function(){var tr=/^tr\b/i.test(navigator.language||'');if(!tr)return;document.title='Dolmuş Dolsun';var m=document.querySelector('link[rel=manifest]');if(m)m.href='manifest-tr.webmanifest';var a=document.querySelector('meta[name=apple-mobile-web-app-title]');if(a)a.content='Dolmuş Dolsun';})();</script>
+<meta name="description" content="Crazy Riders (Dolmuş Dolsun in Türkiye) is a bus stop puzzle game: seat every rider in the vehicle of their color and clear the stop. 100 levels, 10 countries.">
+<link rel="canonical" href="https://begimb.github.io/dolmus-dolsun/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Crazy Riders">
+<meta property="og:title" content="Crazy Riders: free bus stop puzzle game, play online">
+<meta property="og:description" content="Crazy Riders (Dolmuş Dolsun in Türkiye) is a bus stop puzzle game: seat every rider in the vehicle of their color and clear the stop. 100 levels, 10 countries.">
+<meta property="og:url" content="https://begimb.github.io/dolmus-dolsun/">
+<meta property="og:image" content="https://begimb.github.io/dolmus-dolsun/tanitim/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three screens from the game: start, a level and the garage">
+<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://begimb.github.io/dolmus-dolsun/#studyo", "name": "Atlas Stüdyo"}, {"@type": "VideoGame", "@id": "https://begimb.github.io/dolmus-dolsun/#oyun", "name": "Crazy Riders", "alternateName": "Dolmuş Dolsun", "description": "Crazy Riders (Dolmuş Dolsun in Türkiye) is a bus stop puzzle game: seat every rider in the vehicle of their color and clear the stop. 100 levels, 10 countries.", "url": "https://begimb.github.io/dolmus-dolsun/", "image": "https://begimb.github.io/dolmus-dolsun/tanitim/og.jpg", "genre": "Puzzle", "gamePlatform": "Web browser", "playMode": "SinglePlayer", "inLanguage": ["en", "tr"], "publisher": {"@id": "https://begimb.github.io/dolmus-dolsun/#studyo"}}]}</script>
+<script>(function(){var tr=/^tr\b/i.test(navigator.language||'');if(!tr)return;document.title='Dolmuş Dolsun: yolcu bindirme bulmacası, hemen oyna';var m=document.querySelector('link[rel=manifest]');if(m)m.href='manifest-tr.webmanifest';var a=document.querySelector('meta[name=apple-mobile-web-app-title]');if(a)a.content='Dolmuş Dolsun';})();</script>
 </head>
 <body>
 <div id="app">
@@ -2782,7 +2792,8 @@ const ART = (function () {
   let countryId = store.get('country', null) || (cityId && COUNTRIES.tr.cities.includes(cityId) ? 'tr' : guessCountry());
   if (!COUNTRIES[countryId]) countryId = 'other';
   const gameName = () => countryId === 'tr' ? ['Dolmuş', 'Dolsun!'] : ['Crazy', 'Riders!'];
-  document.title = countryId === 'tr' ? 'Dolmuş Dolsun' : 'Crazy Riders';
+  const sayfaAdi = c => c === 'tr' ? 'Dolmuş Dolsun: yolcu bindirme bulmacası, hemen oyna' : 'Crazy Riders: free bus stop puzzle game, play online'; // sekme ve arama sonucu başlığı
+  document.title = sayfaAdi(countryId);
   const cid = () => cityId || COUNTRIES[countryId].cities[0];
   // ---- Şehir karıştırma (begim 2026-12-21): 'off' hep aynı şehir, 'country' ülke içinde, 'world' dünyada; her bölüm yeni şehir.
   // Şehir, bölüm numarası + tohumdan hesaplanır: bölümü baştan oynayınca ve haritada aynı şehir çıkar.
@@ -5113,7 +5124,7 @@ const ART = (function () {
       const moved = cty !== countryId, trSwap = (cty === 'tr') !== (countryId === 'tr'), want = cty === 'tr' ? 'tr' : 'en';
       if (mix !== 'off' && (mix !== mixMode() || moved)) store.set('mixSeed', 1 + Math.floor(Math.random() * 1e6));
       countryId = cty; store.set('city', sel); store.set('country', cty); store.set('mix', mix); syncCity(store.get('level', 1));
-      document.title = cty === 'tr' ? 'Dolmuş Dolsun' : 'Crazy Riders'; o.remove();
+      document.title = sayfaAdi(cty); o.remove();
       // Dil ülkeyi izler: ülke değişince Türkiye'de Türkçe, diğerlerinde İngilizce. Oyuncu sonra Ayarlar'dan değiştirebilir.
       if (moved || !store.get('langPicked', false)) { store.set('lang', want); store.set('langPicked', false); if (want !== LANG || trSwap) { store.set('autoPlay', true); location.reload(); return; } }
       then(); };
