@@ -16,8 +16,14 @@ try {
     p.on('pageerror', e => hata.push(e.message)); p.on('response', r => { if (r.status() >= 400) hata.push(r.status() + ' ' + r.url()); });
     const cek = n => p.screenshot({ path: join(out, `${ad}-${n}.png`) });
     await p.goto(url + 'indir.html'); await p.evaluate(() => document.fonts.ready); await cek('1-indir');
-    assert.equal(await p.locator('.oyna').innerText(), locale === 'tr-TR' ? 'Hemen oyna' : 'Play now');
+    assert.equal(await p.locator('.oyna').innerText(), locale === 'tr-TR' ? 'Tarayıcıda oyna' : 'Play in your browser');
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'indirme sayfası yana taştı');
+    for (const y of ['gizlilik.html', 'destek.html']) { // yan sayfalar: dil tarayıcıdan, yana taşma yok, form post
+      const q = await c.newPage(); q.on('pageerror', e => hata.push(e.message)); q.on('response', r => { if (r.status() >= 400) hata.push(r.status() + ' ' + r.url()); });
+      await q.goto(url + y); await q.evaluate(() => document.fonts.ready); await q.screenshot({ path: join(out, `${ad}-${y}.png`), fullPage: true });
+      assert.equal(await q.locator('h1:visible').innerText(), { 'gizlilik.html': ['Gizlilik politikası', 'Privacy policy'], 'destek.html': ['Destek', 'Support'] }[y][+(locale !== 'tr-TR')]);
+      assert(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.forms].every(f => f.method === 'post')), y + ' taştı ya da form post değil'); await q.close();
+    }
     await p.evaluate(() => Promise.all([caches.open('dd-v1'), caches.open('simit-v1')])); // komşu oyunların önbelleği silinmemeli
     await p.click('.oyna'); await p.waitForFunction(() => window.__kl?.s && !__kl.mesgul && !__kl.kilit);
     await p.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })); });
@@ -27,7 +33,7 @@ try {
     const mf = await p.evaluate(async () => { const m = await (await fetch(document.querySelector('link[rel=manifest]').href)).json(); return Promise.all(m.icons.map(async i => (await fetch(i.src)).status)); }); assert(mf.length && mf.every(s => s === 200), 'simge eksik');
     // İnternetsiz: oyun yine açılır
     await c.setOffline(true); await p.reload(); await p.waitForFunction(() => window.__kl?.s && !__kl.mesgul); await p.waitForTimeout(800); await cek('4-internetsiz');
-    assert(await p.evaluate(() => [...document.images].every(i => i.complete && i.naturalWidth)), 'resim internetsiz gelmedi');
+    const eksik = await p.evaluate(() => [...document.querySelectorAll('img[src]')].filter(i => !(i.complete && i.naturalWidth)).map(i => i.getAttribute('src'))); assert.deepEqual(eksik, [], 'resim internetsiz gelmedi');
     assert.deepEqual((await p.evaluate(() => caches.keys())).map(k => k.split('-')[0]).sort(), ['dd', 'puskul', 'simit']);
     assert.deepEqual(hata, []); console.log(ad, 'tamam'); await c.close();
   }

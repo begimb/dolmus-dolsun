@@ -1,21 +1,62 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Püskül</title>
-<meta name="description" content="Makaraya dokun, ip kendi rengini dokusun, kilim motifi ortaya çıksın. Tarayıcıda oyna.">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-en="Püskül: kilim weaving puzzle">Püskül: kilim bulmacası</title>
+<meta name="description" content="Makaraya dokun, ip kendi rengini dokusun, kilim motifi ortaya çıksın. 48 kilim. Tarayıcıda ücretsiz oyna." data-en-content="Tap a spool, let the thread weave its own color and watch a kilim motif appear. 48 kilims. Play free in your browser.">
 <link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2c86b8"><link rel="stylesheet" href="fonts/fredoka.css">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(#1f7fae,#0c4a72);color:#fff3d9;font:500 17px/1.45 Fredoka,system-ui,sans-serif}
-main{width:min(100%,420px);padding:28px 20px;text-align:center}img{width:128px;height:128px}
-h1{font-size:38px;line-height:1.1;margin:12px 0 4px;color:#fff}p{margin:0 0 20px;text-wrap:balance}
-.oyna{display:block;padding:14px;border-radius:16px;background:#cf2036;color:#fff;font-size:22px;font-weight:700;text-decoration:none;box-shadow:0 5px 0 #8d1423}
-.oyna:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.kutu{background:#fff3d9;color:#4a1d16;border-radius:16px;padding:14px 16px;margin-top:18px;text-align:left}.kutu b{color:#b01a2e}</style></head>
-<body><main><img src="icons/icon-512.png" alt="">
-<h1>Püskül</h1>
-<p data-en="Tap a spool, let the yarn weave its colour, reveal the kilim motif.">Makaraya dokun, ip kendi rengini dokusun, kilim motifi ortaya çıksın.</p>
-<a class="oyna" href="./" data-en="Play now">Hemen oyna</a>
-<div class="kutu"><b>iPhone:</b> <span data-en="open the game in Safari, tap Share, then Add to Home Screen.">Oyunu Safari'de aç, Paylaş'a, sonra Ana Ekrana Ekle'ye dokun.</span></div>
-<div class="kutu"><b>Android:</b> <span data-en="open the game in Chrome, then choose Install app from the menu.">Oyunu Chrome'da aç, menüden Uygulamayı yükle'yi seç.</span></div>
+<meta name="theme-color" content="#23779f"><link rel="stylesheet" href="fonts/fredoka.css"><link rel="stylesheet" href="sayfa.css">
+</head>
+<body>
+<header class="ust"><div class="ic sahne">
+  <nav class="gezin" aria-label="Dil" data-en-aria-label="Language"><a class="dil" href="#en" lang="en" data-en="Türkçe" data-en-href="#tr" data-en-lang="tr">English</a></nav>
+  <div class="giris">
+    <h1><img src="g/ad.webp" alt="Püskül" width="760" height="241"></h1>
+    <p class="soz"><img src="g/kedi-bak.webp" alt="" width="260" height="260"><span data-en="Tap a spool, let the thread weave its own color and watch a kilim motif appear.">Makaraya dokun, ip kendi rengini dokusun, kilim motifi ortaya çıksın.</span></p>
+    <a class="ana oyna" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.6v16.8a1.6 1.6 0 0 0 2.4 1.4l14-8.4a1.6 1.6 0 0 0 0-2.8l-14-8.4A1.6 1.6 0 0 0 7 3.6z" transform="translate(-3)"/></svg><span data-en="Play in your browser">Tarayıcıda oyna</span></a>
+    <p class="not" data-en="Free. No sign-up, no ads.">Ücretsiz. Üyelik yok, reklam yok.</p>
+  </div>
+  <div class="vitrin" aria-hidden="true">
+    <img class="tel" src="tanitim/acilis-tr.jpg" data-en-src="tanitim/acilis-en.jpg" alt="" width="540" height="1173">
+    <img class="tel" src="tanitim/oyun-tr.jpg" data-en-src="tanitim/oyun-en.jpg" alt="" width="540" height="1173">
+  </div>
+</div></header>
+<main>
+<section class="tezgah" aria-labelledby="goruntu">
+  <h2 id="goruntu" hidden data-en="Screenshots">Ekran görüntüleri</h2>
+  <ul class="serit ic" tabindex="0" aria-labelledby="goruntu">
+    <li><img class="tel" loading="lazy" src="tanitim/oyun-tr.jpg" data-en-src="tanitim/oyun-en.jpg" alt="Bölüm ekranı: tezgâhta yarısı dokunmuş kilim, altında renkli makaralar ve rafta bekleyen Püskül" data-en-alt="A level: a half-woven kilim on the loom, colored spools below and Püskül the cat waiting on the shelf" width="540" height="1173"><p data-en="Tap a spool, weave the kilim">Makaraya dokun, kilimi doku</p></li>
+    <li><img class="tel" loading="lazy" src="tanitim/kazandi-tr.jpg" data-en-src="tanitim/kazandi-en.jpg" alt="Bölüm sonu: biten kilim, yıldızlar ve kazanılan akçe" data-en-alt="Level complete: the finished kilim, the stars and the coins you earned" width="540" height="1173"><p data-en="Complete Anatolian motifs">Anadolu motiflerini tamamla</p></li>
+    <li><img class="tel" loading="lazy" src="tanitim/dokumacilar-tr.jpg" data-en-src="tanitim/dokumacilar-en.jpg" alt="Dükkân: Elif, Zeynep, Hasan Dede ve Defne'nin güçleri" data-en-alt="The shop: Elif, Zeynep, Grandpa Hasan and Defne with their talents" width="540" height="1173"><p data-en="Pick your weaver">Dokumacını seç</p></li>
+    <li><img class="tel" loading="lazy" src="tanitim/duvar-tr.jpg" data-en-src="tanitim/duvar-en.jpg" alt="Kilimlerim: duvara asılmış, dokunmuş kilimler" data-en-alt="My kilims: the woven kilims hanging on the wall" width="540" height="1173"><p data-en="Fill your wall with kilims">Duvarını kilimle doldur</p></li>
+  </ul>
+  <div class="sacak"></div>
+</section>
+<div class="govde"><div class="kart iki ic">
+  <section>
+    <h2 data-en="What's in the game">Oyunda neler var</h2>
+    <ul class="ilmekler">
+      <li style="--i:0"><b data-en="48 kilims">48 kilim</b><span data-en="Eye, Hand, Burdock... motifs inspired by Anatolian kilims, with their meanings.">Göz, El, Pıtrak... Anadolu kilimlerinden esinlenen motifler ve anlamları.</span></li>
+      <li style="--i:1"><b data-en="New knots along the way">Yolda yeni düğümler</b><span data-en="Hidden spools, tied spools, evil-eye beads and narrow shelves.">Kapalı makaralar, bağlı makaralar, nazar boncukları ve dar raflar.</span></li>
+      <li style="--i:3"><b data-en="Race levels">Yarış bölümleri</b><span data-en="Finish before your rival in timed levels.">Süreli bölümlerde rakibinden önce bitir.</span></li>
+      <li style="--i:4"><b data-en="Weavers">Dokumacılar</b><span data-en="Elif, Zeynep, Grandpa Hasan, Granny Ayşe, Master Kemal and Püskül the cat. Each has a different talent.">Elif, Zeynep, Hasan Dede, Ayşe Nine, Kemal Usta ve kedi Püskül. Her birinin ayrı bir gücü var.</span></li>
+      <li style="--i:5"><b data-en="Kilim of the week">Haftanın kilimi</b><span data-en="Complete it piece by piece in seven days.">Yedi günde parça parça tamamla.</span></li>
+      <li style="--i:6"><b data-en="Your kilim wall">Kilim duvarın</b><span data-en="Every kilim you weave hangs on your wall. Coins come only from playing; nothing is for sale.">Dokuduğun her kilim duvarına asılır. Akçe yalnız oynayarak kazanılır, satın alma yok.</span></li>
+    </ul>
+  </section>
+  <section class="kur">
+    <h2 data-en="Put it on your phone">Telefona kur</h2>
+    <p data-en="The game opens like an app and works offline.">Oyun uygulama gibi açılır, internetsiz de çalışır.</p>
+    <h3>iPhone, iPad</h3>
+    <ol class="adim"><li data-en="Open the game in Safari.">Oyunu Safari'de aç.</li><li><span><span data-en="Tap Share, then ">Paylaş'a, sonra </span><b data-en="Add to Home Screen">Ana Ekrana Ekle</b><span data-en=".">'ye dokun.</span></span></li></ol>
+    <h3>Android</h3>
+    <ol class="adim"><li data-en="Open the game in Chrome.">Oyunu Chrome'da aç.</li><li><span><span data-en="Open the menu and tap ">Menüden </span><b data-en="Install app">Uygulamayı yükle</b><span data-en=".">'ye dokun.</span></span></li></ol>
+    <img class="kedi" loading="lazy" src="g/kedi-mutlu.webp" alt="" width="460" height="520">
+  </section>
+</div></div>
 </main>
-<script>if(!/^tr/i.test(navigator.language||'tr')){document.documentElement.lang='en';document.querySelectorAll('[data-en]').forEach(e=>{e.textContent=e.dataset.en})}</script>
+<footer class="alt"><div class="ic">
+  <a href="gizlilik.html#tr" data-en-href="gizlilik.html#en" data-en="Privacy">Gizlilik</a>
+  <a href="destek.html#tr" data-en-href="destek.html#en" data-en="Support">Destek</a>
+  <span>Atlas Stüdyo</span>
+</div></footer>
+<script src="sayfa.js"></script>
 </body></html>
