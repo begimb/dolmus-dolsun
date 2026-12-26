@@ -76,7 +76,7 @@ ol{text-align:left;margin:4px 0;padding:0;list-style:none;counter-reset:n}li{mar
 @keyframes hop{50%{transform:translateY(-9px) rotate(-3deg)}}@keyframes sola{from{transform:translateX(-120px);opacity:0}}@keyframes saga{from{transform:translateX(120px);opacity:0}}
 @media(orientation:landscape) and (max-height:560px){#guc{left:calc(8px + env(safe-area-inset-left,0px));transform:none;display:grid;grid-template-columns:50px 50px;gap:12px 8px;padding:0}#guc button{width:52px;height:50px}#ust #kisiB{position:absolute;left:34px;top:62px}.duk .ic{padding-top:8px}.duk .kese{position:absolute;z-index:1;top:0;right:0;padding:0;min-height:30px}.duk .sek{padding-right:96px}.duk .sek button{min-height:44px}.duk .alt{padding-top:4px}.duk .alt .ana{height:50px;border-width:14px 22px;line-height:20px;font-size:19px;margin:0}#ust #ad{margin-left:0}.asili{width:min(100%,560px)}.duk .kisiler{grid-template-columns:repeat(3,1fr)}}
 @media(max-height:719px){#guc button{height:50px}#guc svg{width:29px;height:29px}.sahne .kis{width:74px;height:74px}.sahne .buy{width:84px;height:84px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 /* Tasarım turu (25.12.2026): pencere geçişleri, ödül anı, dar ekran düzeltmeleri */
 #perde.a{animation:perdeGel .2s ease-out}@keyframes perdeGel{from{opacity:0}}
 .zafer .sahne{position:relative}.zafer .sahne:before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:150%;padding-bottom:150%;margin:-75% 0 0 -75%;border-radius:50%;background:repeating-conic-gradient(#ffc83a66 0 10deg,#ffc83a00 10deg 20deg);-webkit-mask:radial-gradient(#000 26%,#0000 66%);mask:radial-gradient(#000 26%,#0000 66%);animation:isin 16s linear infinite}@keyframes isin{to{transform:rotate(1turn)}}
@@ -84,7 +84,7 @@ ol{text-align:left;margin:4px 0;padding:0;list-style:none;counter-reset:n}li{mar
 .zafer #ileri{animation:cagir 1.5s 1.9s ease-in-out infinite}@keyframes cagir{50%{transform:scale(1.035);filter:brightness(1.1)}}
 .ana small{vertical-align:2px}.cub i{min-width:16px}.anah{border-left-width:13px;border-right-width:10px}
 @media(max-width:380px){.kart{padding:26px 18px}.ana{font-size:21px;border-left-width:18px;border-right-width:18px}.ana small{margin-left:7px;padding:2px 8px;font-size:15px}.iki .yan{font-size:15px;border-left-width:8px;border-right-width:8px;white-space:nowrap}.iki .anah{border-left-width:11px}}
-@media(max-width:350px){#ipucu{font-size:15.5px}}
+@media(max-width:350px){#ipucu{font-size:15.5px}#gun{font-size:22px}}
 /* Yan tutulan telefonda ipucu tezgâhın sağında, rafın üstünde durur */
 @media(orientation:landscape) and (max-height:560px){#ipucu{left:min(calc(128px + 89vh),calc(100% - 320px));right:calc(74px + env(safe-area-inset-right,0px))}}
 </style></head><body>

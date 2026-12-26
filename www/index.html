@@ -1034,6 +1034,9 @@
   header .coins { background: linear-gradient(180deg, #16233f, #0c1629); box-shadow: inset 0 0 0 1.5px rgba(255,207,74,.55), inset 0 2px 4px rgba(0,0,0,.5), 0 2px 5px rgba(0,0,0,.25); min-height: 40px; justify-content: center; }
   .title span { align-self: flex-start; max-width: 100%; margin-top: 2px; padding: 1px 9px 2px; border-radius: 999px; background: linear-gradient(180deg, #ffe37a, #ffc21a); color: #3b2a00; font-size: 12.5px !important; font-weight: 900; opacity: 1 !important; text-shadow: none !important; box-shadow: 0 2px 0 rgba(90,50,0,.55); }
   .title span .hardtag { margin: 0 -5px 0 6px; vertical-align: 0; font-size: 10.5px; padding: 1px 5px; }
+  /* Dar ekranda hap sığmazsa bölüm numarası ve ZOR etiketi kesilmesin: hap incelir, en darda düz yazıya döner */
+  @media (max-width: 400px) { .title span { padding: 1px 6px 2px; font-size: 11.5px !important; } .title span .hardtag { margin: 0 -3px 0 4px; font-size: 9.5px; padding: 1px 4px; } }
+  @media (max-width: 340px) { .title span { padding: 0; background: none; box-shadow: none; color: #fff; font-size: 11px !important; text-shadow: 0 0 5px rgba(5,18,38,.85), 0 1px 2px rgba(5,18,38,.9) !important; } .title span .hardtag { margin: 0 0 0 3px; font-size: 9px; padding: 1px 3px; } }
   @media (max-width: 370px) {
     header .iconbtn, header .iconbtn:not(.lbl) { width: 36px; height: 36px; }
     header .iconbtn.lbl small { font-size: 10px; }
@@ -1083,8 +1086,8 @@
   .stoplabel .free { font-size: 12px; }
   .dest { font-size: 11px; } .grp.first .dest { font-size: 12px; }
   @media (max-width: 370px) {
-    header .iconbtn, header .iconbtn:not(.lbl) { width: 38px; height: 38px; }
     .xb b { font-size: 13px; white-space: nowrap; }
+    .xrow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .xb.lock small { padding: 1px 3px; font-size: 10px; }
     .slot .empty { font-size: 12.5px; letter-spacing: 1px; }
   }
   /* 10) His: boş yer sayısı değişince sayaç zıplar, pencereler arkasıyla birlikte yumuşak açılır */
