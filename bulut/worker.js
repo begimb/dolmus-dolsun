@@ -51,6 +51,29 @@ function kotuAd(v) {
 }
 const OYUNLAR = ['dolmus', 'puskul', 'simit'], DESTEK_GUN = 200, DESTEK_SAKLA = 180 * 24 * 3600 * 1000; // günde en çok 200 mesaj, 180 gün saklanır
 const BILDIRIM_SINIR = 3; // bu kadar ayrı hesap bildirince ad silinir
+const HESAP_GUN = 60; // aynı ağdan günde en çok bu kadar yeni hesap (operatörün ortak adresindeki oyuncular için cömert)
+
+// Hesap açma sınırı. Adres saklanmaz: gün + adresin SHA-256 özetinin yalnız ilk 3 baytı durur (tek bir adrese geri
+// götürülemez, ertesi gün başka değer alır), satır bir gün sonra silinir. IPv6'da ağın ilk 64 biti sayılır.
+// Tablo yoksa (şema henüz uygulanmadıysa) sınır uygulanmaz, hesap açma bozulmaz.
+async function hesapSiniri(req, db) {
+  try {
+    const ip = req.headers.get('CF-Connecting-IP') || '', gun = Math.floor(Date.now() / 86400000);
+    const ag = ip.includes(':') ? ip.split('::')[0].split(':').slice(0, 4).join(':') : ip;
+    const k = (await ozet(gun + '|' + ag)).slice(0, 6);
+    const r = await db.prepare('SELECT n FROM hesap_sinir WHERE k = ? AND gun = ?').bind(k, gun).first();
+    return {
+      dolu: !!r && r.n >= HESAP_GUN,
+      say: () => db.batch([
+        db.prepare('DELETE FROM hesap_sinir WHERE gun < ?').bind(gun),
+        db.prepare('INSERT INTO hesap_sinir (k, gun, n) VALUES (?1, ?2, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1').bind(k, gun),
+      ]).catch(() => {}),
+    };
+  } catch (e) {
+    console.warn(JSON.stringify({ olay: 'hesap_sinir_yok', hata: String(e && e.message || e) }));
+    return null;
+  }
+}
 
 export default {
   async fetch(req, env) {
@@ -61,7 +84,11 @@ export default {
 
       if (yol === '/v1/hesap' && req.method === 'POST') {
         await db.prepare('DELETE FROM destek WHERE t < ?').bind(Date.now() - DESTEK_SAKLA).run(); // form boş kalsa da süresi dolan mesaj silinsin
-        return json(await anahtarVer(db, crypto.randomUUID()));
+        const sinir = await hesapSiniri(req, db);
+        if (sinir && sinir.dolu) return hata(429, 'bugün bu ağdan çok hesap açıldı');
+        const hesap = await anahtarVer(db, crypto.randomUUID());
+        if (sinir) await sinir.say();
+        return json(hesap);
       }
 
       if (yol === '/v1/skorlar' && req.method === 'GET') {

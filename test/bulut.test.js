@@ -99,3 +99,34 @@ test('bulut: hesap, kayıt, skor, cihaz taşıma kodu', { skip: !Miniflare && 'm
     assert.equal(pre.status, 204);
   } finally { await mf.dispose(); }
 });
+
+// Hesap açma sınırı: aynı adresten günde en çok HESAP_GUN hesap; adres düz saklanmaz
+test('bulut: aynı adresten sınırsız hesap açılamaz', { skip: !Miniflare && 'miniflare yüklü değil' }, async () => {
+  const mf = new Miniflare({ modules: true, scriptPath: path.join(__dirname, '../bulut/worker.js'), d1Databases: { DB: 'sinir-db' } });
+  try {
+    const db = await mf.getD1Database('DB');
+    for (const q of fs.readFileSync(path.join(__dirname, '../bulut/schema.sql'), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(q).run();
+    const ac = async ip => (await mf.dispatchFetch('http://x/v1/hesap', { method: 'POST', headers: { 'CF-Connecting-IP': ip } })).status;
+    const say = async () => (await db.prepare('SELECT COUNT(*) c FROM anahtar').first()).c;
+    const SINIR = +fs.readFileSync(path.join(__dirname, '../bulut/worker.js'), 'utf8').match(/HESAP_GUN = (\d+)/)[1];
+    assert(SINIR >= 30 && SINIR <= 200, 'sınır cömert ama sonlu olmalı');
+    for (let i = 0; i < SINIR; i++) assert.equal(await ac('203.0.113.7'), 200, i + '. hesap açılmalı');
+    assert.equal(await ac('203.0.113.7'), 429, 'sınırdan sonra reddedilir');
+    assert.equal(await say(), SINIR, 'reddedilen istek hesap yazmaz');
+    assert.equal(await ac('203.0.113.8'), 200, 'başka adres etkilenmez');
+    // IPv6'da ilk 64 bit sayılır: aynı ağdan adres değiştirerek sınır aşılmaz
+    for (let i = 0; i < SINIR; i++) await ac('2001:db8:1:2::' + (i + 1).toString(16));
+    assert.equal(await ac('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), 429);
+    assert.equal(await ac('2001:db8:1:3::1'), 200);
+    // Adres ve tam özeti saklanmaz; satır yalnız kısa bir özet parçası ve gün taşır
+    const satir = (await db.prepare('SELECT * FROM hesap_sinir').all()).results;
+    assert(satir.length >= 3); for (const r of satir) { assert.match(r.k, /^[0-9a-f]{6}$/); assert.doesNotMatch(JSON.stringify(r), /203\.0|2001:/); }
+    // Ertesi gün sayaç sıfırlanır, eski satırlar silinir
+    await db.prepare('UPDATE hesap_sinir SET gun = gun - 1').run();
+    assert.equal(await ac('203.0.113.7'), 200);
+    assert.equal((await db.prepare('SELECT COUNT(*) c FROM hesap_sinir').first()).c, 1);
+    // Tablo henüz yoksa (şema Worker'dan sonra uygulanırsa) hesap açma bozulmaz
+    await db.prepare('DROP TABLE hesap_sinir').run();
+    assert.equal(await ac('203.0.113.7'), 200);
+  } finally { await mf.dispose(); }
+});
