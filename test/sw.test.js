@@ -35,5 +35,5 @@ test('service worker: destek ve gizlilik internetsiz de açılır, bilinmeyen sa
 });
 
 test('service worker: sürüm adı dd- ile başlar ve geriye düşmez', () => {
-  assert(+KAYNAK.match(/const VERSION = 'dd-v(\d+)'/)[1] >= 47);
+  assert(+KAYNAK.match(/const VERSION = 'dd-v(\d+)'/)[1] >= 48);
 });

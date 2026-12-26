@@ -95,7 +95,7 @@ oyun eski sahte akışı (1 sn bekle, ödül ver) kullanır.
 - `native/adcap.js` – geçiş reklamı sıklığı: ilk 8 bölümde yok, en az 3 bölümde bir, en az 120 sn arayla, günde en fazla 6,
   son 60 sn içinde ödüllü izlendiyse yok, kayıp ekranında asla. Sayaçlar `localStorage` `dd_adcap`.
 - Uygulama kimlikleri: `android/app/src/main/res/values/strings.xml` (`admob_app_id`) ve `ios/App/App/Info.plist` (`GADApplicationIdentifier`).
-- Kontrol: `npm test` (adcap + ads birim testleri, canlı anahtar denetimleri), `node scripts/reklam_web_kontrol.mjs` (tarayıcıda sahte akış + uygulama yolu).
+- Kontrol: `npm test` (adcap + ads birim testleri, canlı anahtar denetimleri), `node scripts/reklam_web_kontrol.mjs` (tarayıcıda reklam düğmesi ve bedava ödül yok + uygulama yolu).
 
 **Gerçek reklam anahtarı (derleme anında):** Kodda elle `true` yapılmaz. `native/ads.js`'teki `ADS_LIVE`'ı
 `scripts/build_shim.mjs` (`npm run shim`) belirler: yalnız `DD_ADS_LIVE=1` ortam değişkeni varsa gerçek birimler gömülür,
