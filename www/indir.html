@@ -22,19 +22,19 @@
 .gezin { justify-content: flex-end; }
 .gezin .oyun { font-size: 16px; }
 .giris { text-align: center; padding: 10px 0 26px; }
-.giris h1 { margin: 6px 0 0; font-size: clamp(50px, 16vw, 84px); line-height: .95; font-weight: 900; letter-spacing: -1.5px; transform: rotate(-4deg); text-shadow: 0 4px 0 #a53a1c, 0 10px 18px rgba(90, 15, 5, .3); }
+.giris h1 { margin: 6px 0 0; font-size: clamp(50px, 16vw, 84px); line-height: .95; font-weight: 900; letter-spacing: -1.5px; transform: rotate(-4deg); text-shadow: 0 4px 0 #a53a1c, 0 10px 18px rgba(90, 15, 5, .3); -webkit-text-stroke: 5px #a53a1c; paint-order: stroke fill; }
 .giris h1 span { display: block; }
-.giris h1 .sari { color: var(--gold); text-shadow: 0 4px 0 #8a5200, 0 10px 18px rgba(90, 15, 5, .3); }
+.giris h1 .sari { color: var(--gold); text-shadow: 0 4px 0 #8a5200, 0 10px 18px rgba(90, 15, 5, .3); -webkit-text-stroke-color: #8a5200; }
 .giris .soz { display: inline-block; max-width: 30ch; margin: 26px 0 20px; padding: 8px 16px; border-radius: 18px; background: rgba(60, 20, 8, .72); font-size: 17px; line-height: 1.4; text-wrap: balance; }
 .giris .dugme { max-width: 380px; margin: 0 auto; font-size: 22px; min-height: 62px; }
-.giris .not { margin: 14px 0 0; font-size: 15px; font-weight: 800; color: #4a1608; }
+.giris .not { margin: 14px 0 0; font-size: 15px; font-weight: 800; color: #2e0d04; }
 .vitrin { display: none; }
 /* Durak: ekran görüntüleri asfaltın üstünde, kesik çizgi boyunca */
 .durak { background: var(--asphalt); padding: 0 0 26px; }
 .serit { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 22px 20px 8px; margin: 0; list-style: none; -webkit-overflow-scrolling: touch; }
 .serit li { flex: 0 0 62%; max-width: 250px; scroll-snap-align: center; }
 .tel { display: block; width: 100%; height: auto; aspect-ratio: 540 / 1173; border-radius: 22px; border: 4px solid #101820; background: #101820; box-shadow: 0 10px 0 rgba(0, 0, 0, .28); }
-.serit p { margin: 16px 0 0; text-align: center; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.3; }
+.serit p { margin: 16px 0 0; text-align: center; text-wrap: balance; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.3; }
 .cizgi { height: 4px; margin: 14px 0 0; background: repeating-linear-gradient(90deg, var(--line) 0 22px, transparent 22px 40px); }
 /* Güzergâh: her özellik bir durak, noktalar oyundaki hat renkleri */
 .iki { display: grid; gap: 22px; }
@@ -44,7 +44,8 @@
 .hat li::after { content: ""; position: absolute; left: 9px; top: 12px; bottom: -8px; width: 4px; background: var(--ink); }
 .hat li:last-child { padding-bottom: 0; } .hat li:last-child::after { display: none; }
 .hat b { display: block; font-weight: 900; font-size: 18px; line-height: 1.3; }
-.hat span { color: var(--muted); font-size: 16px; line-height: 1.45; display: block; }
+.hat span { color: var(--muted); font-size: 16px; line-height: 1.45; display: block; text-wrap: pretty; }
+.kur p, .kur li { text-wrap: pretty; }
 .kur h3 { margin-top: 18px; } .kur ol { margin: 4px 0 0; padding-left: 22px; } .kur li { margin: 0 0 4px; }
 .kur .dugme { margin-top: 18px; font-size: 17px; }
 .kur .kucuk { font-size: 15px; margin: 10px 0 0; }
