@@ -51,7 +51,7 @@ function kotuAd(v) {
 }
 const OYUNLAR = ['dolmus', 'puskul', 'simit'], DESTEK_GUN = 200, DESTEK_SAKLA = 180 * 24 * 3600 * 1000; // günde en çok 200 mesaj, 180 gün saklanır
 const BILDIRIM_SINIR = 3; // bu kadar ayrı hesap bildirince ad silinir
-const HESAP_GUN = 60; // aynı ağdan günde en çok bu kadar yeni hesap (operatörün ortak adresindeki oyuncular için cömert)
+const HESAP_GUN = 200; // aynı ağdan günde en çok bu kadar yeni hesap (operatörün ortak adresindeki oyuncular için cömert)
 
 // Hesap açma sınırı. Adres saklanmaz: gün + adresin SHA-256 özetinin yalnız ilk 3 baytı durur (tek bir adrese geri
 // götürülemez, ertesi gün başka değer alır), satır bir gün sonra silinir. IPv6'da ağın ilk 64 biti sayılır.
