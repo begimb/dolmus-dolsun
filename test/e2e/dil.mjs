@@ -22,7 +22,7 @@ async function ac(kayit, q = '') {
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, locale: 'tr-TR' });
   await ctx.addInitScript(k => { if (!localStorage.getItem('dd_country')) for (const [a, v] of Object.entries(k)) localStorage.setItem('dd_' + a, JSON.stringify(v)); }, kayit);
   const page = await ctx.newPage(); page.on('pageerror', e => hatalar.push(e.message));
-  await page.goto(url + '?fast&nosurprise' + q); return { ctx, page };
+  await page.goto(url + '?fast&nosurprise&nobulut' + q); return { ctx, page };
 }
 // Ekranda kalan Türkçe: çevirmen dışı (translate=no) özel adlar hariç
 const tara = page => page.evaluate(() => {
@@ -61,7 +61,7 @@ for (const [country, cities] of Object.entries(ulkeler)) for (const city of citi
 // Bölüm başı kartı hızlı kipte çıkmaz: normal kipte 100 bölümün kartı
 {
   const { ctx, page } = await ac({ country: 'es', city: 'madrid', tutDone: true }, '&noboost');
-  await page.goto(url + '?noboost&nosurprise');
+  await page.goto(url + '?noboost&nosurprise&nobulut');
   for (let n = 1; n <= 100; n++) { await page.evaluate(n => { document.querySelectorAll('#splash').forEach(x => x.remove()); __dd.startLevel(n); }, n); await topla(page, 'es/madrid kart ' + n); }
   // Yer adları çevrilmesin (Madrid'de "Sol" → "Left" oluyordu)
   const yanlis = await page.evaluate(() => Object.entries(CITIES).filter(([k]) => k !== 'diger').flatMap(([k, c]) => [...c.routes, ...c.stops].filter(x => I18N.t(x) !== x).map(x => `${k}: ${x} → ${I18N.t(x)}`)));
