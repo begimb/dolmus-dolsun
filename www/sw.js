@@ -1,9 +1,9 @@
 // Dolmuş Dolsun service worker: oyunu internetsiz de açar.
 // Aynı adreste başka oyunlar da var: yalnız kendi (dd-) önbellekleri silinir.
-const VERSION = 'dd-v48';
+const VERSION = 'dd-v49';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './manifest-tr.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png',
-  './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './indir.html', './destek.html', './gizlilik.html', './native-shim.js'];
+  './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './indir.html', './destek.html', './gizlilik.html', './sayfa.css', './sayfa.js', './fonts/nunito.woff2', './fonts/nunito-tr.woff2', './native-shim.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

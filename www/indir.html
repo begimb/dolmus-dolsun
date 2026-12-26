@@ -1,23 +1,123 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dolmuş Dolsun / Crazy Riders — İndir</title><link rel="icon" href="icons/favicon-32.png"><link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#123047">
-<style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(#1f5a85,#10293f);color:#fff8ec;min-height:100vh;display:flex;align-items:center;justify-content:center}
-main{max-width:420px;padding:28px;text-align:center}img{width:120px;border-radius:28px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-h1{font-size:30px;margin:16px 0 4px}p{color:#cfe0ee;line-height:1.5}
-a.btn{display:block;margin:12px 0;padding:16px;border-radius:16px;font-weight:700;font-size:18px;text-decoration:none}
-.play{background:#2fae5b;color:#fff}.apk{background:#ffd84a;color:#1d2430}
-.card{background:rgba(255,255,255,.08);border-radius:16px;padding:14px;margin-top:16px;text-align:left;font-size:14px}.card b{color:#ffd84a}
-small{color:#9fb6c9}</style></head>
-<body><main>
-<img src="icons/icon-512.png" alt="Dolmuş Dolsun simgesi">
-<h1>Dolmuş Dolsun</h1>
-<p>Yolcuları doğru dolmuşa bindir, araçları doldur, şehri gez!</p>
-<a class="btn play" href="./">▶ Tarayıcıda oyna</a>
-<a class="btn apk" id="apk" href="dolmus-dolsun.apk" download>🤖 Android için indir (APK)</a>
-<div class="card"><b>iPhone / iPad:</b> Safari'de <i>Tarayıcıda oyna</i>'ya dokun, sonra Paylaş ⬆️ → <i>Ana Ekrana Ekle</i>. Oyun uygulama gibi açılır, internetsiz de çalışır.</div>
-<div class="card"><b>Android APK:</b> İndirdikten sonra dosyayı aç. Telefon "bilinmeyen kaynak" uyarısı verirse bu seferlik izin ver. Ya da Chrome'da oyunu açıp menüden <i>Uygulamayı yükle</i>'ye dokun.</div>
-<p><small id="ver"></small></p>
+<html lang="tr" data-baslik-en="Crazy Riders: seat every rider by color"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dolmuş Dolsun: yolcuları doğru araca bindir</title>
+<meta name="description" content="Yolcuları kendi rengindeki araca bindir, durağı boşalt. 100 bölüm, 10 ülke. Tarayıcıda ücretsiz oyna. Crazy Riders: a free bus stop puzzle you can play in your browser.">
+<link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e9573a">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Dolmuş Dolsun / Crazy Riders">
+<meta property="og:title" content="Dolmuş Dolsun / Crazy Riders">
+<meta property="og:description" content="Yolcuları kendi rengindeki araca bindir, durağı boşalt. Tarayıcıda ücretsiz oyna. Seat every rider by color and clear the stop.">
+<meta property="og:url" content="https://begimb.github.io/dolmus-dolsun/indir.html">
+<meta property="og:image" content="https://begimb.github.io/dolmus-dolsun/tanitim/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dolmuş Dolsun oyunundan üç ekran: açılış, bölüm ve garaj">
+<meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Dolmuş Dolsun / Crazy Riders">
+<meta name="twitter:description" content="Yolcuları kendi rengindeki araca bindir, durağı boşalt. Seat every rider by color and clear the stop.">
+<meta name="twitter:image" content="https://begimb.github.io/dolmus-dolsun/tanitim/og.jpg">
+<link rel="stylesheet" href="sayfa.css">
+<style>
+/* Açılış: oyunun açılış ekranındaki gün batımı ve yazı */
+.ust { padding-bottom: 0; overflow: hidden; }
+.sahne { max-width: 1080px; margin: 0 auto; display: grid; gap: 8px; }
+.gezin { justify-content: flex-end; }
+.gezin .oyun { font-size: 16px; }
+.giris { text-align: center; padding: 10px 0 26px; }
+.giris h1 { margin: 6px 0 0; font-size: clamp(50px, 16vw, 84px); line-height: .95; font-weight: 900; letter-spacing: -1.5px; transform: rotate(-4deg); text-shadow: 0 4px 0 #a53a1c, 0 10px 18px rgba(90, 15, 5, .3); }
+.giris h1 span { display: block; }
+.giris h1 .sari { color: var(--gold); text-shadow: 0 4px 0 #8a5200, 0 10px 18px rgba(90, 15, 5, .3); }
+.giris .soz { display: inline-block; max-width: 30ch; margin: 26px 0 20px; padding: 8px 16px; border-radius: 18px; background: rgba(60, 20, 8, .72); font-size: 17px; line-height: 1.4; text-wrap: balance; }
+.giris .dugme { max-width: 380px; margin: 0 auto; font-size: 22px; min-height: 62px; }
+.giris .not { margin: 14px 0 0; font-size: 15px; font-weight: 800; color: #4a1608; }
+.vitrin { display: none; }
+/* Durak: ekran görüntüleri asfaltın üstünde, kesik çizgi boyunca */
+.durak { background: var(--asphalt); padding: 0 0 26px; }
+.serit { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 22px 20px 8px; margin: 0; list-style: none; -webkit-overflow-scrolling: touch; }
+.serit li { flex: 0 0 62%; max-width: 250px; scroll-snap-align: center; }
+.tel { display: block; width: 100%; height: auto; aspect-ratio: 540 / 1173; border-radius: 22px; border: 4px solid #101820; background: #101820; box-shadow: 0 10px 0 rgba(0, 0, 0, .28); }
+.serit p { margin: 16px 0 0; text-align: center; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.3; }
+.cizgi { height: 4px; margin: 14px 0 0; background: repeating-linear-gradient(90deg, var(--line) 0 22px, transparent 22px 40px); }
+/* Güzergâh: her özellik bir durak, noktalar oyundaki hat renkleri */
+.iki { display: grid; gap: 22px; }
+.hat { list-style: none; margin: 14px 0 0; padding: 0; }
+.hat li { position: relative; padding: 0 0 18px 34px; }
+.hat li::before { content: ""; position: absolute; left: 3px; top: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--r); box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); z-index: 1; }
+.hat li::after { content: ""; position: absolute; left: 9px; top: 12px; bottom: -8px; width: 4px; background: var(--ink); }
+.hat li:last-child { padding-bottom: 0; } .hat li:last-child::after { display: none; }
+.hat b { display: block; font-weight: 900; font-size: 18px; line-height: 1.3; }
+.hat span { color: var(--muted); font-size: 16px; line-height: 1.45; display: block; }
+.kur h3 { margin-top: 18px; } .kur ol { margin: 4px 0 0; padding-left: 22px; } .kur li { margin: 0 0 4px; }
+.kur .dugme { margin-top: 18px; font-size: 17px; }
+.kur .kucuk { font-size: 15px; margin: 10px 0 0; }
+@media (min-width: 900px) {
+  .sahne { grid-template-columns: minmax(0, 1fr) 470px; column-gap: 40px; align-items: end; }
+  .gezin { grid-column: 1 / -1; }
+  .giris { text-align: left; padding: 30px 0 70px; align-self: center; }
+  .giris h1 { font-size: 104px; transform-origin: left center; margin-left: 6px; }
+  .giris .soz { font-size: 20px; margin-top: 40px; }
+  .giris .dugme { margin: 0; }
+  /* Masaüstünde iki telefon gün batımının önünde durur, alt kenarları yola girer */
+  .vitrin { display: block; position: relative; height: 520px; }
+  .vitrin .tel { position: absolute; width: 250px; }
+  .vitrin .tel:first-child { left: 0; bottom: -70px; transform: rotate(-5deg); }
+  .vitrin .tel:last-child { right: 0; bottom: -110px; transform: rotate(4deg); }
+  .durak { padding-bottom: 40px; }
+  .serit { max-width: 1080px; margin: 0 auto; padding: 44px 0 8px; overflow: visible; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; }
+  .serit li { max-width: none; }
+  .govde.genis { max-width: 1108px; }
+  .iki { grid-template-columns: 1.1fr .9fr; gap: 0 56px; }
+  .dip { max-width: 1108px; }
+}
+</style></head>
+<body>
+<header class="ust"><div class="sahne">
+<nav class="gezin" aria-label="Dil"><button class="hap dil" type="button" hidden>English</button></nav>
+<div class="giris">
+<h1><span data-en="Crazy">Dolmuş</span> <span class="sari" data-en="Riders!">Dolsun!</span></h1>
+<p class="soz" data-en="Send each rider to the vehicle of their color and clear the stop.">Yolcuları kendi rengindeki araca bindir, durağı boşalt.</p>
+<a class="dugme yesil" href="./" data-en="▶ Play in your browser">▶ Tarayıcıda oyna</a>
+<p class="not" data-en="Free. No sign-up, no ads in the browser.">Ücretsiz. Üyelik yok, tarayıcıda reklam yok.</p>
+</div>
+<div class="vitrin" aria-hidden="true">
+<img class="tel" src="tanitim/acilis-tr.jpg" data-en-src="tanitim/acilis-en.jpg" data-en-alt="" alt="" width="540" height="1173">
+<img class="tel" src="tanitim/oyun-tr.jpg" data-en-src="tanitim/oyun-en.jpg" data-en-alt="" alt="" width="540" height="1173">
+</div>
+</div></header>
+<main>
+<section class="durak" aria-labelledby="goruntu">
+<h2 id="goruntu" hidden data-en="Screenshots">Ekran görüntüleri</h2>
+<ul class="serit" tabindex="0" aria-labelledby="goruntu">
+<li><img class="tel" loading="lazy" src="tanitim/oyun-tr.jpg" data-en-src="tanitim/oyun-en.jpg" alt="Bölüm ekranı: otoparkta numaralı araçlar, altta durak ve sıradaki yolcular" data-en-alt="A level: numbered vehicles in the lot, the stop and the waiting riders below" width="540" height="1173"><p data-en="Put everyone on the right ride">Herkesi doğru araca bindir</p></li>
+<li><img class="tel" loading="lazy" src="tanitim/kazandi-tr.jpg" data-en-src="tanitim/kazandi-en.jpg" alt="Bölüm sonu: üç yıldız ve kazanılan jetonlar" data-en-alt="Level complete: three stars and the coins you earned" width="540" height="1173"><p data-en="Clear the stop, grab three stars">Durağı boşalt, üç yıldızı kap</p></li>
+<li><img class="tel" loading="lazy" src="tanitim/garaj-tr.jpg" data-en-src="tanitim/garaj-en.jpg" alt="Garaj: mavi minibüs ve seçilebilen boyalar" data-en-alt="The garage: a blue minibus and the paints you can pick" width="540" height="1173"><p data-en="Make the garage your own">Garajını gönlünce süsle</p></li>
+<li><img class="tel" loading="lazy" src="tanitim/acilis-tr.jpg" data-en-src="tanitim/acilis-en.jpg" alt="Açılış ekranı: şehir manzarası, durakta bekleyen yolcular ve bölüm düğmesi" data-en-alt="Start screen: a city skyline, riders at the stop and the level button" width="540" height="1173"><p data-en="Drive from city to city">Şehir şehir gez</p></li>
+</ul>
+<div class="cizgi"></div>
+</section>
+<div class="govde genis"><div class="kart iki">
+<section>
+<h2 data-en="What's in the game">Oyunda neler var</h2>
+<ul class="hat">
+<li style="--r:#e5484d"><b data-en="100 levels">100 bölüm</b><span data-en="Vehicles seat 3, 4, 6 or 8. Count who is waiting and plan the order.">Araçlar 3, 4, 6 ya da 8 kişilik. Bekleyenleri say, sırayı kur.</span></li>
+<li style="--r:#f5b700"><b data-en="10 countries">10 ülke</b><span data-en="London, Paris, New York, Rome, Istanbul and more, each with its own stops and skyline.">İstanbul, Ankara, İzmir, Londra, Paris, New York ve daha fazlası. Her şehrin kendi durakları ve manzarası var.</span></li>
+<li style="--r:#2fae62"><b data-en="Your garage">Garaj</b><span data-en="Spend coins and gems on your driver, your riders and your vehicle.">Jeton ve elmasla şoförünü, yolcularını ve aracını süsle.</span></li>
+<li style="--r:#2f7fe0"><b data-en="Something new every day">Her gün yeni bir şey</b><span data-en="Daily tasks, the prize wheel, treasure chests and stop quizzes.">Günlük görevler, çark, hazine sandıkları ve durak soruları.</span></li>
+<li style="--r:#8b5cf6"><b data-en="League and leaderboard">Lig ve sıralama</b><span data-en="Climb the weekly league from Bronze to Legend and fill your card album.">Haftalık ligde Bronzdan Efsaneye yüksel, kart albümünü doldur.</span></li>
+<li style="--r:#10293f"><b data-en="Works offline">İnternetsiz de oynanır</b><span data-en="Your progress is saved. A code moves it to another device.">İlerlemen kaydedilir. Bir kodla başka cihaza taşırsın.</span></li>
+</ul>
+</section>
+<section class="kur">
+<h2 data-en="Put it on your phone">Telefona kur</h2>
+<p data-en="The game opens like an app and works offline.">Oyun uygulama gibi açılır, internetsiz de çalışır.</p>
+<h3>iPhone, iPad</h3>
+<ol><li data-en="Open the game in Safari.">Oyunu Safari'de aç.</li><li data-en="Tap Share, then <b>Add to Home Screen</b>.">Paylaş'a, sonra <b>Ana Ekrana Ekle</b>'ye dokun.</li></ol>
+<h3>Android</h3>
+<ol><li data-en="Open the game in Chrome.">Oyunu Chrome'da aç.</li><li data-en="Open the menu and tap <b>Install app</b>.">Menüden <b>Uygulamayı yükle</b>'ye dokun.</li></ol>
+<a class="dugme altin" id="apk" href="dolmus-dolsun.apk" download data-en="Download for Android (APK)">Android için indir (APK)</a>
+<p class="alt kucuk" data-en="After the download, open the file. If the phone warns about an unknown source, allow it for this once.">İndirdikten sonra dosyayı aç. Telefon "bilinmeyen kaynak" uyarısı verirse bu seferlik izin ver.</p>
+</section>
+</div></div>
 </main>
-<script>fetch('version.txt').then(r=>r.ok?r.text():'').then(t=>{if(t)document.getElementById('ver').textContent='Sürüm '+t.trim()}).catch(()=>{})</script>
+<footer class="dip"><a href="gizlilik.html" data-sayfa="gizlilik.html" data-en="Privacy">Gizlilik</a><a href="destek.html" data-sayfa="destek.html" data-en="Support">Destek</a><span id="ver"></span></footer>
+<script src="sayfa.js"></script>
+<script>fetch('version.txt').then(r => r.ok ? r.text() : '').then(t => { if (/^[\w.\- ]{1,20}$/.test(t.trim())) document.getElementById('ver').textContent = 'v' + t.trim(); }).catch(() => {});</script>
 </body></html>

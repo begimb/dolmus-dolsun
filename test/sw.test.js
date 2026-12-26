@@ -35,5 +35,11 @@ test('service worker: destek ve gizlilik internetsiz de açılır, bilinmeyen sa
 });
 
 test('service worker: sürüm adı dd- ile başlar ve geriye düşmez', () => {
-  assert(+KAYNAK.match(/const VERSION = 'dd-v(\d+)'/)[1] >= 48);
+  assert(+KAYNAK.match(/const VERSION = 'dd-v(\d+)'/)[1] >= 49);
+});
+
+test('service worker: kabuk listesindeki her dosya www içinde var (biri eksikse kurulum tümden başarısız olur)', () => {
+  const liste = KAYNAK.match(/const SHELL = \[([\s\S]*?)\];/)[1].match(/'\.\/[^']*'/g).map(x => x.slice(3, -1));
+  for (const y of ['destek.html', 'gizlilik.html', 'indir.html', 'sayfa.css', 'sayfa.js']) assert(liste.includes(y), y);
+  for (const y of liste) assert(fs.existsSync(path.join(__dirname, '../www', y || 'index.html')), y);
 });
