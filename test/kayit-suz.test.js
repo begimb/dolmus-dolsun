@@ -18,7 +18,26 @@ test('kayıt süzgeci: türü yanlış bilinen anahtar yok sayılır', () => {
   assert.deepEqual(S.kayitSuz({ ...kotu, maxLevel: '7' }), { maxLevel: '7' });
 });
 test('kayıt süzgeci: HTML taşıyan değer, bozuk JSON, garip anahtar adı girmez', () => {
-  assert.deepEqual(S.kayitSuz({ nick: j('<img src=x onerror=alert(1)>'), stars: j({ 1: '<b>3</b>' }), 'a b': '1', '__proto__': '{}', bilinmeyen: j({ x: '<script>' }), bozuk: '{', sayi: 5, mix: j('x'.repeat(65)) }), {});
+  assert.deepEqual(S.kayitSuz({ city: j('<img src=x onerror=alert(1)>'), stars: j({ 1: '<b>3</b>' }), 'a b': '1', '__proto__': '{}', bilinmeyen: j({ x: '<script>' }), bozuk: '{', sayi: 5, mix: j('x'.repeat(65)) }), {});
+});
+test('kayıt süzgeci: \\u003c kaçışıyla yazılmış HTML de girmez (çözülmüş değere bakılır)', () => {
+  const kacis = '{"a":"\\u003cimg src=x onerror=alert(1)\\u003e"}';
+  assert(!kacis.includes('<')); assert.equal(JSON.parse(kacis).a, '<img src=x onerror=alert(1)>');
+  assert.deepEqual(S.kayitSuz({ equip: kacis, bilinmeyen: kacis, binv: '{"yer":"\\u003cb\\u003e1"}', mix: '"\\u0022 onload=\\u0022x"', gizli: '["\\u0026lt;"]', album: '{"\\u003ci\\u003e":1}', derin: '[[[{"x":["\\u003c"]}]]]' }), {});
+});
+test('kayıt süzgeci: iç alanlar sonlu sayı olmalı; saklanan metin denetlenen değerin kendisidir', () => {
+  for (const [k, v] of [['event', { prog: '5' }], ['event', { prog: 1, got: 'x' }], ['tasks', { list: [{ id: 'a', prog: '2' }] }], ['tasks', { list: 'x' }], ['binv', { yer: '3' }], ['league', { pts: '9' }], ['karne', { p: [] }], ['bonusPts', { 1: null }]]) assert.deepEqual(S.kayitSuz({ [k]: j(v) }), {}, k + ' ' + j(v));
+  const iyi = { event: j({ id: 'bilet', prog: 12, got: 1 }), tasks: j({ d: '2026-12-28', list: [{ id: 'kazan3', prog: 2, done: false }] }), binv: j({ yer: 2 }), league: j({ w: '2026-52', tier: 1, pts: 40 }) };
+  assert.deepEqual(S.kayitSuz(iyi), iyi);
+  assert.deepEqual(S.kayitSuz({ level: ' 12 ', stars: '{ "1" : 3 }' }), { level: '12', stars: '{"1":3}' });
+});
+test('kayıt süzgeci: takma ad serbest metindir (ekrana esc ile yazılır), kırılmaz', () => {
+  assert.deepEqual(S.kayitSuz({ nick: j("Ali'nin <3 & co") }), { nick: j("Ali'nin <3 & co") });
+  for (const m of html.matchAll(/\$\{[^}]*nick\(\)[^}]*\}/g)) assert.match(m[0], /esc\(|slice\(0, 16\)/, m[0]);
+});
+test('oyun: kayıttan gelen sayaçlar ekrana sayıya çevrilerek yazılır', () => {
+  for (const k of ['${+ev.prog || 0}', '${+tk.prog || 0}', '${+binv[b.id] || 0}', '${+have[it.id] || 0}', '${+ev.ev.prog || 0}']) assert(html.includes(k), k);
+  assert.doesNotMatch(html, /\$\{(ev\.prog|tk\.prog|binv\[b\.id\]|have\[it\.id\]|ev\.ev\.prog)\}/);
 });
 test('kayıt süzgeci: yıldız 0-3 arası tam sayı, bölüm numarası 1-999', () => {
   for (const s of [{ 1: 4 }, { 1: -1 }, { 1: 1.5 }, { 1: '3' }, { 0: 1 }, { 1000: 1 }, { x: 1 }]) assert.deepEqual(S.kayitSuz({ stars: j(s) }), {}, j(s));

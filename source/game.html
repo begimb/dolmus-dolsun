@@ -1958,7 +1958,7 @@ SAF.hesapSec = (yerel, yedek) => {
 };
 
 // Buluttan gelen kayıt telefona yazılmadan önce süzülür: sunucudaki kayıt başka bir cihazdan (ya da ele geçmiş bir hesaptan) gelmiş olabilir.
-// Anahtar adı düz olmalı, değer geçerli JSON metni olmalı ve '<' içermemeli (ekrana yazılan bir değer HTML taşıyamasın);
+// Anahtar adı düz olmalı, değer geçerli JSON olmalı; çözülen değerin içindeki hiçbir dize ya da anahtar < > " ' & ` taşıyamaz (takma ad hariç);
 // bilinen anahtarın türü beklenen değilse o anahtar yok sayılır (null her zaman olur). Yıldızlar 0-3 arası tam sayıdır.
 SAF.KAYIT_TUR = (() => {
   const t = {}, ekle = (tur, adlar) => adlar.split(' ').forEach(a => { t[a] = tur; });
@@ -1971,15 +1971,29 @@ SAF.KAYIT_TUR = (() => {
 })();
 SAF.kayitSuz = d => {
   const out = {}, uygun = { sayi: v => Number.isFinite(v), mantik: v => typeof v === 'boolean', yazi: v => typeof v === 'string' && v.length <= 64, nesne: v => typeof v === 'object' && !Array.isArray(v), dizi: v => Array.isArray(v) };
+  // Çözülmüş değer özyinelemeli gezilir (ham metne bakmak \u003c kaçışıyla aşılırdı): hiçbir dize ya da nesne anahtarı HTML imi taşıyamaz
+  const temiz = (v, derin = 0) => v === null || typeof v === 'boolean' || (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' ? v.length <= 200 && !/[<>"'&`]/.test(v)
+    : typeof v === 'object' && derin < 8 && (Array.isArray(v) ? v.every(x => temiz(x, derin + 1)) : Object.keys(v).every(k => temiz(k) && temiz(v[k], derin + 1))));
+  // İç alanlar: ekrana sayı olarak yazılanlar sonlu sayı olmalı
+  const sayilar = o => o === null || Object.keys(o).every(k => Number.isFinite(o[k]));
+  const ic = {
+    stars: v => Object.keys(v).every(n => /^[1-9]\d{0,2}$/.test(n) && Number.isInteger(v[n]) && v[n] >= 0 && v[n] <= 3),
+    binv: sayilar, bonusPts: sayilar, fails: sayilar,
+    event: v => (v.prog === undefined || Number.isFinite(v.prog)) && (v.got === undefined || Number.isFinite(v.got)),
+    league: v => v.pts === undefined || Number.isFinite(v.pts),
+    karne: v => v.p === undefined || Number.isFinite(v.p),
+    tasks: v => v.list === undefined || (Array.isArray(v.list) && v.list.every(t => t && typeof t === 'object' && (t.prog === undefined || Number.isFinite(t.prog)))),
+  };
   if (!d || typeof d !== 'object' || Array.isArray(d)) return out;
   for (const k of Object.keys(d)) {
     const m = d[k]; let v;
-    if (!/^[A-Za-z0-9_]{1,40}$/.test(k) || typeof m !== 'string' || m.includes('<')) continue;
+    if (!/^[A-Za-z0-9_]{1,40}$/.test(k) || typeof m !== 'string') continue;
     try { v = JSON.parse(m); } catch (e) { continue; }
     const tur = Object.prototype.hasOwnProperty.call(SAF.KAYIT_TUR, k) ? SAF.KAYIT_TUR[k] : null;
     if (tur && v !== null && !uygun[tur](v)) continue;
-    if (k === 'stars' && v && !Object.keys(v).every(n => /^[1-9]\d{0,2}$/.test(n) && Number.isInteger(v[n]) && v[n] >= 0 && v[n] <= 3)) continue;
-    out[k] = m;
+    if (k !== 'nick' && !temiz(v)) continue;                        // takma ad serbest metindir: ekrana her yerde esc() ile yazılır
+    if (v !== null && Object.prototype.hasOwnProperty.call(ic, k) && !ic[k](v)) continue;
+    out[k] = JSON.stringify(v);                                     // denetlenen değerin kendisi saklanır, gelen metin değil
   }
   return out;
 };
@@ -4026,7 +4040,7 @@ const ART = (function () {
           <div class="ge"><span>❓</span>Durak sorusu<em>+${GEM_REWARD} 💎</em></div>
           <div class="ge"><span>✅</span>Görevler<em>+3 💎</em></div></div></div>
         <div class="gemhead">💎 <b>Elmas dükkânı</b></div>`
-        + GEMSHOP.map(it => `<button class="gi gemc gshop${gems < it.gem ? ' cant' : ''}" data-g="${it.id}"><span class="rb">${have[it.id] != null ? `Elinde: ${have[it.id]}` : 'Paket'}</span><div class="gico">${boostArt(it.id, it.icon)}</div><b>${esc(it.name)}</b><small>${esc(it.d)}</small><span class="gp">${gemSVG(15)} ${it.gem}</span></button>`).join('')
+        + GEMSHOP.map(it => `<button class="gi gemc gshop${gems < it.gem ? ' cant' : ''}" data-g="${it.id}"><span class="rb">${have[it.id] != null ? `Elinde: ${+have[it.id] || 0}` : 'Paket'}</span><div class="gico">${boostArt(it.id, it.icon)}</div><b>${esc(it.name)}</b><small>${esc(it.d)}</small><span class="gp">${gemSVG(15)} ${it.gem}</span></button>`).join('')
         + `<div class="gpkh">🎁 <b>Paketler</b></div>`
         + GEMPACKS.map(p => `<button class="gi gemc gshop gpk${gems < p.gem ? ' cant' : ''}" data-g="${p.id}"><div class="gico">${p.icon}</div><span class="gpt"><b>${esc(p.name)}</b><small class="gpc">${p.its.map(x => `${x.icon}×${Object.values(x.give)[0]}`).join(' ')}</small><small>Tek tek ${p.tek} 💎 yerine ${p.gem} 💎</small></span><span class="gp">${gemSVG(15)} ${p.gem}</span></button>`).join('');
     } else {
@@ -4792,7 +4806,7 @@ const ART = (function () {
   }
   function showTasks() {
     tasks.seen = true; store.set('tasks', tasks); renderTasksBtn();
-    const rows = tasks.list.map(tk => { const d = TASKS.find(x => x.id === tk.id); return `<div class="task${tk.done ? ' ok' : ''}"><div class="row"><span>${d.text}</span><span>${tk.prog}/${d.goal} · +${TREW} 🪙</span></div><div class="tbar"><i style="width:${100 * tk.prog / d.goal}%"></i></div></div>`; }).join('');
+    const rows = tasks.list.map(tk => { const d = TASKS.find(x => x.id === tk.id); return `<div class="task${tk.done ? ' ok' : ''}"><div class="row"><span>${d.text}</span><span>${+tk.prog || 0}/${d.goal} · +${TREW} 🪙</span></div><div class="tbar"><i style="width:${100 * tk.prog / d.goal}%"></i></div></div>`; }).join('');
     const o = overlay(`${evOpen() ? evHTML(false) : ''}<h2>📋 Günün görevleri</h2><div class="tasks">${rows}</div><p class="note">${tasks.bonus ? '✓ Yarın yeni görevler' : `Hepsi: +${TALL} 🪙 +3 💎`}</p><button class="btn gold" id="whT">🎡 Günlük çark${wheelReady() ? ' · bugün bedava!' : ''}</button><button class="btn green" id="okT">Oyna</button>`);
     o.querySelector('#whT').onclick = () => { o.remove(); showWheel(); };
     o.querySelector('#okT').onclick = () => o.remove();
@@ -4832,13 +4846,13 @@ const ART = (function () {
     const pct = Math.min(100, 100 * ev.prog / top);
     return `<div class="evcard${compact ? ' sm' : ''}"><div class="evh"><span>${def.icon} <b>${def.name}</b></span><small>${left} gün kaldı</small></div>
       <div class="evtrack"><i style="width:${pct}%"></i>${def.goals.map((g, k) => `<span class="ms${ev.got > k ? ' ok' : ''}" style="left:${100 * g / top}%"><b>${ev.got > k ? '✓' : '🎁'}</b><small>${g}</small></span>`).join('')}</div>
-      <div class="evnow">${ev.got < def.goals.length ? `${ev.prog}/${def.goals[ev.got]} → ${rewTxt(EV_REW[ev.got])}` : '✓'}</div></div>`;
+      <div class="evnow">${ev.got < def.goals.length ? `${+ev.prog || 0}/${def.goals[ev.got]} → ${rewTxt(EV_REW[ev.got])}` : '✓'}</div></div>`;
   }
   function renderEvPill() {
     const p = $('evpill'); if (!p) return;
     if (!evOpen() || !state) { p.hidden = true; return; }
     const { ev, def } = curEvent(); p.hidden = false;
-    p.innerHTML = `${def.icon} ${ev.prog}${ev.got < def.goals.length ? '/' + def.goals[ev.got] : ''}`;
+    p.innerHTML = `${def.icon} ${+ev.prog || 0}${ev.got < def.goals.length ? '/' + def.goals[ev.got] : ''}`;
   }
   function showEvent() {
     const o = overlay(`<h2>Haftanın etkinliği</h2>${evHTML(false)}<button class="btn green" id="okE">Oyna</button>`);
@@ -4885,7 +4899,7 @@ const ART = (function () {
     // begim (2026-12-22): güçlendirici sorarken elindeki elmas ve her birinden kaç tane olduğu görünsün
     const o = overlay(`<div class="big">🚀</div><h2>Güçlendirici?</h2>
       <div class="bbal" translate="no">💎 <b id="bbalN">${gems}</b></div>
-      <div class="boosts">${list.map(b => `<button class="bst bst-${b.id}" data-b="${b.id}">${binv[b.id] > 0 ? `<i class="bown" translate="no">×${binv[b.id]}</i>` : ''}<span class="bi">${boostArt(b.id, b.icon)}</span><b>${b.name}</b><em>${binv[b.id] > 0 ? `Elinde ${binv[b.id]}` : b.gem + ' 💎'}</em></button>`).join('')}</div>
+      <div class="boosts">${list.map(b => `<button class="bst bst-${b.id}" data-b="${b.id}">${binv[b.id] > 0 ? `<i class="bown" translate="no">×${+binv[b.id] || 0}</i>` : ''}<span class="bi">${boostArt(b.id, b.icon)}</span><b>${b.name}</b><em>${binv[b.id] > 0 ? `Elinde ${+binv[b.id] || 0}` : b.gem + ' 💎'}</em></button>`).join('')}</div>
       <button class="btn gold" id="bAd" ${boostAd ? 'disabled' : ''}>📺 1 bedava</button>
       <button class="btn green" id="bGo">Başla ▶</button>`);
     o.classList.add('bpick');
@@ -5361,7 +5375,7 @@ const ART = (function () {
     const up = before - after;
     const rankTxt = up > 0 ? `<span class="rj"><s>${ordN(before)}</s> → <b class="rjn" data-from="${before}" data-to="${after}">${ordN(before)}</b></span><em>▲${fmtN(up)}</em>` : `<span class="rj"><b>${ordN(after)}</b> sıradasın</span>`;
     const ev = evOpen() ? curEvent() : null;
-    const evLine = ev ? `<div class="evmini">${ev.def.icon} <span>${ev.def.name}</span>: <b>${ev.ev.prog}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
+    const evLine = ev ? `<div class="evmini">${ev.def.icon} <span>${ev.def.name}</span>: <b>${+ev.ev.prog || 0}</b>${ev.ev.got < ev.def.goals.length ? ' / ' + ev.def.goals[ev.ev.got] : ' ✓'}</div>` : '';
     const extras = [level.time && !o2.timeout ? `⏱ ${Math.ceil(timeLeft)} sn kala` : '', !continued && !undos && levelNo > 3 ? '💪 Kurtarmasız' : '', ciftOn ? `🎫 Çift bilet (${binv.cift} kaldı)` : '', exactHits ? `🧮 ${exactHits} tam hesap` : '', bonusHit ? `⭐ +${bonusHit * 25} puan` : '', streak >= 2 ? `🔥 ${streak} seri` : '', chest ? '🎁 +100 🪙 +2 ipucu' : '', `${LEAGUES[league().tier][0]} +${lgp} lig`, `🐷 ${pig}`, card ? `🃏 ${card.name}${card.isNew ? ' ✨' : ''}` : ''].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
     // begim (2026-12-22): "oyun sonunda çok yazı var" → yıldız, başlık, kasa, en fazla 3 küçük rozet, tek büyük Devam
     const delta = coins - startCoins;
