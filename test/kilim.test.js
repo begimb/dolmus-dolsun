@@ -202,3 +202,17 @@ test('bildirim izni: ilk üç bölümden sonra sorulur, "şimdi değil" denince 
   Dk.bildirimCevap(K, 100, false); assert.equal(Dk.bildirimSor(K, 106), false); assert.equal(Dk.bildirimSor(K, 107), true); Dk.bildirimCevap(K, 107, false); assert.equal(Dk.bildirimSor(K, 300), false);
   const E = Dk.bas({}); E.b = 9; Dk.bildirimCevap(E, 100, true); assert.equal(Dk.bildirimSor(E, 200), false, 'evet diyene sorulmaz'); assert.equal(Dk.tamamla({ bil: 'x' }).bil, undefined);
 });
+
+test('web önbelleği: sürüm değişince oyuncunun aldığı kedi görünümü yeni önbelleğe taşınır, komşu oyunlara dokunulmaz', async () => {
+  const kod = require('fs').readFileSync(require('path').join(__dirname, '../oyunlar/kilim/web/sw.js'), 'utf8').replace('__SURUM__', 'yeni').replace('__DOSYALAR__', '["./"]');
+  const depo = new Map(), kasa = ad => { if (!depo.has(ad)) depo.set(ad, new Map()); const m = depo.get(ad); return { keys: async () => [...m.keys()].map(url => ({ url })), match: async q => m.get(q.url ?? q), put: async (q, r) => { m.set(q.url ?? q, r); } }; };
+  const olay = {}, self = { addEventListener: (ad, f) => { olay[ad] = f; }, clients: { claim: async () => {} } };
+  const caches = { open: async ad => kasa(ad), keys: async () => [...depo.keys()], delete: async ad => depo.delete(ad) };
+  const A = 'https://x/puskul/g/duman-ked-otur.webp', B = 'https://x/puskul/g/bere-ked-kos.webp', C = 'https://x/puskul/oyun.js?v=eski';
+  kasa('puskul-eski').put(A, 'eski-A'); kasa('puskul-eski').put(B, 'eski-B'); kasa('puskul-eski').put(C, 'eski-kod'); kasa('simit-v1').put('s', 1);
+  const fetch = async () => { throw new Error('taşırken ağa gidilmez'); };
+  new Function('self', 'caches', 'fetch', 'location', kod)(self, caches, fetch, { origin: 'https://x' });
+  let bekle; olay.activate({ waitUntil: p => { bekle = p; } }); await bekle;
+  assert.deepEqual([...depo.keys()].sort(), ['puskul-yeni', 'simit-v1']);
+  const y = depo.get('puskul-yeni'); assert.equal(y.get(A), 'eski-A'); assert.equal(y.get(B), 'eski-B'); assert.equal(y.has(C), false, 'eski kod taşınmaz');
+});

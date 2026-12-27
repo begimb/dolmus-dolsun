@@ -2,7 +2,10 @@
 // Aynı adreste (begimb.github.io) başka oyunlar da var: yalnız "puskul-" ile başlayan önbelleklere dokunulur.
 const SURUM = 'puskul-__SURUM__', DOSYALAR = __DOSYALAR__;
 self.addEventListener('install', e => e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('puskul-') && k !== SURUM).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+// Eski sürümün önbelleği silinmeden önce, ilk kurulum listesinde olmayan resimler (oyuncunun aldığı kedi görünümleri) yenisine taşınır:
+// yoksa güncellemeden sonraki internetsiz açılışta seçili görünüm kaybolurdu. Ağdan yeniden indirilmez, eski kopya taşınır.
+const tasi = async eski => { const y = await caches.open(SURUM), e = await caches.open(eski); for (const q of await e.keys()) if (/\/g\//.test(q.url) && !(await y.match(q))) { const k = await e.match(q); if (k) await y.put(q, k); } };
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('puskul-') && k !== SURUM).map(k => tasi(k).catch(() => {}).then(() => caches.delete(k))))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const q = e.request;
   if (q.method !== 'GET' || new URL(q.url).origin !== location.origin) return;
