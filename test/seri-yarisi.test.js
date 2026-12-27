@@ -43,8 +43,8 @@ test('7 ardışık galibiyet bitirir, ödül bir kez verilir', () => {
   const r = syKazan(st, now, { streak: streak + 1 }, BOT);
   assert.equal(r.olay, null);
   assert.deepEqual(r.st, st);
-  assert.deepEqual(syOdul(false), { jeton: 150, elmas: 5, kalkan: 0 });
-  assert.deepEqual(syOdul(true), { jeton: 150, elmas: 5, kalkan: 1 });
+  assert.deepEqual(syOdul(false), { jeton: 150, elmas: 3, kalkan: 0 });
+  assert.deepEqual(syOdul(true), { jeton: 150, elmas: 3, kalkan: 1 });
 });
 
 test('arada seri kırılırsa sayaç sıfırlanır, süre içinde yeniden denenir', () => {

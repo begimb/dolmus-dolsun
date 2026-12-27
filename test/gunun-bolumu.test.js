@@ -64,11 +64,11 @@ test('seri: dün kazanıldıysa artar, gün atlandıysa 1 olur, aynı gün ikinc
   assert.equal(r.kayit.seri, 2);
 });
 
-test('seri: her 7 günde bir ek 10 elmas', () => {
+test('seri: her 7 günde bir ek 6 elmas', () => {
   let kayit = {}; const bonus = [];
   for (const k of gunler(2026, 11, 20, 15)) { const r = SAF.gunKazan(kayit, k); kayit = r.kayit; bonus.push(r.bonus); }
   assert.equal(kayit.seri, 15);
-  assert.deepEqual(bonus, [0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 10, 0]);
+  assert.deepEqual(bonus, [0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 6, 0]);
 });
 
 test('görünen seri: bugün ya da dün kazanıldıysa sürer, yoksa 0', () => {

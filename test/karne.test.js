@@ -18,8 +18,8 @@ test('20 basamak; eşikler artar, aralık giderek açılır', () => {
   assert.ok(fark[19] >= 3 * fark[0], 'son aralık ilkinden belirgin geniş');
 });
 
-test('aktif oyuncu (ayda ~150 yıldız) sona ulaşır; günde 2 bölüm oynayan yarıyı geçer', () => {
-  assert.ok(K.esik[19] <= 150 && K.esik[19] >= 120);
+test('aktif oyuncu (ayda ~250+ yıldız) sona ulaşır; günde 2 bölüm oynayan yarıyı geçer', () => {
+  assert.ok(K.esik[19] <= 300 && K.esik[19] >= 220); // günde 8 bölüm oynayan ayın ilk haftasında bitirmesin
   // günde 2 bölüm, 30 gün, bölüm başına ortalama 2 yıldız, beşte biri kaybedilse bile
   assert.ok(S.karneBasamak(2 * 30 * 2 * 0.8) > 10);
   // ilk gün iki bölümde ilk ödül gelir
@@ -29,7 +29,7 @@ test('aktif oyuncu (ayda ~150 yıldız) sona ulaşır; günde 2 bölüm oynayan 
 test('toplam ödül ekonomi ölçeğinin içinde, son basamak en büyüğü', () => {
   const t = S.karneTopla(K.odul.map((_, i) => i));
   assert.ok(t.c >= 1200 && t.c <= 1500, 'jeton ' + t.c);
-  assert.ok(t.g >= 25 && t.g <= 30, 'elmas ' + t.g);
+  assert.ok(t.g >= 20 && t.g <= 30, 'elmas ' + t.g);
   assert.ok(t.h >= 1 && t.h <= 6, 'ipucu ' + t.h);
   const guc = Object.values(t.b).reduce((a, x) => a + x, 0);
   assert.ok(guc >= 1 && guc <= 8, 'güç ' + guc);
