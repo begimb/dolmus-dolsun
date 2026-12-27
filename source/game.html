@@ -2783,8 +2783,9 @@ const ART = (function () {
   }
   // EK: sonradan eklenen özellikler çekirdeğe dokunmadan bu kancalara bağlanır.
   // splash(s): açılış kuruldu (s = #splash); win(ctx): bölüm kazanıldı ({ levelNo, stars, hard, streak });
+  // lose(ctx): bölüm kaybedildi ({ levelNo, time }); odul(): ödüllü reklam tamamlandı;
   // dbg: testlerin window.__dd.dbg üzerinden çağırdığı işlevler.
-  const EK = { splash: [], win: [], dbg: {} };
+  const EK = { splash: [], win: [], lose: [], odul: [], dbg: {} };
   const ekCall = (k, a) => EK[k].forEach(f => { try { f(a); } catch (e) { console.warn('[ek]', k, e); } });
   let playedThisLoad = false;
   const params = new URLSearchParams(location.search);
@@ -3244,7 +3245,7 @@ const ART = (function () {
   // Uygulamada ödül yalnız reklam tamamlanınca gelir; yüklenemezse ödül yok, "Reklam şu an yok" der ve onFail ile düğmeyi geri açar.
   function playAd(o, onReward, onFail) {
     if (!window.ddAds) { toast('Reklamlı ödül uygulamada'); if (onFail) onFail('web'); return; }
-    window.ddAds.rewarded(() => { if (o.isConnected) onReward(); }, why => { if (why !== 'cancel') toast('Reklam şu an yok'); if (onFail) onFail(why); });
+    window.ddAds.rewarded(() => { if (o.isConnected) { ekCall('odul'); onReward(); } }, why => { if (why !== 'cancel') toast('Reklam şu an yok'); if (onFail) onFail(why); });
   }
   // Tarayıcıda reklamlı düğmeler: kazanma, güçlendirici ve kurtarma düğmeleri gizlenir; kumbara ve elmas kutusu "Uygulamada" der.
   function webAds(root) {
@@ -4987,6 +4988,7 @@ const ART = (function () {
       toast('🛡️ Kalkan devreye girdi: durağa 1 yer eklendi!'); return;
     }
     store.set('coins', coins); sfx('lose'); if (!tut) hideCoach();
+    ekCall('lose', { levelNo, time: !!why.time });
     streakRisk = true; // kurtarıp kazanırsa seri sürer, baştan başlarsa biter
     $('queuewrap').classList.remove('angry');
     // Bölüm başına tek kurtarma: geri al, +1 yer ya da ek süreden yalnız biri (begim: "duraklar sadece bir kere boşalsın")
