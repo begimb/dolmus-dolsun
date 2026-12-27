@@ -19,7 +19,7 @@ claude.ai prototipinde ise artifact veritabanı kullanılır; ikisi de `source/g
 | `POST /v1/destek` | Destek formu mesajı (hesapsız; günde en çok 200, 180 gün saklanır). Mesajlar yalnız D1'deki `destek` tablosundan okunur |
 | `DELETE /v1/hesap` | Hesabı ve tüm verisini sil |
 | `POST /v1/olcum` | Kimliksiz kullanım özeti (hesapsız). Yalnız toplam sayaçları artırır; kişi, cihaz ya da hesap başına satır yok |
-| `GET /v1/olcum/ozet` | Toplamlar: kohort başına 1., 3., 7., 30. gün geri dönüş, bölüm başına kayıp oranı, günlük ödüllü reklam, en yüksek bölüm dağılımı |
+| `GET /v1/olcum/ozet` | Yalnız `Authorization: Bearer <OLCUM_ANAHTAR>` ile (secret: `npx wrangler secret put OLCUM_ANAHTAR`; yoksa 404). Toplamlar: kohort başına 1., 3., 7., 30. gün geri dönüş, bölüm başına kayıp oranı, günlük ödüllü reklam, en yüksek bölüm dağılımı |
 
 ## Ölçüm (kimliksiz)
 - İstemci (`source/game.html`, "Ölçüm" blokları) günün ilk açılışında "bugün oynadı" işaretini, uygulama arka plana geçince biriken bölüm sayaçlarını yollar:
@@ -27,7 +27,7 @@ claude.ai prototipinde ise artifact veritabanı kullanılır; ikisi de `source/g
   Hesap numarası, takma ad, cihaz kimliği gövdede yoktur; istek `credentials: 'omit'` ile ve `Authorization` başlığı olmadan gider.
 - Sunucu gövdeyi katı doğrular (en çok 4 KB, tip ve aralık, bölüm 1..100, adet 0..200, tarih en çok 400 gün eski), bilinmeyen alanı okumaz, adresi ve tarayıcı bilgisini saklamaz.
 - Tablolar: `olcum_gun` (ilk gün kohortu × kaçıncı gün), `olcum_bolum` (bölüm başına kazanma, kaybetme), `olcum_max` (haftalık en yüksek bölüm dağılımı), `olcum_takvim` (günlük oyuncu ve ödüllü reklam).
-- Hız sınırı hesap açmadakiyle aynı düzen (`hesap_sinir`): aynı ağdan günde en çok 3000 gönderim, 600 özet okuma. Adres saklanmaz; gün + adres özetinin ilk 3 baytı durur, ertesi gün silinir.
+- Hız sınırı hesap açmadakiyle aynı düzen (`hesap_sinir`): aynı ağdan günde en çok 3000 gönderim. Özet anahtarla okunur. Adres saklanmaz; gün + adres özetinin ilk 3 baytı durur, ertesi gün silinir.
 - Sayılar yaklaşık: uygulamayı silip yeniden kuran yeni oyuncu sayılır; kimlik olmadığı için uydurma gönderim tek tek ayıklanamaz (yalnız hız sınırı ve aralık denetimi var).
 
 ## Güncelleme

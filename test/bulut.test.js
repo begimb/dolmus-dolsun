@@ -153,7 +153,7 @@ test('bulut: aynı adresten sınırsız hesap açılamaz', { skip: !Miniflare &&
 
 // Ölçüm: kimliksiz toplam sayaçlar. Kişi başına satır yok; kimlik benzeri alan hiçbir tabloya girmez.
 test('bulut: ölçüm yalnız toplam sayaç tutar, özet oran verir', { skip: !Miniflare && 'miniflare yüklü değil' }, async () => {
-  const mf = new Miniflare({ modules: true, scriptPath: path.join(__dirname, '../bulut/worker.js'), d1Databases: { DB: 'olcum-db' } });
+  const mf = new Miniflare({ modules: true, scriptPath: path.join(__dirname, '../bulut/worker.js'), d1Databases: { DB: 'olcum-db' }, bindings: { OLCUM_ANAHTAR: 'deneme-anahtari' } });
   try {
     const db = await mf.getD1Database('DB');
     for (const q of fs.readFileSync(path.join(__dirname, '../bulut/schema.sql'), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(q).run();
@@ -214,8 +214,11 @@ test('bulut: ölçüm yalnız toplam sayaç tutar, özet oran verir', { skip: !M
       db.prepare("INSERT INTO olcum_gun (ilk, gun, p, n) VALUES (?1, 0, 'ios', 30), (?1, 0, 'android', 10), (?1, 1, 'ios', 12), (?1, 1, 'android', 4), (?1, 3, 'ios', 8), (?1, 7, 'web', 2)").bind(gun(10)),
       db.prepare("INSERT INTO olcum_gun (ilk, gun, p, n) VALUES (?1, 0, 'ios', 20), (?1, 1, 'ios', 5), (?1, 3, 'ios', 1)").bind(gun(2)),
     ]);
-    const oz = await mf.dispatchFetch('http://x/v1/olcum/ozet', { headers: { 'CF-Connecting-IP': '203.0.113.7' } }), j = await oz.json();
-    assert.equal(oz.status, 200); assert.match(oz.headers.get('cache-control'), /max-age=\d+/); assert.equal(oz.headers.get('access-control-allow-origin'), '*');
+    // Özet yalnız stüdyo anahtarıyla okunur (oyuncu sayısı ve reklam adedi herkese açık olmasın)
+    assert.equal((await mf.dispatchFetch('http://x/v1/olcum/ozet')).status, 404);
+    assert.equal((await mf.dispatchFetch('http://x/v1/olcum/ozet', { headers: { Authorization: 'Bearer yanlis' } })).status, 404);
+    const oz = await mf.dispatchFetch('http://x/v1/olcum/ozet', { headers: { Authorization: 'Bearer deneme-anahtari' } }), j = await oz.json();
+    assert.equal(oz.status, 200); assert.equal(oz.headers.get('cache-control'), 'no-store');
     const k10 = j.donus.find(x => x.ilk === gun(10)), k2 = j.donus.find(x => x.ilk === gun(2));
     assert.deepEqual([k10.yeni, k10.g1, k10.oran1, k10.oran3, k10.oran7, k10.oran30], [40, 16, 0.4, 0.2, 0.05, null]);
     assert.deepEqual([k2.yeni, k2.oran1, k2.oran3, k2.oran7], [20, 0.25, null, null], 'henüz gelmemiş gün oran vermez');
@@ -231,7 +234,6 @@ test('bulut: ölçüm yalnız toplam sayaç tutar, özet oran verir', { skip: !M
     const SINIR = +fs.readFileSync(path.join(__dirname, '../bulut/worker.js'), 'utf8').match(/OLCUM_GUN = (\d+)/)[1];
     await db.prepare("UPDATE hesap_sinir SET n = ?").bind(SINIR).run();
     assert.equal(await yolla(G), 429);
-    assert.equal((await mf.dispatchFetch('http://x/v1/olcum/ozet', { headers: { 'CF-Connecting-IP': '203.0.113.7' } })).status, 429);
     assert.equal(await yolla(G, '192.0.2.200'), 200, 'başka ağ etkilenmez');
     for (const s of await tablo('hesap_sinir')) assert.match(s.k, /^[0-9a-f]{6}$/);
     // Ölçüm sayacı hesap açma sınırını yemez (ayrı anahtar)

@@ -1183,7 +1183,7 @@ const I18N = (function () {
   }
   const done = new WeakMap();
   function node(n) {
-    if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) return; if (done.get(n) === n.nodeValue) return; const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; done.set(n, n.nodeValue); return; }
+    if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) || (p.closest && p.closest('[translate=no]'))) return; if (done.get(n) === n.nodeValue) return; const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; done.set(n, n.nodeValue); return; }
     if (n.nodeType !== 1) return;
     if (n.getAttribute && n.getAttribute('translate') === 'no') return; // oyunun adı (Dolmuş Dolsun / Crazy Riders) çevrilmez
     for (const a of ['placeholder', 'aria-label', 'title']) if (n.hasAttribute && n.hasAttribute(a)) { const v = n.getAttribute(a), w = t(v); if (w !== v) n.setAttribute(a, w); }
@@ -1680,7 +1680,7 @@ SAF.gunKazan = (kayit, bugun) => {
   damga.push(bugun);
   return { kayit: { ...kayit, damga: damga.slice(-62), seri, son: bugun }, bonus: seri % 7 === 0 ? 10 : 0 };
 };
-SAF.gunSeri = (kayit, bugun) => kayit.son === bugun || kayit.son === SAF.gunDun(bugun) ? kayit.seri || 0 : 0;
+SAF.gunSeri = (kayit, bugun) => kayit.son === bugun || kayit.son === SAF.gunDun(bugun) ? +kayit.seri || 0 : 0;
 // Ay takvimi (ay: 0-11). bos: ayın ilk gününden önceki boş kutu sayısı (hafta pazartesiyle başlar).
 SAF.gunTakvim = (yil, ay, damga, bugun) => {
   const on = SAF.gunAnahtar(new Date(yil, ay, 1)).slice(0, 8);
@@ -2089,7 +2089,7 @@ SAF.olcumAl = (d, bugun) => ({ son: bugun, bas: '', k: {}, y: {}, o: 0, bekle: '
 SAF.olcumGeri = (simdi, onceki, bugun) => {
   const a = SAF.olcumTemiz(simdi, bugun), b = SAF.olcumTemiz(onceki, bugun);
   for (const tur of ['k', 'y']) for (const [n, c] of Object.entries(b[tur])) a[tur][n] = Math.min(200, (a[tur][n] || 0) + c);
-  return { ...a, o: Math.min(200, a.o + b.o), bas: b.bas || a.bas, son: b.son, bekle: bugun };
+  return { ...a, o: Math.min(200, a.o + b.o), bas: b.bas || a.bas, son: a.son < b.son ? a.son : b.son, bekle: bugun };
 };
 
 function solve(level) { return solveFrom(newState(level)); }
@@ -3085,7 +3085,7 @@ const ART = (function () {
   const cityFlag = id => COUNTRIES[countryOf(id)].flag;
   const syncCity = n => { cityId = cityFor(n); UPL = countryOf(cid()) === 'tr' ? 'tr' : 'en'; };
   const route = c => city().routes[c];
-  const PROGRESS_KEYS = ['league', 'album', 'albumDone', 'pig', 'gift12', 'dayStreak', 'level', 'tutDone', 'miniSeen', 'bonusSeen', 'hiddenSeen', 'lockSeen', 'loseTipSeen', 'typesSeen', 'extraSeen', 'timeSeen', 'stars', 'bonusPts', 'coins', 'hints', 'maxLevel', 'chests', 'firstPlay', 'dailyDate', 'streak', 'karne', 'gun', 'seriYarisi'];
+  const PROGRESS_KEYS = ['league', 'album', 'albumDone', 'pig', 'gift12', 'dayStreak', 'level', 'tutDone', 'miniSeen', 'bonusSeen', 'hiddenSeen', 'lockSeen', 'loseTipSeen', 'typesSeen', 'extraSeen', 'timeSeen', 'stars', 'bonusPts', 'coins', 'hints', 'maxLevel', 'chests', 'firstPlay', 'dailyDate', 'streak', 'seriYarisi']; // karne ve gun bilerek yok: elmas sıfırlanmadığı için ödülleri yeniden alınmasın
   const resetProgress = () => { PROGRESS_KEYS.forEach(k => { try { localStorage.removeItem('dd_' + k); } catch (e) {} }); };
   if (params.has('yeni') || params.has('bastan')) {
     resetProgress();
@@ -5241,7 +5241,7 @@ const ART = (function () {
     if (hintsUsed > 0 || undos > 0) stars--;
     if (continued || o2.timeout) stars = 1;
     stars = Math.max(1, stars);
-    if (!gunMod) { streak++; store.set('streak', streak); delete fails[levelNo]; store.set('fails', fails); }
+    if (!gunMod) { streakRisk = false; streak++; store.set('streak', streak); delete fails[levelNo]; store.set('fails', fails); }
     ekCall('win', { levelNo, stars, hard: !!level.hard, streak, gun: gunMod });
     tprog('win', 1); if (stars === 3) tprog('three', 1); if (!till.early) tprog('noearly', 1); evProg('stars', stars);
     const reward = gunMod ? 0 : (level.hard ? 40 : 20) + (stars === 3 ? 10 : 0);
@@ -5867,7 +5867,7 @@ const ART = (function () {
       s.querySelector('.logo').before(kar);
     }
     if (m && m.hediye && store.get('mevsim', '') !== m.anahtar) {
-      const pk = document.createElement('button'); pk.className = 'mvpk'; pk.setAttribute('aria-label', m.ad); // ipte sallanan süs (çizim; 🎁 simgesiyle karışmasın)
+      const pk = document.createElement('button'); pk.className = 'mvpk'; pk.translate = false; pk.setAttribute('aria-label', I18N.t(m.ad)); // ipte sallanan süs (çizim; 🎁 simgesiyle karışmasın)
       pk.innerHTML = '<svg viewBox="0 0 52 84" aria-hidden="true"><defs><radialGradient id="mvg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8f8f"/><stop offset=".5" stop-color="#e8262d"/><stop offset="1" stop-color="#8f0f1e"/></radialGradient></defs><path d="M26 0V32" stroke="#fff" stroke-width="2" opacity=".9"/><rect x="20" y="30" width="12" height="9" rx="2.5" fill="#ffc727" stroke="#a86400" stroke-width="1.5"/><circle cx="26" cy="59" r="21" fill="url(#mvg)" stroke="#7a0c18" stroke-width="2"/><path d="M26 47V71M15.6 53L36.4 65M36.4 53L15.6 65" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="17" cy="48" rx="5" ry="3" fill="#fff" opacity=".55" transform="rotate(-35 17 48)"/></svg>';
       pk.onclick = () => {
         const { c = 0, g = 0 } = m.hediye;
@@ -5971,7 +5971,7 @@ const ART = (function () {
     const play = s.querySelector('#play');
     if (!syEtkin(st) || !play) return;
     const b = document.createElement('button'); b.className = 'sysr'; b.id = 'sysr';
-    b.innerHTML = `<span>🔥</span><span class="syad">Kesintisiz Sefer</span><b>${st.n}/${SAF.SY.HEDEF}</b><small>⏳ ${hhmm(st.t0 + SAF.SY.SURE - now)}</small>`;
+    b.innerHTML = `<span>🔥</span><span class="syad">Kesintisiz Sefer</span><b>${+st.n || 0}/${SAF.SY.HEDEF}</b><small>⏳ ${hhmm(st.t0 + SAF.SY.SURE - now)}</small>`;
     b.onclick = syPencere;
     play.before(b); play.parentNode.classList.add('symenu'); // kısa ekranda menü sıkışır: şerit sahnedeki yan simgeleri itmesin
   });
@@ -6037,7 +6037,7 @@ const ART = (function () {
   }
   // ---- Bildirimler: yalnız uygulamada (window.ddBildirim, native/bildirim.js). Tarayıcıda/PWA'da satır da ön soru da yok. ----
   // Kayıt: bildirim (true/false: oyuncunun kararı), bildSor ({ n: kaç kez soruldu, t: son soru anı }).
-  const BLD = window.ddBildirim || null;
+  let BLD = window.ddBildirim || null; // kabuk (native-shim.js) oyun betiğinden SONRA yüklenir: aşağıda load'da yeniden bakılır
   Object.assign(I18N.D, { "Hediyen hazır olunca haber vereyim mi?": "Want a heads-up when your gift is ready?", "Günde en çok bir bildirim. Gece yok.": "One a day at most. Never at night.", "Evet": "Yes", "Şimdi değil": "Not now", "🔔 Bildirimler": "🔔 Notifications", "Bildirimler": "Notifications", "🔔 Bildirimler açık": "🔔 Notifications on", "Bildirim izni telefonun ayarlarından kapalı": "Notifications are off in your phone settings" });
   const bildKapali = () => toast('Bildirim izni telefonun ayarlarından kapalı');
   const bildAc = () => BLD.iste().then(ok => { store.set('bildirim', ok); if (ok) toast('🔔 Bildirimler açık'); else bildKapali(); return ok; });
@@ -6061,7 +6061,8 @@ const ART = (function () {
       BLD.izin().then(st => st === 'denied' ? (bildKapali(), false) : bildAc()).then(ok => b.classList.toggle('on', ok));
     };
   }
-  if (BLD) {
+  const bildKur = () => {
+    BLD = window.ddBildirim || null; if (!BLD) return;
     // Küçük telefonda ek satır "Tamam"ı ekran dışına itmesin
     document.head.insertAdjacentHTML('beforeend', '<style>@media (max-height: 700px) { .card:has(#tgB) .setrow { padding: 6px 14px; margin-bottom: 6px; } .card:has(#tgB) .note { display: none; } }</style>');
     BLD.bagla(() => ({ acik: store.get('bildirim', null) === true, odulBugun: !dailyReady(), seri: store.get('dayStreak', 0), hediyeAt: store.get('gift12', 0) + G12, dil: LANG, ad: gameName().join(' ').replace('!', '') }));
@@ -6070,8 +6071,10 @@ const ART = (function () {
       // Günlük ödül alınınca (daily() penceresindeki "Al" düğmesi) sor: çekirdeğe dokunmadan, düğmeye ek dinleyici
       s.querySelector('#sbg12').addEventListener('click', () => { const ok = document.querySelector('.overlay .days ~ #ok'); if (ok) ok.addEventListener('click', () => setTimeout(bildSor, 900 * D)); });
     });
-    EK.dbg.bildSor = bildSor;
-  }
+    const s0 = document.getElementById('splash'); if (s0) EK.splash[EK.splash.length - 1](s0); // ilk açılış kabuktan önce çizildi
+  };
+  EK.dbg.bildSor = bildSor;
+  if (BLD || document.readyState === 'complete') bildKur(); else addEventListener('load', bildKur);
   // ---- Mağaza puanı isteme (yalnız uygulamada: window.ddPuan, native/shim.js) ----
   EK.win.push(ctx => {
     if (!window.ddPuan || AYAR.kapali('puan')) return;

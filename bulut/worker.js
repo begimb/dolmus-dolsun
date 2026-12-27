@@ -84,7 +84,7 @@ async function hesapYeriAyir(req, db, tur = '', sinir = HESAP_GUN) {
 // ---- Ölçüm: kimliksiz toplam sayaçlar ----
 // Kişi, cihaz ya da hesap başına satır yoktur; her istek var olan toplam satırını artırır. İstekten adres, tarayıcı bilgisi,
 // hesap anahtarı okunmaz (hız sınırı dışında; o da yukarıdaki günlük kısa özet parçasıdır ve bu tablolara yazılmaz).
-const OLCUM_GOVDE = 4096, OLCUM_GUN = 3000, OZET_GUN = 600; // gövde baytı; aynı ağdan günlük gönderim ve özet okuma sınırı
+const OLCUM_GOVDE = 4096, OLCUM_GUN = 3000; // gövde baytı; aynı ağdan günlük gönderim sınırı
 const PLATFORM = ['ios', 'android', 'web'];
 const gunStr = t => new Date(t).toISOString().slice(0, 10);
 const gunFark = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
@@ -193,15 +193,16 @@ export default {
       // Ölçüm: hesapsız; Authorization başlığı okunmaz, gövdedeki bilinmeyen alanlar saklanmaz
       if (yol === '/v1/olcum' && req.method === 'POST') {
         if (+req.headers.get('Content-Length') > OLCUM_GOVDE) return hata(400, 'gövde büyük');
-        const simdi = Date.now(), o = olcumOku(await req.text(), simdi);
         if (!await hesapYeriAyir(req, db, 'olcum', OLCUM_GUN)) return hata(429, 'bugün bu ağdan çok gönderim geldi');
+        const simdi = Date.now(), o = olcumOku(await req.text(), simdi);
         await olcumYaz(db, o, simdi);
         return json({ tamam: true });
       }
+      // Özet yalnız stüdyo içindir (oyuncu sayısı, reklam adedi): OLCUM_ANAHTAR secret'ı yoksa ya da tutmuyorsa uç yok sayılır
       if (yol === '/v1/olcum/ozet' && req.method === 'GET') {
-        if (!await hesapYeriAyir(req, db, 'ozet', OZET_GUN)) return hata(429, 'bugün bu ağdan çok istek geldi');
+        if (!env.OLCUM_ANAHTAR || req.headers.get('Authorization') !== 'Bearer ' + env.OLCUM_ANAHTAR) return hata(404, 'yok');
         const r = json(await olcumOzet(db, Date.now()));
-        r.headers.set('Cache-Control', 'public, max-age=600');
+        r.headers.set('Cache-Control', 'no-store');
         return r;
       }
 
