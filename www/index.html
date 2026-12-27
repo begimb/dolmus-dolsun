@@ -1003,6 +1003,8 @@
   .wchip em { font-style: normal; color: #18a34a; } .wchip.hot { background: #fff6d6; border-color: #ffb800; } .wchip.fire { color: #c2410c; }
   button.wchip { cursor: pointer; }
   #app .btn.wnext { font-size: 24px; padding: 15px 10px; }
+  .nextbar.ikili { display: grid; grid-template-columns: 1fr 62px; gap: 10px; }
+  #app .btn.wpay { padding: 0; display: grid; place-items: center; } .wpay svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   .adsmall { display: block; margin: 10px auto 0; border: 2px solid #8a5200; border-radius: 999px; background: linear-gradient(180deg, #ffe37a, #ffb800); color: #fff; text-shadow: 0 1.5px 0 #8a4f00; font: 900 15px/1 inherit; font-family: inherit; padding: 8px 16px; box-shadow: 0 3px 0 #8a5200; cursor: pointer; }
   .adsmall:disabled { opacity: .7; }
   #app button[hidden] { display: none; } /* tarayıcıda reklamlı düğme yok (webAds) */
@@ -1202,7 +1204,8 @@ const I18N = (function () {
   }
   const done = new WeakMap();
   function node(n) {
-    if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) return; if (done.get(n) === n.nodeValue) return; const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; done.set(n, n.nodeValue); return; }
+    if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) || p.closest?.('[translate="no"]')) return; // sonradan yazılan metin de (yarış şeridi) çevrilmez
+      if (done.get(n) === n.nodeValue) return; const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; done.set(n, n.nodeValue); return; }
     if (n.nodeType !== 1) return;
     if (n.getAttribute && n.getAttribute('translate') === 'no') return; // oyunun adı (Dolmuş Dolsun / Crazy Riders) çevrilmez
     for (const a of ['placeholder', 'aria-label', 'title']) if (n.hasAttribute && n.hasAttribute(a)) { const v = n.getAttribute(a), w = t(v); if (w !== v) n.setAttribute(a, w); }
@@ -1231,7 +1234,7 @@ Object.assign(I18N.D, {"Bronz lig": "Bronze league", "Gümüş lig": "Silver lea
 Object.assign(I18N.D, {"🃏 {r} ✨": "🃏 {0} ✨", "🃏 {r}": "🃏 {0}", "{r}: {n} → {r}": "{0}: #{1} → {2}", "🎯 {n} yolcuyu yola çıkar · ⏱ {n} sn": "🎯 Get {0} riders moving · ⏱ {1} s", "🥉 Haftalık lig": "🥉 Weekly league", "🥉 {n} lig": "🥉 {0} league", "🥈 Haftalık lig": "🥈 Weekly league", "🥈 {n} lig": "🥈 {0} league", "🥇 Haftalık lig": "🥇 Weekly league", "🥇 {n} lig": "🥇 {0} league", "💎 Haftalık lig": "💎 Weekly league", "💎 {n} lig": "💎 {0} league", "👑 Haftalık lig": "👑 Weekly league", "👑 {n} lig": "👑 {0} league"});
 Object.assign(I18N.D, { "Çark": "Spin", "▶ Bölüm {n}": "▶ Level {0}", "💡 İpucu ·": "💡 Hint ·", "Harita": "Map", "Etkinlik": "Event", "❔ Nasıl oynanır?": "❔ How to play?", "☁️ Başka cihazda devam": "☁️ Continue on another device", "🔒 Bölüm {n}": "🔒 Level {0}", "Yolcuları doğru araca bindir!": "Get riders on the right van!" });
 Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
-Object.assign(I18N.D, { "Devam ▶": "Continue ▶", "Süre bitti, geçtin!": "Time's up, but you made it!", "🔥 {n} seri riskte": "🔥 {0} streak at risk", "%{n} · Çok yaklaştın!": "{0}% · So close!" });
+Object.assign(I18N.D, { "Paylaş": "Share", "Devam ▶": "Continue ▶", "Süre bitti, geçtin!": "Time's up, but you made it!", "🔥 {n} seri riskte": "🔥 {0} streak at risk", "%{n} · Çok yaklaştın!": "{0}% · So close!" });
 Object.assign(I18N.D, {"Çok yaklaştın!": "So close!", "💎 yetmiyor": "Not enough 💎", "🔥 {n} seri: baştan dersen biter": "🔥 {0} streak: restarting ends it", "🔥 {n} seri: {n} sn": "🔥 {0} streak: {1} s", "🔥 {n} seri: 🛡️ bedava": "🔥 {0} streak: free 🛡️", "🤝 Bir el: {n} durak yeri": "🤝 A hand: {0} stop spot"});
 Object.assign(I18N.D, {"Her durak {n} bölüm · her {n}'da 🎁": "Each stop is 1 level · 🎁 every {1}", "Hepsi: {n} 🪙 {n} 💎": "All: {0} 🪙 {1} 💎", "✓ Yarın yeni görevler": "✓ New tasks tomorrow", "⭐ {n} · 🏁 {n} · ödüllü araç {n} puan": "⭐ {0} · 🏁 {1} · reward vehicle {2} pts", "Puan ↑ = sıra ↑": "Points ↑ = rank ↑", "Güçlendirici?": "Booster?", "📺 {n} bedava": "📺 {0} free", "Kullan ve başla ▶": "Use and start ▶", "Saat bitmeden doldur, yoksa": "Fill it before the clock ends, or lose", "boş koltuk parası": "the empty-seat fares", "gider.": ".", "📺 {n} 🪙": "📺 {0} 🪙", "✓ {n} 🪙": "✓ {0} 🪙", "{n} koltuk, {n} kişi.": "{0} seats, {1} riders.", "Önce say": "Count first", "arkada kaldı. Öndekileri": "got stuck behind. Send the front ones", "🛟 Tek kurtarma hakkın var": "🛟 You have 1 rescue", "🛟 Kurtarma bitti: baştan!": "🛟 No rescue left: restart!", "↶ Geri al": "↶ Undo", "↶ Geri al · 📺": "↶ Undo · 📺", "↻ Baştan": "↻ Restart", "🎫 Bilet": "🎫 Fares", "Sandık seç!": "Pick a chest!"});
 Object.assign(I18N.D, {"🛟 Bölüm başına": "🛟 One", "tek kurtarma": "rescue", "hakkın var": "per level", "🛟 Kurtarma hakkını kullandın. Ya baştan, ya hiç!": "🛟 Rescue used. Start over or bust!", "⏱ {n} sn kala": "⏱ {0} s left", "💪 Kurtarmasız": "💪 No rescue"});
@@ -4873,6 +4876,20 @@ const ART = (function () {
 
   // ---- Kutlama ----
   const PRAISE = [['Harika!', 'Durak bir anda boşaldı.'], ['Süpersin!', 'Herkes yerine kuruldu.'], ['Muhteşem!', 'Şoförler sana teşekkür ediyor.'], ['Bravo!', 'Ne trafik kaldı ne kuyruk.'], ['Efsane!', 'Bütün şehir seni konuşuyor.']];
+  // ---- Sonucu paylaşma: yalnız yazı ve oyunun adresi; oyuncunun adı ya da kimliği gitmez ----
+  const PAY_ADRES = 'https://begimb.github.io/dolmus-dolsun/';
+  function payYazi(no, yildiz, sn) {
+    const tr = LANG === 'tr', y = '⭐'.repeat(yildiz) + '▫️'.repeat(3 - yildiz);
+    return `🚐 ${tr ? 'Dolmuş Dolsun · Bölüm' : 'Dolmuş Dolsun · Level'} ${no}\n${y}${sn > 0 ? (tr ? ` · ⏱ ${sn} sn kala` : ` · ⏱ ${sn} s left`) : ''}\n${tr ? 'Beni geçebilir misin?' : 'Can you beat me?'}`;
+  }
+  const payVar = () => !!(window.ddShare || navigator.share || navigator.clipboard);
+  async function paylas(text) {
+    try {
+      if (window.ddShare) await window.ddShare({ text, url: PAY_ADRES }); // uygulamada: native/shim.js
+      else if (navigator.share) await navigator.share({ text, url: PAY_ADRES });
+      else { await navigator.clipboard.writeText(`${text}\n${PAY_ADRES}`); toast(LANG === 'tr' ? 'Kopyalandı, istediğin yere yapıştır' : 'Copied, paste it anywhere', true); }
+    } catch (e) { /* oyuncu vazgeçti */ }
+  }
   function onWin(o2 = {}) {
     if (!tut) hideCoach();
     $('queuewrap').classList.remove('angry');
@@ -4910,11 +4927,12 @@ const ART = (function () {
     const lgN = LEAGUES[league().tier][0];
     const chipsW = [up > 0 ? `<button class="wchip rk hot" id="rk">🏆 <b class="rjn">${ordN(before)}</b><em>▲${fmtN(up)}</em></button>` : `<button class="wchip rk" id="rk">🏆 <b>${ordN(after)}</b></button>`,
       `<span class="wchip">${lgN} +${lgp}</span>`, streak >= 2 ? `<span class="wchip fire">🔥 ${streak}</span>` : ''].join('');
+    const ovun = levelNo > 1 && stars === 3 && payVar(); // övünülecek an: 3 yıldız. İlk bölümde çıkmaz, kutlama sade kalsın
     const o = overlay(`<div class="winrays"></div><div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
       <h2 class="ribbon"${!o2.timeout && yarisVar() ? ' translate="no"' : ''}>${o2.timeout ? 'Süre bitti, geçtin!' : yarisVar() ? (LANG === 'tr' ? `🏁 ${rakipAd()} geride kaldı!` : `🏁 You beat ${rakipAd()}!`) : title}</h2>
       <div class="wkasa" translate="no"><i class="coin"></i><b class="kasaNum" data-from="${startCoins}" data-to="${coins}">${startCoins}</b><em class="kd">${delta >= 0 ? '+' : '−'}${Math.abs(delta)}</em></div>
       <div class="wchips">${chipsW}</div>
-      <div class="nextbar"><button class="btn green wnext" id="next">Devam ▶</button></div>
+      <div class="nextbar${ovun ? ' ikili' : ''}"><button class="btn green wnext" id="next">Devam ▶</button>${ovun ? `<button class="btn wpay" id="pay" aria-label="Paylaş"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8L12 3.500 16.500 8M5 12v7.500h14V12"/></svg></button>` : ''}</div>
       <button class="adsmall" id="x2">📺 +${AD_LADDER[0]} 🪙</button>`, 'win');
     // begim (2026-12-21): yıldızlar ve tebrik daha şatafatlı: her yıldız inince parıltı patlaması, ses ve titreşim; arkada dönen altın ışınlar
     o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => {
@@ -4935,6 +4953,7 @@ const ART = (function () {
     let going = false;
     o.querySelector('#next').onclick = () => { if (!window.ddAds || levelNo >= MAXLV) return goNext(); if (going) return; going = true; window.ddAds.interstitialAfterLevel(levelNo).then(goNext, goNext); };
     o.querySelector('#rk').onclick = () => showBoard();
+    if (ovun) o.querySelector('#pay').onclick = () => paylas(payYazi(levelNo, stars, level.time && !o2.timeout ? Math.ceil(timeLeft) : 0));
     // Reklam merdiveni: her reklam bir öncekinden fazla verir (+30, +50, +100)
     let adStep = 0;
     o.querySelector('#x2').onclick = e => {
