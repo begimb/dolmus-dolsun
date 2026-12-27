@@ -176,7 +176,7 @@
     for (const tur in LISTE) { const l = h[LISTE[tur]], t = FIYAT[tur]; if (!Array.isArray(l) || !l.length || l.length > Object.keys(t).length || !l.every(a => typeof a === 'string' && var_(t, a)) || !l.includes(h[tur])) return null; K[LISTE[tur]] = [...new Set(l)]; K[tur] = h[tur]; }
     for (const k of ['seri', 'gs', 'hs', 'san', 'alt']) K[k] = tam(h[k], 0, 100000) ? h[k] : 0;
     if (duz(h.gor)) for (const k of Object.keys(h.gor).slice(0, 80)) if (/^[A-Za-z0-9]{1,16}$/.test(k)) K.gor[k] = 1;
-    K.es = (Array.isArray(h.es) ? h.es : []).filter(a => ESYA.some(e => e[0] === a));
+    K.es = [...new Set(Array.isArray(h.es) ? h.es : [])].filter(a => ESYA.some(e => e[0] === a));
     if (duz(h.pu) && tam(h.pu.n, 0, PUAN.kez) && tam(h.pu.g, 0, 1e6)) K.pu = { n: h.pu.n, g: h.pu.g };
     if (duz(h.yol) && tam(h.yol.ay, 202001, 209912) && tam(h.yol.p, 0, 1e6) && tam(h.yol.al, 0, YOL.length)) K.yol = { ay: h.yol.ay, p: h.yol.p, al: h.yol.al };
     if (duz(h.hf) && tam(h.hf.h, 0, 1e6) && Array.isArray(h.hf.g) && h.hf.g.length <= 7 && h.hf.g.every(g => tam(g, 0, 6)) && new Set(h.hf.g).size === h.hf.g.length) K.hf = { h: h.hf.h, g: [...h.hf.g] };

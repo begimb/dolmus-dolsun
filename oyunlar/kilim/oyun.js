@@ -461,6 +461,8 @@ window.Cizim.hazir.then(() => {
   function atolye() {
     const T = L(), l = Dk.esyalar(K), y = Dk.yildiz(K), sr = Dk.esyaSira(K), te = C.TEMA[K.tema] || C.TEMA.turkuaz;
     perde(`<h2>${T.esT}</h2><p class="odS"><b>★ ${y}</b> ${sr ? sr.hazir ? T.esH : T.esK(sr.n - y, T.esya[sr.ad]) : T.esTam}</p><div class="oda" style="background:linear-gradient(180deg,${te.zemin},${te.golge})"><i></i>${l.map(e => `<button data-es="${e.ad}" class="${e.var ? 'var' : e.hazir ? 'haz' : 'kil'}" style="left:${ODA[e.ad][0] - ODA[e.ad][2] / 2}%;top:${ODA[e.ad][1]}%;width:${ODA[e.ad][2]}%" ${e.hazir ? '' : 'disabled'} aria-label="${T.esya[e.ad]}${e.var ? '' : e.hazir ? ', ' + T.esKoy : ', ★ ' + e.n}"><img src="g/e-${e.ad}.webp" alt="">${e.var ? '' : `<u>${e.hazir ? T.esKoy : '★ ' + e.n}</u>`}</button>`).join('')}</div><div class="d"><button id="tm" class="ana">${T.tamam}</button></div>`, { tm: () => { perdeKapat(); evYaz(); } }, 'odaK' + ($('perde').querySelector('.odaK') ? ' dur' : ''));
+    // Kenardaki eşyanın etiketi odanın dışına taşmasın (dar ekranda "Yerleştir" kesiliyordu): etiket odanın içine kaydırılır
+    { const en = $('perde').querySelector('.oda').clientWidth; $('perde').querySelectorAll('.oda u').forEach(u => { const b = u.parentNode, orta = b.offsetLeft + b.offsetWidth / 2, yari = u.offsetWidth / 2 * 1.12 + 4 /* hazır eşya 1,12 kat büyüyüp küçülür */, k = Math.max(0, yari - orta) - Math.max(0, orta + yari - en); if (k) u.style.marginLeft = k / 1.12 + 'px'; }); }
     $('perde').querySelectorAll('[data-es]').forEach(b => b.onclick = () => { const o = Dk.esyaKoy(K, b.dataset.es); if (!o) return; kaydet(); yedekle(); akceYaz(); evYaz(); atolye(); yeniKut('esya', o.ad); });
   }
   // Usta Yolu: ayda bir yenilenen on beş basamaklı ödül yolu. Puan kilim bitirmekten ve görevlerden gelir
@@ -473,7 +475,9 @@ window.Cizim.hazir.then(() => {
 
   // ---- Pencereler ----
   // Kart: ahşap çerçeve, üstte dokuma bordür; <h2> kurdeleye oturur. sinif: pencereye özel görünüm
-  const perde = (h, bag, sinif = '') => { const p = $('perde'), kb = !/zafer|asili|sanP|kayip/.test(sinif), k = h.match(/^<h2>.*?<\/h2>/)?.[0] || ''; p.innerHTML = `<div class="kart ${sinif}${kb ? ' kedili' : ''}">${kb ? `<img class="kb" src="${Dk.kediYol(K.kedi, 'kedi-bak')}" alt="">` : ''}${k}<div class="ic">${h.slice(k.length).split('<!--alt-->')[0]}</div>${h.split('<!--alt-->')[1] || ''}</div>`; p.classList.toggle('kut', /zafer|sanP/.test(sinif)); p.classList.add('a'); for (const i in bag) if ($(i)) $(i).onclick = bag[i]; const o = p.querySelector('.kart'); o.tabIndex = -1; o.focus({ preventScroll: true }); kediYaz(); };
+  const perde = (h, bag, sinif = '') => { const p = $('perde'), kb = !/zafer|asili|sanP|kayip/.test(sinif), k = h.match(/^<h2>.*?<\/h2>/)?.[0] || ''; p.innerHTML = `<div class="kart ${sinif}${kb ? ' kedili' : ''}">${kb ? `<img class="kb" src="${Dk.kediYol(K.kedi, 'kedi-bak')}" alt="">` : ''}${k}<div class="ic">${h.slice(k.length).split('<!--alt-->')[0]}</div>${h.split('<!--alt-->')[1] || ''}</div>`; p.classList.toggle('kut', /zafer|sanP/.test(sinif)); p.classList.add('a'); for (const i in bag) if ($(i)) $(i).onclick = bag[i]; const o = p.querySelector('.kart'), ic = o.querySelector('.ic');
+    // Ekran okuyucu pencerenin adını başlıktan okur; kaydırılan içerik klavyeyle de kaydırılır
+    p.setAttribute('aria-label', o.querySelector('h2')?.textContent || 'Püskül'); ic.tabIndex = 0; o.tabIndex = -1; o.focus({ preventScroll: true }); kediYaz(); };
   // Görünen kartlar sırayla belirir; aynı pencere yenilenirken (dur) oynamaz
   const sirali = sec => { const p = $('perde'); if (az || p.querySelector('.dur')) return; let n = 0; p.querySelectorAll(sec).forEach(e => { const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > H || n > 15) return; e.style.animation = `belir .32s ${.03 + n++ * .022}s cubic-bezier(.3,1.5,.5,1) backwards`; }); };
   const perdeKapat = () => { document.body.classList.remove('kutla'); $('perde').classList.remove('a'); $('perde').innerHTML = ''; kipir(200); };
@@ -561,7 +565,7 @@ window.Cizim.hazir.then(() => {
   // İlerlemeyi taşıma: kayıt metin kodu olur (Dk.tasiKod), yeni telefonda buraya yapıştırılır. Sunucu yok. Yapıştırılan kod güvensiz girdidir: Dk.tasiCoz'dan geçmeyen kullanılmaz
   function tasiP() {
     const T = L(), kod = Dk.tasiKod(K);
-    perde(`<h2>${T.tasi}</h2><p>${T.tasiS}</p><textarea id="tsK" class="tsK" readonly rows="3" aria-label="${T.tasiKodA}">${kod}</textarea><div class="d"><button id="tsKop" class="yan">${T.tasiKop}</button></div><p class="tsA"><label for="tsG">${T.tasiAl}</label></p><textarea id="tsG" class="tsK" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p id="tsU" class="bilY" role="alert"></p><div class="d"><button id="tsYuk" class="yan">${T.tasiYuk}</button><button id="tm" class="ana">${T.tamam}</button></div>`, {
+    perde(`<h2>${T.tasi}</h2><p>${T.tasiS}</p><textarea id="tsK" class="tsK" readonly rows="2" aria-label="${T.tasiKodA}">${kod}</textarea><div class="d"><button id="tsKop" class="yan">${T.tasiKop}</button></div><p class="tsA"><label for="tsG">${T.tasiAl}</label></p><textarea id="tsG" class="tsK" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p id="tsU" class="bilY" role="alert"></p><div class="d"><button id="tsYuk" class="yan">${T.tasiYuk}</button><button id="tm" class="ana">${T.tamam}</button></div>`, {
       tm: menu,
       tsKop: async () => { const e = $('tsK'); let ok = false; try { await navigator.clipboard.writeText(kod); ok = true; } catch (h) { e.focus(); e.select(); try { ok = document.execCommand('copy'); } catch (h2) {} } if (ok && $('tsKop')) { cal('yildiz', 1); $('tsKop').textContent = T.tasiKopT; } },
       tsYuk: () => {
