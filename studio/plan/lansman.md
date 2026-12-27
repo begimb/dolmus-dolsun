@@ -29,10 +29,10 @@ Etiketler: #dolmuşdolsun #mobiloyun #bulmaca #zekaoyunu #dolmuş #istanbul #tü
 
 ## Video senaryoları (dikey 1080×1920, gerçek ekran kaydı, altyazı açık, telifsiz müzik: YouTube Ses Kitaplığı / Pixabay)
 1. **Tam hesap (20 sn):** 7 mavi yolcu → "3 + 4 = ?" → iki araç dolup kalkar → "Tam hesap!" → logo + link.
-2. **Neden kaybettim? (25 sn):** dolu durak → "Neden kaybettin?" ekranı → geri al ×2 → doğru sıra → "Süre yok, ceza yok."
+2. **Neden kaybettim? (25 sn):** dolu durak → "Neden kaybettin?" ekranı → geri al ×2 → doğru sıra → "Geri al, yeniden dene."
 3. **Şehir kapışması (20 sn):** şehir seçimi → İstanbul / Ankara / İzmir 4'er sn → "Yorumda şehrini savun."
 4. **Arkaya doğru ilerleyelim (15 sn):** 8'lik minibüse kalabalık biner (1,5×) → "Dolmuş doldu, kalkıyoruz."
-5. **1'den 100'e (30 sn):** kolay bölüm → kilitli araç, kalkış saati → garaj, çark, sıralama → "3 şehir, 100 bölüm."
+5. **1'den 100'e (30 sn):** kolay bölüm → kilitli araç, kalkış saati → garaj, çark, sıralama → "10 ülke, 100 bölüm."
 
 ## Basın bülteni (taslak)
 **Durakta kuyruk var: Türkiye'nin dolmuş kültürü bulmaca oyunu oldu.** Atlas Stüdyo ilk mobil oyunu Dolmuş Dolsun'u yayınladı; web'de ücretsiz, Android'de indirilebilir. Oyuncu İstanbul, Ankara ve İzmir duraklarındaki yolcuları renklerine, yani güzergâhlarına göre doğru araca bindirir; 7 kişiyi 3 + 4 ile boş koltuksuz taşıyana "Tam hesap!" bonusu. Genel süre sayacı yok, kaybedince neden gösterilir, son 2 hamle geri alınır. 100 bölüm, garaj, günlük çark, haftalık etkinlik. Alıntı, isim ve iletişim Begim'in onayıyla doldurulacak. Hedef: Webtekno, ShiftDelete, Donanım Haber (gönderilmedi).
