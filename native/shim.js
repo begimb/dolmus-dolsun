@@ -6,6 +6,7 @@
 //  3) Gerçek reklamlar (AdMob): window.ddAds (native/ads.js). Tarayıcıda tanımlanmaz, oyun sahte akışı kullanır.
 //  4) Yerel bildirimle geri çağırma: window.ddBildirim (native/bildirim.js). Tarayıcıda tanımlanmaz, oyun özelliği gizler.
 //  5) Mağaza puanı isteme: window.ddPuan (sistem penceresi; ne zaman sorulacağına oyun karar verir).
+//  6) Kalıcı yedek: window.ddYedek (Preferences). Oyun yalnız bulut hesabının anahtarını yazar: WebView deposu silinirse ilerleme kaybolmasın.
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { App } from '@capacitor/app';
@@ -13,6 +14,7 @@ import { Share } from '@capacitor/share';
 import { AdMob } from '@capacitor-community/admob';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { InAppReview } from '@capacitor-community/in-app-review';
+import { Preferences } from '@capacitor/preferences';
 import { pulses } from './pattern.js';
 import { createAds, resolveLive, ADS_LIVE } from './ads.js';
 import { createBildirim } from './bildirim.js';
@@ -31,6 +33,7 @@ if (Capacitor.isNativePlatform()) {
   };
 
   window.ddShare = ({ text, url }) => Share.share({ text, url });
+  window.ddYedek = { al: key => Preferences.get({ key }).then(r => r.value), koy: (key, value) => Preferences.set({ key, value }), sil: key => Preferences.remove({ key }) };
 
   const contexts = new Set();
   const wrap = (Orig) => Orig && class extends Orig { constructor(...a) { super(...a); contexts.add(this); } };

@@ -165,6 +165,9 @@ test('bulut: kimliksiz ölçüm yalnız toplam tutar, tanımadığını reddeder
     // bulut/olcum.sql sorguları çalışır ve doğru yüzde verir
     const [donus, huni] = await Promise.all(fs.readFileSync(path.join(__dirname, '../bulut/olcum.sql'), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean).map(async q => (await db.prepare(q).bind('simit').all()).results));
     assert.deepEqual([donus[0].yeni, donus[0].d1], [4, 25]); assert.deepEqual(huni[0], { bolum: 3, kazanma: 8, kayip: 2, kayip_yuzde: 20 });
+    // Hata sayacı (Dolmuş Dolsun): yalnız sayı, öbür sayaçlarla aynı istekte kabul edilir
+    assert.equal(await yolla({ oyun: 'dolmus', k: 20261227, o: { xs: 2, k101: 1 } }), 200);
+    assert.deepEqual((await db.prepare("SELECT olay, n FROM olcum WHERE oyun = 'dolmus' ORDER BY olay").all()).results, [{ olay: 'k101', n: 1 }, { olay: 'xs', n: 2 }]);
     await db.prepare("UPDATE olcum SET n = 40000 WHERE olay = 'yazma'").run(); assert.equal(await yolla({ oyun: 'simit', k: 20261227, o: { a0: 1 } }), 429);
   } finally { await mf.dispose(); }
 });

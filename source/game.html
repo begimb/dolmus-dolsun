@@ -1118,6 +1118,16 @@
   #yaris i::before { content: ''; display: block; height: 100%; width: var(--o, 0%); background: #22a653; border-radius: 9px; transition: width .25s; }
   #yaris i + b + i::before { background: #e8262d; }
   @media (prefers-reduced-motion: reduce) { #toasts .toast { animation: none; } }
+  /* Erişilebilirlik (28.12.2026): dokunma hedefi en az 44 px. Görünüm aynı kalır; küçük düğmelerin dokunma alanı görünmez kenarla büyür. */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 374px) { header .iconbtn::after { top: -4px; bottom: -6px; left: -4px; right: -4px; } }
+  .spset { width: 44px; height: 44px; } .citytag { min-height: 44px; }
+  .sysr, .wchip.rk, .setx .newplayer { position: relative; }
+  .sysr::after, .wchip.rk::after, .setx .newplayer::after, .evpill::after { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }
+  .evpill::after { top: -6px; bottom: -12px; }
+  .setl a, .setl button { padding: 13px 4px; }
+  .seg button { color: #4a5361; } /* seçili olmayan dil: karşıtlık 4,18 idi, şimdi 4,5 üstü */
+  @media (max-width: 340px) { #app footer .btn { font-size: 13px; } } /* 320 px: İpucu / Restart yazısı kesilmesin */
 </style>
 </head>
 <body>
@@ -1126,8 +1136,8 @@
     <button class="iconbtn" id="home" aria-label="Ana ekran">⌂</button>
     <div class="title"><b id="ttl">Dolmuş Dolsun</b><span id="lvl"></span></div>
     <button class="iconbtn" id="snd" aria-label="Ses">🔊</button>
-    <button class="iconbtn lbl" id="rank" aria-label="Sıralama">🏆<small>Sıra</small></button>
-    <button class="iconbtn lbl" id="tasksBtn" aria-label="Günün görevleri">📋<small>Görev</small></button>
+    <button class="iconbtn lbl" id="rank">🏆<small>Sıra</small></button>
+    <button class="iconbtn lbl" id="tasksBtn">📋<small>Görev</small></button>
     <div class="coins"><span class="cr"><i class="coin"></i><span id="coins">0</span></span><span class="gem">💎<span id="gems">0</span></span></div>
   </header>
   <div id="lot"><button id="evpill" class="evpill" hidden></button><div class="lotlabel">OTOPARK</div><div class="lotlabel r">ÖNDEKİNE DOKUN ↓</div></div>
@@ -1206,7 +1216,7 @@ const I18N = (function () {
 window.__i18nMiss = I18N.miss;
 </script>
 <script>
-Object.assign(I18N.D, {"Hep bu şehir": "This city only", "Ülkeyi karıştır": "Shuffle country", "Dünyayı karıştır": "Shuffle world", "Her bölümde yeni bir şehir.": "A new city every level.", "🗺️ Karışık hat": "🗺️ Shuffled route", "{r} durağı · ZOR": "{0} stop · HARD", "Yeni hat: {r}": "New route: {0}", "Otoparka yeni şerit": "New parking lane", "⏱ {n} sn": "⏱ {0} s", "🧮 Grubu araçlarla tam doldur: {n} = {n} + {n}": "🧮 Match the group exactly: {0} = {1} + {2}", "Reklam şu an yok": "No ad available right now", "{r} hatlarının efendisi!": "Master of the {0} routes!", "{n} bölümün hepsini bitirdin. Toplam": "You finished all {0} levels. Total", "{n} / {n} yıldız": "{0} / {1} stars", "Eksik yıldızları toplamak için haritadan istediğin durağa dönebilirsin.": "Go back to any stop on the map to collect the missing stars.", "🗺️ Haritayı aç": "🗺️ Open the map"});
+Object.assign(I18N.D, {"Yol burada bitmiyor: sonsuz hatta her bölüm yeni.": "The road does not end here: every level on the endless line is new.", "Yola devam: sonsuz hat": "Keep driving: endless line", "Hep bu şehir": "This city only", "Ülkeyi karıştır": "Shuffle country", "Dünyayı karıştır": "Shuffle world", "Her bölümde yeni bir şehir.": "A new city every level.", "🗺️ Karışık hat": "🗺️ Shuffled route", "{r} durağı · ZOR": "{0} stop · HARD", "Yeni hat: {r}": "New route: {0}", "Otoparka yeni şerit": "New parking lane", "⏱ {n} sn": "⏱ {0} s", "🧮 Grubu araçlarla tam doldur: {n} = {n} + {n}": "🧮 Match the group exactly: {0} = {1} + {2}", "Reklam şu an yok": "No ad available right now", "{r} hatlarının efendisi!": "Master of the {0} routes!", "{n} bölümün hepsini bitirdin. Toplam": "You finished all {0} levels. Total", "{n} / {n} yıldız": "{0} / {1} stars", "Eksik yıldızları toplamak için haritadan istediğin durağa dönebilirsin.": "Go back to any stop on the map to collect the missing stars.", "🗺️ Haritayı aç": "🗺️ Open the map"});
 Object.assign(I18N.D, {"{n} 🪙": "{0} 🪙", "{n} sn ⏱": "{0} s ⏱", "{n} 💡": "{0} 💡", "{n} 🛡️": "{0} 🛡️", "💸 Yolcu bahşiş bıraktı! {n} 🪙": "💸 A rider left a tip! {0} 🪙", "🎉 {n} 🪙": "🎉 {0} 🪙", "Doğru! {n} 🪙 · Bir soru daha": "Correct! {0} 🪙 · One more question", "{n} 🗝️ · {n} 💎 · 🔥 {n} seri. Bir sandık seç.": "{0} 🗝️ · {1} 💎 · 🔥 {2} streak. Pick a chest.", "💎 Elmas sandığı! {n} 💎": "💎 Gem chest! {0} 💎", "Büyük ödül bu sefer kaçtı. {n} 🪙": "The grand prize got away this time. {0} 🪙", "🎉 Büyük ödül senin! {n} 🪙": "🎉 The grand prize is yours! {0} 🪙"});
 Object.assign(I18N.D, {"Saat bitmeden doldur, yoksa boş koltuk parası gider.": "Fill it before time runs out, or lose the empty-seat fares.", "Saat sen düşünürken akar. Biterse bölüm biter.": "The clock runs while you think. When it ends, so does the level.", "? işaretli aracın yönü en öne gelince görünür.": "A ? vehicle shows its route when it reaches the front.", "Üstündeki sayı kadar araç gidince açılır.": "Opens after that many vehicles leave.", "Rozetteki hamle içinde gönder: {n} jeton, {n} puan.": "Send it within the badge's moves: {0} coins, {1} points.", "🗺️ {r} hattı": "🗺️ {0} line", "🌅 Sabah işe gidiş": "🌅 Morning commute", "☀️ Öğle arası": "☀️ Lunch break", "🌇 Akşam trafiği": "🌇 Evening rush", "🌙 Gece seferleri": "🌙 Night runs", "Sabah işe gidiş": "Morning commute", "Öğle arası": "Lunch break", "Akşam trafiği": "Evening rush", "Gece seferleri": "Night runs", "Günde bir kez bedava çevir!": "One free spin a day!", "Çevir!": "Spin!", "Bugünkü çarkı çevirdin. Yarın yine gel!": "Spun today. Come back tomorrow!", "Yarın tekrar": "Tomorrow", "📺 {n} sn": "📺 {0} s", "{n} 🪙 · {n} sn": "{0} 🪙 · {1} s", "{n} sn": "{0} s"});
 Object.assign(I18N.D, {"Durağa {n} yer": "{0} stop spot", "Tıkanınca {n} kez kurtarır": "Saves you once when jammed", "Saate {n} sn": "{0} s on the clock", "Doğru hamleyi gösterir": "Shows the right move", "{n} bölüm bilet ×{n}": "{0} levels, fares ×{1}", "Hepsinden {n} + {n} 💡": "{0} of each + {1} 💡"});
@@ -1566,6 +1576,20 @@ Object.assign(I18N.D, {
 // Dolmuş Dolsun — oyun mantığı (DOM'dan bağımsız, test edilebilir)
 // SAF: sonradan eklenen özelliklerin saf (DOM'suz) işlevleri buraya yazılır; testler module.exports üzerinden okur.
 const SAF = {};
+// Hata sayacı (kimliksiz): betik hatası ve yakalanmamış söz reddi yalnız SAYILIR; mesaj, dosya adı, yığın, adres okunmaz, yazılmaz, gönderilmez.
+// Sayaç ölçümün bekleyen sayaçlarına 'xs' adıyla girer (sunucudaki OLCUM_ANAHTAR desenine uyar: sunucu eski olsa da ölçüm bozulmaz).
+// hataEkle: ölçüm daha kurulmadan (açılış hatası) gelen hatayı saklanan ölçüm kaydına işler; oyuncu ölçümü kapattıysa null.
+SAF.HATA = { anahtar: 'xs', oturum: 3 };
+SAF.hataEkle = metin => {
+  let h = null; try { h = JSON.parse(metin); } catch (e) {}
+  if (!h || typeof h !== 'object' || Array.isArray(h)) h = {};
+  if (h.x) return null;
+  const b = h.b && typeof h.b === 'object' ? h.b : {};
+  b.xs = Math.min(50, (+b.xs || 0) + 1); h.b = b;
+  return JSON.stringify(h);
+};
+// say(): ölçüm kurulduysa sayaç işlevini, kurulmadıysa null verir; yaz(): depoya işler. Oturum başına en çok 3 (döngüdeki hata sayacı şişirmesin).
+SAF.hataSayaci = ({ say, yaz }) => { let n = 0; return () => { if (n >= SAF.HATA.oturum) return; n++; try { const f = say(); if (f) f(SAF.HATA.anahtar); else yaz(); } catch (e) {} }; };
 // Bildirim ön sorusu: ilk açılışta sorulmaz. İlk günlük ödülden ya da 5. bölümü geçince bir kez; "Şimdi değil" → 7 gün sonra bir kez daha, sonra hiç.
 // Mağaza puanı isteme: iyi bir anın ardından (5. bölümden sonra 3 yıldız), en az 60 gün arayla, en çok 3 kez.
 // st: { n: kaç kez soruldu, t: son soru anı }. Sistem penceresini gösterip göstermemeye iOS/Android kendisi karar verir.
@@ -1922,6 +1946,23 @@ function generateLevel(n) {
   }
   throw new Error('Çözülebilir bölüm üretilemedi: ' + n);
 }
+
+// Hesap anahtarı yedeği: uygulamada bulut hesabının anahtarı WebView deposunun yanında kalıcı ayar deposunda da durur.
+// yerel: localStorage'daki metin, yedek: kalıcı depodaki metin. Yerel geçerliyse o kullanılır (yedek eskiyse yenilenir);
+// yerel yok ya da bozuksa yedekten dönülür; ikisi de yoksa acc null (yeni hesap açılır).
+SAF.hesapSec = (yerel, yedek) => {
+  const coz = m => { try { const a = JSON.parse(m); return a && typeof a.id === 'string' && a.id && typeof a.gizli === 'string' && a.gizli ? a : null; } catch (e) { return null; } };
+  const y = coz(yerel), k = y ? null : coz(yedek);
+  return { acc: y || k, yerele: !!k, yedege: !!y && JSON.stringify(y) !== JSON.stringify(coz(yedek)) };
+};
+
+// Bölüm önbelleği: üretim tohumlu olduğu için aynı bölüm her zaman aynı çıkar; sıradaki bölüm önceden üretilip burada bekler
+// (oyunda iş parçacığı ya da boş an doldurur). Metin olarak saklanır: oyunun bölüm üstünde yaptığı değişiklik önbelleğe sızmaz.
+SAF.bolumDepo = (uret, sinir = 6) => {
+  const m = new Map();
+  const koy = (n, lv) => { m.delete(n); m.set(n, JSON.stringify(lv)); if (m.size > sinir) m.delete(m.keys().next().value); };
+  return { var: n => m.has(n), koy, al(n) { if (!m.has(n)) koy(n, uret(n)); return JSON.parse(m.get(n)); } };
+};
 
 // ---- Kesintisiz Sefer (saf): 7 bölümü üst üste kazanma yarışı. Durum: { t0, seed, n, ls, son, ilk } ----
 // t0 başlangıç, n sayaç, ls son görülen oyun serisi, son oyuncunun bitirdiği an (yoksa yarış t0 + SURE'de kapanır).
@@ -3019,6 +3060,12 @@ const ART = (function () {
   const ekCall = (k, a) => EK[k].forEach(f => { try { f(a); } catch (e) { console.warn('[ek]', k, e); } });
   let playedThisLoad = false;
   const params = new URLSearchParams(location.search);
+  // Ölçüm ve hata sayacı yalnız uygulamanın kendisinde (geliştirme derlemesi değil) ve yayındaki sitede çalışır
+  const OLCUM_VAR = (() => { const C = window.Capacitor; return (C && C.isNativePlatform && C.isNativePlatform() ? C.DEBUG !== true : location.hostname === 'begimb.github.io') && !params.has('nobulut') && !!window.fetch; })();
+  // ---- Hata sayacı ---- (kural: SAF.hataSayaci; olayın içeriği okunmaz)
+  let olcumSay = null; // ölçüm kurulunca bağlanır; o ana dek hata, saklanan ölçüm kaydına yazılır
+  const hataGor = SAF.hataSayaci({ say: () => olcumSay, yaz: () => { if (!OLCUM_VAR) return; const y = SAF.hataEkle(localStorage.getItem('ddb_olcum')); if (y) localStorage.setItem('ddb_olcum', y); } });
+  addEventListener('error', () => hataGor()); addEventListener('unhandledrejection', () => hataGor());
   const FAST = params.has('fast');
   const D = FAST ? 0 : 1;
   let cityId = params.get('city') || store.get('city', null); // şu an oynanan şehir (karıştırmada bölüme göre değişir)
@@ -3218,17 +3265,34 @@ const ART = (function () {
   }
   const theme = n => THEMES[Math.floor((n - 1) / 5) % THEMES.length];
 
-  const MAXLV = 100;
+  // MAXLV: ana hat (şehir turu, final ekranı). Sonrası "sonsuz hat": aynı kurallı üretici, zorluk 100. bölüm düzeyinde kalır (SONLV: ölçüm anahtarının sınırı)
+  const MAXLV = 100, SONLV = 999;
+  // Sıradaki bölüm önceden üretilir ki bölüm başında ekran donmasın (4 kat yavaş işlemcide ~0,5 sn idi). İş parçacığı oyunun mantık betiğini
+  // aynen çalıştırır; açılamazsa (eski WebView, kısıtlı sayfa) yalnız kazanma ekranındaki boş anda üretilir, o da olmazsa bölüm başında (eskisi gibi).
+  const bolumDepo = SAF.bolumDepo(generateLevel), bolumYolda = new Set();
+  let bolumIsci = null;
+  try {
+    const kod = Array.from(document.scripts).map(x => x.textContent).find(x => x.includes('function generateLevel('));
+    bolumIsci = new Worker(URL.createObjectURL(new Blob([kod, '\nonmessage = e => postMessage({ n: e.data, lv: generateLevel(e.data) });'], { type: 'text/javascript' })));
+    bolumIsci.onmessage = e => { bolumYolda.delete(e.data.n); bolumDepo.koy(e.data.n, e.data.lv); };
+    bolumIsci.onerror = e => { e.preventDefault(); bolumIsci = null; bolumYolda.clear(); };
+  } catch (e) { bolumIsci = null; }
+  function bolumHazirla(n, bosta) {
+    if (!(n >= 1 && n <= SONLV) || bolumDepo.var(n) || bolumYolda.has(n)) return;
+    if (bolumIsci) { bolumYolda.add(n); bolumIsci.postMessage(n); }
+    else if (bosta) { const uret = () => { if (!bolumDepo.var(n)) bolumDepo.koy(n, generateLevel(n)); }; if (window.requestIdleCallback) requestIdleCallback(uret, { timeout: 2000 }); else setTimeout(uret, 900); }
+  }
   const stopName = n => { const st = (CITIES[cityFor(n)] || city()).stops, tur = mixMode() === 'off' ? Math.floor((n - 1) / st.length) + 1 : 1; return st[(n - 1) % st.length] + (tur > 1 ? (LANG === 'tr' ? ` · ${tur}. tur` : ` · round ${tur}`) : ''); };
   function makeLevel(n) {
-    const lv = generateLevel(n);
+    const lv = bolumDepo.al(n);
     lv.stop = stopName(n);
     return lv;
   }
   function finale() {
-    const best = store.get('stars', {}), tot = Object.values(best).reduce((a, b) => a + b, 0);
-    const o = overlay(`<div class="big">🏆</div><h2>${esc(city().name)} hatlarının efendisi!</h2><p>100 bölümün hepsini bitirdin. Toplam <b>${tot} / 300 yıldız</b>.</p><p>Eksik yıldızları toplamak için haritadan istediğin durağa dönebilirsin.</p><button class="btn green" id="mp">🗺️ Haritayı aç</button>`);
+    const best = store.get('stars', {}), tot = Object.keys(best).reduce((a, n) => a + (n <= MAXLV ? best[n] : 0), 0), devam = levelNo < SONLV;
+    const o = overlay(`<div class="big">🏆</div><h2>${esc(city().name)} hatlarının efendisi!</h2><p>100 bölümün hepsini bitirdin. Toplam <b>${tot} / 300 yıldız</b>.</p>${devam ? '<p>Yol burada bitmiyor: sonsuz hatta her bölüm yeni.</p>' : ''}<p>Eksik yıldızları toplamak için haritadan istediğin durağa dönebilirsin.</p>${devam ? '<button class="btn green" id="dv">Yola devam: sonsuz hat</button>' : ''}<button class="btn ${devam ? 'white' : 'green'}" id="mp">🗺️ Haritayı aç</button>`);
     o.querySelector('#mp').onclick = () => { o.remove(); showMap(); };
+    if (devam) o.querySelector('#dv').onclick = () => startLevel(Math.max(MAXLV, levelNo) + 1);
     confetti(3); sfx('win');
   }
 
@@ -3263,6 +3327,8 @@ const ART = (function () {
           if (canAny) el.classList.add('ok');
           if (i === hintLane) el.classList.add('hint');
           el.dataset.lane = i; el.setAttribute('role', 'button');
+          // Düğmenin adı görünen yazıyla çelişmesin (axe: label-content-name-mismatch): çizim okuyucudan gizlenir, ad görünmez yazıdan gelir
+          const ad = el.getAttribute('aria-label'); el.removeAttribute('aria-label'); el.querySelectorAll('svg').forEach(x => x.setAttribute('aria-hidden', 'true')); el.insertAdjacentHTML('beforeend', `<span class="sr">${esc(ad)}</span>`);
           el.addEventListener('click', () => {
             if (locked(state, v) && !busy) { toast(`🔒 Kilitli: ${v.lock - (state.dep || 0)} araç daha yola çıkınca açılır`); sfx('no'); return; }
             onTap(i);
@@ -3370,7 +3436,7 @@ const ART = (function () {
 
   // Süreli bölümlerde (4'ten itibaren) rakip dolmuşla yarış (Püskül'deki gibi): rakip süreyle ilerler, süre bitince o kazanır
   let yOnde = 1;
-  const rakipAd = () => ['Rıza', 'Ayten', 'Nuri', 'Kemal'][levelNo % 4];
+  const rakipAd = () => (countryId === 'tr' ? ['Rıza', 'Ayten', 'Nuri', 'Kemal'] : ['Ryan', 'Amy', 'Nick', 'Kevin'])[levelNo % 4]; // yabancı ülkede rakip adı da yerel
   const yarisVar = () => !!(level && level.time && levelNo >= 4);
   function renderRace() {
     const e = $('yaris'); e.hidden = !yarisVar(); if (e.hidden) return;
@@ -3528,11 +3594,12 @@ const ART = (function () {
 
   function startLevel(n, opts = {}) {
     clearTimeout(introTimer);
-    n = Math.min(MAXLV, Math.max(1, n));
+    n = Math.min(SONLV, Math.max(1, n));
     if (streakRisk && !gunMod) { streak = 0; store.set('streak', 0); fails[n] = (fails[n] || 0) + 1; store.set('fails', fails); }
     if (!gunMod && streakRisk) { streakRisk = false; store.set('streakRisk', false); }
     levelNo = n; if (!gunMod) store.set('level', n); playedThisLoad = true; syncCity(n);
     level = gunMod ? gunLevel() : makeLevel(n);
+    if (!gunMod) bolumHazirla(n + 1);
     state = newState(level);
     hintLane = -1; continued = false; busy = false; tapQ = []; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0; shieldOn = false; boostAd = false; resetMath(level.queue);
     yOnde = 1; timeLeft = level.time || 0; timeAdded = false; lastTick = performance.now();
@@ -4969,11 +5036,12 @@ const ART = (function () {
   /* olcum:son */
   // Yalnız uygulamanın kendisinde (geliştirme derlemesi değil) ve yayındaki sitede sayar. Anahtar dd_ ile başlamaz: bulut kaydına girmez
   const olcum = (() => {
-    const C = window.Capacitor, var_ = C?.isNativePlatform?.() ? C.DEBUG !== true : location.hostname === 'begimb.github.io'; if (!var_ || params.has('nobulut') || !window.fetch) return null;
+    if (!OLCUM_VAR) return null;
     let h = {}; try { h = JSON.parse(localStorage.getItem('ddb_olcum')) || {}; } catch (e) {}
     const o = olcumKur({ oyun: 'dolmus', h, sakla: () => { try { localStorage.setItem('ddb_olcum', JSON.stringify(h)); } catch (e) {} }, gonder: v => fetch('https://dolmus-bulut.nivo-web.workers.dev/v1/olcum', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) }).then(r => r.ok || r.status === 400) });
     o.ac(); document.addEventListener('visibilitychange', () => document.hidden ? o.kapan() : o.ac()); return o;
   })();
+  olcumSay = olcum ? olcum.say : () => {};
   // ---- Bulut kaydı + gerçek oyuncular ----
   // claude.ai'de artifact veritabanı; uygulamada ve sitede Cloudflare'deki ücretsiz sunucu (bulut/worker.js).
   // Her iki arka uç aynı küçük arayüzü verir: getSave, putSave, putScore, watchScores (+ http'de taşıma kodu).
@@ -4999,7 +5067,18 @@ const ART = (function () {
   // Hesap anahtarı dd_ ile başlamaz: kayda girmez, "Yeni oyuncu" ile silinmez
   const ACC = 'ddb_hesap';
   const getAcc = () => { try { return JSON.parse(localStorage.getItem(ACC) || 'null'); } catch (e) { return null; } };
-  const setAcc = a => { try { localStorage.setItem(ACC, JSON.stringify(a)); } catch (e) {} };
+  // Kalıcı yedek (window.ddYedek, yalnız uygulamada; kabuk oyun betiğinden SONRA yüklenir: her çağrıda yeniden okunur). Kural: SAF.hesapSec
+  const yedekYaz = a => { const y = window.ddYedek; if (y) Promise.resolve().then(() => y.koy(ACC, JSON.stringify(a))).catch(() => {}); };
+  const setAcc = a => { try { localStorage.setItem(ACC, JSON.stringify(a)); } catch (e) {} yedekYaz(a); };
+  async function hesapBul() {
+    let yerel = null, yedek = null; try { yerel = localStorage.getItem(ACC); } catch (e) {}
+    if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true })); // kabuk yüklensin
+    const y = window.ddYedek; if (y) try { yedek = await y.al(ACC); } catch (e) {}
+    const s = SAF.hesapSec(yerel, yedek);
+    if (s.yerele) try { localStorage.setItem(ACC, JSON.stringify(s.acc)); } catch (e) {}
+    if (s.yedege) yedekYaz(s.acc);
+    return s.acc;
+  }
   async function api(path, { method = 'GET', body, acc = getAcc(), keepalive = false } = {}) {
     const r = await fetch(BULUT + path, { method, keepalive, headers: { 'Content-Type': 'application/json', ...(acc ? { Authorization: 'Bearer ' + acc.id + '.' + acc.gizli } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
     const j = await r.json().catch(() => null);
@@ -5007,8 +5086,8 @@ const ART = (function () {
     return j;
   }
   async function httpNet() {
-    let acc = getAcc();
-    if (!acc || !acc.id || !acc.gizli) { acc = await api('/hesap', { method: 'POST', acc: null }); setAcc(acc); }
+    let acc = await hesapBul();
+    if (!acc) { acc = await api('/hesap', { method: 'POST', acc: null }); setAcc(acc); }
     myId = acc.id;
     return {
       kind: 'http',
@@ -5162,7 +5241,7 @@ const ART = (function () {
       try { if (getAcc()) await api('/hesap', { method: 'DELETE' }); }
       catch (err) { if (err.status !== 401) { b.disabled = false; saveHook = hook; toast('Silinemedi. İnternetini kontrol et.'); return; } } // 401: sunucuda zaten yok
       net = null;
-      Object.keys(localStorage).filter(k => k.startsWith('dd_') || k === ACC).forEach(k => localStorage.removeItem(k));
+      Object.keys(localStorage).filter(k => k.startsWith('dd_') || k === ACC).forEach(k => localStorage.removeItem(k)); try { const y = window.ddYedek; if (y) await y.sil(ACC); } catch (err) {}
       location.reload();
     };
   }
@@ -5280,12 +5359,14 @@ const ART = (function () {
         if (i === stars - 1) { const c = o.querySelector('.card'); c.classList.add('stamp'); }
       }, FAST ? 0 : 260);
     }, (FAST ? 0 : 350) + i * 380));
-    const goOn = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showChests(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
+    if (!gunMod) bolumHazirla(levelNo + 1, true);
+    const sonMu = levelNo === MAXLV || levelNo >= SONLV; // ana hattın sonu: final ekranı (oradan sonsuz hatta devam edilir)
+    const goOn = () => { if (sonMu) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showChests(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
     // begim (2026-12-26): şehir ilk bölüm bittikten sonra sorulur (oyuncu önce oyunu tanısın); level önceden yazılır ki dil değişip sayfa yenilenirse 2. bölümden devam etsin
     const goNext = () => { if (gunMod) { o.remove(); splash(); return; } if (!store.get('city', null) && !params.get('city') && levelNo < MAXLV) { o.remove(); store.set('level', levelNo + 1); pickCity(goOn); } else goOn(); };
     // Uygulamada geçiş reklamı (sıklık kuralı native/adcap.js); kapanınca ya da gösterilmezse hemen devam
     let going = false;
-    o.querySelector('#next').onclick = () => { if (!window.ddAds || levelNo >= MAXLV) return goNext(); if (going) return; going = true; window.ddAds.interstitialAfterLevel(levelNo).then(goNext, goNext); };
+    o.querySelector('#next').onclick = () => { if (!window.ddAds || sonMu) return goNext(); if (going) return; going = true; window.ddAds.interstitialAfterLevel(levelNo).then(goNext, goNext); };
     o.querySelector('#rk').onclick = () => showBoard();
     if (ovun) o.querySelector('#pay').onclick = () => paylas(payYazi(levelNo, stars, level.time && !o2.timeout ? Math.ceil(timeLeft) : 0));
     // Reklam merdiveni: her reklam bir öncekinden fazla verir (+30, +50, +100)
@@ -5524,7 +5605,7 @@ const ART = (function () {
   function showMap() {
     const max = store.get('maxLevel', Math.max(1, store.get('level', 1)));
     const best = store.get('stars', {}), chests = store.get('chests', {});
-    const last = Math.min(MAXLV, Math.ceil((max + 5) / 10) * 10);
+    const last = Math.min(SONLV, Math.ceil((max + 5) / 10) * 10);
     let rows = '';
     for (let n = 1; n <= last; n++) {
       const open = n <= max, st = stopName(n), t = theme(n);
@@ -5764,6 +5845,8 @@ const ART = (function () {
     #splash .sside:has(.sic:nth-child(6)) .sic span { font-size: 20px; } #splash .sside:has(.sic:nth-child(6)) .sic small { font-size: 10px; }
     .guncard .guntk { max-width: 250px; gap: 3px; } .guncard .guntk span { font-size: 12px; }
   }
+  /* En kısa ekran (320x568): beş simge tek sütuna sığsın, ikinci sütun oyunun adının üstüne binmesin */
+  @media (max-height: 600px) { #splash .sside:has(.sic:nth-child(5)) { gap: 4px; } #splash .sside:has(.sic:nth-child(5)) .sic { padding: 3px 2px 2px; } #splash .sside:has(.sic:nth-child(5)) .sic span { font-size: 20px; } #splash .sside:has(.sic:nth-child(5)) .sic small { font-size: 10px; } }
   </style>`);
   Object.assign(I18N.D, { "Günün": "Daily", "Günün Bölümü": "Daily Level", "Yarın yenisi": "New one tomorrow", "🔥 {n} gün seri": "🔥 {0}-day streak", "{n} gün {n} 💎": "Day {0}: {1} 💎", "▶ Oyna · {n} 🪙 {n} 💎": "▶ Play · {0} 🪙 {1} 💎", "Günün ödülü: {n} 🪙 {n} 💎": "Daily reward: {0} 🪙 {1} 💎", "🔥 {n} gün seri: {n} 💎": "🔥 {0}-day streak: {1} 💎" });
   const gunKayit = () => store.get('gun', {});
