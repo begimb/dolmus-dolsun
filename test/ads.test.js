@@ -230,7 +230,7 @@ const oyunIslev = (ad, ortam) => {
 
 test('tarayıcı: ödüllü reklam ödülü bedava verilmez; uygulamada akış aynı', async () => {
   const bildirim = []; let zamanlayici = 0;
-  const ortam = { window: {}, toast: m => bildirim.push(m), setTimeout: () => { zamanlayici++; }, D: 1 };
+  const ortam = { window: {}, toast: m => bildirim.push(m), setTimeout: () => { zamanlayici++; }, D: 1, ekCall: () => {} };
   let odul = 0, hata = null;
   oyunIslev('playAd', ortam)({ isConnected: true }, () => odul++, why => { hata = why; });
   assert.equal(zamanlayici, 0, 'sahte bekleme kalktı');
