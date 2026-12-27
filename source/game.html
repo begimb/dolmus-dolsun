@@ -2993,7 +2993,7 @@ const ART = (function () {
   function saveSoon() { if (!saveHook) return; clearTimeout(saveTimer); saveTimer = setTimeout(saveHook, 1500); }
   function localSnapshot() {
     const d = {};
-    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('dd_') && k !== 'dd_saveT') d[k.slice(3)] = localStorage.getItem(k); } } catch (e) {}
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('dd_') && k !== 'dd_saveT' && k !== 'dd_ayar') d[k.slice(3)] = localStorage.getItem(k); } } catch (e) {}
     return d;
   }
   // EK: sonradan eklenen özellikler çekirdeğe dokunmadan bu kancalara bağlanır.
@@ -3040,7 +3040,7 @@ const ART = (function () {
   const cityFlag = id => COUNTRIES[countryOf(id)].flag;
   const syncCity = n => { cityId = cityFor(n); UPL = countryOf(cid()) === 'tr' ? 'tr' : 'en'; };
   const route = c => city().routes[c];
-  const PROGRESS_KEYS = ['league', 'album', 'albumDone', 'pig', 'gift12', 'dayStreak', 'level', 'tutDone', 'miniSeen', 'bonusSeen', 'hiddenSeen', 'lockSeen', 'loseTipSeen', 'typesSeen', 'extraSeen', 'timeSeen', 'stars', 'bonusPts', 'coins', 'hints', 'maxLevel', 'chests', 'firstPlay', 'dailyDate', 'streak'];
+  const PROGRESS_KEYS = ['league', 'album', 'albumDone', 'pig', 'gift12', 'dayStreak', 'level', 'tutDone', 'miniSeen', 'bonusSeen', 'hiddenSeen', 'lockSeen', 'loseTipSeen', 'typesSeen', 'extraSeen', 'timeSeen', 'stars', 'bonusPts', 'coins', 'hints', 'maxLevel', 'chests', 'firstPlay', 'dailyDate', 'streak', 'karne', 'gun', 'seriYarisi'];
   const resetProgress = () => { PROGRESS_KEYS.forEach(k => { try { localStorage.removeItem('dd_' + k); } catch (e) {} }); };
   if (params.has('yeni') || params.has('bastan')) {
     resetProgress();
@@ -5479,7 +5479,7 @@ const ART = (function () {
   // ---- Şoför Karnesi (aylık ödül yolu): arayüz. Hesap ve tablo mantık betiğinde (SAF.KARNE, SAF.karne*) ----
   // Kayıt: store 'karne' = { m: 'YYYY-AA', p: puan, got: [alınan basamak sıraları] }. Ödül elle alınır; ay dönünce alınmayanlar kendiliğinden verilir.
   {
-    const K_MIN = 6, K_GUC = { yer: '🅿️', kalkan: '🛡️', sure: '⏱️', cift: '🎫' };
+    const K_MIN = AYAR.kapali('karne') ? Infinity : AYAR.ac('karne', 6), K_GUC = { yer: '🅿️', kalkan: '🛡️', sure: '⏱️', cift: '🎫' };
     document.head.insertAdjacentHTML('beforeend', `<style>
   /* Sağ sütun: simgeler sahneye sığmazsa kesilmek yerine sola ikinci sütuna geçer; kısa ekranda simgeler küçülür */
   .sside { bottom: 8px; flex-wrap: wrap-reverse; align-content: flex-start; }
@@ -5675,7 +5675,7 @@ const ART = (function () {
   // ---- Günün Bölümü: her gün tek özel bölüm, ay takviminde damga, üst üste gün serisi ----
   // Ana ilerlemeye dokunmaz: gunMod açıkken çekirdek level/maxLevel/stars/bonusPts/chests/fails/streak yazmaz. Açılışa dönünce kapanır.
   var gunMod = false, gunGun = ''; // var: startLevel bu satır çalışmadan da çağrılabilir
-  const GUN = { min: 8, jeton: 60, elmas: 3 };
+  const GUN = { min: AYAR.kapali('gun') ? Infinity : AYAR.ac('gun', 8), jeton: 60, elmas: 3 };
   const GUN_SVG = '<svg class="gunic" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="48" rx="9" fill="#fff" stroke="#8a0f26" stroke-width="3"/><path d="M6 19a9 9 0 0 1 9-9h34a9 9 0 0 1 9 9v7H6z" fill="#ee3340" stroke="#8a0f26" stroke-width="3"/><rect x="17" y="4" width="6" height="13" rx="3" fill="#33425a"/><rect x="41" y="4" width="6" height="13" rx="3" fill="#33425a"/><path d="M21 42l8 8 15-17" fill="none" stroke="#22a451" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   document.head.insertAdjacentHTML('beforeend', `<style>
   .gunic, #splash .scene svg.gunic { position: static; width: 1.35em; height: 1.35em; display: inline-block; vertical-align: middle; margin-top: -.1em; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
@@ -5880,6 +5880,7 @@ const ART = (function () {
     '🥇 Kesintisiz Sefer: ilk sen bitirdin! {n} 🪙 {n} 💎 {n} 🛡️': '🥇 Nonstop Run: you finished first! {0} 🪙 {1} 💎 {2} 🛡️',
   });
   const syAl = () => store.get('seriYarisi', null);
+  SAF.SY.MIN = AYAR.kapali('yaris') ? Infinity : AYAR.ac('yaris', 10); // uzaktan ayar: açılış eşiği ve acil kapatma
   const syMax = () => Math.max(store.get('level', 1), store.get('maxLevel', 1));
   const syEtkin = st => SAF.syDurum(st, Date.now(), syMax()) === 'etkin';
   function syPencere() {
