@@ -3133,6 +3133,7 @@ const ART = (function () {
   }
   // Garajdan alınan kornalar (dosya yok, Web Audio ile çalınır)
   function hornSfx(id, up = 1) {
+    if (!actx) return; // ses henüz açılmadıysa (sessiz başlayan oturum) korna ön izlemesi hata vermesin
     const T = (f, t, d, w = 'square', v = .06, f2) => tone(f * up, t, d, w, v, f2 && f2 * up);
     if (id === 'cift') { T(880, 0, .07); T(880, .1, .07); }
     else if (id === 'kus') [2093, 2637, 2349, 2794].forEach((f, i) => T(f, i * .07, .06, 'sine', .07, f * 1.15));
