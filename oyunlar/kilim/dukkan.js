@@ -17,7 +17,7 @@
   // Yeni oyuncunun kesesi. Dükkândan önce oynamış olana bitirdiği her bölüm için 40 akçe yazılır
   const bas = y => ({ ak: 100 + 40 * Object.keys(y || {}).length, guc: { geri: 1, sure: 1, raf: 1, mekik: 1 }, kisi: 'elif', kisiler: ['elif'], tema: 'turkuaz', temalar: ['turkuaz'], kedi: 'takke', kediler: ['takke'], hed: 0 });
   // Eski kayıtta olmayan alanlar
-  const tamamla = K => { K.kediler = (K.kediler || []).filter(k => k in KEDI && k !== 'takke'); K.kediler.unshift('takke'); if (!K.kediler.includes(K.kedi)) K.kedi = 'takke'; if (!K.y || typeof K.y !== 'object') K.y = {}; K.es = ESYA.map(e => e[0]).filter(a => (Array.isArray(K.es) ? K.es : []).includes(a)); if (!K.bil || typeof K.bil !== 'object') delete K.bil; return K; };
+  const tamamla = K => { K.kediler = (K.kediler || []).filter(k => k in KEDI && k !== 'takke'); K.kediler.unshift('takke'); if (!K.kediler.includes(K.kedi)) K.kedi = 'takke'; if (!K.y || typeof K.y !== 'object') K.y = {}; K.es = ESYA.map(e => e[0]).filter(a => (Array.isArray(K.es) ? K.es : []).includes(a)); if (!K.bil || typeof K.bil !== 'object') delete K.bil; if (K.pu && typeof K.pu !== 'object') delete K.pu; return K; };
   // Atölye eşyaları: toplanan yıldızla açılır, dokununca odaya konur ve akçe verir
   const ESYA = [['hali', 6], ['saksi', 14], ['raf', 24], ['lamba', 36], ['pencere', 50], ['semaver', 66], ['sedir', 84], ['cikrik', 104]], ESYA_AK = 25;
   const yildiz = K => Object.values(K.y || {}).reduce((t, v) => t + Math.min(3, Math.max(0, Math.floor(+v) || 0)), 0);
@@ -29,6 +29,10 @@
   const bildirimPlan = (K, simdi) => { if (K.bil?.ac !== true) return []; const d = new Date(simdi); return BILDIRIM.map(([g, tur], i) => ({ id: 7101 + i, tur, at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + g, 19).getTime() })); };
   // İzin ilk üç bölümden sonra sorulur; "şimdi değil" diyene 7 gün sonra bir kez daha. gun: gün numarası
   const bildirimSor = (K, gun) => K.b > 3 && (!K.bil || (!K.bil.ac && !K.bil.el && K.bil.n < 2 && gun - K.bil.sor >= 7));
+  // ---- Mağaza puanı: sistemin kendi penceresi yalnız iyi bir andan sonra istenir. K.pu: { n: kaç kez, g: son gün no }; K.hs: hediye alınan ayrı gün sayısı ----
+  const PUAN = { yildiz: 3, bolum: 8, gun: 3, kez: 3, ara: 30 };
+  const puanSor = (K, gun, y) => y >= PUAN.yildiz && K.b > PUAN.bolum && (K.hs || 0) >= PUAN.gun && (K.pu?.n || 0) < PUAN.kez && (!K.pu || gun - K.pu.g >= PUAN.ara);
+  const puanCevap = (K, gun) => { K.pu = { n: (K.pu?.n || 0) + 1, g: gun }; };
   const bildirimCevap = (K, gun, evet, el) => { K.bil = { ac: !!evet, sor: gun, n: (K.bil?.n || 0) + 1, ...(el ? { el: 1 } : {}) }; };
   const harca = (K, f) => K.ak < f ? false : (K.ak -= f, true);
   const gucF = (K, g) => GUC[g] - (K.kisi === 'ibrahim' ? 10 : 0), gucAl = (K, g) => harca(K, gucF(K, g)) && !!++K.guc[g];
@@ -115,6 +119,6 @@
     if (y.kedi) { if (K.kediler.includes(y.kedi)) o.ak = YERINE; else { K.kediler.push(y.kedi); o.kedi = y.kedi; } } else if (y.ak) o.ak = y.ak;
     if (o.ak) K.ak += o.ak; if (y.guc) { o.guc = y.guc; y.guc.forEach(g => K.guc[g]++); } return o;
   }
-  const api = { ESYA, ESYA_AK, yildiz, esyalar, esyaSira, esyaKoy, bildirimPlan, bildirimSor, bildirimCevap, GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, DONUS, donus, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur };
+  const api = { ESYA, ESYA_AK, yildiz, esyalar, esyaSira, esyaKoy, bildirimPlan, bildirimSor, bildirimCevap, PUAN, puanSor, puanCevap, GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, DONUS, donus, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur };
   if (typeof module !== 'undefined') module.exports = api; else root.Dukkan = api;
 })(this);

@@ -216,3 +216,11 @@ test('web önbelleği: sürüm değişince oyuncunun aldığı kedi görünümü
   assert.deepEqual([...depo.keys()].sort(), ['puskul-yeni', 'simit-v1']);
   const y = depo.get('puskul-yeni'); assert.equal(y.get(A), 'eski-A'); assert.equal(y.get(B), 'eski-B'); assert.equal(y.has(C), false, 'eski kod taşınmaz');
 });
+
+test('mağaza puanı: yalnız iyi bir andan sonra, en çok 3 kez ve 30 gün arayla istenir', () => {
+  const K = Dk.bas({}); K.b = 9; K.hs = 3; assert.equal(Dk.puanSor(K, 100, 3), true);
+  assert.equal(Dk.puanSor(K, 100, 2), false, 'üç yıldız değilse yok'); assert.equal(Dk.puanSor({ ...K, b: 8 }, 100, 3), false, 'ilk 8 bölümde yok'); assert.equal(Dk.puanSor({ ...K, hs: 2 }, 100, 3), false, 'üç ayrı günde gelmemişse yok');
+  Dk.puanCevap(K, 100); assert.deepEqual(K.pu, { n: 1, g: 100 }); assert.equal(Dk.puanSor(K, 129, 3), false); assert.equal(Dk.puanSor(K, 130, 3), true);
+  Dk.puanCevap(K, 130); Dk.puanCevap(K, 160); assert.equal(Dk.puanSor(K, 999, 3), false, 'üçten sonra hiç');
+  assert.equal(Dk.tamamla({ pu: 'x' }).pu, undefined);
+});
