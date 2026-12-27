@@ -22,3 +22,4 @@ test('ölçüm: gizlilik sayfası ve Apple dosyası bunu söyler, ayarlardan kap
   const g = oku('www/gizlilik.html'); assert.equal(g.match(/<b>Anonim ölçüm<\/b>/g).length, 2); assert.equal(g.match(/<b>Anonymous stats<\/b>/g).length, 2);
   assert.match(oku('ios/App/App/PrivacyInfo.xcprivacy'), /CollectedDataTypeProductInteraction/); assert(oku('source/game.html').includes('id="tgO"'));
 });
+test('oyun eski Android WebView (Chrome 83) ile de açılır: ??= ||= &&= yok', () => { assert.doesNotMatch(oku('source/game.html'), /\?\?=|\|\|=|&&=/); });
