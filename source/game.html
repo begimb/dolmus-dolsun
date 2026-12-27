@@ -1824,6 +1824,38 @@ function board(s) {
   return events;
 }
 
+// ---- Uzaktan ayar (www/ayar.json): yalnız VERİ; dosyadan kod, HTML ya da adres okunmaz ----
+// Tek doğrulayıcı burada: oyun da kabuk da (native/adcap.js, window.ddAyar üzerinden) bunun çıktısını kullanır.
+// Sınırlar oyuncuyu korur: dosya ele geçirilse de reklam sıklığı bu aralıktan çıkamaz. Alan: [en az, en çok, yerleşik].
+const AYAR_V = 1, AYAR_AD = /^[a-z0-9-]{1,24}$/, AYAR_TAZE = 6 * 3600000;
+const AYAR_REKLAM = { freeLevels: [5, 40, 8], everyLevels: [2, 10, 3], gapMs: [60000, 600000, 120000], dailyMax: [0, 10, 6], rewardQuietMs: [30000, 300000, 60000] };
+const ayarSayi = (x, az, cok, yer) => Number.isSafeInteger(x) ? Math.min(cok, Math.max(az, x)) : yer;
+const ayarNesne = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+// Ham dosya → temiz ayar. Dosya yok sayılacaksa (nesne değil, sürümü bilinenden büyük ya da geçersiz) null.
+SAF.ayarDogrula = ham => {
+  if (!ham || typeof ham !== 'object' || Array.isArray(ham) || !Number.isSafeInteger(ham.v) || ham.v < 1 || ham.v > AYAR_V) return null;
+  const r = ayarNesne(ham.reklam), a = ayarNesne(ham.ac), reklam = {}, ac = {};
+  for (const k of Object.keys(AYAR_REKLAM)) reklam[k] = ayarSayi(r[k], ...AYAR_REKLAM[k]);
+  for (const k of Object.keys(a).filter(k => AYAR_AD.test(k) && Number.isSafeInteger(a[k])).slice(0, 20)) ac[k] = ayarSayi(a[k], 1, 100);
+  const kapali = [...new Set((Array.isArray(ham.kapali) ? ham.kapali : []).filter(x => typeof x === 'string' && AYAR_AD.test(x)))].slice(0, 20);
+  return { v: ham.v, reklam, ac, kapali };
+};
+// Saklanan kayıt (localStorage dd_ayar: { t: alınma zamanı, a: ayar }) → bu oturumun ayarı. Kayıt yeniden doğrulanır;
+// yoksa ya da bozuksa yerleşik değerler. ac(ad, varsayılan): özelliğin açıldığı bölüm; kapali(ad): acil kapatma.
+SAF.ayarKur = metin => {
+  let a = null, t = 0;
+  try { const k = JSON.parse(metin); a = SAF.ayarDogrula(k && k.a); if (a && Number.isFinite(k.t)) t = k.t; } catch (e) {}
+  if (!a) a = SAF.ayarDogrula({ v: AYAR_V });
+  return Object.freeze({ t, reklam: Object.freeze(a.reklam), ac: (ad, v) => (Object.prototype.hasOwnProperty.call(a.ac, ad) ? a.ac[ad] : v), kapali: ad => a.kapali.includes(ad) });
+};
+// İndirilen gövde → saklanacak metin; geçersizse null (eski kayıt kalır).
+SAF.ayarKayit = (govde, simdi) => {
+  if (typeof govde !== 'string' || govde.length > 4096) return null;
+  try { const a = SAF.ayarDogrula(JSON.parse(govde)); return a ? JSON.stringify({ t: simdi, a }) : null; } catch (e) { return null; }
+};
+// Yeniden çekme zamanı mı? En çok 6 saatte bir; saat geri alınmışsa (kayıt gelecekten) yine çekilir.
+SAF.ayarEski = (t, simdi) => !(simdi - t >= 0 && simdi - t < AYAR_TAZE);
+
 function canTap(s, lane) { return s.status === 'play' && s.lanes[lane].length > 0 && !locked(s, s.lanes[lane][0]) && s.dock.some(d => !d); }
 
 function tap(s, lane) {
@@ -2786,6 +2818,7 @@ const ART = (function () {
   // lose(ctx): bölüm kaybedildi ({ levelNo, time }); odul(): ödüllü reklam tamamlandı;
   // dbg: testlerin window.__dd.dbg üzerinden çağırdığı işlevler.
   const EK = { splash: [], win: [], lose: [], odul: [], dbg: {} };
+  const AYAR = SAF.ayarKur((() => { try { return localStorage.getItem('dd_ayar'); } catch (e) { return null; } })()); // uzaktan ayar: AYAR.ac(ad, varsayılan), AYAR.kapali(ad); ayrıntı "Uzaktan ayar" bloğunda
   const ekCall = (k, a) => EK[k].forEach(f => { try { f(a); } catch (e) { console.warn('[ek]', k, e); } });
   let playedThisLoad = false;
   const params = new URLSearchParams(location.search);
@@ -4525,6 +4558,22 @@ const ART = (function () {
     };
     upd();
   }
+
+  // ---- Uzaktan ayar ----
+  // Reklam sıklığı, özellik eşikleri ve acil kapatma listesi kendi sitemizdeki ayar.json'dan gelir (yalnız veri; SAF.ayarDogrula).
+  // Oturum, açılışta saklı olan kayıtla çalışır (AYAR, en üstte); burada yalnız bir SONRAKİ açılış için arka planda tazelenir.
+  // Sunucuya veri gönderilmez (çerezsiz, sıradan bir GET). claude.ai'de ve file:// altında hiç çekilmez (httpCloud).
+  const AYAR_ADRES = 'https://begimb.github.io/dolmus-dolsun/ayar.json';
+  window.ddAyar = AYAR; // kabuk (native/shim.js) reklam kurallarını buradan alır
+  EK.dbg.ayar = AYAR;
+  setTimeout(() => {
+    if (!httpCloud || !window.fetch || !window.AbortController || !SAF.ayarEski(AYAR.t, Date.now())) return;
+    const kes = new AbortController(), sure = setTimeout(() => kes.abort(), 4000);
+    fetch(AYAR_ADRES, { cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer', signal: kes.signal })
+      .then(r => (r.ok ? r.text() : ''))
+      .then(m => { const k = SAF.ayarKayit(m, Date.now()); if (k) localStorage.setItem('dd_ayar', k); })
+      .catch(() => {}).then(() => clearTimeout(sure));
+  }, 0);
 
   // ---- Günlük çark ----
   const WHEEL = [{ c: 20 }, { c: 50 }, { h: 1 }, { g: 2 }, { c: 100 }, { c: 30 }, { g: 5 }, { h: 1 }];
