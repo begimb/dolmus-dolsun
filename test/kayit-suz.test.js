@@ -52,3 +52,13 @@ test('süzgeçteki tür listesi oyunun okuduğu anahtarlarla çelişmez (varsay�
   const tur = v => v === 'null' ? null : /^(true|false)$/.test(v) ? 'mantik' : /^-?\d/.test(v) || v.startsWith('Date.now') || v.startsWith('Math.') ? 'sayi' : v[0] === "'" ? 'yazi' : v[0] === '{' ? 'nesne' : v[0] === '[' ? 'dizi' : null;
   for (const [, k, v] of html.matchAll(/store\.get\('([A-Za-z0-9_]+)', ([^,)]+)/g)) { const t = tur(v.trim()); if (t && S.KAYIT_TUR[k]) assert.equal(S.KAYIT_TUR[k], t, k); }
 });
+
+test('kayıt biçimi: bölüm 1-999 tam sayı, sayaçlar eksi olamaz, lig kademesi 0-4', () => {
+  for (const [k, v] of [['level', -5], ['level', 2.5], ['level', 0], ['level', 1e9], ['maxLevel', 2.5], ['maxLevel', 1001], ['coins', -1], ['gems', -3], ['hints', -1], ['streak', -2], ['league', { w: 'x', tier: 'a', pts: 1 }], ['league', { w: 'x', tier: 5, pts: 1 }], ['league', { w: 'x', tier: 1.5, pts: 1 }], ['league', { w: 3, tier: 1, pts: 1 }], ['league', { w: 'x', tier: 0, pts: -1 }]]) {
+    assert.equal(S.kayitBicim(k, v), false, k + ' ' + j(v)); assert.deepEqual(S.kayitSuz({ [k]: j(v) }), {}, k + ' ' + j(v));
+  }
+  for (const [k, v] of [['level', 1], ['level', 999], ['maxLevel', 1000], ['coins', 0], ['league', { w: '2026-52', tier: 4, pts: 0 }], ['league', null], ['level', null], ['bilinmeyen', 'x']]) assert.equal(S.kayitBicim(k, v), true, k + ' ' + j(v));
+});
+test('oyun: açılışta telefondaki kayıt da aynı biçim denetiminden geçer, bozuksa varsayılana düşer', () => {
+  assert.match(html, /get\(k, d\) \{ try \{ const m = localStorage\.getItem\('dd_' \+ k\); if \(m == null\) return d; const v = JSON\.parse\(m\); return SAF\.kayitBicim\(k, v\) \? v : d; \} catch \(e\) \{ return d; \} \}/);
+});

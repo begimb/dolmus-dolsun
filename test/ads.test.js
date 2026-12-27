@@ -93,6 +93,33 @@ test('izin yoksa reklam istenmez, ödüllü onFail(unavailable)', async () => {
   assert.ok(!A.calls.some(c => c[0] === 'initialize'));
 });
 
+test('izin sonucu belli olmadan hiçbir reklam isteği gitmez; izin reddedilirse hiç gitmez ve gösterilmez', async () => {
+  const A = fakeAdMob({ consent: { status: 'REQUIRED', isConsentFormAvailable: true, canRequestAds: false } });
+  A.showConsentForm = (...a) => { A.calls.push(['showConsentForm', ...a]); return Promise.resolve({ status: 'OBTAINED', isConsentFormAvailable: true, canRequestAds: false }); }; // oyuncu reddetti
+  const ads = createAds({ AdMob: A, platform: 'android', storage: memStore() });
+  const istek = () => A.calls.filter(c => /^prepare|^show(Interstitial|RewardVideoAd)/.test(c[0])).length;
+  assert.equal(await ads.startQuiet(), false);
+  for (const n of [1, 2, 3, 4, 5, 6]) { assert.equal(await ads.interstitialAfterLevel(n), false); await flush(); }
+  assert.equal(istek(), 0, '1-6. bölüm sonu: izin sorulmadan istek yok');
+  assert.ok(!A.calls.some(c => c[0] === 'showConsentForm'));
+  assert.equal(await ads.interstitialAfterLevel(7), false); await flush();
+  assert.equal(A.calls.filter(c => c[0] === 'showConsentForm').length, 1, '7. bölüm sonunda izin formu');
+  for (const n of [8, 9, 12, 15]) { assert.equal(await ads.interstitialAfterLevel(n), false); await flush(); }
+  let fail = null; ads.rewarded(() => { fail = 'odul'; }, w => { fail = w; }); await flush();
+  assert.equal(fail, 'unavailable'); assert.equal(istek(), 0, 'izin reddi: hiçbir reklam isteği ve gösterimi yok');
+});
+
+test('izin formu açıkken bölüm sonu bekler: söz, form kapanınca çözülür (sonraki bölüm o zaman başlar)', async () => {
+  const A = fakeAdMob({ consent: { status: 'REQUIRED', isConsentFormAvailable: true, canRequestAds: false } });
+  let kapat; A.showConsentForm = () => new Promise(r => { kapat = () => r({ status: 'OBTAINED', isConsentFormAvailable: true, canRequestAds: true }); });
+  const ads = createAds({ AdMob: A, platform: 'android', storage: memStore() });
+  await ads.startQuiet();
+  let bitti = false; const p = ads.interstitialAfterLevel(7).then(v => { bitti = true; return v; });
+  await flush(); assert.equal(bitti, false, 'form açıkken oyun ilerlemez'); assert.equal(typeof kapat, 'function');
+  kapat(); assert.equal(await p, false); await flush();
+  assert.ok(A.calls.some(c => c[0] === 'prepareInterstitial'), 'izin verildi: reklam şimdi yüklenir');
+});
+
 test('ödül yalnız Rewarded olayından sonra, reklam kapanınca verilir; sonra yeniden yüklenir', async () => {
   const A = fakeAdMob(), st = memStore();
   const ads = createAds({ AdMob: A, platform: 'android', storage: st });

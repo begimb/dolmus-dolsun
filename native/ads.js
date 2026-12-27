@@ -51,6 +51,7 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
   let npa = false;
   let privacyReq = false;
   let ready = Promise.resolve(false);
+  let ok = false; // izin akışı bitti ve reklam istenebilir: bu olmadan hiçbir reklam isteği gitmez, yüklenmiş reklam gösterilmez
   const loaded = { rew: false, int: false };
   const loading = { rew: null, int: null };
   let rew = null; // ekrandaki/yüklenen ödüllü reklam oturumu
@@ -59,6 +60,7 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
   const wait = ms => new Promise(r => setTimeout(() => r(false), ms));
 
   function prep(k) {
+    if (!ok) return Promise.resolve(false);
     if (loaded[k]) return Promise.resolve(true);
     if (!loading[k]) {
       const opts = { adId: k === 'rew' ? ids.rewarded : ids.interstitial, isTesting, npa };
@@ -95,6 +97,7 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
       AdMob.addListener(EV.intDismissed, () => { loaded.int = false; if (intFinish) intFinish(true); prep('int'); }),
       AdMob.addListener(EV.intFailedToShow, () => { loaded.int = false; if (intFinish) intFinish(false); prep('int'); }),
     ]);
+    ok = true;
     prep('rew'); prep('int');
     return true;
   }
@@ -141,7 +144,9 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
   function interstitialAfterLevel(levelNo, { lost = false } = {}) {
     const st = cap.noteLevelDone(cap.load(storage));
     cap.save(storage, st);
-    if (!started && levelNo >= cap.RULES.freeLevels - 1) start(); // izin penceresi bölüm sonunda, ilk geçiş reklamından önce
+    // İzin penceresi bölüm sonunda, ilk geçiş reklamından önce. Söz, pencere kapanınca çözülür: oyun sonraki bölümü (ve saati) o zaman başlatır.
+    if (!started && levelNo >= cap.RULES.freeLevels - 1) return new Promise(r => { const t = setTimeout(r, stuckMs); start().then(() => { clearTimeout(t); r(); }, () => { clearTimeout(t); r(); }); }).then(() => false);
+    if (!ok) return Promise.resolve(false);
     if (!loaded.int) { prep('int'); return Promise.resolve(false); }
     if (rew || intFinish || !cap.canShow(st, { levelNo, now: now(), lost })) return Promise.resolve(false);
     return new Promise(resolve => {

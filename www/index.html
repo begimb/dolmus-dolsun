@@ -1988,30 +1988,36 @@ SAF.KAYIT_TUR = (() => {
   ekle('dizi', 'gizli owned rankHist typesSeen');
   return t;
 })();
+// kayitBicim(ad, değer): çözülmüş değerin türü, aralığı ve iç alanları beklenen gibi mi? Hem buluttan gelen kayıtta (kayitSuz) hem açılışta
+// telefondaki kayıt okunurken (store.get) kullanılır: bozuk bir değer (level -5, 2.5; lig kademesi 'a') açılışı kilitlemesin, varsayılana düşsün.
+SAF.kayitBicim = (() => {
+  const uygun = { sayi: v => Number.isFinite(v) && v >= 0, mantik: v => typeof v === 'boolean', yazi: v => typeof v === 'string' && v.length <= 64, nesne: v => typeof v === 'object' && !Array.isArray(v), dizi: v => Array.isArray(v) };
+  const sayilar = o => Object.keys(o).every(k => Number.isFinite(o[k]));
+  const yoksaSayi = (...xs) => xs.every(x => x === undefined || Number.isFinite(x));
+  const ic = {
+    level: v => Number.isInteger(v) && v >= 1 && v <= 999, maxLevel: v => Number.isInteger(v) && v >= 1 && v <= 1000,
+    stars: v => Object.keys(v).every(n => /^[1-9]\d{0,2}$/.test(n) && Number.isInteger(v[n]) && v[n] >= 0 && v[n] <= 3),
+    binv: sayilar, bonusPts: sayilar, fails: sayilar,
+    event: v => yoksaSayi(v.prog, v.got),
+    league: v => typeof v.w === 'string' && Number.isInteger(v.tier) && v.tier >= 0 && v.tier <= 4 && Number.isFinite(v.pts) && v.pts >= 0,
+    karne: v => yoksaSayi(v.p),
+    tasks: v => v.list === undefined || (Array.isArray(v.list) && v.list.every(t => t && typeof t === 'object' && yoksaSayi(t.prog))),
+  };
+  const var_ = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  return (k, v) => v === null || ((!var_(SAF.KAYIT_TUR, k) || uygun[SAF.KAYIT_TUR[k]](v)) && (!var_(ic, k) || ic[k](v)));
+})();
 SAF.kayitSuz = d => {
-  const out = {}, uygun = { sayi: v => Number.isFinite(v), mantik: v => typeof v === 'boolean', yazi: v => typeof v === 'string' && v.length <= 64, nesne: v => typeof v === 'object' && !Array.isArray(v), dizi: v => Array.isArray(v) };
+  const out = {};
   // Çözülmüş değer özyinelemeli gezilir (ham metne bakmak \u003c kaçışıyla aşılırdı): hiçbir dize ya da nesne anahtarı HTML imi taşıyamaz
   const temiz = (v, derin = 0) => v === null || typeof v === 'boolean' || (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' ? v.length <= 200 && !/[<>"'&`]/.test(v)
     : typeof v === 'object' && derin < 8 && (Array.isArray(v) ? v.every(x => temiz(x, derin + 1)) : Object.keys(v).every(k => temiz(k) && temiz(v[k], derin + 1))));
-  // İç alanlar: ekrana sayı olarak yazılanlar sonlu sayı olmalı
-  const sayilar = o => o === null || Object.keys(o).every(k => Number.isFinite(o[k]));
-  const ic = {
-    stars: v => Object.keys(v).every(n => /^[1-9]\d{0,2}$/.test(n) && Number.isInteger(v[n]) && v[n] >= 0 && v[n] <= 3),
-    binv: sayilar, bonusPts: sayilar, fails: sayilar,
-    event: v => (v.prog === undefined || Number.isFinite(v.prog)) && (v.got === undefined || Number.isFinite(v.got)),
-    league: v => v.pts === undefined || Number.isFinite(v.pts),
-    karne: v => v.p === undefined || Number.isFinite(v.p),
-    tasks: v => v.list === undefined || (Array.isArray(v.list) && v.list.every(t => t && typeof t === 'object' && (t.prog === undefined || Number.isFinite(t.prog)))),
-  };
   if (!d || typeof d !== 'object' || Array.isArray(d)) return out;
   for (const k of Object.keys(d)) {
     const m = d[k]; let v;
     if (!/^[A-Za-z0-9_]{1,40}$/.test(k) || typeof m !== 'string') continue;
     try { v = JSON.parse(m); } catch (e) { continue; }
-    const tur = Object.prototype.hasOwnProperty.call(SAF.KAYIT_TUR, k) ? SAF.KAYIT_TUR[k] : null;
-    if (tur && v !== null && !uygun[tur](v)) continue;
+    if (!SAF.kayitBicim(k, v)) continue;
     if (k !== 'nick' && !temiz(v)) continue;                        // takma ad serbest metindir: ekrana her yerde esc() ile yazılır
-    if (v !== null && Object.prototype.hasOwnProperty.call(ic, k) && !ic[k](v)) continue;
     out[k] = JSON.stringify(v);                                     // denetlenen değerin kendisi saklanır, gelen metin değil
   }
   return out;
@@ -3099,7 +3105,7 @@ const ART = (function () {
 (function () {
   const $ = id => document.getElementById(id);
   const store = {
-    get(k, d) { try { const v = localStorage.getItem('dd_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    get(k, d) { try { const m = localStorage.getItem('dd_' + k); if (m == null) return d; const v = JSON.parse(m); return SAF.kayitBicim(k, v) ? v : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('dd_' + k, JSON.stringify(v)); if (k !== 'saveT' && userActed) { localStorage.setItem('dd_saveT', JSON.stringify(Date.now())); saveSoon(); } } catch (e) {} },
   };
   // Bulut kaydı: giriş yapmış oyuncu başka cihazda/tarayıcıda da kaldığı yerden devam eder
