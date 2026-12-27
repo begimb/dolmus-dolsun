@@ -150,3 +150,21 @@ test('bulut: aynı adresten sınırsız hesap açılamaz', { skip: !Miniflare &&
     assert.equal(await ac('203.0.113.7'), 200);
   } finally { await mf.dispose(); }
 });
+
+test('bulut: kimliksiz ölçüm yalnız toplam tutar, tanımadığını reddeder, günlük sınırı var', { skip: !Miniflare && 'miniflare yüklü değil' }, async () => {
+  const mf = new Miniflare({ modules: true, scriptPath: path.join(__dirname, '../bulut/worker.js'), d1Databases: { DB: 'olcum-db' } });
+  try {
+    const db = await mf.getD1Database('DB');
+    for (const q of fs.readFileSync(path.join(__dirname, '../bulut/schema.sql'), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(q).run();
+    const yolla = async body => (await mf.dispatchFetch('http://x/v1/olcum', { method: 'POST', body: JSON.stringify(body) })).status;
+    for (let i = 0; i < 4; i++) assert.equal(await yolla({ oyun: 'simit', k: 20261227, o: { a0: 1, k3: 2 } }), 200);
+    assert.equal(await yolla({ oyun: 'simit', k: 20261227, o: { a1: 1, x3: 2 } }), 200);
+    for (const b of [{}, { oyun: 'yok', k: 20261227, o: { a0: 1 } }, { oyun: 'simit', k: 20261227, o: {} }, { oyun: 'simit', k: 20261227, o: { ad: 1 } }, { oyun: 'simit', k: 20261227, o: { a0: 999 } }, { oyun: 'simit', k: 'x', o: { a0: 1 } }, { oyun: 'simit', k: 99999999, o: { a0: 1 } }, { oyun: 'simit', k: 20261227, o: Object.fromEntries(Array.from({ length: 13 }, (_, i) => ['k' + (i + 1), 1])) }]) assert.equal(await yolla(b), 400, JSON.stringify(b));
+    const { results } = await db.prepare("SELECT olay, kohort, n FROM olcum WHERE oyun = 'simit' ORDER BY olay").all();
+    assert.deepEqual(results, [{ olay: 'a0', kohort: 20261227, n: 4 }, { olay: 'a1', kohort: 20261227, n: 1 }, { olay: 'k3', kohort: 0, n: 8 }, { olay: 'x3', kohort: 0, n: 2 }]);
+    // bulut/olcum.sql sorguları çalışır ve doğru yüzde verir
+    const [donus, huni] = await Promise.all(fs.readFileSync(path.join(__dirname, '../bulut/olcum.sql'), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean).map(async q => (await db.prepare(q).bind('simit').all()).results));
+    assert.deepEqual([donus[0].yeni, donus[0].d1], [4, 25]); assert.deepEqual(huni[0], { bolum: 3, kazanma: 8, kayip: 2, kayip_yuzde: 20 });
+    await db.prepare("UPDATE olcum SET n = 40000 WHERE olay = 'yazma'").run(); assert.equal(await yolla({ oyun: 'simit', k: 20261227, o: { a0: 1 } }), 429);
+  } finally { await mf.dispose(); }
+});
