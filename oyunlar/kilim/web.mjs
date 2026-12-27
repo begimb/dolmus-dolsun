@@ -45,7 +45,7 @@ const surum = h.digest('hex').slice(0, 10), v = u => `${u}?v=${surum}`;
 let s = await readFile(join(out, 'index.html'), 'utf8');
 for (const u of KOD) s = degis(s, `"${u}"`, `"${v(u)}"`);
 // Oyun tek adreste iki dillidir (dili oyun seçer); ham sayfa Türkçedir.
-const OYUN_SAYFA = ['Püskül: kilim dokuma bulmacası, tarayıcıda oyna', 'Makaraya dokun, ip kendi rengini dokusun, kilim motifi ortaya çıksın. 48 kilim. Ücretsiz; üyelik yok, tarayıcıda hemen oyna.'];
+const OYUN_SAYFA = ['Püskül: kilim dokuma bulmacası, tarayıcıda oyna', 'Makaraya dokun, ip kendi rengini dokusun, kilim motifi ortaya çıksın. 72 kilim. Ücretsiz; üyelik yok, tarayıcıda hemen oyna.'];
 s = degis(s, '<title>Püskül</title>', `<title>${OYUN_SAYFA[0]}</title>`);
 s = degis(s, '<canvas id="c"', '<h1 style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">Püskül</h1>\n<canvas id="c"');
 s = degis(s, '</head>', `<meta name="description" content="${OYUN_SAYFA[1]}">
@@ -70,7 +70,7 @@ ${['', 'indir.html', 'download.html', 'gizlilik.html', 'destek.html'].map(u => `
 `);
 await writeFile(join(out, 'llms.txt'), `# Püskül
 
-> Atlas Stüdyo'nun kilim dokuma bulmacası (Türkçe ve İngilizce). Makaraya dokun, ip kendi rengini dokusun, Anadolu kilim motifi ortaya çıksın. 48 kilim. Tarayıcıda oynanır, bir kez açınca internetsiz de çalışır. Üyelik yok, tarayıcıda reklam yok.
+> Atlas Stüdyo'nun kilim dokuma bulmacası (Türkçe ve İngilizce). Makaraya dokun, ip kendi rengini dokusun, Anadolu kilim motifi ortaya çıksın. 72 kilim. Tarayıcıda oynanır, bir kez açınca internetsiz de çalışır. Üyelik yok, tarayıcıda reklam yok.
 
 ## Sayfalar
 

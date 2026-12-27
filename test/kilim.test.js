@@ -40,8 +40,8 @@ test('her hamleden sonra kalan ip, kalan ilmeklere eşit (mekik ve boncuk dahil)
 test('son koşu yalnız kaybedilemeyecekken başlar ve kazandırır', () => {
   let n = 0; for (const b of B) { const s = M.kur(b, b.t); for (const k of coz(s).yol) { const y = M.sonKosu(s); if (y) { y.forEach(i => assert(M.yolla(s, i))); assert.equal(M.bitti(s), 'kazandi'); n++; break; } M.yolla(s, k); } } assert(n > 30);
 });
-test('ip toplamı desene tam eşit, 48 bölümün hepsi çözülür', () => {
-  assert.equal(B.length, 48);
+test('ip toplamı desene tam eşit, 72 bölümün hepsi çözülür', () => {
+  assert.equal(B.length, 72);
   B.forEach((b, i) => { const s = M.kur(b, b.t), say = {}; s.d.forEach(r => say[r] = (say[r] || 0) + 1); s.yig.flat().forEach(m => say[m.r] -= m.n); assert(Object.values(say).every(v => !v), `bölüm ${i + 1}`); const c = coz(s); assert(c, `bölüm ${i + 1} çözülmüyor`); assert.equal(c.par, b.par); c.yol.forEach(k => M.yolla(s, k)); assert.equal(M.bitti(s), 'kazandi'); assert.equal(M.yildiz(s), 3); });
 });
 test('öğretici: tam dokuma, rafa kalma, zincir', () => { const s = M.kur(B[0], B[0].t), o = B[0].ilk.map(k => M.yolla(s, k)); assert.equal(o[0].length, 1); assert.equal(o[1][1].tur, 'raf'); assert(o[2].some(e => e.tur === 'devam')); });
