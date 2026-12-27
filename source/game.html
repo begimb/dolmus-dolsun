@@ -1560,6 +1560,13 @@ Object.assign(I18N.D, {
 // Dolmuş Dolsun — oyun mantığı (DOM'dan bağımsız, test edilebilir)
 // SAF: sonradan eklenen özelliklerin saf (DOM'suz) işlevleri buraya yazılır; testler module.exports üzerinden okur.
 const SAF = {};
+// Bildirim ön sorusu: ilk açılışta sorulmaz. İlk günlük ödülden ya da 5. bölümü geçince bir kez; "Şimdi değil" → 7 gün sonra bir kez daha, sonra hiç.
+SAF.bildirimSor = ({ acik, sor, odulAlindi, enYuksek, simdi }) => {
+  if (acik === true || acik === false) return false;
+  const n = (sor && sor.n) || 0;
+  if (n >= 2 || !(odulAlindi || enYuksek > 5)) return false;
+  return n === 0 || simdi - (sor.t || 0) >= 7 * 864e5;
+};
 // Renkler birbirinden net ayrılsın diye ton olarak uzak seçildi; renk körlüğü için her rengin bir de şekli var.
 const COLORS = [
   { id: 0, name: 'Kırmızı', hex: '#e8262d', dark: '#9e1218', sym: '●' },
@@ -5374,6 +5381,43 @@ const ART = (function () {
     const cc = s.querySelector('#chcity');
     if (cc) cc.onclick = () => pickCity(() => { splash(); });
   }
+  // ---- Bildirimler: yalnız uygulamada (window.ddBildirim, native/bildirim.js). Tarayıcıda/PWA'da satır da ön soru da yok. ----
+  // Kayıt: bildirim (true/false: oyuncunun kararı), bildSor ({ n: kaç kez soruldu, t: son soru anı }).
+  const BLD = window.ddBildirim || null;
+  Object.assign(I18N.D, { "Hediyen hazır olunca haber vereyim mi?": "Want a heads-up when your gift is ready?", "Günde en çok bir bildirim. Gece yok.": "One a day at most. Never at night.", "Evet": "Yes", "Şimdi değil": "Not now", "🔔 Bildirimler": "🔔 Notifications", "Bildirimler": "Notifications", "🔔 Bildirimler açık": "🔔 Notifications on", "Bildirim izni telefonun ayarlarından kapalı": "Notifications are off in your phone settings" });
+  const bildKapali = () => toast('Bildirim izni telefonun ayarlarından kapalı');
+  const bildAc = () => BLD.iste().then(ok => { store.set('bildirim', ok); if (ok) toast('🔔 Bildirimler açık'); else bildKapali(); return ok; });
+  function bildSor() {
+    if (!BLD || document.querySelector('.overlay') || !document.getElementById('splash')) return;
+    const sor = store.get('bildSor', null);
+    if (!SAF.bildirimSor({ acik: store.get('bildirim', null), sor, odulAlindi: !!store.get('dailyDate', ''), enYuksek: store.get('maxLevel', 1), simdi: nowMs() })) return;
+    const o = overlay(`<div class="big">🔔</div><h2>Hediyen hazır olunca haber vereyim mi?</h2><p>Günde en çok bir bildirim. Gece yok.</p>
+      <button class="btn green" id="by">Evet</button><button class="btn white" id="bn">Şimdi değil</button>`);
+    o.style.zIndex = 61;
+    o.querySelector('#by').onclick = () => { o.remove(); bildAc(); };
+    o.querySelector('#bn').onclick = () => { o.remove(); store.set('bildSor', { n: ((sor && sor.n) || 0) + 1, t: nowMs() }); };
+  }
+  const bildRow = () => BLD ? `<div class="setrow"><span>🔔 Bildirimler</span><button class="tg ${store.get('bildirim', null) === true ? 'on' : ''}" id="tgB" aria-label="Bildirimler"><i></i></button></div>` : '';
+  function bildBagla(o) {
+    const b = o.querySelector('#tgB'); if (!b) return;
+    // Sistem izni sonradan kapatıldıysa anahtar kapalı görünür
+    BLD.izin().then(st => { if (st !== 'granted') b.classList.remove('on'); });
+    b.onclick = () => {
+      if (b.classList.contains('on')) { store.set('bildirim', false); b.classList.remove('on'); return; }
+      BLD.izin().then(st => st === 'denied' ? (bildKapali(), false) : bildAc()).then(ok => b.classList.toggle('on', ok));
+    };
+  }
+  if (BLD) {
+    // Küçük telefonda ek satır "Tamam"ı ekran dışına itmesin
+    document.head.insertAdjacentHTML('beforeend', '<style>@media (max-height: 700px) { .card:has(#tgB) .setrow { padding: 6px 14px; margin-bottom: 6px; } .card:has(#tgB) .note { display: none; } }</style>');
+    BLD.bagla(() => ({ acik: store.get('bildirim', null) === true, odulBugun: !dailyReady(), seri: store.get('dayStreak', 0), hediyeAt: store.get('gift12', 0) + G12, dil: LANG, ad: gameName().join(' ').replace('!', '') }));
+    EK.splash.push(s => {
+      setTimeout(bildSor, 1500 * D); // haftalık lig sonucu (900 ms) önce açılsın: açık pencere varsa sorulmaz
+      // Günlük ödül alınınca (daily() penceresindeki "Al" düğmesi) sor: çekirdeğe dokunmadan, düğmeye ek dinleyici
+      s.querySelector('#sbg12').addEventListener('click', () => { const ok = document.querySelector('.overlay .days ~ #ok'); if (ok) ok.addEventListener('click', () => setTimeout(bildSor, 900 * D)); });
+    });
+    EK.dbg.bildSor = bildSor;
+  }
   function newPlayer() {
     const lv = store.get('level', 1);
     const o = overlay(`<div class="big">🚏</div><h2>Baştan başlansın mı?</h2><p>İlerleme (bölüm ${lv}) silinir, 1. bölümden başlarsın.</p>
@@ -5399,6 +5443,7 @@ const ART = (function () {
       <div class="setrow"><span>📍 Ülke</span><button class="btn light sm" id="cty">${COUNTRIES[countryId].flag} ${esc(COUNTRIES[countryId].name)} ✎</button></div>
       <div class="setrow"><span>📳 Titreşim</span><button class="tg ${vibOn ? 'on' : ''}" id="tgV" aria-label="Titreşim"><i></i></button></div>
       <div class="setrow"><span>🔊 Ses</span><button class="tg ${muted ? '' : 'on'}" id="tgS" aria-label="Ses"><i></i></button></div>
+      ${bildRow()}
       ${window.ddAds && window.ddAds.privacyRequired && window.ddAds.privacyRequired() ? '<div class="setrow"><span>🛡️ Reklam gizliliği</span><button class="btn light sm" id="adPriv">Değiştir</button></div>' : ''}
       <p class="note">Sessizde her hamle titreşir (iPhone: iOS 18+).</p>
       ${document.getElementById('splash') ? `<div class="setx"><button class="btn white" id="setHow">❔ Nasıl oynanır?</button>${httpCloud ? '<button class="btn white" id="setCloud">☁️ Başka cihazda devam</button>' : ''}${store.get('level', 1) > 1 ? '<button class="newplayer" id="setNew">↺ Yeni oyuncu · 1. bölümden başla</button>' : ''}<p class="setl"><a href="https://begimb.github.io/dolmus-dolsun/gizlilik.html${LANG === 'tr' ? '' : '#en'}" target="_blank" rel="noopener">Gizlilik</a> · <a href="https://begimb.github.io/dolmus-dolsun/destek.html${LANG === 'tr' ? '' : '#en'}" target="_blank" rel="noopener">Destek</a>${httpCloud ? ' · <button id="setDel">Verilerimi sil</button>' : ''}</p></div>` : ''}
@@ -5413,6 +5458,7 @@ const ART = (function () {
     if (adPriv) adPriv.onclick = () => window.ddAds.showPrivacyOptions().then(ok => { if (!ok) toast('Şu an açılamadı'); });
     o.querySelector('#cty').onclick = () => { o.remove(); pickCity(() => { if (state && level) startLevel(levelNo, { banner: false }); else splash(); }); };
     o.querySelector('#tgV').onclick = e => { vibOn = !vibOn; store.set('vib', vibOn); e.currentTarget.classList.toggle('on', vibOn); if (vibOn) buzz([30, 40, 30]); };
+    bildBagla(o);
     o.querySelector('#tgS').onclick = e => { muted = !muted; store.set('muted', muted); e.currentTarget.classList.toggle('on', !muted); sndIcon(); if (!muted) sfx('tap'); };
     o.querySelector('#ok').onclick = () => o.remove();
   };
