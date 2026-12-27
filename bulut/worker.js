@@ -65,12 +65,13 @@ function agOneki(ip) {
 }
 // Yer, hesap açılmadan önce tek sorguda ayrılır (aynı anda gelen istekler sınırı aşamaz). true: yer var, false: sınır doldu.
 // Tablo yoksa (şema henüz uygulanmadıysa) sınır uygulanmaz ki hesap açma bozulmasın; başka her hata yukarı çıkar.
-async function hesapYeriAyir(req, db) {
-  const gun = Math.floor(Date.now() / 86400000), k = (await ozet(gun + '|' + agOneki(req.headers.get('CF-Connecting-IP') || ''))).slice(0, 6);
+// tur: sayacın adı ('' hesap açma, 'olcum', 'ozet'); her tür aynı ağ için ayrı anahtar alır, sinir: o türün günlük üst sınırı.
+async function hesapYeriAyir(req, db, tur = '', sinir = HESAP_GUN) {
+  const gun = Math.floor(Date.now() / 86400000), k = (await ozet(gun + '|' + tur + agOneki(req.headers.get('CF-Connecting-IP') || ''))).slice(0, 6);
   try {
     const [, yer] = await db.batch([
       db.prepare('DELETE FROM hesap_sinir WHERE gun < ?').bind(gun),
-      db.prepare('INSERT INTO hesap_sinir (k, gun, n) VALUES (?1, ?2, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 WHERE n < ?3 RETURNING n').bind(k, gun, HESAP_GUN),
+      db.prepare('INSERT INTO hesap_sinir (k, gun, n) VALUES (?1, ?2, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 WHERE n < ?3 RETURNING n').bind(k, gun, sinir),
     ]);
     return yer.results.length > 0;
   } catch (e) {
@@ -78,6 +79,74 @@ async function hesapYeriAyir(req, db) {
     console.warn(JSON.stringify({ olay: 'hesap_sinir_tablosu_yok' }));
     return true;
   }
+}
+
+// ---- Ölçüm: kimliksiz toplam sayaçlar ----
+// Kişi, cihaz ya da hesap başına satır yoktur; her istek var olan toplam satırını artırır. İstekten adres, tarayıcı bilgisi,
+// hesap anahtarı okunmaz (hız sınırı dışında; o da yukarıdaki günlük kısa özet parçasıdır ve bu tablolara yazılmaz).
+const OLCUM_GOVDE = 4096, OLCUM_GUN = 3000, OZET_GUN = 600; // gövde baytı; aynı ağdan günlük gönderim ve özet okuma sınırı
+const PLATFORM = ['ios', 'android', 'web'];
+const gunStr = t => new Date(t).toISOString().slice(0, 10);
+const gunFark = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+const sikistir = (v, alt, ust) => Math.max(alt, Math.min(ust, Math.round(v)));
+function tamSayi(v) { if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error('sayı değil'); return v; }
+// { bölüm: adet }: bölüm 1..100 olmalı (değilse istek reddedilir), adet 0..200'e sıkıştırılır
+function bolumSayac(v) {
+  if (v === undefined) return {};
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('nesne değil');
+  const s = {};
+  for (const [k, n] of Object.entries(v)) {
+    if (!/^[1-9]\d{0,2}$/.test(k) || +k > 100) throw new Error('bölüm aralık dışı');
+    s[+k] = sikistir(tamSayi(n), 0, 200);
+  }
+  return s;
+}
+// Doğrulanmış gövde ya da hata (çağıran 400 döner). Bilinmeyen alanlar hiç okunmaz, hiçbir yere yazılmaz.
+function olcumOku(txt, simdi) {
+  if (new TextEncoder().encode(txt).length > OLCUM_GOVDE) throw new Error('büyük');
+  const b = JSON.parse(txt);
+  if (!b || typeof b !== 'object' || b.v !== 1 || !PLATFORM.includes(b.p)) throw new Error('biçim');
+  const bugun = gunStr(simdi);
+  if (typeof b.ilk !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.ilk) || gunStr(Date.parse(b.ilk + 'T00:00:00Z')) !== b.ilk) throw new Error('tarih');
+  // İstemci yerel günü yollar: saat dilimi için 1 gün pay. İleri tarih ve 400 günden eskisi kabul edilmez.
+  const fark = gunFark(b.ilk, bugun);
+  if (fark < -1 || fark > 401) throw new Error('tarih aralık dışı');
+  const gun = tamSayi(b.gun);
+  if (!Number.isInteger(gun) || gun < 0 || gun > 60 || Math.abs(gun - sikistir(fark, 0, 60)) > 1) throw new Error('gün tutmuyor');
+  const max = tamSayi(b.max);
+  if (max < 1) throw new Error('bölüm');
+  return { p: b.p, ilk: b.ilk, gun, max: sikistir(max, 1, 100), aktif: b.aktif === 1 || b.aktif === true, kazan: bolumSayac(b.kazan), kayip: bolumSayac(b.kayip), odul: sikistir(tamSayi(b.odul === undefined ? 0 : b.odul), 0, 200) };
+}
+async function olcumYaz(db, o, simdi) {
+  const bugun = gunStr(simdi), pzt = new Date(simdi); pzt.setUTCDate(pzt.getUTCDate() - (pzt.getUTCDay() + 6) % 7);
+  const is = [];
+  if (o.aktif) is.push(
+    db.prepare('INSERT INTO olcum_gun (ilk, gun, p, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT(ilk, gun, p) DO UPDATE SET n = n + 1').bind(o.ilk, o.gun, o.p),
+    db.prepare('INSERT INTO olcum_max (hafta, bolum, p, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT(hafta, bolum, p) DO UPDATE SET n = n + 1').bind(gunStr(pzt), o.max, o.p));
+  if (o.aktif || o.odul) is.push(db.prepare('INSERT INTO olcum_takvim (gun, p, aktif, odul) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(gun, p) DO UPDATE SET aktif = aktif + ?3, odul = odul + ?4').bind(bugun, o.p, o.aktif ? 1 : 0, o.odul));
+  for (const b of new Set([...Object.keys(o.kazan), ...Object.keys(o.kayip)])) {
+    const k = o.kazan[b] || 0, y = o.kayip[b] || 0;
+    if (k || y) is.push(db.prepare('INSERT INTO olcum_bolum (bolum, p, kazan, kayip) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(bolum, p) DO UPDATE SET kazan = kazan + ?3, kayip = kayip + ?4').bind(+b, o.p, k, y));
+  }
+  if (is.length) await db.batch(is);
+}
+// Yalnız toplamlar: kohort başına geri dönüş, bölüm başına kayıp oranı, günlük ödüllü reklam, en yüksek bölüm dağılımı
+async function olcumOzet(db, simdi) {
+  const bugun = gunStr(simdi), oran = (a, b) => b > 0 ? Math.round(a / b * 1000) / 1000 : null;
+  const G = [1, 3, 7, 30];
+  const [g, b, t, m] = await db.batch([
+    db.prepare(`SELECT ilk, SUM(CASE WHEN gun = 0 THEN n ELSE 0 END) yeni, ${G.map(k => `SUM(CASE WHEN gun = ${k} THEN n ELSE 0 END) g${k}`).join(', ')} FROM olcum_gun GROUP BY ilk ORDER BY ilk DESC LIMIT 60`),
+    db.prepare('SELECT bolum, SUM(kazan) kazan, SUM(kayip) kayip FROM olcum_bolum GROUP BY bolum ORDER BY bolum'),
+    db.prepare('SELECT gun, SUM(aktif) aktif, SUM(odul) odul FROM olcum_takvim GROUP BY gun ORDER BY gun DESC LIMIT 60'),
+    db.prepare('SELECT hafta, bolum, SUM(n) n FROM olcum_max WHERE hafta >= ?1 GROUP BY hafta, bolum ORDER BY hafta DESC, bolum').bind(gunStr(simdi - 21 * 864e5)),
+  ]);
+  return {
+    // oranN: ilk günü `ilk` olanların kaçta kaçı N. günde yine oynadı; o gün henüz bitmediyse ya da kohort boşsa null
+    donus: g.results.map(r => ({ ilk: r.ilk, yeni: r.yeni, ...Object.fromEntries(G.flatMap(k => [['g' + k, r['g' + k]], ['oran' + k, gunFark(r.ilk, bugun) > k ? oran(r['g' + k], r.yeni) : null]])) })),
+    bolum: b.results.map(r => ({ ...r, kayipOran: oran(r.kayip, r.kazan + r.kayip) })),
+    gunluk: t.results.map(r => ({ ...r, kisiBasiOdul: oran(r.odul, r.aktif) })),
+    max: m.results,
+  };
 }
 
 export default {
@@ -119,6 +188,21 @@ export default {
         if ((await db.prepare('SELECT COUNT(*) c FROM destek WHERE t > ?').bind(t - 24 * 3600 * 1000).first()).c >= DESTEK_GUN) return hata(429, 'bugün çok mesaj geldi');
         await db.prepare('INSERT INTO destek (t, oyun, mesaj, iletisim, dil) VALUES (?, ?, ?, ?, ?)').bind(t, b.oyun, mesaj, al(b.iletisim, 100), b.dil === 'en' ? 'en' : 'tr').run();
         return json({ tamam: true });
+      }
+
+      // Ölçüm: hesapsız; Authorization başlığı okunmaz, gövdedeki bilinmeyen alanlar saklanmaz
+      if (yol === '/v1/olcum' && req.method === 'POST') {
+        if (+req.headers.get('Content-Length') > OLCUM_GOVDE) return hata(400, 'gövde büyük');
+        const simdi = Date.now(), o = olcumOku(await req.text(), simdi);
+        if (!await hesapYeriAyir(req, db, 'olcum', OLCUM_GUN)) return hata(429, 'bugün bu ağdan çok gönderim geldi');
+        await olcumYaz(db, o, simdi);
+        return json({ tamam: true });
+      }
+      if (yol === '/v1/olcum/ozet' && req.method === 'GET') {
+        if (!await hesapYeriAyir(req, db, 'ozet', OZET_GUN)) return hata(429, 'bugün bu ağdan çok istek geldi');
+        const r = json(await olcumOzet(db, Date.now()));
+        r.headers.set('Cache-Control', 'public, max-age=600');
+        return r;
       }
 
       const id = await kimlik(req, db);
