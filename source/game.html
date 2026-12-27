@@ -1961,6 +1961,11 @@ function generateLevel(n) {
   throw new Error('Çözülebilir bölüm üretilemedi: ' + n);
 }
 
+// Meydan okuma bağlantısı: paylaşılan adres bölüm numarasını taşır (?meydan=12). Okurken yalnız 1-999 arası düz sayı kabul edilir.
+// acik: oyuncu o bölüme varmış mı? Varmadıysa oraya götürülmez (öğretici ve bölüm sırası atlanmaz), yalnız haber verilir.
+SAF.meydanAdres = (taban, no) => Number.isInteger(no) && no >= 1 && no <= 999 ? `${taban}?meydan=${no}` : taban;
+SAF.meydanOku = (metin, enYuksek) => { if (typeof metin !== 'string' || !/^[1-9]\d{0,2}$/.test(metin)) return null; const n = +metin; return { n, acik: n <= enYuksek }; };
+
 // Hesap anahtarı yedeği: uygulamada bulut hesabının anahtarı WebView deposunun yanında kalıcı ayar deposunda da durur.
 // yerel: localStorage'daki metin, yedek: kalıcı depodaki metin. Yerel geçerliyse o kullanılır (yedek eskiyse yenilenir);
 // yerel yok ya da bozuksa yedekten dönülür; ikisi de yoksa acc null (yeni hesap açılır).
@@ -3170,7 +3175,7 @@ const ART = (function () {
     params.delete('yeni'); params.delete('bastan');
     try { window.history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); } catch (e) {}
   }
-  let levelNo = +(params.get('level') || store.get('level', 1));
+  let levelNo = SAF.kayitBicim('level', +params.get('level')) && params.get('level') ? +params.get('level') : store.get('level', 1); // bozuk ?level= açılışı kilitlemesin
   syncCity(levelNo);
   let coins = store.get('coins', 0);
   let hints = store.get('hints', 3);
@@ -5349,21 +5354,33 @@ const ART = (function () {
 
   // ---- Kutlama ----
   const PRAISE = [['Harika!', 'Durak bir anda boşaldı.'], ['Süpersin!', 'Herkes yerine kuruldu.'], ['Muhteşem!', 'Şoförler sana teşekkür ediyor.'], ['Bravo!', 'Ne trafik kaldı ne kuyruk.'], ['Efsane!', 'Bütün şehir seni konuşuyor.']];
-  // ---- Sonucu paylaşma: yalnız yazı ve oyunun adresi; oyuncunun adı ya da kimliği gitmez ----
+  // ---- Sonucu paylaşma: yalnız yazı, oyunun adresi ve bölüm numarası; oyuncunun adı ya da kimliği gitmez ----
   const PAY_ADRES = 'https://begimb.github.io/dolmus-dolsun/';
   function payYazi(no, yildiz, sn) {
     const tr = LANG === 'tr', y = '⭐'.repeat(yildiz) + '▫️'.repeat(3 - yildiz);
     return `🚐 ${tr ? 'Dolmuş Dolsun · Bölüm' : 'Dolmuş Dolsun · Level'} ${no}\n${y}${sn > 0 ? (tr ? ` · ⏱ ${sn} sn kala` : ` · ⏱ ${sn} s left`) : ''}\n${tr ? 'Beni geçebilir misin?' : 'Can you beat me?'}`;
   }
   const payVar = () => !!(window.ddShare || navigator.share || navigator.clipboard);
-  async function paylas(text) {
+  async function paylas(text, no) {
     olcum?.say('pay');
+    const url = SAF.meydanAdres(PAY_ADRES, no);                      // arkadaş aynı bölümü açar
     try {
-      if (window.ddShare) await window.ddShare({ text, url: PAY_ADRES }); // uygulamada: native/shim.js
-      else if (navigator.share) await navigator.share({ text, url: PAY_ADRES });
-      else { await navigator.clipboard.writeText(`${text}\n${PAY_ADRES}`); toast(LANG === 'tr' ? 'Kopyalandı, istediğin yere yapıştır' : 'Copied, paste it anywhere', true); }
+      if (window.ddShare) await window.ddShare({ text, url }); // uygulamada: native/shim.js
+      else if (navigator.share) await navigator.share({ text, url });
+      else { await navigator.clipboard.writeText(`${text}\n${url}`); toast(LANG === 'tr' ? 'Kopyalandı, istediğin yere yapıştır' : 'Copied, paste it anywhere', true); }
     } catch (e) { /* oyuncu vazgeçti */ }
   }
+  // Meydan okuma: bağlantıyla gelen oyuncuya açılışta bir satır. Bölümü açmışsa dokununca o bölüm başlar; açmamışsa yalnız haber verir.
+  let meydanBitti = false;
+  Object.assign(I18N.D, { 'Meydan okuma': 'Challenge', 'Seni bekliyor': 'Waiting for you' });
+  EK.splash.push(s => {
+    const m = meydanBitti ? null : SAF.meydanOku(params.get('meydan'), Math.max(store.get('level', 1), store.get('maxLevel', 1))), play = s.querySelector('#play');
+    if (!m || !play) return;
+    const b = document.createElement(m.acik ? 'button' : 'div'); b.className = 'sysr'; b.id = 'meydan'; if (!m.acik) b.style.cursor = 'default';
+    b.innerHTML = `<span>⚔️</span><span class="syad">${m.acik ? 'Meydan okuma' : 'Seni bekliyor'}</span><b>Bölüm ${m.n}</b>`;
+    if (m.acik) b.onclick = () => { meydanBitti = true; s.remove(); startLevel(m.n); };
+    play.before(b); play.parentNode.classList.add('symenu');
+  });
   function onWin(o2 = {}) {
     if (!tut) hideCoach();
     $('queuewrap').classList.remove('angry');
@@ -5431,7 +5448,7 @@ const ART = (function () {
     let going = false;
     o.querySelector('#next').onclick = () => { if (!window.ddAds || sonMu) return goNext(); if (going) return; going = true; window.ddAds.interstitialAfterLevel(levelNo).then(goNext, goNext); };
     o.querySelector('#rk').onclick = () => showBoard();
-    if (ovun) o.querySelector('#pay').onclick = () => paylas(payYazi(levelNo, stars, level.time && !o2.timeout ? Math.ceil(timeLeft) : 0));
+    if (ovun) o.querySelector('#pay').onclick = () => paylas(payYazi(levelNo, stars, level.time && !o2.timeout ? Math.ceil(timeLeft) : 0), gunMod ? 0 : levelNo);
     // Reklam merdiveni: her reklam bir öncekinden fazla verir (+30, +50, +100)
     let adStep = 0;
     o.querySelector('#x2').onclick = e => {
