@@ -1969,10 +1969,38 @@ function generateLevel(n) {
 // Hesap anahtarı yedeği: uygulamada bulut hesabının anahtarı WebView deposunun yanında kalıcı ayar deposunda da durur.
 // yerel: localStorage'daki metin, yedek: kalıcı depodaki metin. Yerel geçerliyse o kullanılır (yedek eskiyse yenilenir);
 // yerel yok ya da bozuksa yedekten dönülür; ikisi de yoksa acc null (yeni hesap açılır).
+// Yalnız sunucunun verdiği biçim kabul edilir (bulut/worker.js kimlik(): 36 hanelik hesap no + 40 hanelik anahtar); başka alan taşınmaz.
 SAF.hesapSec = (yerel, yedek) => {
-  const coz = m => { try { const a = JSON.parse(m); return a && typeof a.id === 'string' && a.id && typeof a.gizli === 'string' && a.gizli ? a : null; } catch (e) { return null; } };
+  const coz = m => { try { const a = JSON.parse(m); return a && typeof a.id === 'string' && /^[0-9a-f-]{36}$/.test(a.id) && typeof a.gizli === 'string' && /^[a-z0-9]{40}$/.test(a.gizli) ? { id: a.id, gizli: a.gizli } : null; } catch (e) { return null; } };
   const y = coz(yerel), k = y ? null : coz(yedek);
   return { acc: y || k, yerele: !!k, yedege: !!y && JSON.stringify(y) !== JSON.stringify(coz(yedek)) };
+};
+
+// Buluttan gelen kayıt telefona yazılmadan önce süzülür: sunucudaki kayıt başka bir cihazdan (ya da ele geçmiş bir hesaptan) gelmiş olabilir.
+// Anahtar adı düz olmalı, değer geçerli JSON metni olmalı ve '<' içermemeli (ekrana yazılan bir değer HTML taşıyamasın);
+// bilinen anahtarın türü beklenen değilse o anahtar yok sayılır (null her zaman olur). Yıldızlar 0-3 arası tam sayıdır.
+SAF.KAYIT_TUR = (() => {
+  const t = {}, ekle = (tur, adlar) => adlar.split(' ').forEach(a => { t[a] = tur; });
+  ekle('sayi', 'coins gems hints level maxLevel dayStreak firstPlay gift12 mixSeed pig rankV seen streak upg');
+  ekle('mantik', 'autoPlay bonusSeen departSeen extraSeen hiddenSeen lockSeen loseTipSeen mathSeen timeSeen tutDone langPicked muted vib streakRisk bildirim');
+  ekle('yazi', 'city country dailyDate gemDay mevsim mix nick wheelDate lang langFor');
+  ekle('nesne', 'album albumDone binv bonusPts chests equip fails gemAd gun stars event firsat karne league puan seriYarisi tasks bildSor');
+  ekle('dizi', 'gizli owned rankHist typesSeen');
+  return t;
+})();
+SAF.kayitSuz = d => {
+  const out = {}, uygun = { sayi: v => Number.isFinite(v), mantik: v => typeof v === 'boolean', yazi: v => typeof v === 'string' && v.length <= 64, nesne: v => typeof v === 'object' && !Array.isArray(v), dizi: v => Array.isArray(v) };
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return out;
+  for (const k of Object.keys(d)) {
+    const m = d[k]; let v;
+    if (!/^[A-Za-z0-9_]{1,40}$/.test(k) || typeof m !== 'string' || m.includes('<')) continue;
+    try { v = JSON.parse(m); } catch (e) { continue; }
+    const tur = Object.prototype.hasOwnProperty.call(SAF.KAYIT_TUR, k) ? SAF.KAYIT_TUR[k] : null;
+    if (tur && v !== null && !uygun[tur](v)) continue;
+    if (k === 'stars' && v && !Object.keys(v).every(n => /^[1-9]\d{0,2}$/.test(n) && Number.isInteger(v[n]) && v[n] >= 0 && v[n] <= 3)) continue;
+    out[k] = m;
+  }
+  return out;
 };
 
 // Bölüm önbelleği: üretim tohumlu olduğu için aynı bölüm her zaman aynı çıkar; sıradaki bölüm önceden üretilip burada bekler
@@ -3308,7 +3336,7 @@ const ART = (function () {
     return lv;
   }
   function finale() {
-    const best = store.get('stars', {}), tot = Object.keys(best).reduce((a, n) => a + (n <= MAXLV ? best[n] : 0), 0), devam = levelNo < SONLV;
+    const best = store.get('stars', {}), tot = Object.keys(best).reduce((a, n) => a + (+n <= MAXLV ? Math.max(0, Math.min(3, Number(best[n]) || 0)) : 0), 0), devam = levelNo < SONLV;
     const o = overlay(`<div class="big">🏆</div><h2>${esc(city().name)} hatlarının efendisi!</h2><p>100 bölümün hepsini bitirdin. Toplam <b>${tot} / 300 yıldız</b>.</p>${devam ? '<p>Yol burada bitmiyor: sonsuz hatta her bölüm yeni.</p>' : ''}<p>Eksik yıldızları toplamak için haritadan istediğin durağa dönebilirsin.</p>${devam ? '<button class="btn green" id="dv">Yola devam: sonsuz hat</button>' : ''}<button class="btn ${devam ? 'white' : 'green'}" id="mp">🗺️ Haritayı aç</button>`);
     o.querySelector('#mp').onclick = () => { o.remove(); showMap(); };
     if (devam) o.querySelector('#dv').onclick = () => startLevel(Math.max(MAXLV, levelNo) + 1);
@@ -5124,7 +5152,7 @@ const ART = (function () {
     const rem = await net.getSave(), locT = store.get('saveT', 0);
     if (!rem || !rem.d || (!force && +rem.t <= locT)) return false;
     const apply = () => {
-      Object.entries(rem.d).forEach(([k, v]) => { try { localStorage.setItem('dd_' + k, v); } catch (e) {} });
+      Object.entries(SAF.kayitSuz(rem.d)).forEach(([k, v]) => { try { localStorage.setItem('dd_' + k, v); } catch (e) {} }); // süzgeç: tür ve içerik denetimi
       try { localStorage.setItem('dd_saveT', JSON.stringify(+rem.t)); } catch (e) {}
       if (store.get('saveT', 0) === +rem.t) { location.reload(); return true; }
     };

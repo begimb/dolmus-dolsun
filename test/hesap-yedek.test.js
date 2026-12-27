@@ -10,7 +10,8 @@ const src = html.split('<script>').map(x => x.split('</script>')[0]).find(x => x
 const mod = { exports: {} };
 new Function('module', src)(mod);
 const S = mod.exports.SAF;
-const A = '{"id":"abc123","gizli":"s3"}', B = '{"id":"zzz999","gizli":"k9"}';
+const hesap = (c, ek = {}) => JSON.stringify({ id: `${c.repeat(8)}-${c.repeat(4)}-4${c.repeat(3)}-8${c.repeat(3)}-${c.repeat(12)}`, gizli: (c + '7').repeat(20), ...ek });
+const A = hesap('a'), B = hesap('b');
 
 test('hesap seçimi: yerel kayıt varsa o kullanılır, yedek eksik ya da farklıysa yenilenir', () => {
   assert.deepEqual(S.hesapSec(A, null), { acc: JSON.parse(A), yerele: false, yedege: true });
@@ -18,10 +19,25 @@ test('hesap seçimi: yerel kayıt varsa o kullanılır, yedek eksik ya da farkl�
   assert.deepEqual(S.hesapSec(A, B), { acc: JSON.parse(A), yerele: false, yedege: true });
 });
 test('hesap seçimi: yerel boş ya da bozuksa yedekten döner', () => {
-  for (const yerel of [null, '', 'null', '{bozuk', '{"id":"x"}', '{"id":5,"gizli":"a"}']) assert.deepEqual(S.hesapSec(yerel, B), { acc: JSON.parse(B), yerele: true, yedege: false }, String(yerel));
+  for (const yerel of [null, '', 'null', '{bozuk', '{"id":"x"}', '{"id":5,"gizli":"a"}', '{"id":"abc","gizli":"kisa"}']) assert.deepEqual(S.hesapSec(yerel, B), { acc: JSON.parse(B), yerele: true, yedege: false }, String(yerel));
 });
 test('hesap seçimi: ikisi de yoksa ya da yedek bozuksa yeni hesap açılır (acc null)', () => {
-  for (const yedek of [null, undefined, '', '[]', '{"gizli":"a"}', 'x']) assert.deepEqual(S.hesapSec(null, yedek), { acc: null, yerele: false, yedege: false }, String(yedek));
+  for (const yedek of [null, undefined, '', '[]', '{"gizli":"a"}', 'x', A.replace('a7', 'A7'), A.replace('aaaa-', 'aaa<-'), JSON.stringify({ id: JSON.parse(A).id, gizli: 'x'.repeat(41) })]) assert.deepEqual(S.hesapSec(null, yedek), { acc: null, yerele: false, yedege: false }, String(yedek));
+});
+test('hesap seçimi: yedekten yalnız hesap no ve anahtar alınır, fazladan alan taşınmaz', () => {
+  assert.deepEqual(S.hesapSec(null, hesap('c', { baska: '<img>', rol: 'x' })), { acc: JSON.parse(hesap('c')), yerele: true, yedege: false });
+});
+test('kabuk: yedek deposuna yalnız ddb_hesap yazılabilir', () => {
+  const k = oku('native/shim.js');
+  assert.match(k, /const yedekAd = key => key === 'ddb_hesap' \? Promise\.resolve\(key\) : Promise\.reject/);
+  assert.equal(k.match(/Preferences\.(get|set|remove)\(/g).length, 3);                     // üç çağrı da yedekAd'dan geçer
+  assert.equal(k.match(/yedekAd\(k\)\.then\(key => Preferences\./g).length, 3);
+  assert.equal(oku('source/game.html').match(/\.(koy|al|sil)\(ACC/g).length, 3);            // oyun yalnız hesap anahtarını yazar
+});
+test('gizlilik: hesap anahtarının cihaz yedeğine girdiği iki dilde ve mağaza dosyasında yazılı', () => {
+  const g = oku('www/gizlilik.html');
+  assert.match(g, /telefonunun yedeğine \(iCloud ya da Google yedeği\) dahil olur/); assert.match(g, /included in your phone's backup \(iCloud or Google backup\)/);
+  assert.match(oku('studio/magaza/dolmus-dolsun.md'), /cihaz yedeğine dahil olur/);
 });
 test('kabuk: Preferences eklentisi kurulu, iki platformda bağlı, window.ddYedek tanımlı', () => {
   assert.match(JSON.parse(oku('package.json')).dependencies['@capacitor/preferences'], /^9\./);

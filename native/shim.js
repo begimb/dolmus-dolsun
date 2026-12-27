@@ -33,7 +33,9 @@ if (Capacitor.isNativePlatform()) {
   };
 
   window.ddShare = ({ text, url }) => Share.share({ text, url });
-  window.ddYedek = { al: key => Preferences.get({ key }).then(r => r.value), koy: (key, value) => Preferences.set({ key, value }), sil: key => Preferences.remove({ key }) };
+  // Yalnız bulut kaydının hesap anahtarı (ddb_hesap) yazılabilir: başka hiçbir şey bu depoya (ve onunla cihaz yedeğine) girmez.
+  const yedekAd = key => key === 'ddb_hesap' ? Promise.resolve(key) : Promise.reject(new Error('yedek: bilinmeyen anahtar'));
+  window.ddYedek = { al: k => yedekAd(k).then(key => Preferences.get({ key })).then(r => r.value), koy: (k, value) => yedekAd(k).then(key => Preferences.set({ key, value })), sil: k => yedekAd(k).then(key => Preferences.remove({ key })) };
 
   const contexts = new Set();
   const wrap = (Orig) => Orig && class extends Orig { constructor(...a) { super(...a); contexts.add(this); } };
