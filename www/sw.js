@@ -15,6 +15,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (new URL(req.url).pathname.endsWith('/ayar.json')) return; // uzaktan ayar önbelleğe girmez: hep ağdan, yoksa oyun saklı kopyayla sürer
   if (req.mode === 'navigate') {
     // Önce ağ (güncel sürüm), yoksa önbellek. Yalnız oyunun kendisi index.html'e yazılır; Destek, Gizlilik, İndir oyunun yerine geçmez
     const kok = new URL('./', location).pathname, yol = new URL(req.url).pathname, oyun = yol === kok || yol === kok + 'index.html'; // alt klasördeki sayfa (ör. /puskul/) oyun sayılmaz

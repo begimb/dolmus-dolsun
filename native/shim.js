@@ -12,6 +12,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { pulses } from './pattern.js';
 import { createAds, resolveLive, ADS_LIVE } from './ads.js';
 import { createBildirim } from './bildirim.js';
+import { kuralKur } from './adcap.js';
 
 if (Capacitor.isNativePlatform()) {
   // Uygulamada titreşim her zaman Haptics ile: iOS'ta navigator.vibrate yok, Android WebView'deki ise
@@ -41,6 +42,7 @@ if (Capacitor.isNativePlatform()) {
     const debug = Capacitor.DEBUG === true;
     const live = resolveLive({ buildLive: ADS_LIVE, debug });
     if (ADS_LIVE && !live) console.warn('[ddAds] debug derlemesi: canlı derleme olsa da test reklamı isteniyor');
+    kuralKur(window.ddAyar && window.ddAyar.reklam); // uzaktan ayar: oyunun doğruladığı reklam sıklığı (yoksa yerleşik)
     const ads = createAds({ AdMob, platform: Capacitor.getPlatform(), storage: window.localStorage, live, log: (...a) => console.warn('[ddAds]', ...a) });
     window.ddAds = { rewarded: ads.rewarded, interstitialAfterLevel: ads.interstitialAfterLevel, privacyRequired: ads.privacyRequired, showPrivacyOptions: ads.showPrivacyOptions };
     // İzin formu/ATT penceresi arayüz hazır olunca açılsın
