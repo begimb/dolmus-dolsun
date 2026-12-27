@@ -316,3 +316,27 @@ test('taşıma kodu: özeti doğru ama içi kurala uymayan kod reddedilir ya da 
   const Z = iyi(); Z.gor = { ['a'.repeat(40)]: 1, 'x<y': 1, tamam: 5 }; Z.es = ['hali', 'yok', 5]; Z.dil = 'de'; Z.hed = 5; Z.pu = { n: 99, g: 1 }; Z.hf = { h: 1, g: [0, 9, 0] };
   const S = Dk.tasiCoz(yap(Z)); assert.deepEqual([S.gor, S.es, S.dil, S.hed, S.pu, S.hf], [{ tamam: 1 }, ['hali'], 'tr', 0, undefined, undefined]);
 });
+
+// ---- İnceleme bulguları (28.12.2026) ----
+test('72 bölüme geçiş: 48i geçmiş eski oyuncu sandık kaybetmez (açılan sandık sayısı yeni bölüme göre düzelir)', () => {
+  const K = Dk.bas({}); Object.assign(K, { b: 100, san: 19, y: {} }); delete K.v72; for (let n = 1; n < 100; n++) K.y[n] = 2;
+  Dk.tamamla(K); assert.deepEqual([K.b, K.san, Dk.sandikVar(K)], [49, 9, 0]);
+  K.b = 51; assert.equal(Dk.sandikVar(K), 1, '50. bölümden sonra sandık çıkar');
+  const Y = Dk.bas({}); Object.assign(Y, { b: 30, san: 2 }); delete Y.v72; Dk.tamamla(Y); assert.equal(Y.san, 2, 'bekleyen sandık durur');
+});
+test('taşıma kodu: günün görev ilerlemesi ve alınmış fırsat taşınır; kurala uymayanı taşınmaz', () => {
+  const yap = h => { const m = Buffer.from(JSON.stringify(h)).toString('base64'); return 'PSK1.' + m + '.' + Dk.tasiOzet(m); };
+  const K = dolu(), gun = 20261228, l = Dk.gorevler(K, gun); Dk.gorevIsle(K, gun, { [l[0].t]: 99 }); Dk.gorevAl(K, gun, 0); K.fg = gun;
+  const Y = Dk.tasiCoz(Dk.tasiKod(K)); assert.deepEqual(Y.gv, K.gv); assert.equal(Y.fg, gun);
+  assert.equal(Dk.gorevAl(Y, gun, 0), null, 'alınmış görev yeni cihazda yeniden alınmaz'); assert.equal(Dk.firsat(Y, gun), null);
+  const iyi = () => JSON.parse(JSON.stringify(Dk.tasiSuz(K)));
+  for (const boz of [h => { h.gv.l[0].ak = 9999; }, h => { h.gv.l[0].t = 'yok'; }, h => { h.gv.l[0].h = 50; }, h => { h.gv.l[1] = h.gv.l[0]; }, h => { h.gv.l.push(h.gv.l[0]); }, h => { h.gv.g = 5; }, h => { h.gv.l = 'x'; }, h => { h.gv.l[0].n = 1; }]) { const h = iyi(); boz(h); const S = Dk.tasiCoz(yap(h)); assert(S, boz.toString()); assert.equal(S.gv, undefined, boz.toString()); }
+  const h = iyi(); h.fg = 'x'; assert.equal(Dk.tasiCoz(yap(h)).fg, undefined);
+});
+test('taşıma kodu: elle yazılan kod uçuk bölüm, akçe ya da yığınla sandık veremez', () => {
+  const yap = h => { const m = Buffer.from(JSON.stringify(h)).toString('base64'); return 'PSK1.' + m + '.' + Dk.tasiOzet(m); }, iyi = () => JSON.parse(JSON.stringify(Dk.tasiSuz(dolu())));
+  for (const boz of [h => { h.b = 100000; }, h => { h.b = 5001; }, h => { h.ak = 1e7; }, h => { h.ak = 1000000; }]) { const h = iyi(); boz(h); assert.equal(Dk.tasiCoz(yap(h)), null, boz.toString()); }
+  const h = iyi(); h.b = 5000; h.san = 0; const S = Dk.tasiCoz(yap(h)); assert(S); assert(Dk.sandikVar(S) <= 10, 'bekleyen sandık ' + Dk.sandikVar(S));
+  const g = iyi(); g.san = 500; assert.equal(Dk.sandikVar(Dk.tasiCoz(yap(g))), 0); assert.equal(Dk.tasiCoz(yap(g)).san, 6, 'açılan sandık bölümden çok olamaz');
+  const d = dolu(); d.san = 4; assert.equal(Dk.tasiCoz(Dk.tasiKod(d)).san, 4, 'gerçek bekleyen sandık taşınır');
+});

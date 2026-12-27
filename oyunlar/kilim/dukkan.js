@@ -20,6 +20,8 @@
   const tamamla = K => { K.kediler = (K.kediler || []).filter(k => k in KEDI && k !== 'takke'); K.kediler.unshift('takke'); if (!K.kediler.includes(K.kedi)) K.kedi = 'takke'; if (!K.y || typeof K.y !== 'object') K.y = {}; K.es = ESYA.map(e => e[0]).filter(a => (Array.isArray(K.es) ? K.es : []).includes(a)); if (!K.bil || typeof K.bil !== 'object') delete K.bil; if (K.pu && typeof K.pu !== 'object') delete K.pu;
     // 48 bölümlük sürümde 49 ve sonrası eski bölümlerin tekrarıydı; yeni 49-72 oynanmamış sayılır
     if (!K.v72) { if (K.b > 49) { for (const n in K.y) if (+n > 48) delete K.y[n]; K.b = 49; } K.v72 = 1; }
+    // Açılan sandık geçilen bölümden çok olamaz: geçişte bölüm 49'a inen oyuncu 101. bölüme dek sandıksız kalıyordu
+    if (K.san > Math.floor((K.b - 1) / SANDIK)) K.san = Math.floor((K.b - 1) / SANDIK);
     return K; };
   // Atölye eşyaları: toplanan yıldızla açılır, dokununca odaya konur ve akçe verir
   const ESYA = [['hali', 6], ['saksi', 14], ['raf', 24], ['lamba', 36], ['pencere', 50], ['semaver', 66], ['sedir', 84], ['cikrik', 104]], ESYA_AK = 25;
@@ -166,16 +168,21 @@
 
   // ---- İlerlemeyi taşıma: kayıt metin kodu olarak verilir, yeni telefonda yapıştırılır (sunucu yok). Kod: PSK1.<base64 JSON>.<özet>
   // Kod güvensiz girdidir: özet tutmalı, sonra yalnız bilinen alanlar tür ve sınır denetimiyle yeni bir nesneye kopyalanır. Cihaza özel alanlar (bildirim izni, ölçüm, süren bölüm) taşınmaz.
-  const TASI = 'PSK1', TASI_EN = 20000, tasiOzet = m => { let h = 2166136261; for (let i = 0; i < m.length; i++) h = Math.imul(h ^ m.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+  const TASI = 'PSK1', TASI_EN = 20000, TASI_B = 5000, TASI_AK = 999999, TASI_SAN = 10, // bölüm 72'den sonra döner, sınırı yok: elle yazılan kod için makul tavanlar; bekleyen sandık en çok TASI_SAN
+     tasiOzet = m => { let h = 2166136261; for (let i = 0; i < m.length; i++) h = Math.imul(h ^ m.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
   const tarih = v => tam(v, 20200101, 20991231) ? v : 0;
   function tasiSuz(h) {
-    if (!duz(h) || !tam(h.b, 1, 100000) || !tam(h.ak, 0, 1e7) || !duz(h.y) || !duz(h.guc)) return null;
+    if (!duz(h) || !tam(h.b, 1, TASI_B) || !tam(h.ak, 0, TASI_AK) || !duz(h.y) || !duz(h.guc)) return null;
     const K = { b: h.b, ak: h.ak, y: {}, guc: {}, v72: 1, ses: h.ses !== false, vib: h.vib !== false, dil: h.dil === 'en' ? 'en' : 'tr', gor: {}, gt: tarih(h.gt) || '', hed: tarih(h.hed) };
     for (const n of Object.keys(h.y)) if (/^[1-9]\d{0,4}$/.test(n) && +n < h.b && tam(h.y[n], 1, 3)) K.y[n] = h.y[n];
     for (const g in GUC) { if (!var_(h.guc, g) || !tam(h.guc[g], 0, 9999)) return null; K.guc[g] = h.guc[g]; }
     for (const tur in LISTE) { const l = h[LISTE[tur]], t = FIYAT[tur]; if (!Array.isArray(l) || !l.length || l.length > Object.keys(t).length || !l.every(a => typeof a === 'string' && var_(t, a)) || !l.includes(h[tur])) return null; K[LISTE[tur]] = [...new Set(l)]; K[tur] = h[tur]; }
     for (const k of ['seri', 'gs', 'hs', 'san', 'alt']) K[k] = tam(h[k], 0, 100000) ? h[k] : 0;
     if (duz(h.gor)) for (const k of Object.keys(h.gor).slice(0, 80)) if (/^[A-Za-z0-9]{1,16}$/.test(k)) K.gor[k] = 1;
+    { const cs = Math.floor((K.b - 1) / SANDIK); K.san = Math.min(cs, Math.max(K.san, cs - TASI_SAN)); }
+    if (tarih(h.fg)) K.fg = h.fg;
+    // Günün görevleri: bilinen görev, kendi hedefi ve ödülüyle, en çok üç ve tekrarsız; uymuyorsa taşınmaz (yeni cihaz günün görevlerini baştan kurar)
+    if (duz(h.gv) && tarih(h.gv.g) && Array.isArray(h.gv.l) && h.gv.l.length <= 3 && new Set(h.gv.l.map(g => g?.t)).size === h.gv.l.length && h.gv.l.every(g => duz(g) && typeof g.t === 'string' && var_(GOREV, g.t) && g.n === GOREV[g.t].n && g.ak === GOREV[g.t].ak && tam(g.h, 0, g.n))) K.gv = { g: h.gv.g, l: h.gv.l.map(g => ({ t: g.t, n: g.n, h: g.h, ak: g.ak, ...(g.al && g.h >= g.n ? { al: 1 } : {}) })) };
     K.es = [...new Set(Array.isArray(h.es) ? h.es : [])].filter(a => ESYA.some(e => e[0] === a));
     if (duz(h.pu) && tam(h.pu.n, 0, PUAN.kez) && tam(h.pu.g, 0, 1e6)) K.pu = { n: h.pu.n, g: h.pu.g };
     if (duz(h.yol) && tam(h.yol.ay, 202001, 209912) && tam(h.yol.p, 0, 1e6) && tam(h.yol.al, 0, YOL.length)) K.yol = { ay: h.yol.ay, p: h.yol.p, al: h.yol.al };
