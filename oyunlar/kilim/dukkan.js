@@ -45,7 +45,9 @@
   const firsatAl = (K, gun) => { const f = firsat(K, gun); if (!f || !harca(K, f.f)) return false; K[LISTE[f.tur]].push(f.ad); K[f.tur] = f.ad; K.fg = gun; return f; };
   // Sıradaki hediye: Defne akçeyi ikiye katlar
   const hediyeN = K => { const h = HEDIYE[(K.hs || 0) % 7]; return { ...h, ak: h.ak * (K.kisi === 'defne' ? 2 : 1) }; };
-  const hediye = (K, gun) => { if (K.hed === gun) return null; const h = hediyeN(K); K.hed = gun; K.hs = (K.hs || 0) + 1; K.ak += h.ak; if (h.guc) K.guc[h.guc]++; return h; };
+  // Geri dönüş: son hediyeden 3 gün ve daha uzun ara verip dönen oyuncunun ilk hediyesine eklenir. gun: YYYYAAGG sayısı
+  const DONUS = { ak: 100, guc: 'mekik' }, gunMs = g => Date.UTC(Math.floor(g / 1e4), Math.floor(g / 100) % 100 - 1, g % 100), donus = (K, gun) => !!K.hed && gunMs(gun) - gunMs(K.hed) >= 3 * 864e5;
+  const hediye = (K, gun) => { if (K.hed === gun) return null; const h = hediyeN(K); if (donus(K, gun)) { h.don = DONUS; K.ak += DONUS.ak; K.guc[DONUS.guc]++; } K.hed = gun; K.hs = (K.hs || 0) + 1; K.ak += h.ak; if (h.guc) K.guc[h.guc]++; return h; };
   // Açılmayı bekleyen sandık sayısı ve sıradakine kadar biten kilim
   const sandikVar = K => Math.max(0, Math.floor((K.b - 1) / SANDIK) - (K.san || 0)), sandikDolu = K => sandikVar(K) ? SANDIK : (K.b - 1) % SANDIK;
   function sandikAc(K) {
@@ -113,6 +115,6 @@
     if (y.kedi) { if (K.kediler.includes(y.kedi)) o.ak = YERINE; else { K.kediler.push(y.kedi); o.kedi = y.kedi; } } else if (y.ak) o.ak = y.ak;
     if (o.ak) K.ak += o.ak; if (y.guc) { o.guc = y.guc; y.guc.forEach(g => K.guc[g]++); } return o;
   }
-  const api = { ESYA, ESYA_AK, yildiz, esyalar, esyaSira, esyaKoy, bildirimPlan, bildirimSor, bildirimCevap, GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur };
+  const api = { ESYA, ESYA_AK, yildiz, esyalar, esyaSira, esyaKoy, bildirimPlan, bildirimSor, bildirimCevap, GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, DONUS, donus, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur };
   if (typeof module !== 'undefined') module.exports = api; else root.Dukkan = api;
 })(this);
