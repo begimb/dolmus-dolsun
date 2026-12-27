@@ -1576,6 +1576,47 @@ const STOPS = ['Kadıköy', 'Taksim', 'Beşiktaş', 'Üsküdar', 'Eminönü', 'M
   'Bakırköy', 'Sarıyer', 'Bebek', 'Karaköy', 'Fenerbahçe', 'Şişli', 'Levent', 'Kuzguncuk',
   'Balat', 'Cihangir', 'Arnavutköy', 'Bostancı'];
 
+// ---- Şoför Karnesi (aylık ödül yolu): saf veri ve hesap ----
+// Puan = o ay kazanılan bölümlerin yıldızı (zor bölümde +1). Eşik aralığı 3'ten 12'ye açılır; son basamak 150 puan
+// (ayda ~60 bölüm). Ödül: c jeton, g elmas, h ipucu, b güç (yer, kalkan, sure, cift). Toplam 1230 jeton, 26 elmas.
+SAF.KARNE = {
+  esik: [3, 6, 10, 14, 19, 24, 30, 36, 43, 50, 58, 66, 75, 84, 94, 104, 115, 126, 138, 150],
+  odul: [{ c: 30 }, { h: 1 }, { c: 40 }, { g: 2 }, { c: 60 }, { b: { sure: 1 } }, { c: 50 }, { g: 2 }, { c: 60 }, { c: 100, g: 3 },
+    { b: { kalkan: 1 } }, { c: 70 }, { g: 3 }, { c: 80 }, { c: 120, h: 2 }, { b: { yer: 1 } }, { c: 100 }, { g: 4 }, { c: 120, b: { cift: 3 } }, { c: 400, g: 12 }],
+};
+SAF.karneAy = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+SAF.karneKalanGun = d => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() + 1;
+SAF.karnePuan = (stars, hard) => { const y = Math.max(0, Math.min(3, Math.floor(+stars) || 0)); return y ? y + (hard ? 1 : 0) : 0; };
+SAF.karneBasamak = p => SAF.KARNE.esik.filter(e => p >= e).length;
+SAF.karneBekleyen = st => { const out = []; for (let i = 0, n = SAF.karneBasamak(st.p); i < n; i++) if (!st.got.includes(i)) out.push(i); return out; };
+SAF.karneTopla = list => {
+  const t = { c: 0, g: 0, h: 0, b: {} };
+  for (const i of list) { const o = SAF.KARNE.odul[i] || {}; t.c += o.c || 0; t.g += o.g || 0; t.h += o.h || 0; for (const k in (o.b || {})) t.b[k] = (t.b[k] || 0) + o.b[k]; }
+  return t;
+};
+// Kayıt bozuksa (eski sürüm, bulut) temiz duruma çevirir
+SAF.karneTemiz = (st, ay) => {
+  const ok = st && typeof st === 'object' && !Array.isArray(st);
+  const p = ok && Number.isFinite(st.p) ? Math.max(0, Math.floor(st.p)) : 0;
+  const got = ok && Array.isArray(st.got) ? [...new Set(st.got.filter(i => Number.isInteger(i) && i >= 0 && i < SAF.KARNE.esik.length))].sort((a, b) => a - b) : [];
+  return { m: ok && typeof st.m === 'string' ? st.m : ay, p, got };
+};
+// Ay döndüyse alınmamış ulaşılmış ödülleri toplar (odul) ve yolu sıfırlar; dönmediyse odul null
+SAF.karneDon = (st, d) => {
+  const ay = SAF.karneAy(d), t = SAF.karneTemiz(st, ay);
+  if (t.m === ay) return { st: t, odul: null };
+  const bek = SAF.karneBekleyen(t);
+  return { st: { m: ay, p: 0, got: [] }, odul: bek.length ? SAF.karneTopla(bek) : null };
+};
+SAF.karneEkle = (st, puan) => {
+  const once = SAF.karneBasamak(st.p), p = st.p + Math.max(0, puan || 0), sonra = SAF.karneBasamak(p);
+  return { st: { m: st.m, p, got: st.got.slice() }, yeni: sonra > once ? sonra : 0 };
+};
+SAF.karneAl = (st, i) => {
+  if (!Number.isInteger(i) || i < 0 || i >= SAF.karneBasamak(st.p) || st.got.includes(i)) return { st, odul: null };
+  return { st: { m: st.m, p: st.p, got: st.got.concat(i).sort((a, b) => a - b) }, odul: SAF.karneTopla([i]) };
+};
+
 function rng(seed) {
   let a = seed >>> 0;
   return function () {
@@ -5173,6 +5214,101 @@ const ART = (function () {
     o.querySelector('#ok').onclick = () => o.remove();
     o.querySelectorAll('.mapst:not(.off)').forEach(b => b.onclick = () => { o.remove(); document.querySelectorAll('#splash').forEach(x => x.remove()); startLevel(+b.dataset.n); });
     const cur = o.querySelector('.mapst.cur') || o.querySelector(`.mapst[data-n="${max}"]`); if (cur) cur.scrollIntoView({ block: 'center' });
+  }
+
+  // ---- Şoför Karnesi (aylık ödül yolu): arayüz. Hesap ve tablo mantık betiğinde (SAF.KARNE, SAF.karne*) ----
+  // Kayıt: store 'karne' = { m: 'YYYY-AA', p: puan, got: [alınan basamak sıraları] }. Ödül elle alınır; ay dönünce alınmayanlar kendiliğinden verilir.
+  {
+    const K_MIN = 6, K_GUC = { yer: '🅿️', kalkan: '🛡️', sure: '⏱️', cift: '🎫' };
+    document.head.insertAdjacentHTML('beforeend', `<style>
+  /* Sağ sütun: simgeler sahneye sığmazsa kesilmek yerine sola ikinci sütuna geçer; kısa ekranda simgeler küçülür */
+  .sside { bottom: 8px; flex-wrap: wrap-reverse; align-content: flex-start; }
+  @media (max-height: 700px) { .sside { gap: 6px; } .sic { width: 54px; border-radius: 15px; padding: 3px 1px 2px; } .sic span { font-size: 24px; } .sic small { font-size: 11px; } }
+  .kn-haber { position: absolute; left: 50%; top: calc(var(--hdr, 70px) + 30px); transform: translateX(-50%); z-index: 62; width: max-content; max-width: 92%; text-align: center; pointer-events: none; color: #fff; font-weight: 800; font-size: 18px; line-height: 1.25; padding: 12px 18px; border-radius: 18px; background: #16233a; border: 3px solid #ffc61a; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+  .kn-sub { margin: 0 0 8px; font-size: 14px; font-weight: 800; color: #6b5a3a; }
+  .kn-bar { position: relative; height: 24px; border-radius: 99px; background: #eadfcc; overflow: hidden; box-shadow: inset 0 1.5px 3px rgba(60,35,5,.3); }
+  .kn-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(180deg, #ffe27a, #f5a800); }
+  .kn-bar b { position: relative; font-size: 14px; line-height: 24px; color: #1d2a44; }
+  .kn-list { max-height: min(44vh, 340px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; margin: 10px -8px 12px; padding: 2px 8px; text-align: left; }
+  .kn-row { display: flex; align-items: center; gap: 9px; min-height: 50px; padding: 5px 8px; margin-bottom: 6px; border-radius: 14px; background: #efe3cb; font-weight: 800; color: #1d2a44; }
+  .kn-row.kilit .kn-od, .kn-row.kilit .kn-es { color: #6b5a3a; }
+  .kn-row.kilit .kn-no { background: #8a7a5c; }
+  .kn-row.hazir { background: #fff3bf; box-shadow: inset 0 0 0 2px #f59f00; }
+  .kn-row.alindi { background: #dff3e4; }
+  .kn-row.alindi .kn-no { background: #1f9d50; }
+  .kn-row.son:not(.alindi) { background: linear-gradient(180deg, #fff0a0, #ffd34d); }
+  .kn-no { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: #1d2a44; color: #fff; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .kn-od { flex: 1; font-size: 17px; line-height: 1.25; display: flex; flex-wrap: wrap; column-gap: 8px; }
+  .kn-od span { white-space: nowrap; }
+  .kn-es { font-size: 13px; color: #4d4028; white-space: nowrap; }
+  .kn-dr { flex-shrink: 0; width: 58px; text-align: center; font-size: 20px; }
+  .kn-al { flex-shrink: 0; width: 58px; min-height: 40px; border: none; border-radius: 12px; background: linear-gradient(180deg, #5ddc86, #1f9d50); color: #fff; font-family: inherit; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #13703a; text-shadow: 0 1px 1px rgba(0,70,28,.6); }
+  .kn-al:active { transform: translateY(2px); box-shadow: 0 1px 0 #13703a; }
+</style>`);
+    Object.assign(I18N.D, {
+      'Karne': 'Report', '📋 Şoför Karnesi': '📋 Driver Report', 'Al': 'Claim', 'Her yıldız {n} puan': 'Each star is {0} point',
+      'Karne: basamak {n} hazır': 'Driver Report: step {0} ready', 'Karne: geçen ayın ödülleri eklendi': 'Driver Report: last month\'s rewards added',
+    });
+    const kAcik = () => Math.max(store.get('level', 1), store.get('maxLevel', 1)) >= K_MIN;
+    const kVer = o => {
+      coins += o.c; gems += o.g; hints += o.h; store.set('coins', coins); store.set('gems', gems); store.set('hints', hints);
+      if (Object.keys(o.b).length) { for (const k in o.b) binv[k] = (binv[k] || 0) + o.b[k]; store.set('binv', binv); }
+    };
+    // Kaydı okur; ay döndüyse alınmamış ödülleri verip yolu sıfırlar
+    const kGet = (d = new Date()) => {
+      const r = SAF.karneDon(store.get('karne', null), d);
+      if (r.odul) {
+        kVer(r.odul); syncCounts();
+        // Açılışta olur; ortak bildirim kutusu açılışın altında kaldığı (z 40 < 50) için haber kendi kutusunda gösterilir
+        setTimeout(() => { const h = document.createElement('div'); h.className = 'kn-haber'; h.textContent = 'Karne: geçen ayın ödülleri eklendi'; $('app').appendChild(h); setTimeout(() => h.remove(), 2800); }, FAST ? 0 : 500);
+      }
+      if (r.odul || (store.get('karne', null) && store.get('karne', null).m !== r.st.m)) store.set('karne', r.st);
+      return r.st;
+    };
+    const kDot = () => { const n = kAcik() ? SAF.karneBekleyen(kGet()).length : 0; document.querySelectorAll('.kdot').forEach(d => d.hidden = !n); };
+    const kEkle = puan => {
+      const r = SAF.karneEkle(kGet(), puan); store.set('karne', r.st); kDot();
+      if (r.yeni) setTimeout(() => toast(`Karne: basamak ${r.yeni} hazır`), FAST ? 0 : 1600); // kazanma penceresi açıldıktan sonra
+      return r;
+    };
+    const kTxt = o => [o.c ? `+${o.c} 🪙` : '', o.g ? `+${o.g} 💎` : '', o.h ? `+${o.h} 💡` : '', ...Object.keys(o.b || {}).map(k => `+${o.b[k]} ${K_GUC[k]}`)].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+    function showKarne() {
+      const E = SAF.KARNE.esik, son = E.length - 1;
+      const o = overlay(`<h2>📋 Şoför Karnesi</h2><p class="kn-sub">Her yıldız 1 puan · ${SAF.karneKalanGun(new Date())} gün kaldı</p>
+        <div class="kn-bar"><i></i><b translate="no"></b></div><div class="kn-list"></div><button class="btn green" id="ok">Kapat</button>`);
+      o.style.zIndex = 61;
+      const list = o.querySelector('.kn-list');
+      const ciz = () => {
+        const st = kGet(), n = SAF.karneBasamak(st.p), top = list.scrollTop;
+        o.querySelector('.kn-bar i').style.width = Math.min(100, 100 * st.p / E[son]) + '%';
+        o.querySelector('.kn-bar b').textContent = n > son ? `⭐ ${st.p} ✓` : `⭐ ${st.p}/${E[n]}`;
+        list.innerHTML = SAF.KARNE.odul.map((od, i) => {
+          const d = st.got.includes(i) ? 'alindi' : i < n ? 'hazir' : 'kilit';
+          return `<div class="kn-row ${d}${i === son ? ' son' : ''}"><b class="kn-no" translate="no">${i + 1}</b><span class="kn-od" translate="no">${kTxt(od)}</span><small class="kn-es" translate="no">⭐ ${E[i]}</small>${
+            d === 'hazir' ? `<button class="kn-al" data-i="${i}">Al</button>` : `<span class="kn-dr">${d === 'alindi' ? '✅' : '🔒'}</span>`}</div>`;
+        }).join('');
+        list.scrollTop = top;
+        list.querySelectorAll('.kn-al').forEach(b => b.onclick = () => {
+          const i = +b.dataset.i, r = SAF.karneAl(kGet(), i); if (!r.odul) return;
+          store.set('karne', r.st); kVer(r.odul); sfx(r.odul.c || r.odul.g ? 'coin' : 'bonus'); buzz([20]);
+          if (i === son) confetti(3);
+          flyReward(b, r.odul.c, r.odul.g); ciz(); kDot();
+        });
+      };
+      ciz();
+      const ilk = list.querySelector('.kn-row.hazir') || list.querySelector('.kn-row.kilit'); if (ilk) list.scrollTop = Math.max(0, ilk.offsetTop - list.offsetTop - 56);
+      o.querySelector('#ok').onclick = () => o.remove();
+    }
+    EK.splash.push(s => {
+      const side = s.querySelector('.sside'); if (!side || !kAcik()) return;
+      side.insertAdjacentHTML('beforeend', '<button class="sic" id="sbkarne"><span>📋</span><small>Karne</small><i class="dot kdot" hidden></i></button>');
+      side.querySelector('#sbkarne').onclick = showKarne;
+      kDot();
+    });
+    EK.win.push(({ levelNo: n, stars, hard }) => { if (Math.max(n + 1, store.get('maxLevel', 1)) >= K_MIN) kEkle(SAF.karnePuan(stars, hard)); });
+    EK.dbg.showKarne = showKarne;
+    EK.dbg.karnePuan = n => kEkle(n).st;                       // test: puan ver
+    EK.dbg.karneDurum = d => kGet(d ? new Date(d) : undefined); // test: durumu oku (tarih verilirse o güne göre ay dönümü)
   }
 
   // ---- Günlük ödül ----
