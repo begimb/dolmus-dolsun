@@ -1185,7 +1185,8 @@ const I18N = (function () {
   }
   const done = new WeakMap();
   function node(n) {
-    if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) return; if (done.get(n) === n.nodeValue) return; const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; done.set(n, n.nodeValue); return; }
+    if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) || p.closest?.('[translate="no"]')) return; // sonradan yazılan metin de (yarış şeridi) çevrilmez
+      if (done.get(n) === n.nodeValue) return; const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; done.set(n, n.nodeValue); return; }
     if (n.nodeType !== 1) return;
     if (n.getAttribute && n.getAttribute('translate') === 'no') return; // oyunun adı (Dolmuş Dolsun / Crazy Riders) çevrilmez
     for (const a of ['placeholder', 'aria-label', 'title']) if (n.hasAttribute && n.hasAttribute(a)) { const v = n.getAttribute(a), w = t(v); if (w !== v) n.setAttribute(a, w); }
@@ -1214,7 +1215,7 @@ Object.assign(I18N.D, {"Bronz lig": "Bronze league", "Gümüş lig": "Silver lea
 Object.assign(I18N.D, {"🃏 {r} ✨": "🃏 {0} ✨", "🃏 {r}": "🃏 {0}", "{r}: {n} → {r}": "{0}: #{1} → {2}", "🎯 {n} yolcuyu yola çıkar · ⏱ {n} sn": "🎯 Get {0} riders moving · ⏱ {1} s", "🥉 Haftalık lig": "🥉 Weekly league", "🥉 {n} lig": "🥉 {0} league", "🥈 Haftalık lig": "🥈 Weekly league", "🥈 {n} lig": "🥈 {0} league", "🥇 Haftalık lig": "🥇 Weekly league", "🥇 {n} lig": "🥇 {0} league", "💎 Haftalık lig": "💎 Weekly league", "💎 {n} lig": "💎 {0} league", "👑 Haftalık lig": "👑 Weekly league", "👑 {n} lig": "👑 {0} league"});
 Object.assign(I18N.D, { "Çark": "Spin", "▶ Bölüm {n}": "▶ Level {0}", "💡 İpucu ·": "💡 Hint ·", "Harita": "Map", "Etkinlik": "Event", "❔ Nasıl oynanır?": "❔ How to play?", "☁️ Başka cihazda devam": "☁️ Continue on another device", "🔒 Bölüm {n}": "🔒 Level {0}", "Yolcuları doğru araca bindir!": "Get riders on the right van!" });
 Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
-Object.assign(I18N.D, { "Devam ▶": "Continue ▶", "Süre bitti, geçtin!": "Time's up, but you made it!", "🔥 {n} seri riskte": "🔥 {0} streak at risk", "%{n} · Çok yaklaştın!": "{0}% · So close!" });
+Object.assign(I18N.D, { "Paylaş": "Share", "Devam ▶": "Continue ▶", "Süre bitti, geçtin!": "Time's up, but you made it!", "🔥 {n} seri riskte": "🔥 {0} streak at risk", "%{n} · Çok yaklaştın!": "{0}% · So close!" });
 Object.assign(I18N.D, {"Çok yaklaştın!": "So close!", "💎 yetmiyor": "Not enough 💎", "🔥 {n} seri: baştan dersen biter": "🔥 {0} streak: restarting ends it", "🔥 {n} seri: {n} sn": "🔥 {0} streak: {1} s", "🔥 {n} seri: 🛡️ bedava": "🔥 {0} streak: free 🛡️", "🤝 Bir el: {n} durak yeri": "🤝 A hand: {0} stop spot"});
 Object.assign(I18N.D, {"Her durak {n} bölüm · her {n}'da 🎁": "Each stop is 1 level · 🎁 every {1}", "Hepsi: {n} 🪙 {n} 💎": "All: {0} 🪙 {1} 💎", "✓ Yarın yeni görevler": "✓ New tasks tomorrow", "⭐ {n} · 🏁 {n} · ödüllü araç {n} puan": "⭐ {0} · 🏁 {1} · reward vehicle {2} pts", "Puan ↑ = sıra ↑": "Points ↑ = rank ↑", "Güçlendirici?": "Booster?", "📺 {n} bedava": "📺 {0} free", "Kullan ve başla ▶": "Use and start ▶", "Saat bitmeden doldur, yoksa": "Fill it before the clock ends, or lose", "boş koltuk parası": "the empty-seat fares", "gider.": ".", "📺 {n} 🪙": "📺 {0} 🪙", "✓ {n} 🪙": "✓ {0} 🪙", "{n} koltuk, {n} kişi.": "{0} seats, {1} riders.", "Önce say": "Count first", "arkada kaldı. Öndekileri": "got stuck behind. Send the front ones", "🛟 Tek kurtarma hakkın var": "🛟 You have 1 rescue", "🛟 Kurtarma bitti: baştan!": "🛟 No rescue left: restart!", "↶ Geri al": "↶ Undo", "↶ Geri al · 📺": "↶ Undo · 📺", "↻ Baştan": "↻ Restart", "🎫 Bilet": "🎫 Fares", "Sandık seç!": "Pick a chest!"});
 Object.assign(I18N.D, {"🛟 Bölüm başına": "🛟 One", "tek kurtarma": "rescue", "hakkın var": "per level", "🛟 Kurtarma hakkını kullandın. Ya baştan, ya hiç!": "🛟 Rescue used. Start over or bust!", "⏱ {n} sn kala": "⏱ {0} s left", "💪 Kurtarmasız": "💪 No rescue"});
@@ -4912,7 +4913,7 @@ const ART = (function () {
       <h2 class="ribbon"${!o2.timeout && yarisVar() ? ' translate="no"' : ''}>${o2.timeout ? 'Süre bitti, geçtin!' : yarisVar() ? (LANG === 'tr' ? `🏁 ${rakipAd()} geride kaldı!` : `🏁 You beat ${rakipAd()}!`) : title}</h2>
       <div class="wkasa" translate="no"><i class="coin"></i><b class="kasaNum" data-from="${startCoins}" data-to="${coins}">${startCoins}</b><em class="kd">${delta >= 0 ? '+' : '−'}${Math.abs(delta)}</em></div>
       <div class="wchips">${chipsW}</div>
-      <div class="nextbar${ovun ? ' ikili' : ''}"><button class="btn green wnext" id="next">Devam ▶</button>${ovun ? `<button class="btn wpay" id="pay" aria-label="${LANG === 'tr' ? 'Paylaş' : 'Share'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8L12 3.500 16.500 8M5 12v7.500h14V12"/></svg></button>` : ''}</div>
+      <div class="nextbar${ovun ? ' ikili' : ''}"><button class="btn green wnext" id="next">Devam ▶</button>${ovun ? `<button class="btn wpay" id="pay" aria-label="Paylaş"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8L12 3.500 16.500 8M5 12v7.500h14V12"/></svg></button>` : ''}</div>
       <button class="adsmall" id="x2">📺 +${AD_LADDER[0]} 🪙</button>`, 'win');
     // begim (2026-12-21): yıldızlar ve tebrik daha şatafatlı: her yıldız inince parıltı patlaması, ses ve titreşim; arkada dönen altın ışınlar
     o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => {
