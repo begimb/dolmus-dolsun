@@ -71,7 +71,15 @@ test('akçe yetmezse hiçbir şey alınmaz ve kese eksiye düşmez', () => {
   K.ak = 60; assert(Dk.gucAl(K, 'raf')); assert.deepEqual([K.ak, K.guc.raf], [0, 2]);
 });
 test('alınan karakter bir kez ödenir, sonra bedava seçilir', () => { const K = Dk.bas({}); K.ak = 350; assert(Dk.sec(K, 'kisi', 'zeynep')); assert.equal(K.ak, 50); assert(Dk.sec(K, 'kisi', 'elif')); assert(Dk.sec(K, 'kisi', 'zeynep')); assert.equal(K.ak, 50); });
-test('günlük hediye günde bir kez', () => { const K = Dk.bas({}); assert.equal(Dk.hediye(K, 20261222).ak, 30); assert.equal(Dk.hediye(K, 20261222), null); assert.equal(Dk.hediye(K, 20261225).ak, 40, 'gün kaçırınca başa dönmez'); assert.equal(K.ak, 170); K.kisi = 'defne'; assert.deepEqual(Dk.hediye(K, 20261226), { ak: 100, guc: 'geri' }); assert.equal(K.guc.geri, 2); });
+test('geri dönüş ödülü: 3 gün ve daha uzun aradan sonraki ilk hediyeye 100 akçe ve altın mekik eklenir', () => {
+  const K = Dk.bas({}); assert.equal(Dk.donus(K, 20261222), false); Dk.hediye(K, 20261222); // ilk gün: ara yok
+  assert.equal(Dk.donus(K, 20261224), false); assert.equal(Dk.hediye(K, 20261224).don, undefined); // 2 gün ara: yok
+  const ak = K.ak, mk = K.guc.mekik; assert.equal(Dk.donus(K, 20270102), true); // yıl sonunu aşan 9 gün
+  const h = Dk.hediye(K, 20270102); assert.deepEqual(h.don, Dk.DONUS); assert.equal(K.ak, ak + h.ak + Dk.DONUS.ak); assert.equal(K.guc.mekik, mk + 1);
+  assert.equal(Dk.donus(K, 20270102), false); assert.equal(Dk.hediye(K, 20270102), null); // aynı gün ikinci kez yok
+  assert.equal(Dk.donus(K, 20270105), true); assert.equal(Dk.donus(K, 20270104), false); // tam 3 gün sınırı
+});
+test('günlük hediye günde bir kez', () => { const K = Dk.bas({}); assert.equal(Dk.hediye(K, 20261222).ak, 30); assert.equal(Dk.hediye(K, 20261222), null); assert.equal(Dk.hediye(K, 20261224).ak, 40, 'gün kaçırınca başa dönmez'); assert.equal(K.ak, 170); K.kisi = 'defne'; assert.deepEqual(Dk.hediye(K, 20261226), { ak: 100, guc: 'geri' }); assert.equal(K.guc.geri, 2); });
 test('kilim sandığı: beş kilimde bir, bir kez açılır, eski oyuncunun hakkı da durur', () => {
   const K = Dk.bas({}); K.b = 5; assert.equal(Dk.sandikVar(K), 0); assert.equal(Dk.sandikDolu(K), 4); assert.equal(Dk.sandikAc(K), null); assert.equal(K.ak, 100);
   K.b = 11; assert.equal(Dk.sandikVar(K), 2); const a = Dk.sandikAc(K); assert.equal(K.ak, 100 + a.ak); assert.equal(a.guc.length, 1); const b = Dk.sandikAc(K); assert.equal(b.kisi, 'defne'); assert(K.kisiler.includes('defne')); assert.equal(b.guc.length, 2); assert.equal(Dk.sandikAc(K), null);
