@@ -2003,6 +2003,25 @@ function groupsOf(queue, from) {
   return g;
 }
 
+// Garaj: günün fırsatı ve elmas paketleri (saf hesap). Gerçek para yok; jeton ve elmas.
+// Fırsat: alınmamış jetonlu eşyalardan biri, güne göre belirli (aynı gün hep aynı eşya). esyalar: [{ k: 'hat:fes', cost }]
+SAF.firsatSec = (gun, esyalar, sahip) => {
+  const a = esyalar.filter(e => e.cost > 0 && !sahip.includes(e.k)).map(e => e.k).sort();
+  if (!a.length) return null;
+  let h = 2166136261;
+  for (const ch of String(gun)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return a[(h >>> 0) % a.length];
+};
+SAF.firsatFiyat = cost => Math.round(cost * 0.7);          // %30 indirim, tam sayı jeton
+// Paket: var olan elmas dükkânı kalemlerinin birleşimi; fiyat tek tek toplamın %20-25 altında, tam sayı elmas
+SAF.PAKETLER = [
+  { id: 'pkDurak', icon: '🚏', name: 'Durak paketi', items: ['yer', 'kalkan'] },
+  { id: 'pkZaman', icon: '⏱️', name: 'Zaman paketi', items: ['sure', 'ipucu'] },
+  { id: 'pkUsta', icon: '🏆', name: 'Usta şoför paketi', items: ['yer', 'kalkan', 'sure', 'ipucu', 'cift'] },
+];
+SAF.paketFiyat = tekTek => Math.round(tekTek * 0.775);
+SAF.paketUcuz = (tekTek, fiyat) => Number.isSafeInteger(fiyat) && fiyat >= tekTek * 0.75 && fiyat <= tekTek * 0.8;
+
 if (typeof module !== 'undefined') module.exports = { COLORS, STOPS, levelParams, generateLevel, newState, tap, canTap, board, solve, solveFrom, groupsOf, casualLoss, smartLoss, targetLoss, locked, TIME, SAF, ...SAF };
 </script>
 <script>
@@ -3039,6 +3058,12 @@ const ART = (function () {
     { id: 'cift', icon: '🎫', name: 'Çift bilet · 5 bölüm', d: '5 bölüm bilet ×2', gem: 28, give: { cift: 5 } },
     { id: 'mega', icon: '🎁', name: 'Süper paket', d: 'Hepsinden 3 + 5 💡', gem: 45, give: { yer: 3, kalkan: 3, sure: 3, hint: 5 } },
   ];
+  // Paketler (GEMSHOP kalemlerinin birleşimi, tek tek almaktan ucuz): GEMSHOP'la aynı biçim + tek (tek tek toplam). Veri: SAF.PAKETLER
+  const GEMPACKS = SAF.PAKETLER.map(p => {
+    const its = p.items.map(i => GEMSHOP.find(x => x.id === i)), tek = its.reduce((a, x) => a + x.gem, 0), give = {};
+    its.forEach(x => Object.entries(x.give).forEach(([k, n]) => { give[k] = (give[k] || 0) + n; }));
+    return { ...p, its, tek, gem: SAF.paketFiyat(tek), give };
+  });
   let binv = { yer: 0, kalkan: 0, sure: 0, cift: 0, ...store.get('binv', {}) };
   const ciftX = () => (binv.cift > 0 ? 2 : 1);
 
@@ -3747,8 +3772,64 @@ const ART = (function () {
   const catsOf = tab => CATS[tab].filter(([c]) => !(c === 'face' && equip.who === 'kadin'));
   const shopList = cat => SHOP[cat].filter(it => inLand(it) || owned.includes(cat + ':' + it.id)).map(it => ({ it, c: cat }));
   let gTab = 'driver', gCat = 'who', gPrev = null;
+  // Günün fırsatı: alınmamış jetonlu eşyalardan biri gün boyu %30 indirimli (seçim SAF.firsatSec). Günün seçimi kayıtta durur:
+  // eşya alınınca o gün yenisi çıkmaz. Kayıt: firsat = { d: gün, k: 'hat:fes', g: görüldü mü }
+  document.head.insertAdjacentHTML('beforeend', `<style>
+  .gdeal { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 10px 6px; padding: 4px 10px 4px 6px; border: 0; border-radius: 14px; font-family: inherit; color: #3b2a00; cursor: pointer; text-align: left; background: linear-gradient(180deg, #ffe27a, #ffc61a); box-shadow: 0 2px 0 #a87b00; }
+  .gdeal .gdp { flex: none; width: 46px; height: 38px; border-radius: 10px; background: #2b1a5c; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .gdeal .gdp .driver { width: 38px !important; height: 38px !important; } .gdeal .gdp .pvv { width: 44px; } .gdeal .gdp .pvp { display: flex; } .gdeal .gdp .pvp svg { width: 20px; height: 32px; } .gdeal .gdp .hpv { font-size: 24px; line-height: 1; }
+  .gdeal .gdt { flex: 1; min-width: 0; } .gdeal .gdt em { display: block; font-style: normal; font-size: 10.5px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; color: #a8321a; }
+  .gdeal .gdt b { display: block; font-size: 14px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gdeal .gdf { flex: none; text-align: right; line-height: 1.1; } .gdeal .gdf s { display: block; font-size: 11px; opacity: .65; } .gdeal .gdf b { font-size: 15px; white-space: nowrap; }
+  .gi small.pp s { opacity: .6; font-weight: 700; margin-right: 3px; }
+  @media (max-height: 700px) { .gar:has(.gbar) .gdeal { display: none; } }
+  .gpkh { grid-column: 1 / -1; font-size: 14px; margin-top: 4px; text-align: left; }
+  .gi.gshop.gpk { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 8px 10px; text-align: left; }
+  .gi.gshop.gpk .gico { flex: none; width: 44px; height: 44px; font-size: 32px; }
+  .gi.gshop.gpk .gpt { flex: 1; min-width: 0; } .gi.gshop.gpk b { min-height: 0; margin: 0; font-size: 14px; } .gi.gshop.gpk small { margin-top: 2px; font-weight: 700; }
+  .gi.gshop.gpk small.gpc { font-size: 12px; color: #fff !important; } .gi.gshop.gpk .gp { flex: none; margin: 0; font-size: 15px; padding: 4px 12px 4px 8px; }
+  #garage { position: relative; } #garage .dot { position: absolute; top: 4px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: #e8262d; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+  #app.garopen.gkutla > #fx { visibility: visible; z-index: 57; }
+  .gkut { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 3; display: flex; align-items: center; justify-content: center; background: rgba(15,8,40,.72); pointer-events: none; animation: gkut .95s ease-out both; }
+  .gkut .gkc { text-align: center; animation: gkc .45s cubic-bezier(.2,1.5,.4,1) both; } .gkut .gkc b { display: block; margin-top: 8px; font-size: 22px; color: #ffd34d; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+  .gkut .gkp { width: 210px; height: 170px; margin: 0 auto; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 22px rgba(255,211,77,.7)); }
+  .gkut .gkp .pvv { width: 210px; } .gkut .gkp .pvp { display: flex; } .gkut .gkp .pvp svg { width: 86px; height: 136px; } .gkut .gkp .hpv { font-size: 110px; line-height: 1; }
+  @keyframes gkut { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes gkc { 0% { transform: scale(.3); } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .gkut .gkc { animation: none; } }
+  </style>`);
+  Object.assign(I18N.D, { 'Bugün': 'Today', 'Paketler': 'Bundles', 'Tek tek {n} 💎 yerine {n} 💎': '{1} 💎 instead of {0} 💎', 'Durak paketi': 'Stop bundle', 'Zaman paketi': 'Time bundle', 'Usta şoför paketi': 'Pro driver bundle',
+    '🚏 Durak paketi alındı!': '🚏 Stop bundle bought!', '⏱️ Zaman paketi alındı!': '⏱️ Time bundle bought!', '🏆 Usta şoför paketi alındı!': '🏆 Pro driver bundle bought!' });
+  const dealIt = k => { const [c, id] = k.split(':'), it = SHOP[c] && SHOP[c].find(x => x.id === id); return it && it.cost > 0 && !owned.includes(k) && inLand(it) && !(c === 'face' && equip.who === 'kadin') ? it : null; };
+  function deal() {
+    const d = dayStr(new Date()); let v = store.get('firsat', null);
+    if (!v || v.d !== d) {
+      const all = Object.keys(SHOP).flatMap(c => SHOP[c].map(it => ({ k: c + ':' + it.id, cost: it.cost }))).filter(e => dealIt(e.k));
+      v = { d, k: SAF.firsatSec(d, all, owned), g: 0 }; store.set('firsat', v);
+    }
+    const it = v.k && dealIt(v.k);
+    return it ? { k: v.k, cat: v.k.split(':')[0], id: it.id, it, cost: SAF.firsatFiyat(it.cost), seen: !!v.g } : null;
+  }
+  const costOf = (c, it, dl) => (dl && dl.k === c + ':' + it.id ? dl.cost : it.cost);
+  // Oyun ekranındaki Garaj düğmesinde nokta: bugünün fırsatı henüz görülmediyse
+  const garDot = () => { const b = $('garage'), d = deal(), o = b.querySelector('.dot'); if (d && !d.seen) { if (!o) b.insertAdjacentHTML('beforeend', '<i class="dot"></i>'); } else if (o) o.remove(); };
+  setTimeout(garDot, 0);
+  // Kutunun, fırsat şeridinin ve kutlamanın ortak önizlemesi
+  const pvOf = (c, it, sz) => c === 'horn' ? `<div class="hpv">${it.icon}</div>` : c === 'skin' ? `<div class="pvv">${ART.showVan({ color: COLORS[1].hex, dark: COLORS[1].dark, skin: it.id, upg: upg(), label: route(1) })}</div>`
+    : c === 'pax' ? `<div class="pvp">${[0, 1].map(k => ART.person(k ? 3 : 0, k + 2, it.id)).join('')}</div>` : driverSVG({ ...equip, [c]: it.id }, sz);
+  // Satın alma kutlaması: eşya büyükçe + konfeti, 1 saniyeden kısa; FAST iken yok
+  function kutla(c, it) {
+    const gar = document.querySelector('.gar'); if (FAST || !gar) return;
+    const k = document.createElement('div'); k.className = 'gkut';
+    k.innerHTML = `<div class="gkc"><div class="gkp">${pvOf(c, it, 160)}</div><b>${esc(it.name)}</b></div>`;
+    gar.appendChild(k); $('app').classList.add('gkutla'); buzz([30, 40, 60]); confetti(1);
+    setTimeout(() => { k.remove(); $('app').classList.remove('gkutla'); stopFx(); }, 950);
+  }
   function showGarage(tab, cat) {
     if (tab) { gTab = tab; gCat = cat || CATS[tab][0][0]; gPrev = null; }
+    const dl = deal();
+    if (dl && !dl.seen) store.set('firsat', { ...store.get('firsat', {}), g: 1 });
+    garDot();
     const keep = document.querySelector('.gar .ggrid'), sc = keep ? keep.scrollTop : 0;
     document.querySelectorAll('.gar').forEach(x => x.remove());
     const pe = { ...equip }; if (gPrev) pe[gPrev.cat] = gPrev.id;
@@ -3777,25 +3858,26 @@ const ART = (function () {
           <div class="ge"><span>❓</span>Durak sorusu<em>+${GEM_REWARD} 💎</em></div>
           <div class="ge"><span>✅</span>Görevler<em>+3 💎</em></div></div></div>
         <div class="gemhead">💎 <b>Elmas dükkânı</b></div>`
-        + GEMSHOP.map(it => `<button class="gi gemc gshop${gems < it.gem ? ' cant' : ''}" data-g="${it.id}"><span class="rb">${have[it.id] != null ? `Elinde: ${have[it.id]}` : 'Paket'}</span><div class="gico">${boostArt(it.id, it.icon)}</div><b>${esc(it.name)}</b><small>${esc(it.d)}</small><span class="gp">${gemSVG(15)} ${it.gem}</span></button>`).join('');
+        + GEMSHOP.map(it => `<button class="gi gemc gshop${gems < it.gem ? ' cant' : ''}" data-g="${it.id}"><span class="rb">${have[it.id] != null ? `Elinde: ${have[it.id]}` : 'Paket'}</span><div class="gico">${boostArt(it.id, it.icon)}</div><b>${esc(it.name)}</b><small>${esc(it.d)}</small><span class="gp">${gemSVG(15)} ${it.gem}</span></button>`).join('')
+        + `<div class="gpkh">🎁 <b>Paketler</b></div>`
+        + GEMPACKS.map(p => `<button class="gi gemc gshop gpk${gems < p.gem ? ' cant' : ''}" data-g="${p.id}"><div class="gico">${p.icon}</div><span class="gpt"><b>${esc(p.name)}</b><small class="gpc">${p.its.map(x => `${x.icon}×${Object.values(x.give)[0]}`).join(' ')}</small><small>Tek tek ${p.tek} 💎 yerine ${p.gem} 💎</small></span><span class="gp">${gemSVG(15)} ${p.gem}</span></button>`).join('');
     } else {
       grid = shopList(gCat).map(({ it, c }) => {
         const key = c + ':' + it.id, has = owned.includes(key), on = equip[c] === it.id, sel = gPrev && gPrev.cat === c && gPrev.id === it.id;
         const [rk, rn] = RAR(it);
-        const tmp = { ...equip, [c]: it.id };
-        const pv = c === 'horn' ? `<div class="hpv">${it.icon}</div>` : c === 'skin' ? `<div class="pvv">${ART.showVan({ color: vc.hex, dark: vc.dark, skin: it.id, upg: upg(), label: route(1) })}</div>`
-          : c === 'pax' ? `<div class="pvp">${[0, 1].map(k => ART.person(k ? 3 : 0, k + 2, it.id)).join('')}</div>` : driverSVG(tmp, 74);
-        return `<button class="gi r-${rk}${it.gem ? ' gemc' : ''}${on ? ' eq' : ''}${sel ? ' sel' : ''}" data-k="${key}"><span class="rb">${gTab === 'gem' ? CATN[c] + ' · ' : ''}${rn}</span><div class="pv">${pv}</div><b>${esc(it.name)}</b><em class="perk${itemBonus(it) ? '' : ' none'}">${perk(it)}</em><small class="${on || has ? '' : 'pp'}">${on ? '✓ Kullanılıyor' : has ? 'Senin · Seç' : price(it)}</small></button>`;
+        const pv = pvOf(c, it, 74);
+        return `<button class="gi r-${rk}${it.gem ? ' gemc' : ''}${on ? ' eq' : ''}${sel ? ' sel' : ''}" data-k="${key}"><span class="rb">${gTab === 'gem' ? CATN[c] + ' · ' : ''}${rn}</span><div class="pv">${pv}</div><b>${esc(it.name)}</b><em class="perk${itemBonus(it) ? '' : ' none'}">${perk(it)}</em><small class="${on || has ? '' : 'pp'}">${on ? '✓ Kullanılıyor' : has ? 'Senin · Seç' : dl && dl.k === key ? `<s>${it.cost}</s>${dl.cost} 🪙` : price(it)}</small></button>`;
       }).join('');
     }
     let bar = '';
     if (prevIt) {
       const key = gPrev.cat + ':' + gPrev.id, has = owned.includes(key);
-      const can = coins >= (prevIt.cost || 0);
-      bar = `<div class="gbar"><div><b>${esc(prevIt.name)}</b><small><span>${RAR(prevIt)[1]}</span> · <span>${perk(prevIt)}</span> · <span>${esc(prevIt.d || '')}</span></small></div>${has ? '<button class="btn green" id="gEq">Kullan</button>' : `<button class="btn gold" id="gBuy" ${can ? '' : 'disabled'}>${can ? 'Satın al · ' : 'Yetersiz · '}${price(prevIt)}</button>`}</div>`;
+      const cst = costOf(gPrev.cat, prevIt, dl), can = coins >= (cst || 0);
+      bar = `<div class="gbar"><div><b>${esc(prevIt.name)}</b><small><span>${RAR(prevIt)[1]}</span> · <span>${perk(prevIt)}</span> · <span>${esc(prevIt.d || '')}</span></small></div>${has ? '<button class="btn green" id="gEq">Kullan</button>' : `<button class="btn gold" id="gBuy" ${can ? '' : 'disabled'}>${can ? 'Satın al · ' : 'Yetersiz · '}${cst !== prevIt.cost ? cst + ' 🪙' : price(prevIt)}</button>`}</div>`;
     }
     const g = document.createElement('div'); g.className = 'gar';
     g.innerHTML = `<div class="gtop"><b>🚐 Garaj</b><span class="wal"><i class="coin"></i>${coins}<span>💎 ${gems}</span></span><button class="gx" id="gx" aria-label="Kapat">✕</button></div>
+      ${dl ? `<button class="gdeal" id="gDeal"><span class="gdp">${pvOf(dl.cat, dl.it, 38)}</span><span class="gdt"><em><span>Bugün</span> ${LANG === 'tr' ? '−%30' : '−30%'}</em><b>${esc(dl.it.name)}</b></span><span class="gdf"><s>${dl.it.cost}</s><b>${dl.cost} 🪙</b></span></button>` : ''}
       <div class="stage${gTab === 'gem' ? ' gemst' : ''}"><div class="wall"></div><div class="neon">DOLMUŞ GARAJI</div><div class="lamp l1"></div><div class="lamp l2"></div><div class="rays"></div><div class="floor"></div><div class="refl"></div>${Array.from({ length: 9 }, (_, i) => `<i class="spk" style="left:${8 + i * 10.5}%;top:${12 + (i * 37) % 55}%;animation-delay:${(i * .37).toFixed(2)}s"></i>`).join('')}${stage}${nameTag}</div>
       <div class="gtabs">${[['driver', '🧑‍✈️ Şoför'], ['pax', '🧍 Yolcu'], ['car', '🚐 Araç'], ['gem', '💎 Elmas']].map(([t, n]) => `<button data-t="${t}" class="${gTab === t ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${catsOf(gTab).length > 1 ? `<div class="gchips">${catsOf(gTab).map(([c, n]) => `<button data-c="${c}" class="${gCat === c ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
@@ -3808,10 +3890,12 @@ const ART = (function () {
     const gg = g.querySelector('.ggrid'); gg.scrollTop = sc;
     const gsel = g.querySelector('.gi.sel'); if (gsel) gsel.scrollIntoView({ block: 'nearest' });
     g.querySelector('#gx').onclick = () => { g.remove(); $('app').classList.remove('garopen'); gPrev = null; render(); };
+    // Fırsat şeridi: eşyanın sekmesine gider, ön izlemeyi açar (satın alma var olan çubuktan)
+    if (dl) g.querySelector('#gDeal').onclick = () => { gTab = Object.keys(CATS).find(t => CATS[t].some(([c]) => c === dl.cat)); gCat = dl.cat; gPrev = { cat: dl.cat, id: dl.id }; sfx('tap'); showGarage(); if (dl.cat === 'horn' && actx) hornSfx(dl.id); };
     g.querySelectorAll('.gtabs button').forEach(b => b.onclick = () => showGarage(b.dataset.t));
     g.querySelectorAll('.gchips button').forEach(b => b.onclick = () => { gCat = b.dataset.c; gPrev = null; showGarage(); });
     g.querySelectorAll('.gshop').forEach(b => b.onclick = () => {
-      const it = GEMSHOP.find(x => x.id === b.dataset.g);
+      const it = GEMSHOP.concat(GEMPACKS).find(x => x.id === b.dataset.g);
       if (gems < it.gem) { toast(`Yeterli elmasın yok (${it.gem} 💎 gerekir). Elmas, durak sorularından ve görevlerden gelir.`); sfx('no'); return; }
       gems -= it.gem; store.set('gems', gems);
       Object.entries(it.give).forEach(([k, n]) => { if (k === 'hint') { hints += n; store.set('hints', hints); } else binv[k] = (binv[k] || 0) + n; });
@@ -3839,14 +3923,15 @@ const ART = (function () {
     });
     const bb = g.querySelector('#gBuy');
     if (bb) bb.onclick = () => {
-      const it = prevIt;
-      if (coins < it.cost) { toast('Yeterli jetonun yok'); sfx('no'); return; }
-      coins -= it.cost;
+      const it = prevIt, cst = costOf(gPrev.cat, it, dl), cat = gPrev.cat;
+      if (coins < cst) { toast('Yeterli jetonun yok'); sfx('no'); return; }
+      coins -= cst;
       const key = gPrev.cat + ':' + gPrev.id;
       owned.push(key); equip[gPrev.cat] = gPrev.id;
       store.set('owned', owned); store.set('equip', equip); store.set('coins', coins); store.set('gems', gems);
-      sfx('cash'); toast(it.name + ' senin oldu!'); gPrev = null; renderTop(); showGarage();
+      sfx('cash'); if (LANG === 'tr') toast(it.name + ' senin oldu!'); else toast(`${I18N.D[it.name] || it.name} is yours!`, true); gPrev = null; renderTop(); showGarage();
       const st = document.querySelector('.gar .stage'); if (st) { st.classList.add('wow'); }
+      kutla(cat, it);
     };
     const be = g.querySelector('#gEq');
     if (be) be.onclick = () => { equip[gPrev.cat] = gPrev.id; store.set('equip', equip); gPrev = null; renderTop(); showGarage(); };
