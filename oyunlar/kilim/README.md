@@ -37,3 +37,7 @@ Adres (yayınlanınca): `https://begimb.github.io/puskul/`, indirme sayfası `in
 `node oyunlar/kilim/web.mjs` oyun dosyalarını ve `web/` klasörünü `web-cikti/` içinde birleştirir (yayın adresi `https://begimb.github.io/puskul/`), `node oyunlar/kilim/web_kontrol.mjs` çıktıyı alt adreste açıp tanıtım, gizlilik ve destek sayfalarını, ilk hamleyi ve internetsiz açılışı dener.
 Arama motorları için `web.mjs` tanıtım sayfasını iki adrese yazar (`indir.html` Türkçe, `download.html` İngilizce) ve her sayfaya başlık, paylaşım kartı (`web/tanitim/kart.jpg`), `sitemap.xml`, `llms.txt` ekler; `robots.txt` begimb.github.io kökündedir.
 `web/indir.html` tanıtım sayfası, `gizlilik.html` ve `destek.html` yan sayfalar; görünüm `sayfa.css`, dil ve destek formu `sayfa.js`. Tanıtım ekran görüntüleri (`web/tanitim/`, Türkçe ve İngilizce) oyundan üretilir: `node oyunlar/kilim/web_ekran.mjs`.
+
+## Atölyem ve bildirimler (27.12.2026)
+- **Atölyem:** toplanan yıldızla sekiz eşya açılır (`Dk.ESYA`), dokununca odaya konur ve 25 akçe verir. Çizim: `cizim3b/esya.py`, resimler `g/e-*.webp`.
+- **Bildirim:** yalnız uygulamada, telefonda zamanlanır (`@capacitor/local-notifications`, sunucu yok): yarın, 3. ve 7. gün 19:00'da birer hatırlatma (`Dk.bildirimPlan`). İzin açılışta sorulmaz; üçüncü bölümden sonra eve dönünce oyunun kendi kartı sorar. Ayarlarda aç-kapa. Tam saatli alarm izni manifestten çıkarılır.
