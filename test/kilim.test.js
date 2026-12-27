@@ -176,3 +176,21 @@ test('usta yolu: yıldız ve görev puanıyla ilerler, ödüller sırayla alın�
   const T = Dk.bas({}); T.kediler.push('bere', 'tac'); Dk.yolIsle(T, ay, 1e4); let top = 0; for (let o; (o = Dk.yolAl(T, ay));) { assert(!o.kedi); top += o.ak || 0; } assert(top > 0, 'zaten varsa yerine akçe');
 });
 test('kazanma serisi ilk bitirişte ek akçe verir', () => { assert.equal(Dk.odul({ ilk: true, y: 1, seri: 3 }).p.seri, 15); assert.equal(Dk.odul({ ilk: true, y: 1, seri: 9 }).p.seri, 25); assert.equal(Dk.odul({ ilk: false, y: 1, seri: 3 }).p.seri, undefined); assert.equal(Dk.odul({ ilk: true, y: 1, seri: 1 }).p.seri, undefined); });
+test('atölye eşyaları: yıldızla açılır, bir kez konur, akçe verir, bozuk kayıt temizlenir', () => {
+  const K = Dk.bas({}); K.y = { 1: 3, 2: 2 }; assert.equal(Dk.yildiz(K), 5); assert.equal(Dk.esyalar(K).some(e => e.hazir), false); assert.equal(Dk.esyaKoy(K, 'hali'), null);
+  K.y[3] = 1; assert.deepEqual(Dk.esyalar(K).filter(e => e.hazir).map(e => e.ad), ['hali']); const ak = K.ak; assert.deepEqual(Dk.esyaKoy(K, 'hali'), { ad: 'hali', ak: Dk.ESYA_AK }); assert.equal(K.ak, ak + Dk.ESYA_AK);
+  assert.equal(Dk.esyaKoy(K, 'hali'), null, 'ikinci kez konmaz'); assert.equal(K.ak, ak + Dk.ESYA_AK); assert.equal(Dk.esyaKoy(K, 'yok'), null); assert.equal(Dk.esyaSira(K).ad, 'saksi');
+  assert.ok(Dk.ESYA.at(-1)[1] <= 48 * 3, 'son eşya bütün yıldızlarla alınabilir'); assert.ok(Dk.ESYA.every((e, i) => !i || e[1] > Dk.ESYA[i - 1][1]));
+  assert.deepEqual(Dk.tamamla({ es: ['hali', 'hali', 'x"><img>', 'raf'], y: 'bozuk' }).es, ['hali', 'raf']); assert.equal(Dk.yildiz({ y: { 1: 'a', 2: 9 } }), 3, 'bozuk yıldız sayılmaz, en çok 3');
+});
+test('geri çağırma bildirimleri: izin verilmişse yarın, 3. ve 7. gün akşam birer tane; kapalıysa hiç', () => {
+  const K = Dk.bas({}), t = new Date(2026, 11, 27, 23, 40).getTime(); assert.deepEqual(Dk.bildirimPlan(K, t), [], 'sorulmadan bildirim yok');
+  Dk.bildirimCevap(K, 100, true); const p = Dk.bildirimPlan(K, t); assert.deepEqual(p.map(b => b.tur), ['hediye', 'ozlem', 'usta']); assert.equal(new Set(p.map(b => b.id)).size, 3);
+  assert.deepEqual(p.map(b => { const d = new Date(b.at); return [d.getMonth(), d.getDate(), d.getHours()]; }), [[11, 28, 19], [11, 30, 19], [0, 3, 19]], 'ay ve yıl sonunu geçer, hep 19:00');
+  Dk.bildirimCevap(K, 101, false); assert.deepEqual(Dk.bildirimPlan(K, t), []);
+});
+test('bildirim izni: ilk üç bölümden sonra sorulur, "şimdi değil" denince 7 gün sonra bir kez daha, sonra hiç', () => {
+  const K = Dk.bas({}); K.b = 3; assert.equal(Dk.bildirimSor(K, 100), false, 'erken sorulmaz'); K.b = 4; assert.equal(Dk.bildirimSor(K, 100), true);
+  Dk.bildirimCevap(K, 100, false); assert.equal(Dk.bildirimSor(K, 106), false); assert.equal(Dk.bildirimSor(K, 107), true); Dk.bildirimCevap(K, 107, false); assert.equal(Dk.bildirimSor(K, 300), false);
+  const E = Dk.bas({}); E.b = 9; Dk.bildirimCevap(E, 100, true); assert.equal(Dk.bildirimSor(E, 200), false, 'evet diyene sorulmaz'); assert.equal(Dk.tamamla({ bil: 'x' }).bil, undefined);
+});
