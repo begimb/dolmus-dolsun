@@ -1101,6 +1101,18 @@
   .citytag { font-size: 14px; padding: 8px 13px; min-height: 36px; }
   /* 12) Kaybedince tek seçenek "Baştan" ise ana eylem gibi görünür (kurtarma düğmesi varken beyaz kalır) */
   #app .losecard > .nearbar + .btn.white, #app .losecard > .wchips + .btn.white { background: linear-gradient(180deg, #5ddc86 0, #2fb765 48%, #1f9d50 100%); color: #fff; border-color: #0f5e2e; text-shadow: 0 2px 0 #0d5a2c, 0 0 2px #0d5a2c; box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,60,20,.18), 0 5px 0 #13703a, 0 9px 14px rgba(0,0,0,.22); }
+  /* Uyarılar büyük (Begim 27.12) */
+  #toasts .toast { font-size: 20px; line-height: 1.25; padding: 13px 20px; border-radius: 18px; background: #16233a; border: 3px solid #ffc61a; box-shadow: 0 8px 22px rgba(0,0,0,.45); animation: tpop .35s cubic-bezier(.2,1.7,.4,1); }
+  #toasts .toast.kotu { background: #c8142a; border-color: #fff; }
+  @keyframes tpop { from { transform: scale(.5); opacity: 0; } }
+  .ftxt.bad { font-size: 30px; }
+  /* Rakip dolmuşla yarış (süreli bölümler): iki şerit */
+  #yaris { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; margin: 0 0 6px; font-size: 13px; line-height: 1.15; font-weight: 900; color: #3b2f22; }
+  #yaris[hidden] { display: none; }
+  #yaris i { height: 9px; border-radius: 9px; background: #d9c8ac; overflow: hidden; }
+  #yaris i::before { content: ''; display: block; height: 100%; width: var(--o, 0%); background: #22a653; border-radius: 9px; transition: width .25s; }
+  #yaris i + b + i::before { background: #e8262d; }
+  @media (prefers-reduced-motion: reduce) { #toasts .toast { animation: none; } }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1139,6 +1151,7 @@
   </div>
   <div id="queuewrap">
     <div class="goal"><span id="goaltxt">🎯 Hedef: herkesi yola çıkar</span><span id="timer" hidden></span><div class="bar"><i id="gbar"></i></div><span id="gtxt"></span></div>
+    <div id="yaris" translate="no" hidden><b></b><i></i><b></b><i></i></div>
     <div class="qhead"><span>SIRADAKİLER · NEREYE?</span><button id="qall" class="qall"><span class="qpill"><span id="qcount"></span><span class="qtum"> · TÜMÜ</span> ›</span></button></div>
     <div id="queue"></div>
   </div>
@@ -1593,11 +1606,13 @@ function rng(seed) {
 function levelParams(n) {
   // Zorluk hızlı artar. Begim (2026-12-19): bu tür oyunlarda toplam kapasite ihtiyaçla örtüşür;
   // otoparkta fazla (yolcusuz) araç yok, her aracın koltukları tam dolacak kadar yolcu var.
-  const hard = n >= 5 && n % 5 === 0;
+  // Begim (2026-12-25): 1-4 kolay, 5'ten itibaren giderek zor. İlk "ZOR" bölüm 10; 5-9 arası her bölüm bir öncekinden zor.
+  const hard = n >= 10 && n % 5 === 0;
   let p;
   // begim (2026-12-19, 2. tur): "bölümler çok kolay geçiliyor". İlk 3 bölüm öğretici, sonra hızla sıkılaşır.
   if (n <= 2) p = { colors: 2, lanes: 3, depth: 2, caps: [4], window: 1, slots: 5, extra: 0 };
   else if (n === 3) p = { colors: 3, lanes: 3, depth: 2, caps: [3, 4], window: 1, slots: 5, extra: 0 };
+  else if (n === 4) p = { colors: 4, lanes: 4, depth: 2, caps: [3, 4], window: 1, slots: 5, extra: 0 };
   else if (n <= 6) p = { colors: 4, lanes: 4, depth: 3, caps: [3, 4, 8], window: 2, slots: 5, extra: 0 };
   else if (n <= 9) p = { colors: 4, lanes: 5, depth: 3, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 0 };
   else if (n <= 14) p = { colors: 5, lanes: 5, depth: 3, caps: [3, 4, 6, 8], window: 3, slots: 5, extra: 0 };
@@ -1606,14 +1621,14 @@ function levelParams(n) {
   else if (n <= 60) p = { colors: 6, lanes: 6, depth: 4, caps: [3, 4, 6, 8], window: 4, slots: 4, extra: 0 };
   else p = { colors: 6, lanes: 6, depth: 5, caps: [3, 4, 6, 8], window: 4, slots: 4, extra: 0 };
   p.extra = 0;
-  // begim (2026-12-20): park yerleri azalsın → 4. bölümden itibaren durakta 1 yer eksik (en az 3)
-  if (n >= 4) p.slots = Math.max(3, p.slots - 1);
+  // begim (2026-12-20): park yerleri azalsın → 5. bölümden itibaren durakta 1 yer eksik (en az 3)
+  if (n >= 5) p.slots = Math.max(3, p.slots - 1);
   if (hard) { p = { ...p, window: Math.min(4, p.window + 1), slots: Math.max(3, p.slots - 1) }; }
   p.hidden = n >= 7 ? (n >= 60 ? 0.4 : n >= 14 ? 0.3 : 0.2) : 0;   // "?" gizli araç: öne gelene kadar güzergâhı görünmez
   p.locks = n >= 10 ? (n >= 70 ? 3 : n >= 18 ? 2 : 1) : 0;        // kilitli araç: N araç kalkınca açılır
   // Süre: hamle başına düşünme süresi (araç animasyonu sırasında saat durur)
-  // Kalkış saati: durakta bekleyen her araç bu kadar düşünme süresi sonra dolmasa da kalkar (4. bölümden itibaren)
-  p.depart = n < 4 ? 0 : Math.round(Math.max(12, 22 - (n - 4) * 0.4) * (hard ? 0.9 : 1));
+  // Kalkış saati: durakta bekleyen her araç bu kadar düşünme süresi sonra dolmasa da kalkar (5. bölümden itibaren)
+  p.depart = n < 5 ? 0 : Math.round(Math.max(12, 22 - (n - 4) * 0.4) * (hard ? 0.9 : 1));
   // Süre (begim 2026-12-19): ilk 10 bölüm süresiz; 11. bölümden itibaren hamle başına 6 sn'den 2,5 sn'ye iner
   // begim (2026-12-19 akşam): daha heyecanlı → saat 6. bölümden başlar ve daha sıkı
   // begim (2026-12-20): süre kısalsın ki ek süre istesin
@@ -1629,14 +1644,15 @@ const TIME = { boost: 10, gift: 4, rescue: 10, penalty: 5, streak: 3 };
 
 // Hedef zorluk: "normal oyuncu" (çoğunlukla sıradaki yolcunun aracını çağıran) bu oranda kaybetsin
 function targetLoss(n) {
-  // Ölçü: düşünen ama ara sıra yanılan oyuncu (smartLoss). İlk 3 bölüm öğretici.
-  // Sanal oyuncu (2026-12-21): eğri düz yükseliyordu, 12. bölümde duvar vardı. Tutan bulmacalar gibi "lunapark":
-  // her 5'te bir zor bölüm, hemen ardından nefes aldıran kolay bölüm, aradakiler yavaş yükselir.
+  // Ölçü: düşünen ama ara sıra yanılan oyuncu (smartLoss).
+  // Begim (2026-12-25): "oyun basit diyorlar; 1-4 kolay olsun, 5'ten itibaren zorlaşsın" → 5-10 basamak basamak yükselir.
+  // 10'dan sonra "lunapark" (sanal oyuncu, 2026-12-21): her 5'te bir zor bölüm, ardından nefes; nefes de 5. bölümden kolay değil.
   if (n <= 3) return 0;
-  const base = Math.min(0.45, 0.12 + (n - 4) * 0.007);
-  if (n >= 5 && n % 5 === 0) return Math.min(0.7, base + 0.15 + Math.min(0.15, n * 0.004)); // zor bölüm sıçraması yavaş büyür
-  if (n % 5 === 1) return base * 0.4;          // zor bölümden sonra nefes
-  if (n % 5 === 4) return Math.min(0.55, base + 0.06); // zordan önce ısınma
+  if (n <= 10) return [0.03, 0.16, 0.22, 0.28, 0.34, 0.4, 0.48][n - 4];
+  const base = Math.min(0.5, 0.32 + (n - 11) * 0.005);
+  if (n % 5 === 0) return Math.min(0.7, base + 0.17);
+  if (n % 5 === 1) return base * 0.65;         // zor bölümden sonra nefes
+  if (n % 5 === 4) return base + 0.05;         // zordan önce ısınma
   return base;
 }
 
@@ -1749,7 +1765,8 @@ function smartLoss(lv, sims, seed, noise = 0.1) {
 function generateLevel(n) {
   const target = targetLoss(n);
   const pool = [];
-  for (let attempt = 0; attempt < 24; attempt++) {
+  const ilk = n > 4 && n < 11, aday = ilk ? 48 : 24; // 5-10 basamakları birbirine yakın: sıra bozulmasın diye daha çok aday, daha kesin ölçü
+  for (let attempt = 0; attempt < aday; attempt++) {
     const lv = buildCandidate(n, attempt);
     lv.loss = smartLoss(lv, 50, n * 13 + attempt);
     pool.push(lv);
@@ -1768,9 +1785,9 @@ function generateLevel(n) {
   }
   // 50 oyunluk ölçüm şansa açık (19. bölüm %32 göründü, gerçekte %46 idi): en yakın 8 adayı daha çok oyunla yeniden ölç
   const top = pool.splice(0, 8);
-  top.forEach(lv => { lv.loss = smartLoss(lv, 200, n * 17 + 3, 0.12); });
+  top.forEach(lv => { lv.loss = smartLoss(lv, ilk ? 600 : 200, n * 17 + 3, 0.12); });
   pool.unshift(...top.sort((a, b) => off(a) - off(b)));
-  for (let attempt = 24; attempt < 400; attempt++) pool.push(buildCandidate(n, attempt));
+  for (let attempt = aday; attempt < 400; attempt++) pool.push(buildCandidate(n, attempt));
   for (const lv of pool) {
     const sol = solve(lv);
     if (!sol) continue;
@@ -3125,7 +3142,25 @@ const ART = (function () {
     $('hint').innerHTML = hints > 0 ? `💡 İpucu (${hints})` : `💡 İpucu · <i class="coin" style="width:16px;height:16px;vertical-align:-3px"></i> 30`;
   }
 
+  // Süreli bölümlerde (4'ten itibaren) rakip dolmuşla yarış (Püskül'deki gibi): rakip süreyle ilerler, süre bitince o kazanır
+  let yOnde = 1;
+  const rakipAd = () => ['Rıza', 'Ayten', 'Nuri', 'Kemal'][levelNo % 4];
+  const yarisVar = () => !!(level && level.time && levelNo >= 4);
+  function renderRace() {
+    const e = $('yaris'); e.hidden = !yarisVar(); if (e.hidden) return;
+    const ben = state.qi / level.queue.length, o = Math.max(0, Math.min(1, 1 - timeLeft / level.time)), [a, , b] = e.children, ad = rakipAd();
+    a.textContent = LANG === 'tr' ? 'Sen' : 'You'; b.textContent = ad;
+    e.children[1].style.setProperty('--o', ben * 100 + '%'); e.children[3].style.setProperty('--o', o * 100 + '%');
+    if (state.status !== 'play') return;
+    const simdi = o > ben + .12 ? 0 : ben > o + .03 ? 1 : yOnde;
+    if (simdi !== yOnde) {
+      toast(simdi ? (LANG === 'tr' ? `💪 ${ad} geride kaldı!` : `💪 You passed ${ad}!`) : (LANG === 'tr' ? `⚠️ ${ad} öne geçti!` : `⚠️ ${ad} is ahead!`), true, !simdi);
+      yOnde = simdi;
+    }
+  }
+
   function renderTimer() {
+    renderRace();
     const t = $('timer'), on = !!(level && level.time);
     t.hidden = !on; $('goaltxt').hidden = on;
     const sec = Math.max(0, Math.ceil(timeLeft)), hurry = on && sec <= 10 && sec > 0 && state.status === 'play';
@@ -3202,7 +3237,7 @@ const ART = (function () {
       // begim (2026-12-21): dolmadan kalkan her araç saatten süre götürür
       const pen = level.time ? TIME.penalty : 0;
       if (pen) { timeLeft = Math.max(0, timeLeft - pen); const t = $('timer'); t.classList.remove('pen'); void t.offsetWidth; t.classList.add('pen'); floatTxt(t, `−${pen} sn`, 'bad'); buzz([60, 40, 60]); renderTimer(); }
-      toast(`⏱ ${route(d.c)}: ${empty} boş koltuk · −${lost} 🪙${pen ? ` · −${pen} sn` : ''}`);
+      toast(`⏱ ${route(d.c)}: ${empty} boş koltuk · −${lost} 🪙${pen ? ` · −${pen} sn` : ''}`, false, true);
     }
     busy = false;
     if (state.status !== 'play') tapQ = []; else setTimeout(drainTaps, 0);
@@ -3235,11 +3270,11 @@ const ART = (function () {
   }
   const adRetry = (b, txt) => () => { b.disabled = false; b.textContent = txt; };
 
-  function toast(msg, raw) {
+  function toast(msg, raw, bad) {
     let box = $('toasts'); if (!box) { box = document.createElement('div'); box.id = 'toasts'; $('app').appendChild(box); }
     while (box.children.length > 2) box.firstChild.remove();
-    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; if (raw) t.setAttribute('translate', 'no');
-    box.appendChild(t); setTimeout(() => t.remove(), 1900);
+    const t = document.createElement('div'); t.className = bad ? 'toast kotu' : 'toast'; t.textContent = msg; if (raw) t.setAttribute('translate', 'no');
+    box.appendChild(t); setTimeout(() => t.remove(), 2600);
   }
 
   function applyTheme() {
@@ -3274,7 +3309,7 @@ const ART = (function () {
     level = makeLevel(n);
     state = newState(level);
     hintLane = -1; continued = false; busy = false; tapQ = []; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0; shieldOn = false; boostAd = false; resetMath(level.queue);
-    timeLeft = level.time || 0; timeAdded = false; lastTick = performance.now();
+    yOnde = 1; timeLeft = level.time || 0; timeAdded = false; lastTick = performance.now();
     giftAt = !FAST && !params.has('nosurprise') && n >= 4 && Math.random() < .5 ? Math.floor(level.queue.length * (.3 + Math.random() * .5)) : -1;
     till = { fare: 0, lostSeats: 0, lostMoney: 0, early: 0 }; startCoins = coins; lastCount = -1; $('queuewrap').classList.remove('angry');
     document.querySelectorAll('.overlay,.banner,#coach').forEach(o => o.remove());
@@ -4876,7 +4911,7 @@ const ART = (function () {
     const chipsW = [up > 0 ? `<button class="wchip rk hot" id="rk">🏆 <b class="rjn">${ordN(before)}</b><em>▲${fmtN(up)}</em></button>` : `<button class="wchip rk" id="rk">🏆 <b>${ordN(after)}</b></button>`,
       `<span class="wchip">${lgN} +${lgp}</span>`, streak >= 2 ? `<span class="wchip fire">🔥 ${streak}</span>` : ''].join('');
     const o = overlay(`<div class="winrays"></div><div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
-      <h2 class="ribbon">${o2.timeout ? 'Süre bitti, geçtin!' : title}</h2>
+      <h2 class="ribbon"${!o2.timeout && yarisVar() ? ' translate="no"' : ''}>${o2.timeout ? 'Süre bitti, geçtin!' : yarisVar() ? (LANG === 'tr' ? `🏁 ${rakipAd()} geride kaldı!` : `🏁 You beat ${rakipAd()}!`) : title}</h2>
       <div class="wkasa" translate="no"><i class="coin"></i><b class="kasaNum" data-from="${startCoins}" data-to="${coins}">${startCoins}</b><em class="kd">${delta >= 0 ? '+' : '−'}${Math.abs(delta)}</em></div>
       <div class="wchips">${chipsW}</div>
       <div class="nextbar"><button class="btn green wnext" id="next">Devam ▶</button></div>
@@ -4968,7 +5003,7 @@ const ART = (function () {
     // Bölüm başına tek kurtarma: geri al, +1 yer ya da ek süreden yalnız biri (begim: "duraklar sadece bir kere boşalsın")
     const canSave = !continued && !undos;
     if (why.time) {
-      const o = overlay(`<div class="mob"><div class="bub">Nerede kaldı bu dolmuş?!</div>${mobTrio()}</div><h2>Yolcular isyan etti!</h2>
+      const o = overlay(`<div class="mob">${yarisVar() ? `<div class="bub" translate="no">${LANG === 'tr' ? `🏁 ${rakipAd()} senden önce bitirdi!` : `🏁 ${rakipAd()} finished first!`}</div>` : '<div class="bub">Nerede kaldı bu dolmuş?!</div>'}${mobTrio()}</div><h2>Yolcular isyan etti!</h2>
         <div class="nearbar"><i style="width:${Math.round(100 * state.qi / state.queue.length)}%"></i><b>⏱ ${state.qi}/${state.queue.length}</b></div>
         ${!canSave ? '' : `<div style="display:flex;gap:8px"><button class="btn gold" id="cont">📺 +${TIME.rescue} sn</button><button class="btn gold" id="buy" ${coins < 60 ? 'disabled' : ''}>60 🪙 · +${TIME.rescue} sn</button></div>`}
         <button class="btn white" id="retry">↻ Baştan</button>`, 'losecard');
