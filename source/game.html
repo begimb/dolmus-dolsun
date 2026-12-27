@@ -1586,6 +1586,51 @@ function rng(seed) {
   };
 }
 
+// ---- Günün Bölümü (saf): tarih → tohum → bölüm, seri, ay takvimi ----
+SAF.gunAnahtar = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+SAF.gunDun = key => { const [y, m, d] = key.split('-').map(Number); return SAF.gunAnahtar(new Date(y, m - 1, d - 1)); };
+SAF.gunTohum = key => +key.replace(/-/g, '');
+// Oyuncunun en yüksek bölümüne en yakın "zor" bölümün ayarı (10, 15, ... 100)
+SAF.gunSeviye = enYuksek => Math.min(100, Math.max(10, Math.round(enYuksek / 5) * 5));
+// generateLevel ile aynı seçim (hedef kayıp oranına en yakın, çözülebilir aday); adaylar bölüm numarasından değil tarihten türer.
+SAF.gunBolum = (key, enYuksek) => {
+  const n = SAF.gunSeviye(enYuksek), t = SAF.gunTohum(key), target = targetLoss(n), pool = [];
+  const off = lv => Math.abs(lv.loss - target);
+  for (let ease = 0; ease <= 3 && (!ease || pool[0].loss > target + 0.08); ease++) {
+    for (let k = 0; k < 16; k++) { const lv = buildCandidate(n, t * 16 + k, ease); lv.loss = smartLoss(lv, 50, t + k); pool.push(lv); }
+    pool.sort((a, b) => off(a) - off(b));
+  }
+  const top = pool.splice(0, 6); top.forEach(lv => { lv.loss = smartLoss(lv, 200, t + 3, 0.12); }); pool.unshift(...top.sort((a, b) => off(a) - off(b))); // 50 oyunluk ölçü şansa açık
+  for (let k = 16; k < 200; k++) pool.push(buildCandidate(n, t * 16 + k));
+  for (const lv of pool) {
+    const sol = solve(lv);
+    if (!sol) continue;
+    lv.solution = sol; lv.gun = key;
+    lv.time = lv.perMove ? Math.max(10, Math.round(sol.length * lv.perMove)) : 0;
+    const r = rng(t), all = lv.lanes.flat(), picked = new Set(), s = newState(lv), departAt = {};
+    sol.forEach((m, i) => (tap(s, m) || []).forEach(e => { if (e.type === 'depart') departAt[e.vehicle.id] = i + 1; }));
+    const early = all.filter(v => departAt[v.id] && departAt[v.id] <= Math.ceil(sol.length * 0.7)), from = early.length ? early : all;
+    while (picked.size < Math.min(2, from.length)) picked.add(from[Math.floor(r() * from.length)].id);
+    all.forEach(v => { if (picked.has(v.id)) { v.bonus = true; v.bonusBy = Math.min(sol.length - 1, (departAt[v.id] || sol.length) + 1); } });
+    return lv;
+  }
+  return generateLevel(n);
+};
+// Bugün kazanıldı: yeni kayıt + 7'nin katındaki seri için ek elmas. Aynı gün ikinci kez null (ödül yok).
+SAF.gunKazan = (kayit, bugun) => {
+  const damga = (kayit.damga || []).slice();
+  if (damga.includes(bugun)) return null;
+  const seri = kayit.son === SAF.gunDun(bugun) ? (kayit.seri || 0) + 1 : 1;
+  damga.push(bugun);
+  return { kayit: { ...kayit, damga: damga.slice(-62), seri, son: bugun }, bonus: seri % 7 === 0 ? 10 : 0 };
+};
+SAF.gunSeri = (kayit, bugun) => kayit.son === bugun || kayit.son === SAF.gunDun(bugun) ? kayit.seri || 0 : 0;
+// Ay takvimi (ay: 0-11). bos: ayın ilk gününden önceki boş kutu sayısı (hafta pazartesiyle başlar).
+SAF.gunTakvim = (yil, ay, damga, bugun) => {
+  const on = SAF.gunAnahtar(new Date(yil, ay, 1)).slice(0, 8);
+  return { bos: (new Date(yil, ay, 1).getDay() + 6) % 7, gunler: Array.from({ length: new Date(yil, ay + 1, 0).getDate() }, (_, i) => { const k = on + String(i + 1).padStart(2, '0'); return { g: i + 1, damga: damga.includes(k), bugun: k === bugun }; }) };
+};
+
 function levelParams(n) {
   // Zorluk hızlı artar. Begim (2026-12-19): bu tür oyunlarda toplam kapasite ihtiyaçla örtüşür;
   // otoparkta fazla (yolcusuz) araç yok, her aracın koltukları tam dolacak kadar yolcu var.
@@ -3169,7 +3214,7 @@ const ART = (function () {
   setHdr(); addEventListener('resize', setHdr); if (window.ResizeObserver) new ResizeObserver(setHdr).observe(document.querySelector('#app > header'));
 
   function renderTop() {
-    $('lvl').innerHTML = `Bölüm ${levelNo}` + (level.hard ? '<span class="hardtag">ZOR</span>' : '');
+    $('lvl').innerHTML = (gunMod ? GUN_SVG + 'Günün' : `Bölüm ${levelNo}`) + (level.hard ? '<span class="hardtag">ZOR</span>' : '');
     $('ttl').textContent = city().name;
     $('stopnm').textContent = level.stop;
     $('coins').textContent = coins;
@@ -3339,10 +3384,10 @@ const ART = (function () {
   function startLevel(n, opts = {}) {
     clearTimeout(introTimer);
     n = Math.min(MAXLV, Math.max(1, n));
-    if (streakRisk) { streak = 0; store.set('streak', 0); fails[n] = (fails[n] || 0) + 1; store.set('fails', fails); }
-    streakRisk = false;
-    levelNo = n; store.set('level', n); playedThisLoad = true; syncCity(n);
-    level = makeLevel(n);
+    if (streakRisk && !gunMod) { streak = 0; store.set('streak', 0); fails[n] = (fails[n] || 0) + 1; store.set('fails', fails); }
+    if (!gunMod) streakRisk = false;
+    levelNo = n; if (!gunMod) store.set('level', n); playedThisLoad = true; syncCity(n);
+    level = gunMod ? gunLevel() : makeLevel(n);
     state = newState(level);
     hintLane = -1; continued = false; busy = false; tapQ = []; hintsUsed = 0; peak = 0; history = []; undos = 0; bonusHit = 0; shieldOn = false; boostAd = false; resetMath(level.queue);
     yOnde = 1; timeLeft = level.time || 0; timeAdded = false; lastTick = performance.now();
@@ -3380,7 +3425,7 @@ const ART = (function () {
     const b = document.createElement('div'); b.className = 'banner';
     const nw = whatsNew(levelNo);
     sfx('whoosh');
-    b.innerHTML = `<div class="brays"></div>${Array.from({ length: 12 }, (_, i) => `<i class="bst" style="--a:${i * 30}deg;--d:${110 + (i % 3) * 40}px;animation-delay:${.15 + (i % 4) * .05}s"></i>`).join('')}<div class="plate">Bölüm ${levelNo}<small translate="no">${cityFlag(cid())} ${esc(city().name)} ${ART.cult(cid())[5]}</small><small>${esc(level.stop)} durağı${level.hard ? ' · ZOR' : ''}</small><small style="margin-top:4px">🎯 ${level.queue.length} yolcuyu yola çıkar${level.time ? ` · ⏱ ${level.time} sn` : ''}</small></div>
+    b.innerHTML = `<div class="brays"></div>${Array.from({ length: 12 }, (_, i) => `<i class="bst" style="--a:${i * 30}deg;--d:${110 + (i % 3) * 40}px;animation-delay:${.15 + (i % 4) * .05}s"></i>`).join('')}<div class="plate">${gunMod ? 'Günün Bölümü' : `Bölüm ${levelNo}`}<small translate="no">${cityFlag(cid())} ${esc(city().name)} ${ART.cult(cid())[5]}</small><small>${esc(level.stop)} durağı${level.hard ? ' · ZOR' : ''}</small><small style="margin-top:4px">🎯 ${level.queue.length} yolcuyu yola çıkar${level.time ? ` · ⏱ ${level.time} sn` : ''}</small></div>
       ${nw ? `<div class="plate" style="font-size:15px;margin-top:10px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)">${esc(nw)}</div>` : ''}
       <div class="road">${ART.sideVan(...ART.cult(cid())[4].slice(0, 2), route(0))}</div>`;
     $('app').appendChild(b);
@@ -4918,19 +4963,19 @@ const ART = (function () {
     if (hintsUsed > 0 || undos > 0) stars--;
     if (continued || o2.timeout) stars = 1;
     stars = Math.max(1, stars);
-    streak++; store.set('streak', streak); delete fails[levelNo]; store.set('fails', fails);
-    ekCall('win', { levelNo, stars, hard: !!level.hard, streak });
+    if (!gunMod) { streak++; store.set('streak', streak); delete fails[levelNo]; store.set('fails', fails); }
+    ekCall('win', { levelNo, stars, hard: !!level.hard, streak, gun: gunMod });
     tprog('win', 1); if (stars === 3) tprog('three', 1); if (!till.early) tprog('noearly', 1); evProg('stars', stars);
-    const reward = (level.hard ? 40 : 20) + (stars === 3 ? 10 : 0);
+    const reward = gunMod ? 0 : (level.hard ? 40 : 20) + (stars === 3 ? 10 : 0);
     const lgp = lgAdd(stars * 10 + (level.hard ? 10 : 0) + bonusHit * 5 + Math.min(10, streak)), pig = pigAdd(15 + stars * 5 + (level.hard ? 10 : 0)), card = levelNo > 3 ? dropCard(0.5) : null;
     const ciftOn = binv.cift > 0; if (ciftOn) { binv.cift--; store.set('binv', binv); }
     coins += reward; store.set('coins', coins);
     const before = myRank();
-    const best = store.get('stars', {}); best[levelNo] = Math.max(best[levelNo] || 0, stars); store.set('stars', best);
-    const bon = store.get('bonusPts', {}); bon[levelNo] = Math.max(bon[levelNo] || 0, bonusHit * 25); store.set('bonusPts', bon);
-    store.set('maxLevel', Math.max(store.get('maxLevel', 1), levelNo + 1));
+    const best = store.get('stars', {}); if (!gunMod) { best[levelNo] = Math.max(best[levelNo] || 0, stars); store.set('stars', best); }
+    const bon = store.get('bonusPts', {}); if (!gunMod) { bon[levelNo] = Math.max(bon[levelNo] || 0, bonusHit * 25); store.set('bonusPts', bon); }
+    if (!gunMod) store.set('maxLevel', Math.max(store.get('maxLevel', 1), levelNo + 1));
     const chests = store.get('chests', {}); let chest = false;
-    if (levelNo % 10 === 0 && !chests[levelNo]) { chest = true; chests[levelNo] = 1; store.set('chests', chests); coins += 100; hints += 2; store.set('coins', coins); store.set('hints', hints); }
+    if (!gunMod && levelNo % 10 === 0 && !chests[levelNo]) { chest = true; chests[levelNo] = 1; store.set('chests', chests); coins += 100; hints += 2; store.set('coins', coins); store.set('hints', hints); }
     const after = myRank();
     logRank(before);
     logRank(after); pushScore();
@@ -4967,7 +5012,7 @@ const ART = (function () {
     }, (FAST ? 0 : 350) + i * 380));
     const goOn = () => { if (levelNo >= MAXLV) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showChests(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
     // begim (2026-12-26): şehir ilk bölüm bittikten sonra sorulur (oyuncu önce oyunu tanısın); level önceden yazılır ki dil değişip sayfa yenilenirse 2. bölümden devam etsin
-    const goNext = () => { if (!store.get('city', null) && !params.get('city') && levelNo < MAXLV) { o.remove(); store.set('level', levelNo + 1); pickCity(goOn); } else goOn(); };
+    const goNext = () => { if (gunMod) { o.remove(); splash(); return; } if (!store.get('city', null) && !params.get('city') && levelNo < MAXLV) { o.remove(); store.set('level', levelNo + 1); pickCity(goOn); } else goOn(); };
     // Uygulamada geçiş reklamı (sıklık kuralı native/adcap.js); kapanınca ya da gösterilmezse hemen devam
     let going = false;
     o.querySelector('#next').onclick = () => { if (!window.ddAds || levelNo >= MAXLV) return goNext(); if (going) return; going = true; window.ddAds.interstitialAfterLevel(levelNo).then(goNext, goNext); };
@@ -5035,8 +5080,8 @@ const ART = (function () {
       toast('🛡️ Kalkan devreye girdi: durağa 1 yer eklendi!'); return;
     }
     store.set('coins', coins); sfx('lose'); if (!tut) hideCoach();
-    ekCall('lose', { levelNo, time: !!why.time });
-    streakRisk = true; // kurtarıp kazanırsa seri sürer, baştan başlarsa biter
+    ekCall('lose', { levelNo, time: !!why.time, gun: gunMod });
+    if (!gunMod) streakRisk = true; // kurtarıp kazanırsa seri sürer, baştan başlarsa biter
     $('queuewrap').classList.remove('angry');
     // Bölüm başına tek kurtarma: geri al, +1 yer ya da ek süreden yalnız biri (begim: "duraklar sadece bir kere boşalsın")
     const canSave = !continued && !undos;
@@ -5069,7 +5114,7 @@ const ART = (function () {
     const o = overlay(`<div class="big">🚧</div><h2>Durak tıkandı!</h2>
       <div class="why">${stuckLock ? `🔒 Araçlar kilitli, ${nm} aracı yok.` : `Durak dolu, ${nm} aracı yok.`}</div>
       <div class="nearbar"><i style="width:${pct}%"></i><b>%${pct}${pct >= 50 ? ' · Çok yaklaştın!' : ''}</b></div>
-      ${streak >= 2 ? `<div class="wchips"><span class="wchip fire">🔥 ${streak} seri riskte</span></div>` : ''}
+      ${streak >= 2 && !gunMod ? `<div class="wchips"><span class="wchip fire">🔥 ${streak} seri riskte</span></div>` : ''}
       ${canSave && history.length ? `<button class="btn green" id="undo">↶ Geri al${freeUndo ? '' : ' · 📺'}</button>` : ''}
       <button class="btn white" id="retry">↻ Baştan</button>`, 'losecard');
     countKasa(o);
@@ -5324,6 +5369,76 @@ const ART = (function () {
     $('app').appendChild(fx); sfx(c.rare ? 'bonus' : 'coin'); buzz(c.rare ? [30, 40, 80] : [30]);
     setTimeout(() => fx.remove(), FAST ? 30 : 2300);
   }
+
+  // ---- Günün Bölümü: her gün tek özel bölüm, ay takviminde damga, üst üste gün serisi ----
+  // Ana ilerlemeye dokunmaz: gunMod açıkken çekirdek level/maxLevel/stars/bonusPts/chests/fails/streak yazmaz. Açılışa dönünce kapanır.
+  var gunMod = false, gunGun = ''; // var: startLevel bu satır çalışmadan da çağrılabilir
+  const GUN = { min: 8, jeton: 60, elmas: 3 };
+  const GUN_SVG = '<svg class="gunic" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="48" rx="9" fill="#fff" stroke="#8a0f26" stroke-width="3"/><path d="M6 19a9 9 0 0 1 9-9h34a9 9 0 0 1 9 9v7H6z" fill="#ee3340" stroke="#8a0f26" stroke-width="3"/><rect x="17" y="4" width="6" height="13" rx="3" fill="#33425a"/><rect x="41" y="4" width="6" height="13" rx="3" fill="#33425a"/><path d="M21 42l8 8 15-17" fill="none" stroke="#22a451" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  document.head.insertAdjacentHTML('beforeend', `<style>
+  .gunic, #splash .scene svg.gunic { position: static; width: 1.35em; height: 1.35em; display: inline-block; vertical-align: middle; margin-top: -.1em; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+  h2 .gunic, #lvl .gunic { width: 1em; height: 1em; vertical-align: -.14em; margin: 0 4px 0 0; filter: none; }
+  .gunay { font-weight: 900; font-size: 17px; color: #1d2a44; text-transform: capitalize; margin: 2px 0 6px; }
+  .guntk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0 auto 10px; max-width: 300px; }
+  .guntk b { font-size: 11px; color: #8a7f6c; }
+  .guntk span { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 13px; font-weight: 800; color: #4a5568; background: #f1ebe0; }
+  .guntk .dmg { background: #2fae62; color: #fff; box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #13703a; transform: rotate(-8deg); }
+  .guntk .bgn { box-shadow: 0 0 0 3px #f59f00; color: #1d2a44; }
+  .guntk .dmg.bgn { box-shadow: inset 0 0 0 2px #fff, 0 0 0 3px #f59f00; color: #fff; }
+  .gunalt { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 0 0 10px; }
+  .gunalt span { background: #fff4d6; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 800; color: #6b4a00; }
+  /* Sağ sütun: 5 ve üstü simgede sütun alttan yukarı dizilir ve simgeler küçülür; yine sığmazsa ikinci sütuna taşar (kesilmez) */
+  #splash .sside { max-height: calc(60% - 6px); flex-wrap: wrap-reverse; align-content: flex-start; } #splash .sside .sic { flex-shrink: 0; }
+  #splash .sside:has(.sic:nth-child(5)) { top: auto; bottom: 6px; gap: 6px; max-height: calc(100% - 64px); }
+  #splash .sside:has(.sic:nth-child(5)) .sic { width: 56px; padding: 4px 2px; border-radius: 16px; }
+  #splash .sside:has(.sic:nth-child(5)) .sic span { font-size: 24px; } #splash .sside:has(.sic:nth-child(5)) .sic small { font-size: 11px; }
+  @media (max-height: 700px) {
+    #splash .sside:has(.sic:nth-child(4)) { top: auto; bottom: 6px; gap: 5px; max-height: calc(100% - 64px); } #splash .sside:has(.sic:nth-child(4)) .sic { width: 54px; padding: 3px 2px; border-radius: 15px; }
+    #splash .sside:has(.sic:nth-child(4)) .sic span { font-size: 23px; } #splash .sside:has(.sic:nth-child(4)) .sic small { font-size: 10.5px; }
+    #splash .sside:has(.sic:nth-child(6)) .sic span { font-size: 20px; } #splash .sside:has(.sic:nth-child(6)) .sic small { font-size: 10px; }
+    .guncard .guntk { max-width: 250px; gap: 3px; } .guncard .guntk span { font-size: 12px; }
+  }
+  </style>`);
+  Object.assign(I18N.D, { "Günün": "Daily", "Günün Bölümü": "Daily Level", "Yarın yenisi": "New one tomorrow", "🔥 {n} gün seri": "🔥 {0}-day streak", "{n} gün {n} 💎": "Day {0}: {1} 💎", "▶ Oyna · {n} 🪙 {n} 💎": "▶ Play · {0} 🪙 {1} 💎", "Günün ödülü: {n} 🪙 {n} 💎": "Daily reward: {0} 🪙 {1} 💎", "🔥 {n} gün seri: {n} 💎": "🔥 {0}-day streak: {1} 💎" });
+  const gunKayit = () => store.get('gun', {});
+  const gunBugun = () => SAF.gunAnahtar(new Date());
+  const gunBitti = () => (gunKayit().damga || []).includes(gunBugun());
+  function gunLevel() { const lv = SAF.gunBolum(gunGun, gunKayit().n); lv.stop = stopName(lv.n); return lv; }
+  function gunBasla() {
+    const g = gunKayit(), b = gunBugun();
+    // Bölümün ayarı günün ilk açılışında sabitlenir: gün içinde ana yolda ilerlense de aynı bölüm kalır
+    if (g.d !== b) { g.d = b; g.n = SAF.gunSeviye(Math.max(store.get('level', 1), store.get('maxLevel', 1))); store.set('gun', g); }
+    gunMod = true; gunGun = b;
+    document.querySelectorAll('#splash').forEach(x => x.remove());
+    startLevel(g.n);
+  }
+  function showGun() {
+    const b = gunBugun(), g = gunKayit(), d = new Date(), t = SAF.gunTakvim(d.getFullYear(), d.getMonth(), g.damga || [], b), bitti = gunBitti();
+    const loc = LANG === 'tr' ? 'tr-TR' : 'en-US';
+    const adlar = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(loc, { weekday: 'narrow' })); // 1 Ocak 2024 pazartesi
+    const o = overlay(`<h2>${GUN_SVG}Günün Bölümü</h2>
+      <div class="gunay" translate="no">${d.toLocaleDateString(loc, { month: 'long', year: 'numeric' })}</div>
+      <div class="guntk" translate="no">${adlar.map(a => `<b>${a}</b>`).join('')}${'<i></i>'.repeat(t.bos)}${t.gunler.map(x => `<span class="${x.damga ? 'dmg' : ''}${x.bugun ? ' bgn' : ''}">${x.g}</span>`).join('')}</div>
+      <div class="gunalt"><span>🔥 ${SAF.gunSeri(g, b)} gün seri</span><span>7. gün +10 💎</span></div>
+      <button class="btn green" id="go" ${bitti ? 'disabled' : ''}>${bitti ? 'Yarın yenisi' : `▶ Oyna · +${GUN.jeton} 🪙 +${GUN.elmas} 💎`}</button><button class="btn white" id="ok">Kapat</button>`, 'guncard');
+    o.style.zIndex = 61;
+    o.querySelector('#ok').onclick = () => o.remove();
+    o.querySelector('#go').onclick = () => { if (!gunBitti()) gunBasla(); };
+  }
+  EK.win.push(c => {
+    if (!c.gun) return;
+    const r = SAF.gunKazan(gunKayit(), gunGun); if (!r) return; // günde bir ödül
+    store.set('gun', r.kayit); coins += GUN.jeton; gems += GUN.elmas + r.bonus; store.set('coins', coins); store.set('gems', gems);
+    setTimeout(() => { toast(`Günün ödülü: +${GUN.jeton} 🪙 +${GUN.elmas} 💎`); if (r.bonus) toast(`🔥 ${r.kayit.seri} gün seri: +${r.bonus} 💎`); }, FAST ? 0 : 1200); // kazanma penceresi eski bildirimleri siler
+  });
+  EK.splash.push(s => {
+    if (gunMod) { gunMod = false; levelNo = store.get('level', 1); } // günün bölümünden çıkıldı: ana bölüme dön
+    if (Math.max(store.get('level', 1), store.get('maxLevel', 1)) < GUN.min) return;
+    const b = document.createElement('button'); b.className = 'sic'; b.id = 'sbgun';
+    b.innerHTML = `<span>${GUN_SVG}</span><small>Günün</small>${gunBitti() ? '' : '<i class="dot"></i>'}`;
+    b.onclick = showGun; s.querySelector('.sside').appendChild(b);
+  });
+  Object.assign(EK.dbg, { showGun, gunBasla });
 
   // ---- Kumbara: her kazanılan bölüm kumbaraya jeton atar; dolunca reklamla kırılır ----
   const PIG_MAX = 600, PIG_MIN = 150;
