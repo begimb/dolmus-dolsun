@@ -1558,6 +1558,8 @@ Object.assign(I18N.D, {
 </script>
 <script>
 // Dolmuş Dolsun — oyun mantığı (DOM'dan bağımsız, test edilebilir)
+// SAF: sonradan eklenen özelliklerin saf (DOM'suz) işlevleri buraya yazılır; testler module.exports üzerinden okur.
+const SAF = {};
 // Renkler birbirinden net ayrılsın diye ton olarak uzak seçildi; renk körlüğü için her rengin bir de şekli var.
 const COLORS = [
   { id: 0, name: 'Kırmızı', hex: '#e8262d', dark: '#9e1218', sym: '●' },
@@ -1861,7 +1863,7 @@ function groupsOf(queue, from) {
   return g;
 }
 
-if (typeof module !== 'undefined') module.exports = { COLORS, STOPS, levelParams, generateLevel, newState, tap, canTap, board, solve, solveFrom, groupsOf, casualLoss, smartLoss, targetLoss, locked, TIME };
+if (typeof module !== 'undefined') module.exports = { COLORS, STOPS, levelParams, generateLevel, newState, tap, canTap, board, solve, solveFrom, groupsOf, casualLoss, smartLoss, targetLoss, locked, TIME, SAF, ...SAF };
 </script>
 <script>
 // ---- Şehirler: her renk bir güzergâh (gidilecek yer) ----
@@ -2779,6 +2781,11 @@ const ART = (function () {
     try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('dd_') && k !== 'dd_saveT') d[k.slice(3)] = localStorage.getItem(k); } } catch (e) {}
     return d;
   }
+  // EK: sonradan eklenen özellikler çekirdeğe dokunmadan bu kancalara bağlanır.
+  // splash(s): açılış kuruldu (s = #splash); win(ctx): bölüm kazanıldı ({ levelNo, stars, hard, streak });
+  // dbg: testlerin window.__dd.dbg üzerinden çağırdığı işlevler.
+  const EK = { splash: [], win: [], dbg: {} };
+  const ekCall = (k, a) => EK[k].forEach(f => { try { f(a); } catch (e) { console.warn('[ek]', k, e); } });
   let playedThisLoad = false;
   const params = new URLSearchParams(location.search);
   const FAST = params.has('fast');
@@ -4864,6 +4871,7 @@ const ART = (function () {
     if (continued || o2.timeout) stars = 1;
     stars = Math.max(1, stars);
     streak++; store.set('streak', streak); delete fails[levelNo]; store.set('fails', fails);
+    ekCall('win', { levelNo, stars, hard: !!level.hard, streak });
     tprog('win', 1); if (stars === 3) tprog('three', 1); if (!till.early) tprog('noearly', 1); evProg('stars', stars);
     const reward = (level.hard ? 40 : 20) + (stars === 3 ? 10 : 0);
     const lgp = lgAdd(stars * 10 + (level.hard ? 10 : 0) + bonusHit * 5 + Math.min(10, streak)), pig = pigAdd(15 + stars * 5 + (level.hard ? 10 : 0)), card = levelNo > 3 ? dropCard(0.5) : null;
@@ -5361,7 +5369,7 @@ const ART = (function () {
     const on = (id, f) => { const b = s.querySelector('#' + id); b.onclick = b.classList.contains('lock') ? () => lockT(b) : f; };
     on('sbpig', showPig); on('sbalb', showAlbum); on('sblg', showLeague);
     on('map', () => { if (!cityId) pickCity(showMap); else showMap(); });
-    renderExtras();
+    renderExtras(); ekCall('splash', s);
     if (cityId) setTimeout(() => lgResult(), FAST ? 0 : 900);
     const cc = s.querySelector('#chcity');
     if (cc) cc.onclick = () => pickCity(() => { splash(); });
@@ -5432,6 +5440,7 @@ const ART = (function () {
   I18N.setNames(Object.values(CITIES).flatMap(c => [c.name, ...c.routes, ...c.stops]).concat(Object.values(COUNTRIES).map(c => c.name), BOTS));
   document.body.insertAdjacentHTML('afterbegin', ART.defs());
   document.head.insertAdjacentHTML('beforeend', `<style>.coin{background-image:url("${GFX.uri(GFX.V.jeton[1])}")}</style>`);
+  Object.assign(window.__dd.dbg, EK.dbg);
   I18N.start(); GFX.start();
   document.documentElement.classList.add('hazir');
   level = makeLevel(levelNo); state = newState(level); applyTheme(); render();
