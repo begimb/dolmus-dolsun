@@ -51,8 +51,8 @@ if (Capacitor.isNativePlatform()) {
     kuralKur(window.ddAyar && window.ddAyar.reklam); // uzaktan ayar: oyunun doğruladığı reklam sıklığı (yoksa yerleşik)
     const ads = createAds({ AdMob, platform: Capacitor.getPlatform(), storage: window.localStorage, live, log: (...a) => console.warn('[ddAds]', ...a) });
     window.ddAds = { rewarded: ads.rewarded, interstitialAfterLevel: ads.interstitialAfterLevel, privacyRequired: ads.privacyRequired, showPrivacyOptions: ads.showPrivacyOptions };
-    // İzin formu/ATT penceresi arayüz hazır olunca açılsın
-    const go = () => setTimeout(() => ads.start(), 1200);
+    // İzin formu/ATT penceresi açılışta çıkmaz: gerekmiyorsa sessizce başlar, gerekiyorsa ilk reklam fırsatında sorulur
+    const go = () => setTimeout(() => ads.startQuiet(), 1200);
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
   } catch (e) { console.warn('[ddAds] kurulamadı', e); }
 

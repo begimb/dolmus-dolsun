@@ -1032,6 +1032,8 @@
   #app > .lotbg::after { background: linear-gradient(180deg, rgba(5,18,38,.84) 0, rgba(5,18,38,.6) 62%, transparent); }
   header .iconbtn, header .iconbtn:not(.lbl) { width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(180deg, #4d648d, #2b3b5c); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.12), 0 3px 0 #0e1728, 0 5px 8px rgba(0,0,0,.3); transition: transform .08s, box-shadow .08s; }
   header .iconbtn::after { content: ''; position: absolute; top: -5px; bottom: -6px; left: -3px; right: -3px; }
+  @media (min-width: 375px) { header .iconbtn, header .iconbtn:not(.lbl) { width: 44px; height: 44px; } }
+  .tg::after { content: ''; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; } .seg button { min-height: 44px; }
   header .iconbtn:active { transform: translateY(3px); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.12), 0 0 0 #0e1728; }
   header .iconbtn.lbl { padding-bottom: 11px; }
   header .iconbtn.lbl small { font-size: 10.5px; bottom: 3px; left: -2px; right: -2px; }
@@ -1227,7 +1229,7 @@ Object.assign(I18N.D, {"Hep bu şehir": "This city only", "Ülkeyi karıştır":
 Object.assign(I18N.D, {"{n} 🪙": "{0} 🪙", "{n} sn ⏱": "{0} s ⏱", "{n} 💡": "{0} 💡", "{n} 🛡️": "{0} 🛡️", "💸 Yolcu bahşiş bıraktı! {n} 🪙": "💸 A rider left a tip! {0} 🪙", "🎉 {n} 🪙": "🎉 {0} 🪙", "Doğru! {n} 🪙 · Bir soru daha": "Correct! {0} 🪙 · One more question", "{n} 🗝️ · {n} 💎 · 🔥 {n} seri. Bir sandık seç.": "{0} 🗝️ · {1} 💎 · 🔥 {2} streak. Pick a chest.", "💎 Elmas sandığı! {n} 💎": "💎 Gem chest! {0} 💎", "Büyük ödül bu sefer kaçtı. {n} 🪙": "The grand prize got away this time. {0} 🪙", "🎉 Büyük ödül senin! {n} 🪙": "🎉 The grand prize is yours! {0} 🪙"});
 Object.assign(I18N.D, {"Saat bitmeden doldur, yoksa boş koltuk parası gider.": "Fill it before time runs out, or lose the empty-seat fares.", "Saat sen düşünürken akar. Biterse bölüm biter.": "The clock runs while you think. When it ends, so does the level.", "? işaretli aracın yönü en öne gelince görünür.": "A ? vehicle shows its route when it reaches the front.", "Üstündeki sayı kadar araç gidince açılır.": "Opens after that many vehicles leave.", "Rozetteki hamle içinde gönder: {n} jeton, {n} puan.": "Send it within the badge's moves: {0} coins, {1} points.", "🗺️ {r} hattı": "🗺️ {0} line", "🌅 Sabah işe gidiş": "🌅 Morning commute", "☀️ Öğle arası": "☀️ Lunch break", "🌇 Akşam trafiği": "🌇 Evening rush", "🌙 Gece seferleri": "🌙 Night runs", "Sabah işe gidiş": "Morning commute", "Öğle arası": "Lunch break", "Akşam trafiği": "Evening rush", "Gece seferleri": "Night runs", "Günde bir kez bedava çevir!": "One free spin a day!", "Çevir!": "Spin!", "Bugünkü çarkı çevirdin. Yarın yine gel!": "Spun today. Come back tomorrow!", "Yarın tekrar": "Tomorrow", "📺 {n} sn": "📺 {0} s", "{n} 🪙 · {n} sn": "{0} 🪙 · {1} s", "{n} sn": "{0} s"});
 Object.assign(I18N.D, {"Durağa {n} yer": "{0} stop spot", "Tıkanınca {n} kez kurtarır": "Saves you once when jammed", "Saate {n} sn": "{0} s on the clock", "Doğru hamleyi gösterir": "Shows the right move", "{n} bölüm bilet ×{n}": "{0} levels, fares ×{1}", "Hepsinden {n} + {n} 💡": "{0} of each + {1} 💡"});
-Object.assign(I18N.D, {"Sayı = kaç kişilik.": "Number = seats.", "Aynı renk biner, öndekine dokun.": "Same color boards. Tap the front one.", "rengindeki araca dokun, durağa gelsin!": "vehicle: tap it to bring it to the stop!"});
+Object.assign(I18N.D, {"Yolcuların yönü:": "Riders are heading to:", "Sayı = kaç kişilik.": "Number = seats.", "Aynı renk biner, öndekine dokun.": "Same color boards. Tap the front one.", "rengindeki araca dokun, durağa gelsin!": "vehicle: tap it to bring it to the stop!"});
 Object.assign(I18N.D, {"Saat bitmeden doldur. Dolmadan kalkarsa boş koltuk parası ve {n} sn gider.": "Fill it before the clock ends. Leaving early costs the empty-seat fares and {0} s.", "⏱ {r}: {n} boş koltuk · −{n} 🪙 · −{n} sn": "⏱ {0}: {1} empty seats · −{2} 🪙 · −{3} s", "⏱ {r}: {n} boş koltuk · −{n} 🪙": "⏱ {0}: {1} empty seats · −{2} 🪙", "−{n} sn": "−{0} s"});
 Object.assign(I18N.D, {"Erkek şoför": "Male driver", "Kadın şoför": "Female driver", "Direksiyonda": "At the wheel", "Şoför": "Driver"});
 Object.assign(I18N.D, {"🎟️ Bilet Avı": "🎟️ Ticket Hunt", "Bilet Avı": "Ticket Hunt"});
@@ -3258,7 +3260,7 @@ const ART = (function () {
     const lockLeft = !inDock && v.lock ? Math.max(0, v.lock - (state.dep || 0)) : 0;
     const bl = bonusLeft(v);
     el.innerHTML = ART.vehicle(v, { seats: inDock ? v.filled : null, label: route(v.c), hidden: hid, lockLeft, bonusLeft: bl, upg: upg(), skin: equip.skin });
-    el.setAttribute('aria-label', hid ? 'Gizli araç' : `${route(v.c)}, ${v.cap} kişilik${bl ? ', ödüllü' : ''}${lockLeft ? ', kilitli' : ''}`);
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', hid ? 'Gizli araç' : `${route(v.c)}, ${v.cap} kişilik${bl ? ', ödüllü' : ''}${lockLeft ? ', kilitli' : ''}`);
     if (bl) el.classList.add('bonus');
     if (lockLeft) el.classList.add('locked');
     return el;
@@ -3279,7 +3281,7 @@ const ART = (function () {
           el.classList.add('front');
           if (canAny) el.classList.add('ok');
           if (i === hintLane) el.classList.add('hint');
-          el.dataset.lane = i;
+          el.dataset.lane = i; el.setAttribute('role', 'button');
           el.addEventListener('click', () => {
             if (locked(state, v) && !busy) { toast(`🔒 Kilitli: ${v.lock - (state.dep || 0)} araç daha yola çıkınca açılır`); sfx('no'); return; }
             onTap(i);
@@ -3359,7 +3361,7 @@ const ART = (function () {
       let ppl = '';
       for (let k = 0; k < figs; k++) ppl += ART.person(g.c, state.qi + shownPax + k, equip.pax);
       el.innerHTML = `<div class="ppl">${ppl}</div><div class="dest">${esc(name)}</div><div class="cnt">${g.n}</div>${el.classList.contains('gift') ? '<div class="gbox">🎁</div>' : ''}`;
-      el.setAttribute('aria-label', `${name} yönüne ${g.n} yolcu`);
+      el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${name} yönüne ${g.n} yolcu`);
       q.appendChild(el);
       used += w; shown++; shownPax += g.n;
     }
@@ -5443,15 +5445,14 @@ const ART = (function () {
     tut = { lane: -1 };
     const g = groupsOf(state.queue, 0)[0];
     const nm = `<b class="c" style="background:${COLORS[g.c].hex}">${esc(route(g.c))}</b>`;
-    await coach({ target: '#queuewrap', step: '1 / 4', btn: 'Devam', html: `<b>Yolcular bekliyor.</b> Altta <b>nereye</b>, köşede <b>kaç kişi</b>. Sıradaki ${g.n} kişi: ${nm}.` });
-    await coach({ target: '#lot', step: '2 / 4', btn: 'Devam', html: `<b>Araçlar otoparkta.</b> Sayı = kaç kişilik.<br>Aynı renk biner, öndekine dokun.` });
+    // İlk dokunuş hızlı gelsin (ölçüm 16,8 sn idi): okutmalı iki adım kalktı, oyuncu doğrudan dokunarak öğrenir
     const lane = state.lanes.findIndex(l => l.length && l[0].c === g.c);
     tut.lane = lane; renderLot();
     const el = document.querySelector(`#lot .veh.front[data-lane="${lane}"]`);
-    coach({ target: el, step: '3 / 4', pass: true, pad: 8, html: `${nm} rengindeki araca dokun, durağa gelsin!` });
+    coach({ target: el, step: '1 / 2', pass: true, pad: 8, html: `<b>Yolcuların yönü:</b> ${nm}<br>${nm} rengindeki araca dokun, durağa gelsin!` });
   }
   async function tutorialAfterTap() {
-    await coach({ target: '#stopwrap', step: '4 / 4', btn: 'Hadi oynayalım!', html: `<b>Süper!</b> Dolan araç yola çıkar, dolmayan yer kaplar.<br>🏆 <b>Hedef:</b> herkesi yola çıkar.` });
+    await coach({ target: '#stopwrap', step: '2 / 2', btn: 'Hadi oynayalım!', html: `<b>Süper!</b> Dolan araç yola çıkar, dolmayan yer kaplar.<br>🏆 <b>Hedef:</b> herkesi yola çıkar.` });
     hideCoach(); tut = null; store.set('tutDone', true); render();
   }
 

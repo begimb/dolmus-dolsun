@@ -99,7 +99,19 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
     return true;
   }
 
-  function start() { ready = init().catch(e => { log('reklam başlatılamadı', e && e.message); return false; }); return ready; }
+  let started = false;
+  function start() { if (!started) { started = true; ready = init().catch(e => { log('reklam başlatılamadı', e && e.message); return false; }); } return ready; }
+
+  // Açılışta çağrılır: izin formu ya da ATT penceresi çıkmayacaksa hemen başlatır. Çıkacaksa oyunu örtmesin diye
+  // ilk reklam fırsatına bırakır: ödüllü reklam düğmesine ilk basış ya da geçiş reklamı serbest kalmadan önceki bölüm sonu.
+  async function startQuiet() {
+    try {
+      const c = await AdMob.requestConsentInfo();
+      if (c.status === 'REQUIRED' && c.isConsentFormAvailable) return false;
+      if (platform === 'ios' && (await AdMob.trackingAuthorizationStatus()).status === 'notDetermined') return false;
+    } catch (e) { log('izin bilgisi alınamadı', e && e.message); return false; }
+    return start();
+  }
 
   function rewarded(onReward, onFail) {
     const fail = why => { if (onFail) try { onFail(why); } catch (e) { log(e); } };
@@ -111,7 +123,7 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
       if (res === 'ok' && s.got) onReward(); else fail(res === 'ok' ? 'cancel' : res);
     };
     (async () => {
-      if (!(await ready)) return s.finish('unavailable');
+      if (!(await start())) return s.finish('unavailable');
       if (!(await Promise.race([prep('rew'), wait(loadWaitMs)]))) return s.finish('unavailable');
       if (s.done) return;
       try {
@@ -129,6 +141,7 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
   function interstitialAfterLevel(levelNo, { lost = false } = {}) {
     const st = cap.noteLevelDone(cap.load(storage));
     cap.save(storage, st);
+    if (!started && levelNo >= cap.RULES.freeLevels - 1) start(); // izin penceresi bölüm sonunda, ilk geçiş reklamından önce
     if (!loaded.int) { prep('int'); return Promise.resolve(false); }
     if (rew || intFinish || !cap.canShow(st, { levelNo, now: now(), lost })) return Promise.resolve(false);
     return new Promise(resolve => {
@@ -146,5 +159,5 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
     return AdMob.showPrivacyOptionsForm().then(() => true, e => { log('gizlilik formu açılamadı', e && e.message); return false; });
   }
 
-  return { start, rewarded, interstitialAfterLevel, privacyRequired, showPrivacyOptions };
+  return { start, startQuiet, rewarded, interstitialAfterLevel, privacyRequired, showPrivacyOptions };
 }

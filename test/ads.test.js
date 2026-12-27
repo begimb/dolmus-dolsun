@@ -58,6 +58,30 @@ test('iOS: UMP gerekiyorsa form, sonra ATT, sonra başlatma', async () => {
   assert.equal(p.isTesting, false); assert.equal(p.adId, IDS.ios.rewarded);
 });
 
+test('açılış: izin formu ya da ATT gerekecekse pencere açılmaz, ilk ödüllü reklamda sorulur', async () => {
+  const A = fakeAdMob({ consent: { status: 'REQUIRED', isConsentFormAvailable: true, canRequestAds: false } });
+  const ads = createAds({ AdMob: A, platform: 'ios', storage: memStore() });
+  assert.equal(await ads.startQuiet(), false);
+  const ad = () => A.calls.map(c => c[0]);
+  assert.ok(!ad().some(n => /showConsentForm|requestTrackingAuthorization|initialize/.test(n)), 'açılışta pencere ve SDK yok');
+  let odul = 0; ads.rewarded(() => odul++, () => {}); await flush();
+  assert.ok(ad().includes('showConsentForm') && ad().includes('requestTrackingAuthorization') && ad().includes('showRewardVideoAd'));
+  A.emit(EV.rewReward); A.emit(EV.rewDismissed); assert.equal(odul, 1);
+});
+
+test('açılış: pencere gerekmiyorsa sessizce başlar; iOS\'ta yalnız ATT bekliyorsa da ertelenir ve 7. bölüm sonunda sorulur', async () => {
+  const A = fakeAdMob();
+  assert.equal(await createAds({ AdMob: A, platform: 'android', storage: memStore() }).startQuiet(), true);
+  assert.ok(A.calls.some(c => c[0] === 'initialize'));
+  const B = fakeAdMob(), ads = createAds({ AdMob: B, platform: 'ios', storage: memStore() });
+  assert.equal(await ads.startQuiet(), false);
+  for (const n of [1, 5, 6]) await ads.interstitialAfterLevel(n);
+  assert.ok(!B.calls.some(c => c[0] === 'requestTrackingAuthorization'), 'ilk bölümlerde sorulmaz');
+  await ads.interstitialAfterLevel(7); await flush();
+  assert.ok(B.calls.some(c => c[0] === 'requestTrackingAuthorization') && B.calls.some(c => c[0] === 'initialize'));
+  assert.equal(B.calls.filter(c => c[0] === 'initialize').length, 1);
+});
+
 test('izin yoksa reklam istenmez, ödüllü onFail(unavailable)', async () => {
   const A = fakeAdMob({ consent: { status: 'REQUIRED', isConsentFormAvailable: false, canRequestAds: false } });
   const ads = createAds({ AdMob: A, platform: 'android', storage: memStore() });
