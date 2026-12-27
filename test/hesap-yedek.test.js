@@ -53,3 +53,15 @@ test('oyun: yedek çağrı anında okunur, veri silinince yedek de silinir, gizl
   const g = oku('www/gizlilik.html');
   assert.match(g, /uygulamanın ayar deposunda da bir kopyası/); assert.match(g, /keeps a copy in its own settings storage/);
 });
+
+test('hesap seçimi: yedek okunamadıysa (hata) yedeğin üstüne yazılmaz; yalnız "yok" kesinse yazılır', () => {
+  assert.deepEqual(S.hesapSec(A, null, true), { acc: JSON.parse(A), yerele: false, yedege: false });
+  assert.deepEqual(S.hesapSec(null, null, true), { acc: null, yerele: false, yedege: false });
+  assert.match(html, /try \{ yedek = await y\.al\(ACC\); \} catch \(e\) \{ yedekBozuk = true; \}/);
+  assert.match(html, /const yedekYaz = a => \{ const y = window\.ddYedek; if \(y && !yedekBozuk\)/);
+});
+test('gizlilik: anahtarın nerede durduğu sayfanın kalanıyla çelişmez', () => {
+  const g = oku('www/gizlilik.html');
+  assert.doesNotMatch(g, /Hesap numaran ve anahtarın yalnız telefonunda durur/); assert.doesNotMatch(g, /account number and key stay only on your phone/);
+  assert.match(g, /Gizli anahtarın kendisi sunucumuzda durmaz/); assert.match(g, /Your secret key itself is never stored on our server/);
+});

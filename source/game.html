@@ -304,7 +304,7 @@
   .lb { list-style: none; margin: 8px 0 12px; padding: 0; text-align: left; max-height: 46vh; overflow: auto; }
   .lb li { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; font-weight: 800; font-size: 15px; }
   .lb li:nth-child(odd) { background: #f4eee3; }
-  .lb li .rk { width: 30px; text-align: center; color: #8a7b65; }
+  .lb li .rk { width: 30px; text-align: center; color: #756853; }
   .lb li .nm { flex: 1; }
   .lb li .sc { color: #5b6574; font-size: 14px; }
   .lb li.me { background: #fff1c2 !important; box-shadow: inset 0 0 0 2px #ffc21a; }
@@ -1120,14 +1120,15 @@
   @media (prefers-reduced-motion: reduce) { #toasts .toast { animation: none; } }
   /* Erişilebilirlik (28.12.2026): dokunma hedefi en az 44 px. Görünüm aynı kalır; küçük düğmelerin dokunma alanı görünmez kenarla büyür. */
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  @media (max-width: 374px) { header .iconbtn::after { top: -4px; bottom: -6px; left: -4px; right: -4px; } }
+  @media (max-width: 374px) { header .iconbtn + .iconbtn { margin-left: 5px; } #tasksBtn { margin-right: 2px; } header .iconbtn::after { top: -4px; bottom: -6px; left: -4px; right: -4px; } #home::after { left: -6px; } } /* adım 44 px: görünmez kenarlar üst üste binmez */
+  .gx { width: 44px; height: 44px; } .gtabs button, .gchips button { min-height: 44px; }
   .spset { width: 44px; height: 44px; } .citytag { min-height: 44px; }
   .sysr, .wchip.rk, .setx .newplayer { position: relative; }
-  .sysr::after, .wchip.rk::after, .setx .newplayer::after, .evpill::after { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }
-  .evpill::after { top: -6px; bottom: -12px; }
+  .sysr::after, .wchip.rk::after, .setx .newplayer::after, .evpill::after { content: ''; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
+  .evpill::after { top: -6px; bottom: -16px; }
   .setl a, .setl button { padding: 13px 4px; }
   .seg button { color: #4a5361; } /* seçili olmayan dil: karşıtlık 4,18 idi, şimdi 4,5 üstü */
-  @media (max-width: 340px) { #app footer .btn { font-size: 13px; } } /* 320 px: İpucu / Restart yazısı kesilmesin */
+  @media (max-width: 340px) { #app footer .btn { font-size: 12px; } } /* 320 px: İpucu / Restart yazısı kesilmesin */
 </style>
 </head>
 <body>
@@ -1964,10 +1965,10 @@ function generateLevel(n) {
 // yerel: localStorage'daki metin, yedek: kalıcı depodaki metin. Yerel geçerliyse o kullanılır (yedek eskiyse yenilenir);
 // yerel yok ya da bozuksa yedekten dönülür; ikisi de yoksa acc null (yeni hesap açılır).
 // Yalnız sunucunun verdiği biçim kabul edilir (bulut/worker.js kimlik(): 36 hanelik hesap no + 40 hanelik anahtar); başka alan taşınmaz.
-SAF.hesapSec = (yerel, yedek) => {
+SAF.hesapSec = (yerel, yedek, okunamadi = false) => {
   const coz = m => { try { const a = JSON.parse(m); return a && typeof a.id === 'string' && /^[0-9a-f-]{36}$/.test(a.id) && typeof a.gizli === 'string' && /^[a-z0-9]{40}$/.test(a.gizli) ? { id: a.id, gizli: a.gizli } : null; } catch (e) { return null; } };
   const y = coz(yerel), k = y ? null : coz(yedek);
-  return { acc: y || k, yerele: !!k, yedege: !!y && JSON.stringify(y) !== JSON.stringify(coz(yedek)) };
+  return { acc: y || k, yerele: !!k, yedege: !okunamadi && !!y && JSON.stringify(y) !== JSON.stringify(coz(yedek)) };
 };
 
 // Buluttan gelen kayıt telefona yazılmadan önce süzülür: sunucudaki kayıt başka bir cihazdan (ya da ele geçmiş bir hesaptan) gelmiş olabilir.
@@ -5129,13 +5130,14 @@ const ART = (function () {
   const ACC = 'ddb_hesap';
   const getAcc = () => { try { return JSON.parse(localStorage.getItem(ACC) || 'null'); } catch (e) { return null; } };
   // Kalıcı yedek (window.ddYedek, yalnız uygulamada; kabuk oyun betiğinden SONRA yüklenir: her çağrıda yeniden okunur). Kural: SAF.hesapSec
-  const yedekYaz = a => { const y = window.ddYedek; if (y) Promise.resolve().then(() => y.koy(ACC, JSON.stringify(a))).catch(() => {}); };
+  let yedekBozuk = false;   // yedek okunamadıysa (hata) bu oturumda üstüne yazılmaz: içinde eski hesabın anahtarı duruyor olabilir
+  const yedekYaz = a => { const y = window.ddYedek; if (y && !yedekBozuk) Promise.resolve().then(() => y.koy(ACC, JSON.stringify(a))).catch(() => {}); };
   const setAcc = a => { try { localStorage.setItem(ACC, JSON.stringify(a)); } catch (e) {} yedekYaz(a); };
   async function hesapBul() {
     let yerel = null, yedek = null; try { yerel = localStorage.getItem(ACC); } catch (e) {}
     if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true })); // kabuk yüklensin
-    const y = window.ddYedek; if (y) try { yedek = await y.al(ACC); } catch (e) {}
-    const s = SAF.hesapSec(yerel, yedek);
+    const y = window.ddYedek; if (y) try { yedek = await y.al(ACC); } catch (e) { yedekBozuk = true; }
+    const s = SAF.hesapSec(yerel, yedek, yedekBozuk);
     if (s.yerele) try { localStorage.setItem(ACC, JSON.stringify(s.acc)); } catch (e) {}
     if (s.yedege) yedekYaz(s.acc);
     return s.acc;
@@ -5698,7 +5700,7 @@ const ART = (function () {
   .kn-list { max-height: min(44vh, 340px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; margin: 10px -8px 12px; padding: 2px 8px; text-align: left; }
   .kn-row { display: flex; align-items: center; gap: 9px; min-height: 50px; padding: 5px 8px; margin-bottom: 6px; border-radius: 14px; background: #efe3cb; font-weight: 800; color: #1d2a44; }
   .kn-row.kilit .kn-od, .kn-row.kilit .kn-es { color: #6b5a3a; }
-  .kn-row.kilit .kn-no { background: #8a7a5c; }
+  .kn-row.kilit .kn-no { background: #7d6e52; }
   .kn-row.hazir { background: #fff3bf; box-shadow: inset 0 0 0 2px #f59f00; }
   .kn-row.alindi { background: #dff3e4; }
   .kn-row.alindi .kn-no { background: #1f9d50; }
@@ -5741,7 +5743,7 @@ const ART = (function () {
     function showKarne() {
       const E = SAF.KARNE.esik, son = E.length - 1;
       const o = overlay(`<h2>📋 Şoför Karnesi</h2><p class="kn-sub">Her yıldız 1 puan · ${SAF.karneKalanGun(new Date())} gün kaldı</p>
-        <div class="kn-bar"><i></i><b translate="no"></b></div><div class="kn-list"></div><button class="btn green" id="ok">Kapat</button>`);
+        <div class="kn-bar"><i></i><b translate="no"></b></div><div class="kn-list" tabindex="0"></div><button class="btn green" id="ok">Kapat</button>`);
       o.style.zIndex = 61;
       const list = o.querySelector('.kn-list');
       const ciz = () => {
@@ -5837,7 +5839,7 @@ const ART = (function () {
       + (i === 4 && L.tier < LEAGUES.length - 1 ? '<li class="zone">▲ Üst lig</li>' : i === 24 && L.tier > 0 ? '<li class="zone dn">▼ Düşme</li>' : '')).join('');
     const o = overlay(`<div class="lgbig">${t[0]}</div><h2>${t[1]}</h2>
       <div class="lgsum"><span>📍 <b>${mi + 1}.</b> / 30</span><span>⭐ <b>${fmtN(L.pts)}</b></span><span>⏳ ${left} gün</span></div>
-      <ul class="lb lglist">${li}</ul>
+      <ul class="lb lglist" tabindex="0">${li}</ul>
       <p class="note">1.: 30 💎 · 2-3.: 15 💎 · 4-10.: 5 💎</p><p class="note">Ligdeki rakipler sanaldır.</p>
       <button class="btn green" id="ok">Kapat</button>`, 'lgcard'); o.style.zIndex = 61;
     o.querySelector('#ok').onclick = () => o.remove();

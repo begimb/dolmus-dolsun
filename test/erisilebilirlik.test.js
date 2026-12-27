@@ -15,7 +15,7 @@ test('öndeki araç düğmesi: ad görünmez yazıdan gelir, çizim okuyucudan g
 });
 test('44 px altı kalan hedeflerin dokunma alanı büyütülmüş', () => {
   for (const k of ['.spset { width: 44px; height: 44px; }', '.citytag { min-height: 44px; }', '.sysr::after, .wchip.rk::after, .setx .newplayer::after, .evpill::after {', '.tg::after {', '.seg button { min-height: 44px; }', '.setl a, .setl button { padding: 13px 4px; }']) assert(html.includes(k), k);
-  assert.match(html, /@media \(max-width: 374px\) \{ header \.iconbtn::after \{ top: -4px; bottom: -6px; left: -4px; right: -4px; \} \}/);
+  assert.match(html, /header \.iconbtn::after \{ top: -4px; bottom: -6px; left: -4px; right: -4px; \} #home::after \{ left: -6px; \} \}/);
 });
 test('seçili olmayan dil düğmesi: karşıtlık 4,5 üstü', () => {
   const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -24,3 +24,15 @@ test('seçili olmayan dil düğmesi: karşıtlık 4,5 üstü', () => {
   assert((a + 0.05) / (b + 0.05) >= 4.5, 'oran ' + ((a + 0.05) / (b + 0.05)).toFixed(2));
 });
 test('yabancı ülkede rakip adı yerel', () => { assert.match(html, /countryId === 'tr' \? \['Rıza', 'Ayten', 'Nuri', 'Kemal'\] : \['Ryan', 'Amy', 'Nick', 'Kevin'\]/); });
+
+test('dokunma hedefi: komşu düğmelerin görünmez kenarı üst üste binmez (320-374 px başlık adımı 44 px), garaj düğmeleri gerçekten 44 px', () => {
+  assert.match(html, /@media \(max-width: 374px\) \{ header \.iconbtn \+ \.iconbtn \{ margin-left: 5px; \}/);
+  assert.match(html, /\.gx \{ width: 44px; height: 44px; \}/);
+  assert.match(html, /\.gtabs button, \.gchips button \{ min-height: 44px; \}/);
+});
+test('kaydırılan listeler klavyeyle odaklanabilir; kilitli sıra ve lig sırası yazısı 4,5 karşıtlığın üstünde', () => {
+  assert.match(html, /<div class="kn-list" tabindex="0">/);
+  assert.match(html, /<ul class="lb lglist" tabindex="0">/);
+  assert.match(html, /\.kn-row\.kilit \.kn-no \{ background: #7d6e52; \}/);
+  assert.match(html, /\.lb li \.rk \{ width: 30px; text-align: center; color: #756853; \}/);
+});
