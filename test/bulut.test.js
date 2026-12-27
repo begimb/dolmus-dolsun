@@ -150,3 +150,99 @@ test('bulut: aynı adresten sınırsız hesap açılamaz', { skip: !Miniflare &&
     assert.equal(await ac('203.0.113.7'), 200);
   } finally { await mf.dispose(); }
 });
+
+// Ölçüm: kimliksiz toplam sayaçlar. Kişi başına satır yok; kimlik benzeri alan hiçbir tabloya girmez.
+test('bulut: ölçüm yalnız toplam sayaç tutar, özet oran verir', { skip: !Miniflare && 'miniflare yüklü değil' }, async () => {
+  const mf = new Miniflare({ modules: true, scriptPath: path.join(__dirname, '../bulut/worker.js'), d1Databases: { DB: 'olcum-db' } });
+  try {
+    const db = await mf.getD1Database('DB');
+    for (const q of fs.readFileSync(path.join(__dirname, '../bulut/schema.sql'), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(q).run();
+    const gun = k => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10), bugun = gun(0);
+    // İstemci gövdeyi düz metin yollar (CORS ön isteği olmasın diye)
+    const yolla = async (b, ip = '203.0.113.7') => (await mf.dispatchFetch('http://x/v1/olcum', { method: 'POST', headers: { 'CF-Connecting-IP': ip, 'User-Agent': 'GizliTarayici/9' }, body: typeof b === 'string' ? b : JSON.stringify(b) })).status;
+    const tablo = async t => (await db.prepare(`SELECT * FROM ${t}`).all()).results;
+    const G = { v: 1, p: 'ios', ilk: gun(7), gun: 7, max: 12, aktif: 1, kazan: { 5: 2, 6: 1 }, kayip: { 6: 3 }, odul: 2 };
+
+    // Geçerli gövde sayaçları artırır
+    assert.equal(await yolla(G), 200);
+    assert.deepEqual(await tablo('olcum_gun'), [{ ilk: gun(7), gun: 7, p: 'ios', n: 1 }]);
+    assert.deepEqual(await tablo('olcum_bolum'), [{ bolum: 5, p: 'ios', kazan: 2, kayip: 0 }, { bolum: 6, p: 'ios', kazan: 1, kayip: 3 }]);
+    assert.deepEqual(await tablo('olcum_takvim'), [{ gun: bugun, p: 'ios', aktif: 1, odul: 2 }]);
+    assert.deepEqual((await tablo('olcum_max')).map(r => [r.bolum, r.p, r.n]), [[12, 'ios', 1]]);
+    assert.equal(new Date((await tablo('olcum_max'))[0].hafta + 'T00:00:00Z').getUTCDay(), 1, 'hafta pazartesiyle anılır');
+
+    // İki gönderim toplanır: satır sayısı artmaz, sayaç artar. aktif: 0 oyuncu sayısını artırmaz
+    assert.equal(await yolla(G, '203.0.113.8'), 200);
+    assert.equal(await yolla({ ...G, aktif: 0, kazan: { 5: 1 }, kayip: {}, odul: 1 }), 200);
+    assert.deepEqual(await tablo('olcum_gun'), [{ ilk: gun(7), gun: 7, p: 'ios', n: 2 }]);
+    assert.deepEqual(await tablo('olcum_bolum'), [{ bolum: 5, p: 'ios', kazan: 5, kayip: 0 }, { bolum: 6, p: 'ios', kazan: 2, kayip: 6 }]);
+    assert.deepEqual(await tablo('olcum_takvim'), [{ gun: bugun, p: 'ios', aktif: 2, odul: 5 }]);
+    assert.equal((await tablo('olcum_max'))[0].n, 2);
+    // Platform ayrı satır; adetler 0..200'e, en yüksek bölüm 100'e sıkıştırılır
+    assert.equal(await yolla({ ...G, p: 'android', max: 5000, kazan: { 100: 99999 }, kayip: { 100: -5 }, odul: 1e9 }), 200);
+    assert.deepEqual((await tablo('olcum_bolum')).find(r => r.p === 'android'), { bolum: 100, p: 'android', kazan: 200, kayip: 0 });
+    assert.equal((await tablo('olcum_takvim')).find(r => r.p === 'android').odul, 200);
+    assert.equal((await tablo('olcum_max')).find(r => r.p === 'android').bolum, 100);
+
+    // Bozuk ve aşırı gövde 400; hiçbir şey yazılmaz
+    const once = JSON.stringify([await tablo('olcum_gun'), await tablo('olcum_bolum'), await tablo('olcum_takvim'), await tablo('olcum_max')]);
+    for (const [ad, b] of Object.entries({
+      'json değil': '{bozuk', 'boş': '', 'dizi': [G], 'sürüm': { ...G, v: 2 }, 'platform': { ...G, p: 'windows' }, 'platform tipi': { ...G, p: ['ios'] },
+      'tarih biçimi': { ...G, ilk: '27.12.2026' }, 'olmayan gün': { ...G, ilk: '2026-02-31' }, 'ileri tarih': { ...G, ilk: gun(-3), gun: 0 }, 'çok eski': { ...G, ilk: gun(500), gun: 60 },
+      'gün tutmuyor': { ...G, gun: 3 }, 'gün aralığı': { ...G, ilk: gun(90), gun: 90 }, 'gün tipi': { ...G, gun: '7' }, 'kesirli gün': { ...G, gun: 7.5 },
+      'bölüm 0': { ...G, kazan: { 0: 1 } }, 'bölüm 101': { ...G, kayip: { 101: 1 } }, 'bölüm adı': { ...G, kazan: { 'DROP TABLE': 1 } }, 'adet tipi': { ...G, kazan: { 5: '2' } },
+      'kazan dizi': { ...G, kazan: [1] }, 'max tipi': { ...G, max: 'on' }, 'max 0': { ...G, max: 0 }, 'ödül tipi': { ...G, odul: {} },
+      'aşırı gövde': { ...G, dolgu: 'x'.repeat(5000) },
+    })) assert.equal(await yolla(b), 400, ad);
+    assert.equal(JSON.stringify([await tablo('olcum_gun'), await tablo('olcum_bolum'), await tablo('olcum_takvim'), await tablo('olcum_max')]), once, 'reddedilen istek sayaç yazmaz');
+    assert.equal(await yolla({ ...G, ilk: gun(-1), gun: 0 }), 200, 'saat dilimi payı: istemcinin yerel günü sunucudan 1 gün ileride olabilir');
+
+    // Kimlik benzeri fazladan alan, hesap anahtarı, adres, tarayıcı bilgisi hiçbir tabloya girmez
+    const r = await mf.dispatchFetch('http://x/v1/olcum', { method: 'POST', headers: { 'CF-Connecting-IP': '198.51.100.77', 'User-Agent': 'GizliTarayici/9', Authorization: 'Bearer 11111111-2222-3333-4444-555555555555.' + 'k'.repeat(40) },
+      body: JSON.stringify({ ...G, id: '11111111-2222-3333-4444-555555555555', hesap: 'gizlihesap', nick: 'BegimGizli', cihaz: 'iPhoneGizli', kazan: { 5: 1 } }) });
+    assert.equal(r.status, 200);
+    const hepsi = JSON.stringify(await Promise.all(['olcum_gun', 'olcum_bolum', 'olcum_takvim', 'olcum_max', 'hesap_sinir', 'anahtar', 'kayit', 'skor'].map(tablo)));
+    assert.doesNotMatch(hepsi, /1111|gizli|Gizli|198\.51|203\.0|Tarayici/);
+    for (const t of ['olcum_gun', 'olcum_bolum', 'olcum_max', 'olcum_takvim']) {
+      const sutun = (await db.prepare(`SELECT name FROM pragma_table_info('${t}')`).all()).results.map(x => x.name);
+      assert.doesNotMatch(sutun.join(','), /\b(id|hesap|ip|ua|cihaz|ad|n?ick)\b/, t + ': kimlik sütunu yok');
+    }
+    assert.equal((await db.prepare('SELECT COUNT(*) c FROM anahtar').first()).c, 0, 'ölçüm hesap açmaz');
+
+    // Özet: kohort başına geri dönüş, bölüm başına kayıp oranı, günlük ödüllü reklam; yalnız toplamlar, önbellek başlığıyla
+    await db.batch([
+      db.prepare("INSERT INTO olcum_gun (ilk, gun, p, n) VALUES (?1, 0, 'ios', 30), (?1, 0, 'android', 10), (?1, 1, 'ios', 12), (?1, 1, 'android', 4), (?1, 3, 'ios', 8), (?1, 7, 'web', 2)").bind(gun(10)),
+      db.prepare("INSERT INTO olcum_gun (ilk, gun, p, n) VALUES (?1, 0, 'ios', 20), (?1, 1, 'ios', 5), (?1, 3, 'ios', 1)").bind(gun(2)),
+    ]);
+    const oz = await mf.dispatchFetch('http://x/v1/olcum/ozet', { headers: { 'CF-Connecting-IP': '203.0.113.7' } }), j = await oz.json();
+    assert.equal(oz.status, 200); assert.match(oz.headers.get('cache-control'), /max-age=\d+/); assert.equal(oz.headers.get('access-control-allow-origin'), '*');
+    const k10 = j.donus.find(x => x.ilk === gun(10)), k2 = j.donus.find(x => x.ilk === gun(2));
+    assert.deepEqual([k10.yeni, k10.g1, k10.oran1, k10.oran3, k10.oran7, k10.oran30], [40, 16, 0.4, 0.2, 0.05, null]);
+    assert.deepEqual([k2.yeni, k2.oran1, k2.oran3, k2.oran7], [20, 0.25, null, null], 'henüz gelmemiş gün oran vermez');
+    assert.equal(j.donus.find(x => x.ilk === gun(7)).oran1, null, 'ilk günü ölçülmemiş kohort oran vermez');
+    assert.deepEqual(j.bolum.find(x => x.bolum === 6), { bolum: 6, kazan: 3, kayip: 12, kayipOran: 0.8 });
+    assert.deepEqual(j.bolum.find(x => x.bolum === 5), { bolum: 5, kazan: 8, kayip: 0, kayipOran: 0 });
+    const t0 = j.gunluk.find(x => x.gun === bugun);
+    assert.deepEqual([t0.aktif, t0.odul, t0.kisiBasiOdul], [5, 209, 41.8]); // oyuncu: 2 ios + android + saat dilimi payı + kimlik denemesi
+    assert.deepEqual(j.max.map(x => [x.bolum, x.n]), [[12, 4], [100, 1]]);
+    assert.doesNotMatch(JSON.stringify(j), /1111|gizli|198\.51|203\.0/i);
+
+    // Hız sınırı: aynı ağdan günlük gönderim sınırlı; sayaç ölçüm tablolarına değil günlük kısa özet parçasına yazılır
+    const SINIR = +fs.readFileSync(path.join(__dirname, '../bulut/worker.js'), 'utf8').match(/OLCUM_GUN = (\d+)/)[1];
+    await db.prepare("UPDATE hesap_sinir SET n = ?").bind(SINIR).run();
+    assert.equal(await yolla(G), 429);
+    assert.equal((await mf.dispatchFetch('http://x/v1/olcum/ozet', { headers: { 'CF-Connecting-IP': '203.0.113.7' } })).status, 429);
+    assert.equal(await yolla(G, '192.0.2.200'), 200, 'başka ağ etkilenmez');
+    for (const s of await tablo('hesap_sinir')) assert.match(s.k, /^[0-9a-f]{6}$/);
+    // Ölçüm sayacı hesap açma sınırını yemez (ayrı anahtar)
+    await db.prepare('DELETE FROM hesap_sinir').run();
+    await yolla(G); assert.equal((await tablo('hesap_sinir')).length, 1);
+    assert.equal((await mf.dispatchFetch('http://x/v1/hesap', { method: 'POST', headers: { 'CF-Connecting-IP': '203.0.113.7' } })).status, 200);
+    assert.deepEqual((await tablo('hesap_sinir')).map(x => x.n).sort(), [1, 1]);
+
+    // Tablolar henüz yoksa (şema Worker'dan sonra uygulanırsa) uç hata döner, başka uçlar bozulmaz
+    await db.prepare('DROP TABLE olcum_gun').run();
+    assert.equal(await yolla(G), 400);
+    assert.equal((await mf.dispatchFetch('http://x/v1/skorlar')).status, 200);
+  } finally { await mf.dispose(); }
+});

@@ -1851,6 +1851,43 @@ function solveFrom(start) {
   }
   return dfs(cloneState(start), []);
 }
+// ---- Ölçüm: kimliksiz toplam sayaçlar (sunucu: bulut/worker.js POST /v1/olcum) ----
+// Durum (localStorage ddo_olcum): { son: "bugün oynadı" işareti giden son gün, bas: birikimin başladığı gün,
+// k / y: { bölüm: kazanma / kaybetme adedi }, o: ödüllü reklam adedi, bekle: gönderimin başarısız olduğu gün }.
+// Hesap numarası, takma ad, cihaz kimliği bu durumda da gövdede de yoktur.
+SAF.olcumGun = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+SAF.olcumFark = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+SAF.olcumSikistir = (v, alt, ust) => Math.max(alt, Math.min(ust, Math.round(+v) || 0));
+// 14 günden eski birikim atılır (sunucuya ulaşamayan cihazda sayaç sonsuza dek büyümesin)
+SAF.olcumTemiz = (d, bugun) => {
+  const t = { son: d.son || '', bas: d.bas || '', k: { ...d.k }, y: { ...d.y }, o: d.o || 0, bekle: d.bekle || '' };
+  return t.bas && SAF.olcumFark(t.bas, bugun) > 14 ? { ...t, bas: '', k: {}, y: {}, o: 0 } : t;
+};
+// tur: 'k' (kazandı), 'y' (kaybetti), 'o' (ödüllü reklam izledi)
+SAF.olcumEkle = (d, tur, bolum, bugun) => {
+  const t = SAF.olcumTemiz(d, bugun), b = SAF.olcumSikistir(bolum, 1, 100);
+  if (tur === 'o') t.o = Math.min(200, t.o + 1); else t[tur][b] = Math.min(200, (t[tur][b] || 0) + 1);
+  t.bas = t.bas || bugun;
+  return t;
+};
+// Gönderilecek gövde; gönderecek bir şey yoksa ya da bugün bir deneme başarısız olduysa null
+SAF.olcumGovde = (d, { bugun, ilk, max, p }) => {
+  const t = SAF.olcumTemiz(d, bugun), aktif = t.son !== bugun;
+  if (t.bekle === bugun || (!aktif && !t.o && !Object.keys(t.k).length && !Object.keys(t.y).length)) return null;
+  let fark = SAF.olcumFark(ilk, bugun);
+  if (!(fark >= 0)) { ilk = bugun; fark = 0; }
+  if (fark > 400) { const e = new Date(Date.parse(bugun + 'T00:00:00Z') - 400 * 864e5); ilk = e.toISOString().slice(0, 10); }
+  return { v: 1, p: ['ios', 'android'].includes(p) ? p : 'web', ilk, gun: Math.min(60, fark), max: SAF.olcumSikistir(max, 1, 100), aktif: aktif ? 1 : 0, kazan: t.k, kayip: t.y, odul: t.o };
+};
+// Gönderim başlarken: sayaçlar gövdeye geçti sayılır (istek yoldayken sayfa kapanırsa iki kez sayılmasın)
+SAF.olcumAl = (d, bugun) => ({ son: bugun, bas: '', k: {}, y: {}, o: 0, bekle: '' });
+// Gönderim başarısız: gidemeyen sayaçlar geri eklenir, yarına kadar yeniden denenmez
+SAF.olcumGeri = (simdi, onceki, bugun) => {
+  const a = SAF.olcumTemiz(simdi, bugun), b = SAF.olcumTemiz(onceki, bugun);
+  for (const tur of ['k', 'y']) for (const [n, c] of Object.entries(b[tur])) a[tur][n] = Math.min(200, (a[tur][n] || 0) + c);
+  return { ...a, o: Math.min(200, a.o + b.o), bas: b.bas || a.bas, son: b.son, bekle: bugun };
+};
+
 function solve(level) { return solveFrom(newState(level)); }
 
 // Sıradaki yolcuları ardışık renk gruplarına ayır: [{c, n}]
@@ -4603,6 +4640,32 @@ const ART = (function () {
     } else onLose({ time: true });
   }
 
+  // ---- Ölçüm: kimliksiz kullanım özeti (yalnız toplam sayaç; hesap numarası, ad, cihaz kimliği gönderilmez) ----
+  // Anahtar dd_ ile başlamaz: bulut kaydına (hesaba) girmez. Ne zaman gider: günün ilk açılışında "bugün oynadı" işareti,
+  // uygulama arka plana geçince biriken bölüm sayaçları. İlk gün oynayıp dönmeyen oyuncu da sayılsın diye ertesi gün beklenmez.
+  {
+    const OLC = 'ddo_olcum', bugun = () => SAF.olcumGun(new Date());
+    const oku = () => { try { return JSON.parse(localStorage.getItem(OLC)) || {}; } catch (e) { return {}; } };
+    const yaz = d => { try { localStorage.setItem(OLC, JSON.stringify(d)); } catch (e) {} };
+    const say = (tur, bolum) => { if (httpCloud) yaz(SAF.olcumEkle(oku(), tur, bolum, bugun())); };
+    EK.win.push(c => { if (!c.gun) say('k', c.levelNo); }); // günün bölümü gibi özel bölümler sayılmaz
+    EK.lose.push(c => { if (!c.gun) say('y', c.levelNo); });
+    EK.odul.push(() => say('o'));
+    const gonder = () => {
+      if (!httpCloud || !window.fetch || navigator.onLine === false) return;
+      const t = bugun(), once = oku(), cp = window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform();
+      const g = SAF.olcumGovde(once, { bugun: t, ilk: SAF.olcumGun(new Date(store.get('firstPlay', Date.now()))), max: store.get('maxLevel', 1), p: cp || (location.protocol === 'capacitor:' ? 'ios' : 'web') });
+      if (!g) return;
+      yaz(SAF.olcumAl(once, t));
+      // Düz metin gövde: CORS ön isteği gerekmez. Uç yokken (404) ya da ağ yokken sayaçlar geri yazılır, yarın denenir.
+      return fetch(BULUT + '/olcum', { method: 'POST', keepalive: true, credentials: 'omit', body: JSON.stringify(g) })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); }).catch(() => yaz(SAF.olcumGeri(oku(), once, t)));
+    };
+    setTimeout(gonder, 0);
+    addEventListener('visibilitychange', () => { if (document.hidden) gonder(); });
+    EK.dbg.olcum = { oku, gonder };
+  }
+
   // ---- Sıralama (deneme: rakipler sanal) ----
   const BOTS = typeof countryId !== 'undefined' && countryId !== 'tr' ? ['Emma W.', 'Liam S.', 'Olivia B.', 'Noah J.', 'Ava M.', 'Lucas G.', 'Mia R.', 'Leo K.', 'Sofia P.', 'Max H.', 'Chloe D.', 'Ethan F.', 'Lena S.', 'Hugo L.', 'Zoe T.', 'Jack N.', 'Nora V.', 'Felix A.', 'Ella C.', 'Oscar E.', 'Lily Q.', 'Theo Z.', 'Ruby O.', 'Finn U.', 'Isla B.', 'Mason C.', 'Clara M.', 'Louis R.', 'Maya J.', 'Adam P.', 'Grace H.', 'Ben W.', 'Alice D.', 'Sam K.', 'Julia F.', 'Paul G.', 'Eva L.', 'Tom S.', 'Ines A.', 'Omar Y.'] : ['Zeynep A.', 'Emre K.', 'Elif Y.', 'Burak D.', 'Selin T.', 'Mert Ö.', 'Defne S.', 'Can B.', 'Ece G.', 'Kerem A.',
     'Ayşe K.', 'Mehmet T.', 'Deniz Ç.', 'Ali R.', 'Naz E.', 'Arda U.', 'İrem P.', 'Oğuz M.', 'Duru B.', 'Efe Ş.',
@@ -4817,7 +4880,7 @@ const ART = (function () {
       try { if (getAcc()) await api('/hesap', { method: 'DELETE' }); }
       catch (err) { if (err.status !== 401) { b.disabled = false; saveHook = hook; toast('Silinemedi. İnternetini kontrol et.'); return; } } // 401: sunucuda zaten yok
       net = null;
-      Object.keys(localStorage).filter(k => k.startsWith('dd_') || k === ACC).forEach(k => localStorage.removeItem(k));
+      Object.keys(localStorage).filter(k => k.startsWith('dd_') || k === ACC || k === 'ddo_olcum').forEach(k => localStorage.removeItem(k));
       location.reload();
     };
   }
