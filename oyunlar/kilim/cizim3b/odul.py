@@ -69,6 +69,14 @@ def ad():
         x += gen + (.07 if i else .03)
     for o, i in h: q = i - 2.5; o.location.x -= x / 2; o.location.z += .1 * (1 - (q / 2.5) ** 2) + (.05 if i % 2 else 0)
 def yumak(): sifirla(160, 160, 1.12); isiklar(.7, .8); yunTopu(.48, (0, 0, 0), 1)
-IS = dict(sandikk=sandikk, sandika=sandika, akce=akce, kese=kese, hediye=hediye, sure=sure, geri=geri, rafarti=rafarti, ad=ad, yumak=yumak)
+def gorev(): # görev defteri: kâğıt, üç satır, yeşil onay
+    sifirla(240, 240, 2.6, (0, 0, 0), 6); isiklar(.66, 1.5); k = mal('kagit', '#fff6e2', .6, .1); kutu((1.6, .16, 2), (0, 0, 0), k, .07); kutu((1.74, .2, .34), (0, -.02, .95), ahsap('#ffb45a', '#d9822b', 2, (5, 1, 1), .7), .08); silindir(.2, .12, (0, -.14, .98), altin(), .03, (P / 2, 0, 0))
+    for j, z in enumerate((.42, -.08, -.58)): kutu((.26, .06, .26), (-.5, -.1, z), mal('kutu', '#f0ae24', .3, .6), .05); kutu((.8, .05, .14), (.2, -.1, z), mal('satir', ['#e3122b', '#1f62e6', '#12a856'][j], .35, .5), .05)
+    ip([(-.62, -.2, .44), (-.5, -.22, .32), (-.28, -.2, .62)], .055, mal('onay', '#12a856', .2, .9), derece=1); ip([(-.62, -.2, -.06), (-.5, -.22, -.18), (-.28, -.2, .12)], .055, mal('onay', '#12a856', .2, .9), derece=1)
+def yol(): # usta yolu: yıldızlı altın madalya, kırmızı kurdele
+    sifirla(240, 240, 2.6, (0, 0, 0), 6); isiklar(.66, 1.5); r = mal('kur', '#e3122b', .4, .5, 0, .3); [don(kutu((.42, .1, 1.2), (e * .3, .08, .62), r, .04), 0, -e * .3, 0) for e in (-1, 1)]; [don(kutu((.14, .11, 1.2), (e * .3, .06, .62), mal('cz', '#fff0d0', .4, .4), .03), 0, -e * .3, 0) for e in (-1, 1)]
+    g = altin(.16); silindir(.78, .2, (0, 0, -.38), g, .08, (P / 2, 0, 0)); silindir(.6, .22, (0, -.02, -.38), altin(.3, '#ffd65a'), .04, (P / 2, 0, 0))
+    v = [(.44 * (1 if i % 2 == 0 else .44) * math.cos(P / 2 + i * P / 5), .44 * (1 if i % 2 == 0 else .44) * math.sin(P / 2 + i * P / 5)) for i in range(10)]; d = bpy.data.meshes.new('y'); d.from_pydata([(x, -.14, z - .38) for x, z in v] + [(x, -.24, z - .38) for x, z in v], [], [tuple(range(10, 20))] + [(i, (i + 1) % 10, 10 + (i + 1) % 10, 10 + i) for i in range(10)]); o = bpy.data.objects.new('y', d); bpy.context.scene.collection.objects.link(o); bag(o, mal('yildiz', '#fff3b0', .2, .9, isima=.25), False)
+IS = dict(gorev=gorev, yol=yol, sandikk=sandikk, sandika=sandika, akce=akce, kese=kese, hediye=hediye, sure=sure, geri=geri, rafarti=rafarti, ad=ad, yumak=yumak)
 if __name__ == '__main__':
     for a in sys.argv[2:] or IS: IS[a](); cek(f'{sys.argv[1]}/o-{a}.png', koyu='#4a1c0c' if a != 'ad' else '#3a0a14')
