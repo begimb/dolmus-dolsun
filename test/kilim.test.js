@@ -224,3 +224,10 @@ test('mağaza puanı: yalnız iyi bir andan sonra, en çok 3 kez ve 30 gün aray
   Dk.puanCevap(K, 130); Dk.puanCevap(K, 160); assert.equal(Dk.puanSor(K, 999, 3), false, 'üçten sonra hiç');
   assert.equal(Dk.tamamla({ pu: 'x' }).pu, undefined);
 });
+
+test('72 bölüme geçiş: eski döngüde 48 sonrası kazanılan yıldızlar silinir, oyuncu 49dan başlar, bir kez', () => {
+  const K = Dk.bas({}); K.b = 60; K.y = {}; for (let n = 1; n < 60; n++) K.y[n] = 3; Dk.tamamla(K);
+  assert.deepEqual([K.b, K.y[48], K.y[49], K.y[59], Object.keys(K.y).length], [49, 3, undefined, undefined, 48]);
+  K.b = 55; K.y[49] = 2; Dk.tamamla(K); assert.deepEqual([K.b, K.y[49]], [55, 2], 'ikinci kez dokunmaz');
+  const Y = Dk.bas({}); Y.b = 30; Y.y = { 29: 3 }; Dk.tamamla(Y); assert.deepEqual([Y.b, Y.y[29]], [30, 3], '48e gelmemiş oyuncu etkilenmez');
+});

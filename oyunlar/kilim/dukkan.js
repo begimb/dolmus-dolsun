@@ -17,7 +17,10 @@
   // Yeni oyuncunun kesesi. Dükkândan önce oynamış olana bitirdiği her bölüm için 40 akçe yazılır
   const bas = y => ({ ak: 100 + 40 * Object.keys(y || {}).length, guc: { geri: 1, sure: 1, raf: 1, mekik: 1 }, kisi: 'elif', kisiler: ['elif'], tema: 'turkuaz', temalar: ['turkuaz'], kedi: 'takke', kediler: ['takke'], hed: 0 });
   // Eski kayıtta olmayan alanlar
-  const tamamla = K => { K.kediler = (K.kediler || []).filter(k => k in KEDI && k !== 'takke'); K.kediler.unshift('takke'); if (!K.kediler.includes(K.kedi)) K.kedi = 'takke'; if (!K.y || typeof K.y !== 'object') K.y = {}; K.es = ESYA.map(e => e[0]).filter(a => (Array.isArray(K.es) ? K.es : []).includes(a)); if (!K.bil || typeof K.bil !== 'object') delete K.bil; if (K.pu && typeof K.pu !== 'object') delete K.pu; return K; };
+  const tamamla = K => { K.kediler = (K.kediler || []).filter(k => k in KEDI && k !== 'takke'); K.kediler.unshift('takke'); if (!K.kediler.includes(K.kedi)) K.kedi = 'takke'; if (!K.y || typeof K.y !== 'object') K.y = {}; K.es = ESYA.map(e => e[0]).filter(a => (Array.isArray(K.es) ? K.es : []).includes(a)); if (!K.bil || typeof K.bil !== 'object') delete K.bil; if (K.pu && typeof K.pu !== 'object') delete K.pu;
+    // 48 bölümlük sürümde 49 ve sonrası eski bölümlerin tekrarıydı; yeni 49-72 oynanmamış sayılır
+    if (!K.v72) { if (K.b > 49) { for (const n in K.y) if (+n > 48) delete K.y[n]; K.b = 49; } K.v72 = 1; }
+    return K; };
   // Atölye eşyaları: toplanan yıldızla açılır, dokununca odaya konur ve akçe verir
   const ESYA = [['hali', 6], ['saksi', 14], ['raf', 24], ['lamba', 36], ['pencere', 50], ['semaver', 66], ['sedir', 84], ['cikrik', 104]], ESYA_AK = 25;
   const yildiz = K => Object.values(K.y || {}).reduce((t, v) => t + Math.min(3, Math.max(0, Math.floor(+v) || 0)), 0);

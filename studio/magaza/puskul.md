@@ -11,7 +11,7 @@ Klasör `oyunlar/kilim`, paket `com.begimb.kilim`.
 | Ad (≤30) | Püskül: Kilim Bulmacası | 23 | Puskul: Kilim Weaving Puzzle | 28 |
 | Alt başlık (≤30) | Makaraya dokun, kilimi doku | 27 | Tap spools, weave the rug | 25 |
 | Anahtar kelime (≤100 bayt) | ip,örgü,dokuma,renk,sıralama,zeka,mantık,motif,desen,yün,nakış,anadolu,kedi,yarış,halı | 96 | yarn,thread,knit,wool,color,sort,match,pattern,brain,logic,craft,cat,carpet,loom,anatolian,relax | 96 |
-| Tanıtım metni (≤170) | 48 kilim seni bekliyor. Makaraya dokun, ip kendi rengini dokusun, Anadolu motifi ortaya çıksın. Her gün yeni bir kilim! | 119 | 48 kilims are waiting. Tap a spool, let the thread weave its own color and watch an Anatolian motif appear. A new kilim every day! | 130 |
+| Tanıtım metni (≤170) | 72 kilim seni bekliyor. Makaraya dokun, ip kendi rengini dokusun, Anadolu motifi ortaya çıksın. Her gün yeni bir kilim! | 119 | 72 kilims are waiting. Tap a spool, let the thread weave its own color and watch an Anatolian motif appear. A new kilim every day! | 130 |
 
 Ana dil Türkçe, ek dil English (U.S.). Kategori: Oyunlar › Bulmaca, ikinci: Gündelik. Fiyat: ücretsiz.
 Gizlilik adresi: https://begimb.github.io/dolmus-dolsun/gizlilik.html (İngilizce: `#en`). Destek adresi: https://begimb.github.io/dolmus-dolsun/destek.html (İngilizce: `#en`).
@@ -27,7 +27,7 @@ NASIL OYNANIR
 • Raf dolar ve hiçbir makara gidemezse ip karışır. Önce düşün, sonra dokun.
 • İpi tam yeten makara TAM olur. Üç TAM, altın mekik kazandırır.
 
-48 KİLİM
+72 KİLİM
 • Göz, El, Pıtrak... Anadolu kilimlerinden esinlenen motifler ve anlamları.
 • Kapalı makaralar, bağlı makaralar, nazar boncukları ve dar raflar yolda.
 • Süreli bölümlerde rakibinden önce bitir.
@@ -55,7 +55,7 @@ HOW TO PLAY
 • If the shelf is full and no spool can go, the thread tangles. Think first, then tap.
 • A spool used up exactly is an EXACT. Three of them earn a golden shuttle.
 
-48 KILIMS
+72 KILIMS
 • Eye, Hand, Burdock... motifs inspired by Anatolian kilims, with their meanings.
 • Hidden spools, tied spools, evil-eye beads and narrow shelves along the way.
 • Finish before your rival in timed race levels.

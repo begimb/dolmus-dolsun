@@ -502,7 +502,7 @@ window.Cizim.hazir.then(() => {
     const T = L(), url = kartCiz(bn, y, motif).toDataURL('image/png'), m = `🧶 Püskül · ${(bn ? T.bol(bn) + ' · ' : '') + motif} ${'⭐'.repeat(y)}\n${T.payM}`;
     try {
       const d = yerel('Filesystem', 'writeFile', { path: 'puskul.png', data: url.split(',')[1], directory: 'CACHE' });
-      if (d) { const o = await d; if (o?.uri) { await yerel('Share', 'share', { title: 'Püskül', text: m, files: [o.uri] }); return; } }
+      if (d) { const o = await d; if (o?.uri) await yerel('Share', 'share', { title: 'Püskül', text: m, files: [o.uri] }); return; }
       else { const f = new File([Uint8Array.from(atob(url.split(',')[1]), q => q.charCodeAt(0))], 'puskul.png', { type: 'image/png' }); if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], text: m }); return; } }
     } catch (e) { if (e?.name === 'AbortError' || /cancel/i.test(e?.message || '')) return; }
     perde(`<img class="payR" src="${url}" alt=""><p>${T.payN}</p><div class="d"><button id="tm" class="ana">${T.tamam}</button></div>`, { tm: kazandi });
