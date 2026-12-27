@@ -448,7 +448,7 @@
   header .coins { font-size: 14px; }
   .title span, .title b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   header .iconbtn { width: 34px; height: 34px; font-size: 16px; flex: none; }
-  #toasts { position: absolute; left: 0; right: 0; top: calc(var(--hdr, 70px) + 30px); display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 40; pointer-events: none; }
+  #toasts { position: absolute; left: 0; right: 0; top: calc(var(--hdr, 70px) + 30px); display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 70; pointer-events: none; } /* açılışın (50) ve pencerelerin (61-62) üstünde: açılışta atılan bildirim görünür */
   #toasts .toast { position: static; transform: none; white-space: normal; max-width: 92%; text-align: center; }
   .driver { width: 26px; height: 26px; vertical-align: middle; margin-right: 6px; }
   .stoplabel > span:first-child { display: flex; align-items: center; }
@@ -5754,7 +5754,6 @@ const ART = (function () {
         if (store.get('mevsim', '') !== m.anahtar) {
           store.set('mevsim', m.anahtar); coins += c; gems += g; store.set('coins', coins); store.set('gems', gems);
           sfx('bonus'); buzz([30, 40, 30]); flyReward(pk, c, g); toast(`🎁${c ? ` +${c} 🪙` : ''}${g ? ` +${g} 💎` : ''}`);
-          const tb = $('toasts'); tb.style.zIndex = 55; setTimeout(() => { tb.style.zIndex = ''; }, 2700); // bildirim kutusu açılışın (z 50) arkasında kalıyor
         }
         pk.remove();
       };
