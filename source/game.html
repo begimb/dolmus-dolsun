@@ -1838,6 +1838,30 @@ function smartLoss(lv, sims, seed, noise = 0.1) {
   return lost / sims;
 }
 
+// ---- Hoş geldin hediyesi ve mevsim teması (saf) ----
+// Hoş geldin: en az `gun` tam gün gelmeyen oyuncuya; büyükten küçüğe sıralı. c jeton, i ipucu, g elmas.
+SAF.DONUS = [{ gun: 7, c: 200, i: 2, g: 3 }, { gun: 3, c: 100, i: 1, g: 0 }];
+// son: son görülme (ms), simdi: şimdi (ms). Kayıt yoksa ya da saat geri alınmışsa (son gelecekte) hediye yok.
+SAF.donusHediye = (son, simdi) => {
+  if (typeof son !== 'number' || !(son > 0) || son > simdi) return null;
+  const gun = Math.floor((simdi - son) / 864e5);
+  return SAF.DONUS.find(h => gun >= h.gun) || null;
+};
+// Mevsimler: bas/son = [ay, gün], uçlar dahil; son < bas ise aralık yılbaşını aşar. Yeni mevsim = tek satır.
+SAF.MEVSIMLER = [
+  { id: 'yilbasi', bas: [12, 20], son: [1, 5], kar: true, ad: 'Yılbaşı hediyesi', hediye: { c: 150, g: 2 } },
+];
+SAF.KAR_N = 24;
+// Tarihe denk gelen mevsim ya da null. anahtar: mevsimin başladığı yılla (Aralık 2026 ve Ocak 2027 aynı: yilbasi-2026).
+SAF.mevsim = (d, tablo = SAF.MEVSIMLER) => {
+  const k = (d.getMonth() + 1) * 100 + d.getDate();
+  for (const m of tablo) {
+    const a = m.bas[0] * 100 + m.bas[1], b = m.son[0] * 100 + m.son[1];
+    if (a <= b ? k >= a && k <= b : k >= a || k <= b) return { ...m, anahtar: `${m.id}-${d.getFullYear() - (a > b && k <= b ? 1 : 0)}` };
+  }
+  return null;
+};
+
 function generateLevel(n) {
   const target = targetLoss(n);
   const pool = [];
@@ -5685,6 +5709,67 @@ const ART = (function () {
       playAd(o, () => { const got = store.get('pig', 0); store.set('pig', 0); coins += got; store.set('coins', coins); o.querySelector('.pigbig').classList.add('crack'); flyReward(o.querySelector('.pigbig'), got, 0); sfx('win'); buzz([40, 60, 120]); toast(`🐷 +${got} 🪙`); setTimeout(() => o.remove(), 1400 * D); }, () => { b.disabled = false; });
     };
   }
+
+  // ---- Hoş geldin hediyesi + mevsim teması (yılbaşı karı, mevsim paketi) ----
+  // Kayıt: seen (son görülme, ms), mevsim (alınan son mevsim hediyesinin anahtarı).
+  document.head.insertAdjacentHTML('beforeend', `<style>
+  .dncard .dnrow { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+  .dncard .dnrow span { background: #fff; border-radius: 14px; padding: 8px 12px; font-weight: 900; font-size: 18px; color: #1d2a44; box-shadow: 0 3px 0 rgba(190,130,40,.3); white-space: nowrap; }
+  .kar { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; }
+  .kar i { position: absolute; top: 0; width: 0; height: 100%; animation: karin linear infinite; }
+  .kar i::before { content: ''; position: absolute; top: 0; left: 0; width: var(--b); height: var(--b); border-radius: 50%; background: #fff; opacity: var(--o); box-shadow: 0 0 5px rgba(255,255,255,.8); }
+  @keyframes karin { from { transform: translate3d(0, -4%, 0); } to { transform: translate3d(var(--x), 104%, 0); } }
+  .mvpk { position: absolute; left: 12px; top: 40%; z-index: 2; width: 52px; height: 84px; padding: 0; border: none; background: none; cursor: pointer; transform-origin: 50% 0; animation: mvsal 2.8s ease-in-out infinite; filter: drop-shadow(0 4px 5px rgba(60,10,0,.4)); -webkit-tap-highlight-color: transparent; }
+  .mvpk svg { display: block; width: 100%; height: 100%; }
+  @keyframes mvsal { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+  @media (prefers-reduced-motion: reduce) { .kar { display: none; } .mvpk { animation: none; } }
+  </style>`);
+  Object.assign(I18N.D, { 'Seni özledik!': 'We missed you!', 'Dönüş hediyen hazır.': 'Your welcome back gift is ready.', 'Al': 'Claim', 'Yılbaşı hediyesi': 'New Year gift' });
+  function donusAc(h) {
+    if (document.querySelector('.dncard')) return;
+    const o = overlay(`<div class="big">🎁</div><h2>Seni özledik!</h2><p>Dönüş hediyen hazır.</p>
+      <div class="dnrow"><span>+${h.c} 🪙</span><span>+${h.i} 💡</span>${h.g ? `<span>+${h.g} 💎</span>` : ''}</div>
+      <button class="btn green" id="ok">Al</button>`, 'dncard');
+    o.style.zIndex = 61;
+    o.querySelector('#ok').onclick = () => {
+      if (!SAF.donusHediye(store.get('seen', 0), nowMs())) { o.remove(); return; } // başka sekmede alınmış
+      store.set('seen', nowMs());
+      coins += h.c; hints += h.i; gems += h.g; store.set('coins', coins); store.set('hints', hints); store.set('gems', gems);
+      sfx('bonus'); buzz([30, 40, 30]); flyReward(o.querySelector('.dnrow'), h.c, h.g); o.remove();
+    };
+  }
+  EK.dbg.donus = donusAc;
+  EK.splash.push(s => {
+    const m = SAF.mevsim(new Date());
+    if (m && m.kar) {
+      const r = rng(7), kar = document.createElement('div'); kar.className = 'kar'; kar.setAttribute('aria-hidden', 'true');
+      kar.innerHTML = Array.from({ length: SAF.KAR_N }, (_, i) => { const t = 7 + r() * 7; return `<i style="left:${((i + r()) * 100 / SAF.KAR_N).toFixed(1)}%;--b:${(3 + r() * 5).toFixed(1)}px;--o:${(.55 + r() * .4).toFixed(2)};--x:${Math.round(r() * 50 - 25)}px;animation-duration:${t.toFixed(1)}s;animation-delay:-${(r() * t).toFixed(1)}s"></i>`; }).join('');
+      s.querySelector('.logo').before(kar);
+    }
+    if (m && m.hediye && store.get('mevsim', '') !== m.anahtar) {
+      const pk = document.createElement('button'); pk.className = 'mvpk'; pk.setAttribute('aria-label', m.ad); // ipte sallanan süs (çizim; 🎁 simgesiyle karışmasın)
+      pk.innerHTML = '<svg viewBox="0 0 52 84" aria-hidden="true"><defs><radialGradient id="mvg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8f8f"/><stop offset=".5" stop-color="#e8262d"/><stop offset="1" stop-color="#8f0f1e"/></radialGradient></defs><path d="M26 0V32" stroke="#fff" stroke-width="2" opacity=".9"/><rect x="20" y="30" width="12" height="9" rx="2.5" fill="#ffc727" stroke="#a86400" stroke-width="1.5"/><circle cx="26" cy="59" r="21" fill="url(#mvg)" stroke="#7a0c18" stroke-width="2"/><path d="M26 47V71M15.6 53L36.4 65M36.4 53L15.6 65" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="17" cy="48" rx="5" ry="3" fill="#fff" opacity=".55" transform="rotate(-35 17 48)"/></svg>';
+      pk.onclick = () => {
+        const { c = 0, g = 0 } = m.hediye;
+        if (store.get('mevsim', '') !== m.anahtar) {
+          store.set('mevsim', m.anahtar); coins += c; gems += g; store.set('coins', coins); store.set('gems', gems);
+          sfx('bonus'); buzz([30, 40, 30]); flyReward(pk, c, g); toast(`🎁${c ? ` +${c} 🪙` : ''}${g ? ` +${g} 💎` : ''}`);
+          const tb = $('toasts'); tb.style.zIndex = 55; setTimeout(() => { tb.style.zIndex = ''; }, 2700); // bildirim kutusu açılışın (z 50) arkasında kalıyor
+        }
+        pk.remove();
+      };
+      s.querySelector('.scene').appendChild(pk);
+    }
+    // Hoş geldin: hediye bekliyorsa son görülme "Al"a kadar değişmez (pencere görülmeden kapanırsa sonraki açılışta yine çıkar).
+    const h = Math.max(store.get('level', 1), store.get('maxLevel', 1)) > 1 ? SAF.donusHediye(store.get('seen', 0), nowMs()) : null;
+    if (!h) { store.set('seen', nowMs()); return; }
+    const bekle = () => { // lig sonucu gibi başka bir pencere açıksa onun kapanmasını bekle; oyuna girildiyse vazgeç
+      if (!s.isConnected || s.classList.contains('fadeout')) return;
+      if ($('app').querySelector('.overlay')) { setTimeout(bekle, 400); return; }
+      donusAc(h);
+    };
+    setTimeout(bekle, FAST ? 30 : 1000);
+  });
 
   // ---- 12 saatte bir hediye ----
   const G12 = 12 * 3600e3;
