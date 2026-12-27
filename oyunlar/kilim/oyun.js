@@ -105,14 +105,17 @@ window.Cizim.hazir.then(() => {
       rs = 48; rafY = Math.round(cen + 62 + rs * 1.05); sy = Math.round(rafY + 58 * rk + 6); st = sy + 84 * sk;
     }
     ms = Math.min((sw - 130 * sk) / 4.05, (H - alt - st - 4) / 1.75, 118);
-    sp = {}; for (let r = 1; r < 8; r++) { for (let v = 0; v < 3; v++) sp[`i${r}${v}`] = C.ilmek(r, q * dpr, v); sp['a' + r] = C.acik(r, q * dpr, dpr); } sp.kap = C.makara(1, ms * dpr, 1, true); sp.yuva = C.yuva(rs * .92 * dpr); sp.tarak = C.tarak(kw + 14, 24, dpr); sp.bon = C.boncuk(q * 1.5 * dpr); sp.altin = C.mekik(24 * dpr, 0); kizil = C.kizil();
+    // Hazır resimler ve durağan sahne yalnız ölçüler değişince yeniden çizilir: aynı ekranda yeni bölüm ya da baştan deneme bunları bekletmez
+    const spK = [q, dpr, ms, rs, kw].join(), arK = [W, H, dpr, q, kx, ky, kw, kh, rafY, sx, sw, sy, rk, sk, K.tema].join();
+    if (spK !== spAn) { spAn = spK; sp = {}; for (let r = 1; r < 8; r++) { for (let v = 0; v < 3; v++) sp[`i${r}${v}`] = C.ilmek(r, q * dpr, v); sp['a' + r] = C.acik(r, q * dpr, dpr); } sp.kap = C.makara(1, ms * dpr, 1, true); sp.yuva = C.yuva(rs * .92 * dpr); sp.tarak = C.tarak(kw + 14, 24, dpr); sp.bon = C.boncuk(q * 1.5 * dpr); sp.altin = C.mekik(24 * dpr, 0); kizil = C.kizil();
     // Boş raf yerinde duran soluk makara silueti: rafın makara beklediği ve kaç yer kaldığı ilk bakışta okunur
-    { const m = C.makara(1, rs * dpr, 1), g = (sp.hayal = C.tuval(m.width, m.height)).getContext('2d'); g.drawImage(m, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff6e2'; g.fillRect(0, 0, m.width, m.height); }
-    arka = C.sahne({ W, H, dpr, q, kx, ky, kw, kh, rafY, sx, sw, sy, rk, sk, tema: K.tema }); isikC = C.kumasIsik(kw, kh); desenCiz(); if (s) { kumasKur(); mak.forEach(m => { const h = hedef(m); if (h) [m.x, m.y, m.o] = h; }); }
+    { const m = C.makara(1, rs * dpr, 1), g = (sp.hayal = C.tuval(m.width, m.height)).getContext('2d'); g.drawImage(m, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff6e2'; g.fillRect(0, 0, m.width, m.height); } }
+    if (arK !== arAn) { arAn = arK; arka = C.sahne({ W, H, dpr, q, kx, ky, kw, kh, rafY, sx, sw, sy, rk, sk, tema: K.tema }); isikC = C.kumasIsik(kw, kh); } desenCiz(); if (s) { kumasKur(); mak.forEach(m => { const h = hedef(m); if (h) [m.x, m.y, m.o] = h; }); }
   }
   // Makara resimleri ilk gerektiğinde çizilir: 9 doluluk adımı, 7 renk
   const makR = (r, d) => sp[`m${r}${d}`] = sp[`m${r}${d}`] || C.makara(r, ms * dpr, d / 8), mekR = r => sp['k' + r] = sp['k' + r] || C.mekik(Math.max(22, q) * dpr, r);
-  const desenCiz = () => { if (s) desenC = C.desen(s.d, EN, BOY, q, dpr); };
+  // Desen kâğıdı bölüm boyunca değişmez: durağan sahnenin (arka) üstüne bir kez basılır, her karede ayrıca çizilmez
+  const desenCiz = () => { if (!s) return; desenC = C.desen(s.d, EN, BOY, q, dpr); const g = arka.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingQuality = x.imageSmoothingQuality; g.drawImage(desenC, kx, ky, kw, kh); };
   // Dokunan ilmekler tek tuvale bir kez basılır, her karede yeniden çizilmez
   const ilR = i => sp[`i${s.d[i]}${(i * 7) % 3}`];
   function kumasBas(i) { const g = kumasC.getContext('2d'), c = i % EN, u = BOY - 1 - Math.floor(i / EN); g.drawImage(ilR(i), Math.round(c * q * dpr), Math.round(u * q * dpr), Math.ceil(q * dpr), Math.ceil(q * dpr)); }
@@ -133,7 +136,14 @@ window.Cizim.hazir.then(() => {
 
   // ---- Çizim ----
   let son = 0, uyan = 0, raf = 0; const kipir = (t = 0) => { uyan = Math.max(uyan, performance.now() + t); if (!raf) { son = performance.now(); raf = requestAnimationFrame(don); } };
-  function don(z) { raf = 0; const dt = Math.min(50, z - son); son = z; ilerle(dt, z); ciz(z); if (is || isler.length || parca.length || yazi.length || tak.length || halka.length || z < uyan || vurus || (!document.hidden && (el != null || s.kedi || mekG || s.a.kedi && s.dokunan > 80 || saat()) && !ortulu())) raf = requestAnimationFrame(don); }
+  function don(z) {
+    raf = 0; const dt = Math.min(50, z - son); son = z; ilerle(dt, z);
+    const hareket = is || isler.length || parca.length || yazi.length || tak.length || halka.length || z < uyan || vurus, acik = !document.hidden && !ortulu(), bekle = acik && (el != null || s.kedi || mekG || s.a.kedi && s.dokunan > 80), sa = acik && saat();
+    // Yalnız saat işlerken (ip saniyede birkaç piksel kısalır) saniyede 15 kare yeter; yarışta ve son 10 saniyede her kare çizilir
+    if (hareket || bekle || !sa || s.rak || s.kal <= 10000 || z - sonCiz >= 60) { ciz(z); sonCiz = z; }
+    if (hareket || bekle || sa) raf = requestAnimationFrame(don);
+  }
+  let sonCiz = 0, spAn = '', arAn = '';
   // Parçacık: kısa kıvrık iplik, dönerek düşer
   const sac = (X, Y, n, r, v = 160) => { if (az) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, k = v * (.3 + Math.random() * .7); parca.push({ x: X, y: Y, a: Math.cos(a) * k, b: Math.sin(a) * k - v * .4, t: 0, m: .5 + Math.random() * .5, r: r[i % r.length], w: 3 + Math.random() * 3, q: a, d: (Math.random() - .5) * 14 }); } };
   // Dört kollu pırıltı
@@ -196,14 +206,17 @@ window.Cizim.hazir.then(() => {
   function ciz(z = performance.now()) {
     const sa = az ? 0 : Math.max(0, sars), zo = az ? 0 : Math.sin(Math.min(1, zum) * Math.PI) * .016, u = dpr * (1 + zo), cX = kx + kw / 2, cY = ky + kh / 2; x.setTransform(u, 0, 0, u, (Math.sin(z / 14) * 5 * sa - cX * zo) * dpr, (Math.cos(z / 11) * 4 * sa - cY * zo) * dpr); x.drawImage(arka, 0, 0, W, H);
     // Bölüm açılırken desen köşeden köşeye ilmek ilmek belirir
-    if (giris >= 1) x.drawImage(desenC, kx, ky, kw, kh); else { const w = desenC.width / EN, h = desenC.height / BOY; x.fillStyle = '#5a3a20'; x.fillRect(kx, ky, kw, kh); for (let i = 0; i < N; i++) { const c = i % EN, v = BOY - 1 - Math.floor(i / EN), k = Math.max(0, Math.min(1, giris * 2.6 - (c + BOY - 1 - v) / (EN + BOY) * 1.6)); if (!k) continue; const o = k < .7 ? k / .7 * 1.14 : 1.14 - (k - .7) / .3 * .14, X = kx + (c + .5) * q, Y = ky + (v + .5) * q; x.drawImage(desenC, c * w, v * h, w, h, X - q * o / 2, Y - q * o / 2, q * o, q * o); } }
+    if (giris < 1) { const w = desenC.width / EN, h = desenC.height / BOY; x.fillStyle = '#5a3a20'; x.fillRect(kx, ky, kw, kh); for (let i = 0; i < N; i++) { const c = i % EN, v = BOY - 1 - Math.floor(i / EN), k = Math.max(0, Math.min(1, giris * 2.6 - (c + BOY - 1 - v) / (EN + BOY) * 1.6)); if (!k) continue; const o = k < .7 ? k / .7 * 1.14 : 1.14 - (k - .7) / .3 * .14, X = kx + (c + .5) * q, Y = ky + (v + .5) * q; x.drawImage(desenC, c * w, v * h, w, h, X - q * o / 2, Y - q * o / 2, q * o, q * o); } }
     // Dokunmuş kumaş; üst kenarı desen kâğıdına ince gölge düşürür
     for (let c = 0; c < EN; c++) if (vy[c] && vy[c] < BOY) { const Y = ky + (BOY - vy[c]) * q; for (let k = 0; k < 4; k++) { x.fillStyle = `rgba(42,18,6,${.22 - k * .05})`; x.fillRect(kx + c * q, Y - 1.5 * (k + 1), q, 1.5); } }
-    const es2 = vurus && !az ? Math.sin(vurus.t * Math.PI) * 2 : 0; x.drawImage(kumasC, kx, ky + es2, kw, kh - es2);
+    // Kumaşın yalnız dokunmuş sıraları çizilir (üstü boş); tarak vuruşunda tümü esner
+    const es2 = vurus && !az ? Math.sin(vurus.t * Math.PI) * 2 : 0, ust = Math.round((BOY - Math.max(...vy)) * q * dpr);
+    if (es2) x.drawImage(kumasC, kx, ky + es2, kw, kh - es2); else if (ust < kumasC.height) { const o = kh / kumasC.height; x.drawImage(kumasC, 0, ust, kumasC.width, kumasC.height - ust, kx, ky + ust * o, kw, (kumasC.height - ust) * o); }
     tak.forEach(t => { if (t.t < 0 || t.p) return; const [X, Y] = yerI(t.i), k = t.t, g = k < .6 ? .7 + k / .6 * .38 : 1.08 - (k - .6) * .2, b = k < .6 ? 1.35 - k / .6 * .43 : .92 + (k - .6) * .2; x.save(); x.translate(X + q / 2, Y + q - (1 - k) * 5); if (!az) x.scale(g, b); x.drawImage(ilR(t.i), -q / 2, -q, q, q); if (k < .5) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = .35 * (1 - k * 2); x.drawImage(ilR(t.i), -q / 2, -q, q, q); } x.restore(); });
     // Biten sıradan geçen ışık bandı
     tak.forEach(t => { if (!t.p) return; const [, Y] = yerI(t.i), X = kx - 60 + t.t * (kw + 120); x.save(); x.beginPath(); x.rect(kx, Y, kw, q); x.clip(); x.fillStyle = C.gec(x, X - 34, 0, X + 34, 0, '#fff3c400', '#fff3c4aa', '#fff3c400'); x.fillRect(X - 34, Y, 68, q); x.restore(); });
-    x.drawImage(isikC, kx - 6, ky - 6, kw + 12, kh + 12);
+    // Kenar gölgesi: ortası boş olduğu için yalnız üst, sol ve sağ şerit çizilir
+    x.drawImage(isikC, 0, 0, kw + 12, 16, kx - 6, ky - 6, kw + 12, 16); x.drawImage(isikC, 0, 16, 14, kh - 4, kx - 6, ky + 10, 14, kh - 4); x.drawImage(isikC, kw - 2, 16, 14, kh - 4, kx + kw - 8, ky + 10, 14, kh - 4);
     // Sırası gelen ilmekler: öndeki bir makarayla dokunabilecekler hafifçe nefes alır
     const on = new Set(s.yig.map(y => y[0] && !y[0].kap0 && y[0].r)), can = !az && z - sonHamle < 7000 ? Math.sin((z - sonHamle) / 220) * .045 + .02 : 0;
     if (giris >= .6) for (let c = 0; c < EN; c++) if (vy[c] < BOY) { const i = vy[c] * EN + c, [X, Y] = yerI(i), k = q * 1.3 * (1 + (on.has(s.d[i]) ? can : 0)); x.drawImage(sp['a' + s.d[i]], X + q / 2 - k / 2, Y + q / 2 - k / 2, k, k); }
