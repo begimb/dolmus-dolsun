@@ -42,3 +42,6 @@ if os.path.exists(f'{K}/kedi-simge.png'): ac('kedi-simge').save(f'{C}/../uygulam
 # Atölye duvarları: oyunun gerisinde kalsın diye hafif yumuşatılır
 for a in ('duvar', 'duvar-gunbatimi', 'duvar-zeytin', 'duvar-gece'): yaz(ac(a).convert('RGB').filter(ImageFilter.GaussianBlur(1.1)).resize((900, 1200)), a, 80)
 print({a: os.path.getsize(f'{C}/{a}') // 1024 for a in sorted(os.listdir(C))}, sum(os.path.getsize(f'{C}/{a}') for a in os.listdir(C)) // 1024, 'KB')
+# Atölye eşyaları
+for a in ('hali', 'saksi', 'raf', 'lamba', 'pencere', 'semaver', 'sedir', 'cikrik'):
+    if os.path.exists(f'{K}/e-{a}.png'): yaz(ac(f'e-{a}').resize((240, 240), Image.LANCZOS), f'e-{a}', 86)
