@@ -151,6 +151,8 @@ test('günün fırsatı: her gün alınmamış bir şey yüzde 30 ucuz, günde b
   const K = Dk.bas({}); K.ak = 5000; const f = Dk.firsat(K, 20261227); assert(f && f.f < f.eski && f.f === Math.round(f.eski * .7 / 10) * 10); assert.notDeepEqual(Dk.firsat(K, 20261228).ad, f.ad, 'ertesi gün değişir');
   assert.deepEqual(Dk.firsat(K, 20261227), f, 'gün içinde sabit'); assert(Dk.firsatAl(K, 20261227)); assert.equal(K.ak, 5000 - f.f); assert(K[{ kisi: 'kisiler', kedi: 'kediler', tema: 'temalar' }[f.tur]].includes(f.ad)); assert.equal(Dk.firsat(K, 20261227), null, 'alınınca biter'); assert(!Dk.firsatAl(K, 20261227));
   const Z = Dk.bas({}); Z.ak = 9000; const z = Dk.firsat(Z, 20261227), baska = Object.keys(Dk.KISI).find(k => k !== 'elif' && k !== z.ad); Dk.sec(Z, 'kisi', baska); assert.deepEqual(Dk.firsat(Z, 20261227), z, 'başka şey alınca fırsat değişmez'); Dk.sec(Z, z.tur, z.ad); assert.equal(Dk.firsat(Z, 20261227), null, 'tam fiyata alınınca fırsat biter');
+  const cesit = new Set(); for (let g = 20270101; g <= 20270130; g++) cesit.add(Dk.firsat(Dk.bas({}), g).ad); assert(cesit.size >= 10, 'otuz günde en az on ayrı fırsat: ' + cesit.size);
+  const E = Dk.tamamla({ kedi: 'x"><img>', kediler: ['bere', 'yok'] }); assert.deepEqual([E.kedi, E.kediler], ['takke', ['takke', 'bere']], 'bozuk kayıttaki görünüm adı atılır');
   const Y = Dk.bas({}); Y.ak = 0; assert(!Dk.firsatAl(Y, 20261227)); assert.equal(Dk.firsat(Y, 20261227).tur !== 'kedi' || Dk.firsat(Y, 20261227).ad !== 'tac', true);
 });
 test('güç paketleri tek tek almaktan ucuzdur', () => {
@@ -170,6 +172,7 @@ test('usta yolu: yıldız ve görev puanıyla ilerler, ödüller sırayla alın�
   Dk.yolIsle(K, ay, Dk.YOL[0].p + Dk.YOL[1].p); assert.equal(Dk.yolDurum(K, ay).acik, 2); const ak = K.ak, a = Dk.yolAl(K, ay); assert.equal(a.n, 1); assert.equal(K.ak, ak + (a.ak || 0)); assert(Dk.yolAl(K, ay)); assert.equal(Dk.yolAl(K, ay), null);
   Dk.yolIsle(K, ay, 1e4); let son; for (let o; (o = Dk.yolAl(K, ay));) son = o; assert.equal(son.n, Dk.YOL.length); assert.equal(son.kedi, 'tac'); assert(K.kediler.includes('tac')); assert(Dk.sec(K, 'kedi', 'tac'), 'kazanılan taç giyilir');
   assert(Dk.YOL.every((y, i) => !i || y.p >= Dk.YOL[i - 1].p), 'basamaklar gittikçe uzar'); assert.equal(Dk.yolDurum(K, 202701).p, 0); assert.equal(Dk.yolDurum(K, 202701).al, 0);
+  const B = Dk.bas({}); Dk.yolIsle(B, ay, 1e4); Dk.YOL.forEach((y, i) => { const g = { ...B.guc }, o = Dk.yolAl(B, ay); assert.equal(o.ak || 0, y.ak || 0, 'basamak ' + (i + 1) + ' yalnız yazan akçeyi verir'); for (const k in g) assert.equal(B.guc[k] - g[k], (y.guc || []).filter(q => q === k).length); });
   const T = Dk.bas({}); T.kediler.push('bere', 'tac'); Dk.yolIsle(T, ay, 1e4); let top = 0; for (let o; (o = Dk.yolAl(T, ay));) { assert(!o.kedi); top += o.ak || 0; } assert(top > 0, 'zaten varsa yerine akçe');
 });
 test('kazanma serisi ilk bitirişte ek akçe verir', () => { assert.equal(Dk.odul({ ilk: true, y: 1, seri: 3 }).p.seri, 15); assert.equal(Dk.odul({ ilk: true, y: 1, seri: 9 }).p.seri, 25); assert.equal(Dk.odul({ ilk: false, y: 1, seri: 3 }).p.seri, undefined); assert.equal(Dk.odul({ ilk: true, y: 1, seri: 1 }).p.seri, undefined); });

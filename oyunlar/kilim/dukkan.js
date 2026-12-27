@@ -17,7 +17,7 @@
   // Yeni oyuncunun kesesi. Dükkândan önce oynamış olana bitirdiği her bölüm için 40 akçe yazılır
   const bas = y => ({ ak: 100 + 40 * Object.keys(y || {}).length, guc: { geri: 1, sure: 1, raf: 1, mekik: 1 }, kisi: 'elif', kisiler: ['elif'], tema: 'turkuaz', temalar: ['turkuaz'], kedi: 'takke', kediler: ['takke'], hed: 0 });
   // Eski kayıtta olmayan alanlar
-  const tamamla = K => { K.kedi = K.kedi || 'takke'; K.kediler = K.kediler || ['takke']; return K; };
+  const tamamla = K => { K.kediler = (K.kediler || []).filter(k => k in KEDI && k !== 'takke'); K.kediler.unshift('takke'); if (!K.kediler.includes(K.kedi)) K.kedi = 'takke'; return K; };
   const harca = (K, f) => K.ak < f ? false : (K.ak -= f, true);
   const gucF = (K, g) => GUC[g] - (K.kisi === 'ibrahim' ? 10 : 0), gucAl = (K, g) => harca(K, gucF(K, g)) && !!++K.guc[g];
   const LISTE = { kisi: 'kisiler', tema: 'temalar', kedi: 'kediler' }, FIYAT = { kisi: KISI, tema: TEMA, kedi: KEDI };
@@ -27,7 +27,7 @@
   // Günün fırsatı: alınmamış bir dokumacı, kedi görünümü ya da atölye yüzde 30 ucuz. Gün içinde sabit, alınınca biter
   function firsat(K, gun) {
     if (K.fg === gun) return null; const l = []; for (const tur in FIYAT) for (const ad in FIYAT[tur]) if (!K[LISTE[tur]].includes(ad) && isFinite(FIYAT[tur][ad])) l.push([tur, ad]);
-    if (K.fr?.g !== gun) K.fr = l.length ? { g: gun, e: l[(gun * 7 + Math.floor(gun / 100)) % l.length] } : null; // günün seçimi saklanır: başka şey alınca fırsat değişmez
+    if (K.fr?.g !== gun) K.fr = l.length ? { g: gun, e: l[(Math.imul(gun, 2654435761) >>> 0) % l.length] } : null; // günün seçimi saklanır: başka şey alınca fırsat değişmez
     if (!K.fr || !l.some(e => e[0] === K.fr.e[0] && e[1] === K.fr.e[1])) return null; const [tur, ad] = K.fr.e, eski = FIYAT[tur][ad]; return { tur, ad, eski, f: Math.round(eski * .7 / 10) * 10 };
   }
   const firsatAl = (K, gun) => { const f = firsat(K, gun); if (!f || !harca(K, f.f)) return false; K[LISTE[f.tur]].push(f.ad); K[f.tur] = f.ad; K.fg = gun; return f; };
@@ -98,7 +98,7 @@
   function yolDurum(K, ay) { const y = yol_(K, ay); let acik = 0, t = 0; while (acik < YOL.length && t + YOL[acik].p <= y.p) t += YOL[acik++].p; return { p: y.p, acik, al: y.al, kalan: acik < YOL.length ? t + YOL[acik].p - y.p : 0, esik: acik < YOL.length ? YOL[acik].p : 0 }; }
   function yolAl(K, ay) {
     const d = yolDurum(K, ay); if (d.al >= d.acik) return null; const y = YOL[K.yol.al++], o = { n: K.yol.al };
-    if (y.kedi && !K.kediler.includes(y.kedi)) { K.kediler.push(y.kedi); o.kedi = y.kedi; } else o.ak = y.ak || YERINE;
+    if (y.kedi) { if (K.kediler.includes(y.kedi)) o.ak = YERINE; else { K.kediler.push(y.kedi); o.kedi = y.kedi; } } else if (y.ak) o.ak = y.ak;
     if (o.ak) K.ak += o.ak; if (y.guc) { o.guc = y.guc; y.guc.forEach(g => K.guc[g]++); } return o;
   }
   const api = { GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur };
