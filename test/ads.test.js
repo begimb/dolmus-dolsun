@@ -229,8 +229,8 @@ const oyunIslev = (ad, ortam) => {
 };
 
 test('tarayıcı: ödüllü reklam ödülü bedava verilmez; uygulamada akış aynı', async () => {
-  const bildirim = []; let zamanlayici = 0;
-  const ortam = { window: {}, toast: m => bildirim.push(m), setTimeout: () => { zamanlayici++; }, D: 1 };
+  const bildirim = [], olculen = []; let zamanlayici = 0;
+  const ortam = { olcum: { say: k => olculen.push(k) }, window: {}, toast: m => bildirim.push(m), setTimeout: () => { zamanlayici++; }, D: 1 };
   let odul = 0, hata = null;
   oyunIslev('playAd', ortam)({ isConnected: true }, () => odul++, why => { hata = why; });
   assert.equal(zamanlayici, 0, 'sahte bekleme kalktı');
@@ -244,8 +244,8 @@ test('tarayıcı: ödüllü reklam ödülü bedava verilmez; uygulamada akış a
   const pencere = { isConnected: true };
   oyunIslev('playAd', ortam)(pencere, () => odul++, why => { hata = why; });
   assert.equal(cagri.length, 1, 'uygulamada gerçek reklam istenir');
-  cagri[0][1]('unavailable'); assert.equal(odul, 0); assert.equal(hata, 'unavailable'); assert.deepEqual(bildirim, ['Reklam şu an yok']);
-  cagri[0][0](); assert.equal(odul, 1, 'reklam bitince ödül');
+  cagri[0][1]('unavailable'); assert.equal(odul, 0); assert.equal(hata, 'unavailable'); assert.deepEqual(bildirim, ['Reklam şu an yok']); assert.deepEqual(olculen, [], 'yarım reklam ölçülmez');
+  cagri[0][0](); assert.equal(odul, 1, 'reklam bitince ödül'); assert.deepEqual(olculen, ['od']);
   pencere.isConnected = false; cagri[0][0](); assert.equal(odul, 1, 'pencere kapandıysa ödül yok');
 });
 
