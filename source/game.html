@@ -1792,6 +1792,53 @@ function generateLevel(n) {
   throw new Error('Çözülebilir bölüm üretilemedi: ' + n);
 }
 
+// ---- Kesintisiz Sefer (saf): 7 bölümü üst üste kazanma yarışı. Durum: { t0, seed, n, ls, son, ilk } ----
+// t0 başlangıç, n sayaç, ls son görülen oyun serisi, son oyuncunun bitirdiği an (yoksa yarış t0 + SURE'de kapanır).
+SAF.SY = { HEDEF: 7, SURE: 864e5, DINLENME: 864e5, MIN: 10, RAKIP: 4, JETON: 150, ELMAS: 5 };
+SAF.syDurum = (st, now, maxLevel) => {
+  if (!(maxLevel >= SAF.SY.MIN)) return 'yok';
+  if (!st) return 'hazir';
+  const bitis = st.son || st.t0 + SAF.SY.SURE;
+  return now < bitis ? 'etkin' : now < bitis + SAF.SY.DINLENME ? 'dinlenme' : 'hazir';
+};
+// Açılış: hazırsa yeni yarış kurar, değilse durumu olduğu gibi döndürür.
+SAF.syAc = (st, now, maxLevel, seed) => SAF.syDurum(st, now, maxLevel) === 'hazir' ? { t0: now, seed: seed >>> 0, n: 0, ls: 0, son: 0, ilk: false } : st || null;
+// Oyunun serisi 0'a döndüyse (kurtarmasız kayıp) sayaç da sıfırlanır; süre işlemeye devam eder.
+SAF.sySenk = (st, now, streak) => st && !st.son && now < st.t0 + SAF.SY.SURE && streak === 0 && (st.n || st.ls) ? { ...st, n: 0, ls: 0 } : st;
+// Rakipler: tohumdan 4 ayrı ad; 1-2'si yarışın ikinci yarısında bitirir, kalanı bir yerde düşer. h hedef adım, T hedefe varış süresi.
+SAF.syRakipler = (seed, botN) => {
+  const r = rng((seed >>> 0) * 31 + 977), S = SAF.SY, ids = Array.from({ length: botN }, (_, i) => i), out = [];
+  const biten = r() < 0.5 ? 1 : 2, roller = shuffle(Array.from({ length: S.RAKIP }, (_, k) => k < biten), r);
+  for (let k = 0; k < S.RAKIP; k++) {
+    const i = ids.splice(Math.floor(r() * ids.length), 1)[0], b = roller[k];
+    out.push({ i, h: b ? S.HEDEF : 1 + Math.floor(r() * (S.HEDEF - 2)), T: Math.round(S.SURE * (b ? 0.55 + r() * 0.4 : 0.15 + r() * 0.6)), p: 0.7 + r() * 0.7 });
+  }
+  return out;
+};
+// Geçen süreye göre rakibin adımı: k. adım T·(k/h)^p anında atılır (zamanla azalmaz, süre bitince durur).
+SAF.syRakipAdim = (rk, gecen) => {
+  const g = Math.max(0, Math.min(gecen, SAF.SY.SURE)); let a = 0;
+  while (a < rk.h && rk.T * Math.pow((a + 1) / rk.h, rk.p) <= g) a++;
+  return a;
+};
+SAF.sySira = (st, now, botN) => {
+  const S = SAF.SY, bitis = st.son || st.t0 + S.SURE, g = Math.min(now, bitis) - st.t0;
+  const rows = SAF.syRakipler(st.seed, botN).map(rk => { const adim = SAF.syRakipAdim(rk, g), bitti = adim >= S.HEDEF; return { ben: false, i: rk.i, adim, bitti, dustu: !bitti && adim >= rk.h && g >= rk.T, an: bitti ? rk.T : Infinity }; });
+  rows.push({ ben: true, i: -1, adim: st.n, bitti: !!st.son, dustu: false, an: st.son ? st.son - st.t0 : Infinity });
+  return rows.sort((a, b) => b.adim - a.adim || a.an - b.an || b.ben - a.ben);
+};
+// Bölüm kazanıldı: olay 'adim' (sayaç arttı), 'bitti' (7 oldu; yalnız bir kez) ya da null (yarış yok / özel bölüm).
+SAF.syKazan = (st, now, ctx, botN) => {
+  if (!st || st.son || now >= st.t0 + SAF.SY.SURE) return { st, olay: null, ilk: false };
+  const streak = ctx.streak || 0;
+  if (ctx.gun) return { st: { ...st, ls: streak }, olay: null, ilk: false };
+  const kirik = streak <= 1 || (st.ls > 0 && streak <= st.ls); // seri 1'e düştüyse arada kayıp olmuştur
+  const y = { ...st, n: kirik ? 1 : st.n + 1, ls: streak };
+  if (y.n < SAF.SY.HEDEF) return { st: y, olay: 'adim', ilk: false };
+  y.n = SAF.SY.HEDEF; y.ilk = !SAF.syRakipler(st.seed, botN).some(rk => SAF.syRakipAdim(rk, now - st.t0) >= SAF.SY.HEDEF); y.son = now;
+  return { st: y, olay: 'bitti', ilk: y.ilk };
+};
+SAF.syOdul = ilk => ({ jeton: SAF.SY.JETON, elmas: SAF.SY.ELMAS, kalkan: ilk ? 1 : 0 });
 function newState(level) {
   return { lanes: level.lanes.map(l => l.map(v => ({ ...v }))), dock: Array(level.slots).fill(null), queue: level.queue.slice(), qi: 0, dep: 0, status: 'play' };
 }
@@ -5332,6 +5379,69 @@ const ART = (function () {
       store.set('coins', coins); store.set('dailyDate', today); store.set('dayStreak', streak); flyReward(o.querySelector('.day.now') || o.querySelector('#ok'), DAILY[streak - 1], 0); o.remove(); renderExtras();
     };
   }
+
+  // ---- Kesintisiz Sefer: 7 bölümü üst üste kazanma yarışı (mantık: SAF.sy*; kayıt anahtarı: seriYarisi) ----
+  // Açılışta yalnız yarış etkinken Oyna'nın üstünde ince şerit; kazanma ekranına yazı eklenmez, haber toast ile gelir.
+  document.head.insertAdjacentHTML('beforeend', `<style>
+  .sysr { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; border: none; border-radius: 99px; padding: 4px 14px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1.5px rgba(255,198,26,.6); color: #fff; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .sysr .syad { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sysr b { color: #ffd34d; font-size: 16px; } .sysr small { font-size: 13px; opacity: .85; white-space: nowrap; }
+  .sycard h2 { font-size: 25px; } .sycard p { font-size: 14px; margin: 0 0 8px; }
+  .sycard .sykalan { display: inline-block; background: #efe3c4; border-radius: 99px; padding: 2px 10px; font-size: 13px; font-weight: 800; color: #5a4420; margin: 0 0 8px; }
+  .syrow { display: grid; grid-template-columns: 84px 1fr 44px; align-items: center; gap: 8px; margin: 7px 0; font-size: 14px; font-weight: 800; color: #2c3440; text-align: left; }
+  .syrow > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .syrow > em { font-style: normal; font-size: 13px; text-align: right; white-space: nowrap; }
+  .sybar { height: 12px; border-radius: 99px; background: #e6dcc3; overflow: hidden; } .sybar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #8aa0c4, #5b7099); }
+  .syrow.ben > span { color: #c2410c; } .syrow.ben .sybar i { background: linear-gradient(90deg, #ffb300, #ff6a1f); } .syrow.dustu { opacity: .5; }
+  .sycard .syodul { font-size: 14px; font-weight: 800; color: #5a4420; background: #fff3cf; border-radius: 12px; padding: 7px 8px; margin: 10px 0 2px; }
+  @media (max-height: 700px) { #splash .menu.symenu { padding-top: 10px; gap: 6px; } #splash .menu.symenu .btn.green.playbig { padding: 12px; } .sysr { min-height: 30px; padding: 2px 14px; } }
+  </style>`);
+  Object.assign(I18N.D, {
+    'Kesintisiz Sefer': 'Nonstop Run', '🔥 Kesintisiz Sefer': '🔥 Nonstop Run', '🔥 Kesintisiz Sefer {n}/{n}': '🔥 Nonstop Run {0}/{1}',
+    '{n} bölümü üst üste kazan. Kaybedersen sayaç sıfırlanır.': 'Win {0} levels in a row. Lose and the count resets.',
+    '🎁 {n} 🪙 + {n} 💎 · ilk bitirene {n} 🛡️': '🎁 {0} 🪙 + {1} 💎 · first to finish {2} 🛡️', 'düştü': 'out',
+    '🏁 Kesintisiz Sefer tamam! {n} 🪙 {n} 💎': '🏁 Nonstop Run done! {0} 🪙 {1} 💎',
+    '🥇 Kesintisiz Sefer: ilk sen bitirdin! {n} 🪙 {n} 💎 {n} 🛡️': '🥇 Nonstop Run: you finished first! {0} 🪙 {1} 💎 {2} 🛡️',
+  });
+  const syAl = () => store.get('seriYarisi', null);
+  const syMax = () => Math.max(store.get('level', 1), store.get('maxLevel', 1));
+  const syEtkin = st => SAF.syDurum(st, Date.now(), syMax()) === 'etkin';
+  function syPencere() {
+    const st = syAl(); if (!st) return;
+    const now = Date.now(), H = SAF.SY.HEDEF, od = SAF.syOdul(true);
+    const rows = SAF.sySira(st, now, BOTS.length).map(r => `<div class="syrow${r.ben ? ' ben' : ''}${r.dustu ? ' dustu' : ''}">${r.ben ? '<span>Sen</span>' : `<span translate="no">${esc(BOTS[r.i])}</span>`}<div class="sybar"><i style="width:${Math.round(r.adim / H * 100)}%"></i></div><em>${r.bitti ? '🏁' : r.dustu ? 'düştü' : `${r.adim}/${H}`}</em></div>`).join('');
+    const o = overlay(`<h2>🔥 Kesintisiz Sefer</h2>${syEtkin(st) ? `<span class="sykalan">⏳ ${hhmm(st.t0 + SAF.SY.SURE - now)}</span>` : ''}<p>${H} bölümü üst üste kazan. Kaybedersen sayaç sıfırlanır.</p>
+      ${rows}<div class="syodul">🎁 ${od.jeton} 🪙 + ${od.elmas} 💎 · ilk bitirene +${od.kalkan} 🛡️</div><button class="btn green" id="ok">Kapat</button>`, 'sycard');
+    o.style.zIndex = 61;
+    o.querySelector('#ok').onclick = () => o.remove();
+    return o;
+  }
+  EK.splash.push(s => {
+    const now = Date.now(), eski = syAl();
+    const st = SAF.sySenk(SAF.syAc(eski, now, syMax(), (now ^ (syMax() * 7919)) >>> 0), now, store.get('streak', 0));
+    if (st !== eski) store.set('seriYarisi', st);
+    const play = s.querySelector('#play');
+    if (!syEtkin(st) || !play) return;
+    const b = document.createElement('button'); b.className = 'sysr'; b.id = 'sysr';
+    b.innerHTML = `<span>🔥</span><span class="syad">Kesintisiz Sefer</span><b>${st.n}/${SAF.SY.HEDEF}</b><small>⏳ ${hhmm(st.t0 + SAF.SY.SURE - now)}</small>`;
+    b.onclick = syPencere;
+    play.before(b); play.parentNode.classList.add('symenu'); // kısa ekranda menü sıkışır: şerit sahnedeki yan simgeleri itmesin
+  });
+  EK.win.push(ctx => {
+    const r = SAF.syKazan(syAl(), Date.now(), ctx, BOTS.length);
+    if (!r.st) return;
+    store.set('seriYarisi', r.st);
+    if (r.olay === 'adim') setTimeout(() => toast(`🔥 Kesintisiz Sefer ${r.st.n}/${SAF.SY.HEDEF}`), 600 * D);
+    if (r.olay !== 'bitti') return;
+    const od = SAF.syOdul(r.ilk);
+    coins += od.jeton; gems += od.elmas; store.set('coins', coins); store.set('gems', gems);
+    if (od.kalkan) { binv.kalkan += od.kalkan; store.set('binv', binv); }
+    setTimeout(() => {
+      toast(r.ilk ? `🥇 Kesintisiz Sefer: ilk sen bitirdin! +${od.jeton} 🪙 +${od.elmas} 💎 +${od.kalkan} 🛡️` : `🏁 Kesintisiz Sefer tamam! +${od.jeton} 🪙 +${od.elmas} 💎`);
+      sfx('bonus'); confetti(3); flyReward(null, od.jeton, od.elmas);
+    }, 900 * D);
+  });
+  EK.dbg.seriYarisi = () => { const st = syAl(); return { st, durum: SAF.syDurum(st, Date.now(), syMax()), sira: st ? SAF.sySira(st, Date.now(), BOTS.length) : [] }; };
+  EK.dbg.seriPencere = syPencere;
 
   // ---- Açılış ----
   // begim (2026-12-22): açılış çok kalabalıktı → tek büyük Oyna, sağda süreli ödüller (Hediye, Çark),
