@@ -1561,6 +1561,14 @@ Object.assign(I18N.D, {
 // SAF: sonradan eklenen özelliklerin saf (DOM'suz) işlevleri buraya yazılır; testler module.exports üzerinden okur.
 const SAF = {};
 // Bildirim ön sorusu: ilk açılışta sorulmaz. İlk günlük ödülden ya da 5. bölümü geçince bir kez; "Şimdi değil" → 7 gün sonra bir kez daha, sonra hiç.
+// Mağaza puanı isteme: iyi bir anın ardından (5. bölümden sonra 3 yıldız), en az 60 gün arayla, en çok 3 kez.
+// st: { n: kaç kez soruldu, t: son soru anı }. Sistem penceresini gösterip göstermemeye iOS/Android kendisi karar verir.
+SAF.puanSor = (st, simdi, { levelNo, stars, gun }) => {
+  if (gun || !(levelNo >= 5) || stars !== 3) return false;
+  if (!st) return true;
+  if (!Number.isInteger(st.n) || !(st.t <= simdi)) return false;
+  return st.n < 3 && simdi - st.t >= 60 * 864e5;
+};
 SAF.bildirimSor = ({ acik, sor, odulAlindi, enYuksek, simdi }) => {
   if (acik === true || acik === false) return false;
   const n = (sor && sor.n) || 0;
@@ -6001,6 +6009,15 @@ const ART = (function () {
     });
     EK.dbg.bildSor = bildSor;
   }
+  // ---- Mağaza puanı isteme (yalnız uygulamada: window.ddPuan, native/shim.js) ----
+  EK.win.push(ctx => {
+    if (!window.ddPuan || AYAR.kapali('puan')) return;
+    const st = store.get('puan', null), simdi = Date.now();
+    if (!SAF.puanSor(st, simdi, ctx)) return;
+    store.set('puan', { n: (st ? st.n : 0) + 1, t: simdi });
+    setTimeout(() => window.ddPuan(), FAST ? 0 : 3200); // yıldız ve kasa kutlaması bittikten sonra
+  });
+
   function newPlayer() {
     const lv = store.get('level', 1);
     const o = overlay(`<div class="big">🚏</div><h2>Baştan başlansın mı?</h2><p>İlerleme (bölüm ${lv}) silinir, 1. bölümden başlarsın.</p>

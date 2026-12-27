@@ -4,11 +4,13 @@
 //  2) Uygulama arka plandan dönünce AudioContext "interrupted"/"suspended" kalır → yeniden başlatılır.
 //  3) Gerçek reklamlar (AdMob): window.ddAds (native/ads.js). Tarayıcıda tanımlanmaz, oyun sahte akışı kullanır.
 //  4) Yerel bildirimle geri çağırma: window.ddBildirim (native/bildirim.js). Tarayıcıda tanımlanmaz, oyun özelliği gizler.
+//  5) Mağaza puanı isteme: window.ddPuan (sistem penceresi; ne zaman sorulacağına oyun karar verir).
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { App } from '@capacitor/app';
 import { AdMob } from '@capacitor-community/admob';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { InAppReview } from '@capacitor-community/in-app-review';
 import { pulses } from './pattern.js';
 import { createAds, resolveLive, ADS_LIVE } from './ads.js';
 import { createBildirim } from './bildirim.js';
@@ -57,4 +59,7 @@ if (Capacitor.isNativePlatform()) {
     bld.basla();
     App.addListener('appStateChange', ({ isActive }) => { bld.olay(isActive); });
   } catch (e) { console.warn('[ddBildirim] kurulamadı', e); }
+
+  // Mağaza puanı: oyun iyi bir anda çağırır (kural oyunda, SAF.puanSor); pencereyi sistem gösterir ya da göstermez.
+  window.ddPuan = () => { InAppReview.requestReview().catch(() => {}); };
 }
