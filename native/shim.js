@@ -3,12 +3,15 @@
 //  1) Titreşim: navigator.vibrate her zaman Capacitor Haptics'e yönlenir (iOS'ta yok, Android'de güvenilmez).
 //  2) Uygulama arka plandan dönünce AudioContext "interrupted"/"suspended" kalır → yeniden başlatılır.
 //  3) Gerçek reklamlar (AdMob): window.ddAds (native/ads.js). Tarayıcıda tanımlanmaz, oyun sahte akışı kullanır.
+//  4) Yerel bildirimle geri çağırma: window.ddBildirim (native/bildirim.js). Tarayıcıda tanımlanmaz, oyun özelliği gizler.
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { App } from '@capacitor/app';
 import { AdMob } from '@capacitor-community/admob';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { pulses } from './pattern.js';
 import { createAds, resolveLive, ADS_LIVE } from './ads.js';
+import { createBildirim } from './bildirim.js';
 
 if (Capacitor.isNativePlatform()) {
   // Uygulamada titreşim her zaman Haptics ile: iOS'ta navigator.vibrate yok, Android WebView'deki ise
@@ -44,4 +47,12 @@ if (Capacitor.isNativePlatform()) {
     const go = () => setTimeout(() => ads.start(), 1200);
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
   } catch (e) { console.warn('[ddAds] kurulamadı', e); }
+
+  try {
+    // Açılışta ve öne gelince bekleyen bildirimler iptal edilir; arka plana geçerken oyunun verdiği özetle yeniden planlanır.
+    const bld = createBildirim({ LN: LocalNotifications, log: (...a) => console.warn('[ddBildirim]', ...a) });
+    window.ddBildirim = { izin: bld.izin, iste: bld.iste, bagla: bld.bagla };
+    bld.basla();
+    App.addListener('appStateChange', ({ isActive }) => { bld.olay(isActive); });
+  } catch (e) { console.warn('[ddBildirim] kurulamadı', e); }
 }
