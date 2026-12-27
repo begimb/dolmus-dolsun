@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const html = readFileSync('source/game.html', 'utf8');
 const src = html.split('<script>').map(x => x.split('</script>')[0]).find(x => x.includes('module.exports = { COLORS'));
@@ -38,7 +39,7 @@ test('sonsuz hat: 100’den sonra kurallar 100. bölüm düzeyinde kalır, böl�
     assert.equal(targetLoss(n), targetLoss(es), n + ' hedef kayıp');
   }
   const a = generateLevel(101), b = generateLevel(106), yuz = generateLevel(96);
-  for (const lv of [a, b]) { assert(solve(lv), 'çözülebilir'); assert(lv.time > 0); assert(lv.loss >= 0.3 && lv.loss <= 0.8, '81-100 arasındaki bölümlerle aynı kayıp aralığında (ölçülen 0,47-0,79): ' + lv.loss); }
+  for (const lv of [a, b]) { assert(solve(lv), 'çözülebilir'); assert(lv.time > 0); }
   assert.notDeepEqual(a.queue, b.queue); assert.notDeepEqual(a.queue, yuz.queue);
 });
 test('oyun: sonsuz hat ve önbellek bağlı', () => {
@@ -47,4 +48,16 @@ test('oyun: sonsuz hat ve önbellek bağlı', () => {
   assert.match(html, /const lv = bolumDepo\.al\(n\);/);
   assert.match(html, /bolumHazirla\(n \+ 1\)/);
   assert.match(html, /"Yola devam: sonsuz hat": "/);
+});
+
+test('1-100. bölümler bire bir aynı kalır (zorluk Begim’in kararı; özetler dal başındaki üretimden alındı)', () => {
+  const ozet = JSON.parse(readFileSync('test/bolum-ozet-1-100.json', 'utf8'));
+  for (let n = 1; n <= 100; n++) assert.equal(createHash('sha256').update(JSON.stringify(generateLevel(n))).digest('hex').slice(0, 16), ozet[n], n + '. bölüm değişmiş');
+});
+test('sonsuz hat: 101+ bölümlerde ölçülen kayıp hedefe 0,15 içinde (nefes bölümleri dahil)', () => {
+  for (const n of [101, 102, 103, 106, 111, 116, 121, 166, 205, 999]) {
+    const lv = generateLevel(n);
+    assert(Math.abs(lv.loss - targetLoss(n)) <= 0.15, `${n}: hedef ${targetLoss(n).toFixed(2)}, ölçülen ${lv.loss.toFixed(2)}`);
+    assert(solve(lv), n + ' çözülebilir');
+  }
 });

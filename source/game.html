@@ -1900,6 +1900,7 @@ SAF.mevsim = (d, tablo = SAF.MEVSIMLER) => {
   return null;
 };
 
+SAF.SONSUZ = { yakin: 0.1, aday: 480 };   // 101+ bölümlerde hedefe yakınlık eşiği ve en çok ek aday
 function generateLevel(n) {
   const target = targetLoss(n);
   const pool = [];
@@ -1925,6 +1926,18 @@ function generateLevel(n) {
   const top = pool.splice(0, 8);
   top.forEach(lv => { lv.loss = smartLoss(lv, ilk ? 600 : 200, n * 17 + 3, 0.12); });
   pool.unshift(...top.sort((a, b) => off(a) - off(b)));
+  // Sonsuz hat (101+): 6 şerit x 5 araçta adayların çoğu hedeften çok zor çıkıyordu (106. bölüm: hedef %33, ölçülen %68). Hedefe yakın aday
+  // seyrek ama var: çözülebilir ve hedefe 0,10 içinde biri bulunana dek yeni aday denenir. 1-100 arası buraya girmez, bire bir aynı kalır.
+  if (n > 100 && !(off(pool[0]) <= SAF.SONSUZ.yakin && solve(pool[0]))) {
+    for (let attempt = 16; attempt < 16 + SAF.SONSUZ.aday; attempt++) {
+      const lv = buildCandidate(n, attempt, 1 + attempt % 3);
+      lv.loss = smartLoss(lv, 50, n * 13 + attempt);
+      if (off(lv) > SAF.SONSUZ.yakin) continue;
+      lv.loss = smartLoss(lv, 200, n * 17 + 3, 0.12);
+      if (off(lv) < off(pool[0]) && solve(lv)) pool.unshift(lv);
+      if (off(pool[0]) <= SAF.SONSUZ.yakin) break;
+    }
+  }
   for (let attempt = aday; attempt < 400; attempt++) pool.push(buildCandidate(n, attempt));
   for (const lv of pool) {
     const sol = solve(lv);
