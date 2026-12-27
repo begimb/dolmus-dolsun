@@ -340,3 +340,10 @@ test('taşıma kodu: elle yazılan kod uçuk bölüm, akçe ya da yığınla san
   const g = iyi(); g.san = 500; assert.equal(Dk.sandikVar(Dk.tasiCoz(yap(g))), 0); assert.equal(Dk.tasiCoz(yap(g)).san, 6, 'açılan sandık bölümden çok olamaz');
   const d = dolu(); d.san = 4; assert.equal(Dk.tasiCoz(Dk.tasiKod(d)).san, 4, 'gerçek bekleyen sandık taşınır');
 });
+test('inceleme bulguları: sandık çıkan kazanmada da Paylaş var; uçan akçe ekran okuyucudan gizli; Usta Yolu listesi klavyeyle kaydırılır; geç yüklenen tema resmi beklenir', () => {
+  const sandikli = oyunJs.match(/\$\{sv \? `(.*?)` : `<button id="ileri" class="ana">/)[1];
+  assert.match(sandikli, /id="sanB"/); assert.match(sandikli, /id="pay"/); assert.match(sandikli, /kapali\('paylas'\)/);
+  assert(oyunJs.includes("c.alt = ''; c.setAttribute('aria-hidden', 'true'); c.className = 'ucA'"));
+  assert.match(oyunJs, /class="yolL" tabindex="0" role="group" aria-label=/);
+  assert.match(oyunJs, /C\.temalar\.then\(/);
+});

@@ -66,3 +66,10 @@ test('tanıtım sayfası: iki dil, önizleme etiketleri, gerçek görseller; ma�
   assert.equal(h.match(/data-en-src=/g).length, h.match(/<img /g).length, 'her görüntünün İngilizcesi var');
   assert.match(oku('source/game.html'), /MAXLV = 100\b/);
 });
+
+test('Püskül: ortak destek sayfası ilerlemenin taşıma koduyla taşındığını söyler; gizlilik bölümünün tarihi var', () => {
+  const d = oku('www/destek.html'), g = oku('www/gizlilik.html');
+  assert(d.includes('Ayarlar › İlerlemeyi taşı') && d.includes('Settings › Move progress'));
+  assert.doesNotMatch(d, /<p>İlerleme telefonda durur\.|<p>Progress stays on the phone\./);
+  assert(g.includes('Püskül bölümü son güncelleme: 28 Aralık 2026') && g.includes('Püskül section last updated: 28 December 2026'));
+});
