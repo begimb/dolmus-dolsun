@@ -68,7 +68,8 @@ The game is free, works offline and collects no data.
 
 ## İnceleme notu (App Review, İngilizce yazılır)
 
-No sign-in, no ads, no in-app purchases, no network requests. The whole game runs on the device and works in airplane mode.
+No sign-in, no ads, no in-app purchases. The whole game runs on the device and works in airplane mode.
+The only network request sends anonymous counters (no identifiers) to our server. Turn it off in Menu > "Anonymous stats".
 Simit is a Turkish sesame bread ring.
 The first day teaches the rules step by step. Menu (top right) > "How to play" shows them again.
 "Share" opens the iOS share sheet with an image made on the device.
@@ -81,7 +82,13 @@ The first day teaches the rules step by step. Menu (top right) > "How to play" s
 
 ## App Privacy cevapları
 
-"Veri toplanmıyor" (Data Not Collected). Kodda ağ isteği, reklam, analiz ve hesap yoktur; ilerleme telefonda durur.
+"Veri toplanmıyor" SEÇİLMEZ (27.12.2026: kimliksiz ölçüm eklendi).
+
+| Veri | Amaç | Kimliğe bağlı | İzleme |
+|---|---|---|---|
+| Ürün etkileşimi (geri dönüş, geçilen ve kaybedilen gün, oturum süresi aralığı, paylaşma sayısı) | Analiz | Hayır | Hayır |
+
+Reklam ve hesap yoktur; ilerleme telefonda durur. Oyuncu Menü › Anonim ölçüm ile kapatır.
 
 ## Göndermeden önce
 

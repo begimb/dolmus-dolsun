@@ -2,12 +2,14 @@
 // tarayıcıda olmayan iki şeyi tamamlar:
 //  1) Titreşim: navigator.vibrate her zaman Capacitor Haptics'e yönlenir (iOS'ta yok, Android'de güvenilmez).
 //  2) Uygulama arka plandan dönünce AudioContext "interrupted"/"suspended" kalır → yeniden başlatılır.
+//  4) Paylaşma: window.ddShare → telefonun paylaşma menüsü (Android WebView'de navigator.share yok).
 //  3) Gerçek reklamlar (AdMob): window.ddAds (native/ads.js). Tarayıcıda tanımlanmaz, oyun sahte akışı kullanır.
 //  4) Yerel bildirimle geri çağırma: window.ddBildirim (native/bildirim.js). Tarayıcıda tanımlanmaz, oyun özelliği gizler.
 //  5) Mağaza puanı isteme: window.ddPuan (sistem penceresi; ne zaman sorulacağına oyun karar verir).
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { App } from '@capacitor/app';
+import { Share } from '@capacitor/share';
 import { AdMob } from '@capacitor-community/admob';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { InAppReview } from '@capacitor-community/in-app-review';
@@ -27,6 +29,8 @@ if (Capacitor.isNativePlatform()) {
     }, at));
     return true;
   };
+
+  window.ddShare = ({ text, url }) => Share.share({ text, url });
 
   const contexts = new Set();
   const wrap = (Orig) => Orig && class extends Orig { constructor(...a) { super(...a); contexts.add(this); } };

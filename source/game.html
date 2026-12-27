@@ -1004,6 +1004,8 @@
   .wchip em { font-style: normal; color: #18a34a; } .wchip.hot { background: #fff6d6; border-color: #ffb800; } .wchip.fire { color: #c2410c; }
   button.wchip { cursor: pointer; }
   #app .btn.wnext { font-size: 24px; padding: 15px 10px; }
+  .nextbar.ikili { display: grid; grid-template-columns: 1fr 62px; gap: 10px; }
+  #app .btn.wpay { padding: 0; display: grid; place-items: center; } .wpay svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   .adsmall { display: block; margin: 10px auto 0; border: 2px solid #8a5200; border-radius: 999px; background: linear-gradient(180deg, #ffe37a, #ffb800); color: #fff; text-shadow: 0 1.5px 0 #8a4f00; font: 900 15px/1 inherit; font-family: inherit; padding: 8px 16px; box-shadow: 0 3px 0 #8a5200; cursor: pointer; }
   .adsmall:disabled { opacity: .7; }
   #app button[hidden] { display: none; } /* tarayıcıda reklamlı düğme yok (webAds) */
@@ -1184,7 +1186,8 @@ const I18N = (function () {
   }
   const done = new WeakMap();
   function node(n) {
-    if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) || (p.closest && p.closest('[translate=no]'))) return; if (done.get(n) === n.nodeValue) return; const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; done.set(n, n.nodeValue); return; }
+    if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) || p.closest?.('[translate="no"]')) return; // sonradan yazılan metin de (yarış şeridi) çevrilmez
+      if (done.get(n) === n.nodeValue) return; const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; done.set(n, n.nodeValue); return; }
     if (n.nodeType !== 1) return;
     if (n.getAttribute && n.getAttribute('translate') === 'no') return; // oyunun adı (Dolmuş Dolsun / Crazy Riders) çevrilmez
     for (const a of ['placeholder', 'aria-label', 'title']) if (n.hasAttribute && n.hasAttribute(a)) { const v = n.getAttribute(a), w = t(v); if (w !== v) n.setAttribute(a, w); }
@@ -1213,7 +1216,7 @@ Object.assign(I18N.D, {"Bronz lig": "Bronze league", "Gümüş lig": "Silver lea
 Object.assign(I18N.D, {"🃏 {r} ✨": "🃏 {0} ✨", "🃏 {r}": "🃏 {0}", "{r}: {n} → {r}": "{0}: #{1} → {2}", "🎯 {n} yolcuyu yola çıkar · ⏱ {n} sn": "🎯 Get {0} riders moving · ⏱ {1} s", "🥉 Haftalık lig": "🥉 Weekly league", "🥉 {n} lig": "🥉 {0} league", "🥈 Haftalık lig": "🥈 Weekly league", "🥈 {n} lig": "🥈 {0} league", "🥇 Haftalık lig": "🥇 Weekly league", "🥇 {n} lig": "🥇 {0} league", "💎 Haftalık lig": "💎 Weekly league", "💎 {n} lig": "💎 {0} league", "👑 Haftalık lig": "👑 Weekly league", "👑 {n} lig": "👑 {0} league"});
 Object.assign(I18N.D, { "Çark": "Spin", "▶ Bölüm {n}": "▶ Level {0}", "💡 İpucu ·": "💡 Hint ·", "Harita": "Map", "Etkinlik": "Event", "❔ Nasıl oynanır?": "❔ How to play?", "☁️ Başka cihazda devam": "☁️ Continue on another device", "🔒 Bölüm {n}": "🔒 Level {0}", "Yolcuları doğru araca bindir!": "Get riders on the right van!" });
 Object.assign(I18N.D, {"{n} DOĞRU = {n} ANAHTAR": "{0} RIGHT = {1} KEY", "{n} 🗝️ · {n} 💎 · 🔥 {n}": "{0} 🗝️ · {1} 💎 · 🔥 {2}", "🔥 {n}": "🔥 {0}"});
-Object.assign(I18N.D, { "Devam ▶": "Continue ▶", "Süre bitti, geçtin!": "Time's up, but you made it!", "🔥 {n} seri riskte": "🔥 {0} streak at risk", "%{n} · Çok yaklaştın!": "{0}% · So close!" });
+Object.assign(I18N.D, { "Paylaş": "Share", "📊 Anonim ölçüm": "📊 Anonymous stats", "Anonim ölçüm": "Anonymous stats", "Devam ▶": "Continue ▶", "Süre bitti, geçtin!": "Time's up, but you made it!", "🔥 {n} seri riskte": "🔥 {0} streak at risk", "%{n} · Çok yaklaştın!": "{0}% · So close!" });
 Object.assign(I18N.D, {"Çok yaklaştın!": "So close!", "💎 yetmiyor": "Not enough 💎", "🔥 {n} seri: baştan dersen biter": "🔥 {0} streak: restarting ends it", "🔥 {n} seri: {n} sn": "🔥 {0} streak: {1} s", "🔥 {n} seri: 🛡️ bedava": "🔥 {0} streak: free 🛡️", "🤝 Bir el: {n} durak yeri": "🤝 A hand: {0} stop spot"});
 Object.assign(I18N.D, {"Her durak {n} bölüm · her {n}'da 🎁": "Each stop is 1 level · 🎁 every {1}", "Hepsi: {n} 🪙 {n} 💎": "All: {0} 🪙 {1} 💎", "✓ Yarın yeni görevler": "✓ New tasks tomorrow", "⭐ {n} · 🏁 {n} · ödüllü araç {n} puan": "⭐ {0} · 🏁 {1} · reward vehicle {2} pts", "Puan ↑ = sıra ↑": "Points ↑ = rank ↑", "Güçlendirici?": "Booster?", "📺 {n} bedava": "📺 {0} free", "Kullan ve başla ▶": "Use and start ▶", "Saat bitmeden doldur, yoksa": "Fill it before the clock ends, or lose", "boş koltuk parası": "the empty-seat fares", "gider.": ".", "📺 {n} 🪙": "📺 {0} 🪙", "✓ {n} 🪙": "✓ {0} 🪙", "{n} koltuk, {n} kişi.": "{0} seats, {1} riders.", "Önce say": "Count first", "arkada kaldı. Öndekileri": "got stuck behind. Send the front ones", "🛟 Tek kurtarma hakkın var": "🛟 You have 1 rescue", "🛟 Kurtarma bitti: baştan!": "🛟 No rescue left: restart!", "↶ Geri al": "↶ Undo", "↶ Geri al · 📺": "↶ Undo · 📺", "↻ Baştan": "↻ Restart", "🎫 Bilet": "🎫 Fares", "Sandık seç!": "Pick a chest!"});
 Object.assign(I18N.D, {"🛟 Bölüm başına": "🛟 One", "tek kurtarma": "rescue", "hakkın var": "per level", "🛟 Kurtarma hakkını kullandın. Ya baştan, ya hiç!": "🛟 Rescue used. Start over or bust!", "⏱ {n} sn kala": "⏱ {0} s left", "💪 Kurtarmasız": "💪 No rescue"});
@@ -2056,43 +2059,6 @@ function solveFrom(start) {
   }
   return dfs(cloneState(start), []);
 }
-// ---- Ölçüm: kimliksiz toplam sayaçlar (sunucu: bulut/worker.js POST /v1/olcum) ----
-// Durum (localStorage ddo_olcum): { son: "bugün oynadı" işareti giden son gün, bas: birikimin başladığı gün,
-// k / y: { bölüm: kazanma / kaybetme adedi }, o: ödüllü reklam adedi, bekle: gönderimin başarısız olduğu gün }.
-// Hesap numarası, takma ad, cihaz kimliği bu durumda da gövdede de yoktur.
-SAF.olcumGun = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-SAF.olcumFark = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
-SAF.olcumSikistir = (v, alt, ust) => Math.max(alt, Math.min(ust, Math.round(+v) || 0));
-// 14 günden eski birikim atılır (sunucuya ulaşamayan cihazda sayaç sonsuza dek büyümesin)
-SAF.olcumTemiz = (d, bugun) => {
-  const t = { son: d.son || '', bas: d.bas || '', k: { ...d.k }, y: { ...d.y }, o: d.o || 0, bekle: d.bekle || '' };
-  return t.bas && SAF.olcumFark(t.bas, bugun) > 14 ? { ...t, bas: '', k: {}, y: {}, o: 0 } : t;
-};
-// tur: 'k' (kazandı), 'y' (kaybetti), 'o' (ödüllü reklam izledi)
-SAF.olcumEkle = (d, tur, bolum, bugun) => {
-  const t = SAF.olcumTemiz(d, bugun), b = SAF.olcumSikistir(bolum, 1, 100);
-  if (tur === 'o') t.o = Math.min(200, t.o + 1); else t[tur][b] = Math.min(200, (t[tur][b] || 0) + 1);
-  t.bas = t.bas || bugun;
-  return t;
-};
-// Gönderilecek gövde; gönderecek bir şey yoksa ya da bugün bir deneme başarısız olduysa null
-SAF.olcumGovde = (d, { bugun, ilk, max, p }) => {
-  const t = SAF.olcumTemiz(d, bugun), aktif = t.son !== bugun;
-  if (t.bekle === bugun || (!aktif && !t.o && !Object.keys(t.k).length && !Object.keys(t.y).length)) return null;
-  let fark = SAF.olcumFark(ilk, bugun);
-  if (!(fark >= 0)) { ilk = bugun; fark = 0; }
-  if (fark > 400) { const e = new Date(Date.parse(bugun + 'T00:00:00Z') - 400 * 864e5); ilk = e.toISOString().slice(0, 10); }
-  return { v: 1, p: ['ios', 'android'].includes(p) ? p : 'web', ilk, gun: Math.min(60, fark), max: SAF.olcumSikistir(max, 1, 100), aktif: aktif ? 1 : 0, kazan: t.k, kayip: t.y, odul: t.o };
-};
-// Gönderim başlarken: sayaçlar gövdeye geçti sayılır (istek yoldayken sayfa kapanırsa iki kez sayılmasın)
-SAF.olcumAl = (d, bugun) => ({ son: bugun, bas: '', k: {}, y: {}, o: 0, bekle: '' });
-// Gönderim başarısız: gidemeyen sayaçlar geri eklenir, yarına kadar yeniden denenmez
-SAF.olcumGeri = (simdi, onceki, bugun) => {
-  const a = SAF.olcumTemiz(simdi, bugun), b = SAF.olcumTemiz(onceki, bugun);
-  for (const tur of ['k', 'y']) for (const [n, c] of Object.entries(b[tur])) a[tur][n] = Math.min(200, (a[tur][n] || 0) + c);
-  return { ...a, o: Math.min(200, a.o + b.o), bas: b.bas || a.bas, son: a.son < b.son ? a.son : b.son, bekle: bugun };
-};
-
 function solve(level) { return solveFrom(newState(level)); }
 
 // Sıradaki yolcuları ardışık renk gruplarına ayır: [{c, n}]
@@ -3514,7 +3480,7 @@ const ART = (function () {
   // Uygulamada ödül yalnız reklam tamamlanınca gelir; yüklenemezse ödül yok, "Reklam şu an yok" der ve onFail ile düğmeyi geri açar.
   function playAd(o, onReward, onFail) {
     if (!window.ddAds) { toast('Reklamlı ödül uygulamada'); if (onFail) onFail('web'); return; }
-    window.ddAds.rewarded(() => { if (o.isConnected) { ekCall('odul'); onReward(); } }, why => { if (why !== 'cancel') toast('Reklam şu an yok'); if (onFail) onFail(why); });
+    window.ddAds.rewarded(() => { olcum?.say('od'); if (o.isConnected) { ekCall('odul'); onReward(); } }, why => { if (why !== 'cancel') toast('Reklam şu an yok'); if (onFail) onFail(why); });
   }
   // Tarayıcıda reklamlı düğmeler: kazanma, güçlendirici ve kurtarma düğmeleri gizlenir; kumbara ve elmas kutusu "Uygulamada" der.
   function webAds(root) {
@@ -4950,32 +4916,6 @@ const ART = (function () {
     } else onLose({ time: true });
   }
 
-  // ---- Ölçüm: kimliksiz kullanım özeti (yalnız toplam sayaç; hesap numarası, ad, cihaz kimliği gönderilmez) ----
-  // Anahtar dd_ ile başlamaz: bulut kaydına (hesaba) girmez. Ne zaman gider: günün ilk açılışında "bugün oynadı" işareti,
-  // uygulama arka plana geçince biriken bölüm sayaçları. İlk gün oynayıp dönmeyen oyuncu da sayılsın diye ertesi gün beklenmez.
-  {
-    const OLC = 'ddo_olcum', bugun = () => SAF.olcumGun(new Date());
-    const oku = () => { try { return JSON.parse(localStorage.getItem(OLC)) || {}; } catch (e) { return {}; } };
-    const yaz = d => { try { localStorage.setItem(OLC, JSON.stringify(d)); } catch (e) {} };
-    const say = (tur, bolum) => { if (httpCloud) yaz(SAF.olcumEkle(oku(), tur, bolum, bugun())); };
-    EK.win.push(c => { if (!c.gun) say('k', c.levelNo); }); // günün bölümü gibi özel bölümler sayılmaz
-    EK.lose.push(c => { if (!c.gun) say('y', c.levelNo); });
-    EK.odul.push(() => say('o'));
-    const gonder = () => {
-      if (!httpCloud || !window.fetch || navigator.onLine === false) return;
-      const t = bugun(), once = oku(), cp = window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform();
-      const g = SAF.olcumGovde(once, { bugun: t, ilk: SAF.olcumGun(new Date(store.get('firstPlay', Date.now()))), max: store.get('maxLevel', 1), p: cp || (location.protocol === 'capacitor:' ? 'ios' : 'web') });
-      if (!g) return;
-      yaz(SAF.olcumAl(once, t));
-      // Düz metin gövde: CORS ön isteği gerekmez. Uç yokken (404) ya da ağ yokken sayaçlar geri yazılır, yarın denenir.
-      return fetch(BULUT + '/olcum', { method: 'POST', keepalive: true, credentials: 'omit', body: JSON.stringify(g) })
-        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); }).catch(() => yaz(SAF.olcumGeri(oku(), once, t)));
-    };
-    setTimeout(gonder, 0);
-    addEventListener('visibilitychange', () => { if (document.hidden) gonder(); });
-    EK.dbg.olcum = { oku, gonder };
-  }
-
   // ---- Sıralama (deneme: rakipler sanal) ----
   const BOTS = typeof countryId !== 'undefined' && countryId !== 'tr' ? ['Emma W.', 'Liam S.', 'Olivia B.', 'Noah J.', 'Ava M.', 'Lucas G.', 'Mia R.', 'Leo K.', 'Sofia P.', 'Max H.', 'Chloe D.', 'Ethan F.', 'Lena S.', 'Hugo L.', 'Zoe T.', 'Jack N.', 'Nora V.', 'Felix A.', 'Ella C.', 'Oscar E.', 'Lily Q.', 'Theo Z.', 'Ruby O.', 'Finn U.', 'Isla B.', 'Mason C.', 'Clara M.', 'Louis R.', 'Maya J.', 'Adam P.', 'Grace H.', 'Ben W.', 'Alice D.', 'Sam K.', 'Julia F.', 'Paul G.', 'Eva L.', 'Tom S.', 'Ines A.', 'Omar Y.'] : ['Zeynep A.', 'Emre K.', 'Elif Y.', 'Burak D.', 'Selin T.', 'Mert Ö.', 'Defne S.', 'Can B.', 'Ece G.', 'Kerem A.',
     'Ayşe K.', 'Mehmet T.', 'Deniz Ç.', 'Ali R.', 'Naz E.', 'Arda U.', 'İrem P.', 'Oğuz M.', 'Duru B.', 'Efe Ş.',
@@ -5002,6 +4942,36 @@ const ART = (function () {
     const bon = store.get('bonusPts', {});
     return Object.values(best).reduce((a, s) => a + s * 100, 0) + Object.keys(best).length * 50 + Object.values(bon).reduce((a, b) => a + b, 0);
   }
+  // ---- Ölçüm ----
+  /* olcum:bas */
+  // Kimliksiz oyuncu ölçümü (begim, 27.12.2026). Kimlik, ad, cihaz ya da reklam numarası gönderilmez: yalnız sayaç artar.
+  // Kaç oyuncunun geri döndüğünü telefon hesaplar: ilk açtığı günü ve o günden beri geçen gün sayısını yollar. Oyuncu kapatabilir.
+  // h: { k: ilk gün (YYYYAAGG), g: sayılan son gün, b: bekleyen sayaçlar, x: 1 ise kapalı }. Sunucu ve anahtarlar: dolmus-dolsun/bulut/worker.js
+  function olcumKur({ oyun, h, sakla, gonder, simdi = () => new Date() }) {
+    const no = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), gun = n => Date.UTC(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100) / 864e5;
+    h.b = h.b || {}; let bas = 0, yolda = false;
+    const say = (k, n = 1) => { if (h.x) return; if (!(k in h.b) && Object.keys(h.b).length >= 60) return; h.b[k] = Math.min(50, (h.b[k] || 0) + n); sakla(); };
+    function yolla() {
+      const p = Object.entries(h.b).slice(0, 12); if (h.x || yolda || !p.length) return null; yolda = true;
+      for (const [k] of p) delete h.b[k]; sakla(); // yanıt gelmeden uygulama kapanırsa iki kez sayılmasın
+      return gonder({ oyun, k: h.k, o: Object.fromEntries(p) }).then(ok => { if (!ok) throw 0; yolda = false; }).catch(() => { yolda = false; for (const [k, n] of p) say(k, n); });
+    }
+    return {
+      say, yolla,
+      ac() { const b = no(simdi()); bas = +simdi(); if (h.x) return; h.k = h.k || b; if (h.g !== b) { h.g = b; const y = gun(b) - gun(h.k); if (y >= 0 && y <= 90) say('a' + y); sakla(); } yolla(); },
+      // Oturum süresi yalnız beş aralıktan biri olarak sayılır: 1, 3, 5, 10 dakika
+      kapan() { if (bas) { const dk = (simdi() - bas) / 6e4; bas = 0; say('d' + [1, 3, 5, 10].filter(s => dk >= s).length); } yolla(); },
+      get acik() { return !h.x; }, cevir() { h.x = h.x ? 0 : 1; if (h.x) h.b = {}; sakla(); return !h.x; },
+    };
+  }
+  /* olcum:son */
+  // Yalnız uygulamanın kendisinde (geliştirme derlemesi değil) ve yayındaki sitede sayar. Anahtar dd_ ile başlamaz: bulut kaydına girmez
+  const olcum = (() => {
+    const C = window.Capacitor, var_ = C?.isNativePlatform?.() ? C.DEBUG !== true : location.hostname === 'begimb.github.io'; if (!var_ || params.has('nobulut') || !window.fetch) return null;
+    let h = {}; try { h = JSON.parse(localStorage.getItem('ddb_olcum')) || {}; } catch (e) {}
+    const o = olcumKur({ oyun: 'dolmus', h, sakla: () => { try { localStorage.setItem('ddb_olcum', JSON.stringify(h)); } catch (e) {} }, gonder: v => fetch('https://dolmus-bulut.nivo-web.workers.dev/v1/olcum', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) }).then(r => r.ok || r.status === 400) });
+    o.ac(); document.addEventListener('visibilitychange', () => document.hidden ? o.kapan() : o.ac()); return o;
+  })();
   // ---- Bulut kaydı + gerçek oyuncular ----
   // claude.ai'de artifact veritabanı; uygulamada ve sitede Cloudflare'deki ücretsiz sunucu (bulut/worker.js).
   // Her iki arka uç aynı küçük arayüzü verir: getSave, putSave, putScore, watchScores (+ http'de taşıma kodu).
@@ -5190,7 +5160,7 @@ const ART = (function () {
       try { if (getAcc()) await api('/hesap', { method: 'DELETE' }); }
       catch (err) { if (err.status !== 401) { b.disabled = false; saveHook = hook; toast('Silinemedi. İnternetini kontrol et.'); return; } } // 401: sunucuda zaten yok
       net = null;
-      Object.keys(localStorage).filter(k => k.startsWith('dd_') || k === ACC || k === 'ddo_olcum').forEach(k => localStorage.removeItem(k));
+      Object.keys(localStorage).filter(k => k.startsWith('dd_') || k === ACC).forEach(k => localStorage.removeItem(k));
       location.reload();
     };
   }
@@ -5235,6 +5205,21 @@ const ART = (function () {
 
   // ---- Kutlama ----
   const PRAISE = [['Harika!', 'Durak bir anda boşaldı.'], ['Süpersin!', 'Herkes yerine kuruldu.'], ['Muhteşem!', 'Şoförler sana teşekkür ediyor.'], ['Bravo!', 'Ne trafik kaldı ne kuyruk.'], ['Efsane!', 'Bütün şehir seni konuşuyor.']];
+  // ---- Sonucu paylaşma: yalnız yazı ve oyunun adresi; oyuncunun adı ya da kimliği gitmez ----
+  const PAY_ADRES = 'https://begimb.github.io/dolmus-dolsun/';
+  function payYazi(no, yildiz, sn) {
+    const tr = LANG === 'tr', y = '⭐'.repeat(yildiz) + '▫️'.repeat(3 - yildiz);
+    return `🚐 ${tr ? 'Dolmuş Dolsun · Bölüm' : 'Dolmuş Dolsun · Level'} ${no}\n${y}${sn > 0 ? (tr ? ` · ⏱ ${sn} sn kala` : ` · ⏱ ${sn} s left`) : ''}\n${tr ? 'Beni geçebilir misin?' : 'Can you beat me?'}`;
+  }
+  const payVar = () => !!(window.ddShare || navigator.share || navigator.clipboard);
+  async function paylas(text) {
+    olcum?.say('pay');
+    try {
+      if (window.ddShare) await window.ddShare({ text, url: PAY_ADRES }); // uygulamada: native/shim.js
+      else if (navigator.share) await navigator.share({ text, url: PAY_ADRES });
+      else { await navigator.clipboard.writeText(`${text}\n${PAY_ADRES}`); toast(LANG === 'tr' ? 'Kopyalandı, istediğin yere yapıştır' : 'Copied, paste it anywhere', true); }
+    } catch (e) { /* oyuncu vazgeçti */ }
+  }
   function onWin(o2 = {}) {
     if (!tut) hideCoach();
     $('queuewrap').classList.remove('angry');
@@ -5244,6 +5229,7 @@ const ART = (function () {
     if (hintsUsed > 0 || undos > 0) stars--;
     if (continued || o2.timeout) stars = 1;
     stars = Math.max(1, stars);
+    if (!gunMod) olcum?.say('k' + levelNo);
     if (!gunMod) { if (streakRisk) { streakRisk = false; store.set('streakRisk', false); } streak++; store.set('streak', streak); delete fails[levelNo]; store.set('fails', fails); }
     ekCall('win', { levelNo, stars, hard: !!level.hard, streak, gun: gunMod });
     tprog('win', 1); if (stars === 3) tprog('three', 1); if (!till.early) tprog('noearly', 1); evProg('stars', stars);
@@ -5273,11 +5259,12 @@ const ART = (function () {
     const lgN = LEAGUES[league().tier][0];
     const chipsW = [up > 0 ? `<button class="wchip rk hot" id="rk">🏆 <b class="rjn">${ordN(before)}</b><em>▲${fmtN(up)}</em></button>` : `<button class="wchip rk" id="rk">🏆 <b>${ordN(after)}</b></button>`,
       `<span class="wchip">${lgN} +${lgp}</span>`, streak >= 2 ? `<span class="wchip fire">🔥 ${streak}</span>` : ''].join('');
+    const ovun = levelNo > 1 && stars === 3 && payVar(); // övünülecek an: 3 yıldız. İlk bölümde çıkmaz, kutlama sade kalsın
     const o = overlay(`<div class="winrays"></div><div class="stars">${[0, 1, 2].map(i => ART.star(i < stars)).join('')}</div>
       <h2 class="ribbon"${!o2.timeout && yarisVar() ? ' translate="no"' : ''}>${o2.timeout ? 'Süre bitti, geçtin!' : yarisVar() ? (LANG === 'tr' ? `🏁 ${rakipAd()} geride kaldı!` : `🏁 You beat ${rakipAd()}!`) : title}</h2>
       <div class="wkasa" translate="no"><i class="coin"></i><b class="kasaNum" data-from="${startCoins}" data-to="${coins}">${startCoins}</b><em class="kd">${delta >= 0 ? '+' : '−'}${Math.abs(delta)}</em></div>
       <div class="wchips">${chipsW}</div>
-      <div class="nextbar"><button class="btn green wnext" id="next">Devam ▶</button></div>
+      <div class="nextbar${ovun ? ' ikili' : ''}"><button class="btn green wnext" id="next">Devam ▶</button>${ovun ? `<button class="btn wpay" id="pay" aria-label="Paylaş"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8L12 3.500 16.500 8M5 12v7.500h14V12"/></svg></button>` : ''}</div>
       <button class="adsmall" id="x2">📺 +${AD_LADDER[0]} 🪙</button>`, 'win');
     // begim (2026-12-21): yıldızlar ve tebrik daha şatafatlı: her yıldız inince parıltı patlaması, ses ve titreşim; arkada dönen altın ışınlar
     o.querySelectorAll('.stars svg').forEach((s, i) => setTimeout(() => {
@@ -5298,6 +5285,7 @@ const ART = (function () {
     let going = false;
     o.querySelector('#next').onclick = () => { if (!window.ddAds || levelNo >= MAXLV) return goNext(); if (going) return; going = true; window.ddAds.interstitialAfterLevel(levelNo).then(goNext, goNext); };
     o.querySelector('#rk').onclick = () => showBoard();
+    if (ovun) o.querySelector('#pay').onclick = () => paylas(payYazi(levelNo, stars, level.time && !o2.timeout ? Math.ceil(timeLeft) : 0));
     // Reklam merdiveni: her reklam bir öncekinden fazla verir (+30, +50, +100)
     let adStep = 0;
     o.querySelector('#x2').onclick = e => {
@@ -5360,6 +5348,7 @@ const ART = (function () {
       shieldOn = false; state.dock.push(null); state.status = 'play'; render(); sfx('bonus'); buzz([40, 40, 40]);
       toast('🛡️ Kalkan devreye girdi: durağa 1 yer eklendi!'); return;
     }
+    if (!continued && !undos && !gunMod) olcum?.say('x' + levelNo);
     store.set('coins', coins); sfx('lose'); if (!tut) hideCoach();
     ekCall('lose', { levelNo, time: !!why.time, gun: gunMod });
     if (!gunMod) { streakRisk = true; store.set('streakRisk', true); } // kurtarıp kazanırsa seri sürer, baştan başlarsa biter
@@ -6116,6 +6105,7 @@ const ART = (function () {
       <div class="setrow"><span>🔊 Ses</span><button class="tg ${muted ? '' : 'on'}" id="tgS" aria-label="Ses"><i></i></button></div>
       ${bildRow()}
       ${window.ddAds && window.ddAds.privacyRequired && window.ddAds.privacyRequired() ? '<div class="setrow"><span>🛡️ Reklam gizliliği</span><button class="btn light sm" id="adPriv">Değiştir</button></div>' : ''}
+      ${olcum ? `<div class="setrow"><span>📊 Anonim ölçüm</span><button class="tg ${olcum.acik ? 'on' : ''}" id="tgO" aria-label="Anonim ölçüm"><i></i></button></div>` : ''}
       <p class="note">Sessizde her hamle titreşir (iPhone: iOS 18+).</p>
       ${document.getElementById('splash') ? `<div class="setx"><button class="btn white" id="setHow">❔ Nasıl oynanır?</button>${httpCloud ? '<button class="btn white" id="setCloud">☁️ Başka cihazda devam</button>' : ''}${store.get('level', 1) > 1 ? '<button class="newplayer" id="setNew">↺ Yeni oyuncu · 1. bölümden başla</button>' : ''}<p class="setl"><a href="https://begimb.github.io/dolmus-dolsun/gizlilik.html${LANG === 'tr' ? '' : '#en'}" target="_blank" rel="noopener">Gizlilik</a> · <a href="https://begimb.github.io/dolmus-dolsun/destek.html${LANG === 'tr' ? '' : '#en'}" target="_blank" rel="noopener">Destek</a>${httpCloud ? ' · <button id="setDel">Verilerimi sil</button>' : ''}</p></div>` : ''}
       <button class="btn green" id="ok">Tamam</button>`);
@@ -6130,6 +6120,7 @@ const ART = (function () {
     o.querySelector('#cty').onclick = () => { o.remove(); pickCity(() => { if (state && level) startLevel(levelNo, { banner: false }); else splash(); }); };
     o.querySelector('#tgV').onclick = e => { vibOn = !vibOn; store.set('vib', vibOn); e.currentTarget.classList.toggle('on', vibOn); if (vibOn) buzz([30, 40, 30]); };
     bildBagla(o);
+    const tgO = o.querySelector('#tgO'); if (tgO) tgO.onclick = () => tgO.classList.toggle('on', olcum.cevir());
     o.querySelector('#tgS').onclick = e => { muted = !muted; store.set('muted', muted); e.currentTarget.classList.toggle('on', !muted); sndIcon(); if (!muted) sfx('tap'); };
     o.querySelector('#ok').onclick = () => o.remove();
   };
