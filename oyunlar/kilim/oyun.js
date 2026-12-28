@@ -84,7 +84,7 @@ window.Cizim.hazir.then(() => {
   const canli = (() => { const P = window.Capacitor; return !!window.fetch && (P?.isNativePlatform?.() ? P.DEBUG !== true : location.hostname === 'begimb.github.io'); })();
   const olcum = canli && !Dk.kapali('olcum') ? Dk.olcumKur({ oyun: 'puskul', h: K.ol = K.ol || {}, sakla: () => kaydet(), gonder: v => fetch(OLCUM_UC, { method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) }).then(r => r.ok || r.status === 400) }) : null;
   kilimHataGit = () => { if (olcum && kilimHata) { olcum.say(Dk.OLCUM.hata, Math.min(kilimHata, 5)); kilimHata = 0; } }; kilimHataGit();
-  let rk, sk, st, W, H, dpr, q, kx, ky, kw, kh, rafY, sx, sw, sy, ms, rs, cen = 0, alt = 0, altG = 0, arka, sp = {}, desenC, dolC, dolK = '', isikC, isinC, kutC, vurus = null, sonHamle = 0;
+  let rk, sk, st, W, H, dpr, q, kx, ky, kw, kh, rafY, sx, sw, sy, ms, rs, cen = 0, alt = 0, altG = 0, arka, sp = {}, desenC, dolK = '', isikC, isinC, kutC, vurus = null, sonHamle = 0;
   let vy = [], mak = new Map(), rafG = [], isler = [], is = null, parca = [], yazi = [], tak = [], kediCik = 0, sonZin = 0, el = null, onz = null, halka = [], sars = 0, sira = 0, sY = 0, ek = 0, tamG = 0, mekG = 0, mekP = 0, kosu = false, sonSn = 0, kizil, ruh = null, ruhT = 0;
   // Bir ilmeğin dokunma süresi (ms)
   const TK = 25;
@@ -114,16 +114,19 @@ window.Cizim.hazir.then(() => {
     if (spK !== spAn) { spAn = spK; sp = {}; for (let r = 1; r < 8; r++) { for (let v = 0; v < 3; v++) sp[`i${r}${v}`] = C.ilmek(r, q * dpr, v); sp['a' + r] = C.acik(r, q * dpr, dpr); } sp.kap = C.makara(1, ms * dpr, 1, true); sp.yuva = C.yuva(rs * .92 * dpr); sp.tarak = C.tarak(kw + 14, 24, dpr); sp.bon = C.boncuk(q * 1.5 * dpr); sp.altin = C.mekik(24 * dpr, 0); kizil = C.kizil();
     // Boş raf yerinde duran soluk makara silueti: rafın makara beklediği ve kaç yer kaldığı ilk bakışta okunur
     { const m = C.makara(1, rs * dpr, 1), g = (sp.hayal = C.tuval(m.width, m.height)).getContext('2d'); g.drawImage(m, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff6e2'; g.fillRect(0, 0, m.width, m.height); } }
-    if (arK !== arAn) { arAn = arK; temaEksik(K.tema); arka = C.sahne({ W, H, dpr, q, kx, ky, kw, kh, rafY, sx, sw, sy, rk, sk, tema: K.tema }); arka.id = 'ca'; arka.setAttribute('aria-hidden', 'true'); $('ca').replaceWith(arka); isikC = C.kumasIsik(kw, kh); dolapAl(); sonTf = '-'; } desenCiz(); if (s) { kumasKur(); mak.forEach(m => { const h = hedef(m); if (h) [m.x, m.y, m.o] = h; }); }
+    if (arK !== arAn) { arAn = arK; temaEksik(K.tema); arka = C.sahne({ W, H, dpr, q, kx, ky, kw, kh, rafY, sx, sw, sy, rk, sk, tema: K.tema }); arka.id = 'ca'; arka.setAttribute('aria-hidden', 'true'); $('ca').replaceWith(arka); isikC = C.kumasIsik(kw, kh); yerlestir(kumE, kx, ky, kw, kh); yerlestir(dolE, sx + 60 * sk, st, sw - 120 * sk, H - st); dolK = ''; } desenCiz(); if (s) { kumasKur(); mak.forEach(m => { const h = hedef(m); if (h) [m.x, m.y, m.o] = h; }); }
   }
   // Makara resimleri ilk gerektiğinde çizilir: 9 doluluk adımı, 7 renk
   const makR = (r, d) => sp[`m${r}${d}`] = sp[`m${r}${d}`] || C.makara(r, ms * dpr, d / 8), mekR = r => sp['k' + r] = sp['k' + r] || C.mekik(Math.max(22, q) * dpr, r);
   // Desen kâğıdı bölüm boyunca değişmez: durağan sahnenin (arka) üstüne bir kez basılır, her karede ayrıca çizilmez
   const desenCiz = () => { if (!s) return; desenC = C.desen(s.d, EN, BOY, q, dpr); const g = arka.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingQuality = x.imageSmoothingQuality; g.drawImage(desenC, kx, ky, kw, kh); };
-  // Dokunan ilmek de yerine oturunca durağan sahneye bir kez basılır, oyun tuvalinde yer tutmaz
+  // Dokunan kumaş (ck) ve dolabın içi (cd) kendi küçük katmanlarındadır. Oyun sürerken tam ekran sahne (ca) hiç değişmez: telefon,
+  // tek ilmek değişse bile değişen tuvalin tamamını ekrana yeniden yollar. Tuval tam piksele oturur; X, Y tuvalin ekrandaki piksel yeri
+  const kumE = $('ck'), dolE = $('cd');
+  function yerlestir(c, X, Y, w, h) { c.X = Math.floor(X * dpr); c.Y = Math.floor(Y * dpr); c.width = Math.max(1, Math.ceil((X + w) * dpr) - c.X); c.height = Math.max(1, Math.ceil((Y + h) * dpr) - c.Y); c.style.cssText = `left:${c.X / dpr}px;top:${c.Y / dpr}px;width:${c.width / dpr}px;height:${c.height / dpr}px`; }
   const ilR = i => sp[`i${s.d[i]}${(i * 7) % 3}`];
-  function kumasBas(i) { const g = arka.getContext('2d'), [X, Y] = yerI(i), a = Math.ceil(q * dpr); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(ilR(i), Math.round(X * dpr), Math.round(Y * dpr), a, a); }
-  function kumasKur() { tak = tak.filter(t => t.p); for (let c = 0; c < EN; c++) for (let r = 0; r < vy[c]; r++) kumasBas(r * EN + c); }
+  function kumasBas(i) { const [X, Y] = yerI(i), a = Math.ceil(q * dpr); kumE.getContext('2d').drawImage(ilR(i), Math.round(X * dpr) - kumE.X, Math.round(Y * dpr) - kumE.Y, a, a); }
+  function kumasKur() { kumE.getContext('2d').clearRect(0, 0, kumE.width, kumE.height); tak = tak.filter(t => t.p); for (let c = 0; c < EN; c++) for (let r = 0; r < vy[c]; r++) kumasBas(r * EN + c); }
   const yerI = i => [kx + i % EN * q, ky + (BOY - 1 - Math.floor(i / EN)) * q];
   const sutX = k => sx + sw / 2 + (k - (s.yig.length - 1) / 2) * Math.min(ms * 1.12, (sw - 130 * sk) / s.yig.length), kedW = () => s.yer > 6 ? 0 : Math.min(88, rs * 1.18), rafX = i => sx + 6 + (sw - 12 - kedW() * .84) / 2 + (i - (s.yer - 1) / 2) * Math.min(rs * 1.12, (sw - 20 - kedW() * .84) / s.yer);
   function hedef(m) { // [x, alt y, ölçek]
@@ -213,24 +216,20 @@ window.Cizim.hazir.then(() => {
       const kz = h(820, 1150); if (kz > 0) { const b = Math.min(W * .5, 230, H * .28), zip = az ? 0 : Math.abs(Math.sin((t - 1150) / 170)) * 26 * (t > 1150 ? 1 : 0), e = 1 - Math.pow(1 - kz, 3); const kr = s.rak === 'tekir' && Kr.resim(s.kisi, 'sevinc'), Y = H + 14 + (1 - e) * b * 1.3 - zip; if (kr) x.drawImage(kr, cx - b * .55, Y - b * .95, b * 1.1, b * 1.1); else if (danR.naturalWidth) { const w = danR.width / 12, k = az ? 0 : Math.floor(t / 85) % 12, bw = b * 1.15, bh = bw * danR.height / w; x.drawImage(danR, k * w, 0, w, danR.height, cx - bw / 2, H + 14 + (1 - e) * b * 1.3 - bh, bw, bh); } else C.kedi(x, cx, Y, b, z0, 'mutlu'); }
     } else { const k = h(150, 600); if (k > 0) { x.save(); x.beginPath(); x.rect(kx, ky, kw, kh); x.clip(); x.translate(kx - 90 + k * (kw + 220), ky + kh / 2); x.rotate(.45); x.fillStyle = C.gec(x, -45, 0, 45, 0, '#fff3c400', '#fff3c499', '#fff3c400'); x.fillRect(-45, -kh, 90, kh * 2); x.restore(); } }
   }
-  // Dolabın içi: arkadaki makaralar, üstlerindeki gölge ve ön eşik. Kıpırdamadıkları sürece durağan sahnede durur; yalnız biri değişince o bölge yeniden basılır.
-  // dolC dolabın boş hâlidir, bölge her seferinde onunla silinir
-  const dolYer = () => { const X = Math.floor((sx + 60 * sk) * dpr), Y = Math.floor(st * dpr); return [X, Y, Math.max(1, Math.ceil((sx + sw - 60 * sk) * dpr) - X), Math.max(1, arka.height - Y)]; };
-  function dolapAl() { const [X, Y, w, h] = dolYer(); dolC = C.tuval(w, h); dolC.getContext('2d').drawImage(arka, X, Y, w, h, 0, 0, w, h); dolK = ''; }
+  // Dolabın içi: arkadaki makaralar, üstlerindeki gölge ve ön eşik. Yalnız biri bir pikselden çok kıpırdayınca ya da değişince yeniden çizilir
   function dolapCiz(ar) {
-    const esik = alt > altG ? H - alt - 5 : H, k = esik + ar.map(m => [m.id, m.n, m.x.toFixed(1), m.y.toFixed(1), m.o.toFixed(2), m.kap && !onde(m.id) ? 1 : 0, m.kon > 0 ? m.kon : 0, m.sal > 0 ? m.sal : 0, m.uc > 0 ? m.uc : 0, onz?.id === m.id ? 1 : 0]).join('|');
+    const esik = alt > altG ? H - alt - 5 : H, k = esik + ar.map(m => [m.id, m.n, Math.round(m.x * dpr), Math.round(m.y * dpr), m.o.toFixed(2), m.kap && !onde(m.id) ? 1 : 0, m.kon > 0 ? m.kon : 0, m.sal > 0 ? m.sal : 0, m.uc > 0 ? m.uc : 0, onz?.id === m.id ? 1 : 0]).join('|');
     if (k === dolK) return; dolK = k;
-    const g = arka.getContext('2d'), [X, Y, w, h] = dolYer(), x0 = X / dpr, en = w / dpr; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(dolC, X, Y); g.beginPath(); g.rect(X, Y, w, h); g.clip(); g.setTransform(dpr, 0, 0, dpr, 0, 0); ar.forEach(m => makCiz(m, g));
+    const g = dolE.getContext('2d'), x0 = dolE.X / dpr, en = dolE.width / dpr; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, dolE.width, dolE.height); g.setTransform(dpr, 0, 0, dpr, -dolE.X, -dolE.Y); ar.forEach(m => makCiz(m, g));
     g.fillStyle = C.gec(g, 0, st + ms * .9, 0, Math.max(esik - 2, st + ms * 1.5), [0, '#2a0f0422'], [.5, '#2a0f0466'], [1, '#1c0a05f5']); g.fillRect(x0, st, en, H - st);
     // Güç düğmeleri dolabın ön eşiğine oturur; arkadaki makaralar eşiğin ardında karanlığa iner, düğmelerin altında yarım sayı kalmaz
     if (alt > altG) { g.fillStyle = C.gec(g, 0, esik - 12, 0, esik, '#1c0a0500', '#1c0a05cc'); g.fillRect(x0, esik - 12, en, 12); g.fillStyle = C.gec(g, 0, esik, 0, H, [0, '#f0bd7c'], [.05, '#c98544'], [.12, '#8a4d22'], [.6, '#5e2f12'], [1, '#3f1d0a']); g.fillRect(x0, esik, en, H - esik); g.fillStyle = '#ffe3b566'; g.fillRect(x0, esik + 1, en, 1.5); }
-    g.restore();
   }
   function ciz(z = performance.now()) {
-    // Sarsıntı ve yakınlaşma iki katmana birden CSS dönüşümüyle verilir: tarayıcı hazır resmi kaydırır, tuvallere yeniden bir şey çizilmez.
+    // Sarsıntı ve yakınlaşma bütün katmanlara birden (#kat) CSS dönüşümüyle verilir: tarayıcı hazır resmi kaydırır, tuvallere yeniden bir şey çizilmez.
     // Sarsarken hafif büyür ki kenarda boşluk açılmasın
     const sa = az ? 0 : Math.max(0, sars), zo = (az ? 0 : Math.sin(Math.min(1, zum) * Math.PI) * .016) + Math.min(1, sa) * .026, tf = zo ? `translate(${(Math.sin(z / 14) * 5 * sa).toFixed(2)}px,${(Math.cos(z / 11) * 4 * sa).toFixed(2)}px) scale(${(1 + zo).toFixed(4)})` : '';
-    if (tf !== sonTf) { sonTf = tf; for (const c of [cv, arka]) { c.style.transformOrigin = `${kx + kw / 2}px ${ky + kh / 2}px`; c.style.transform = tf; } }
+    if (tf !== sonTf) { sonTf = tf; const k = $('kat').style; k.transformOrigin = `${kx + kw / 2}px ${ky + kh / 2}px`; k.transform = tf; }
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Önce durağan sahnede değişen varsa o basılır
     const l = [...mak.values()], ar = [], onl = [], kal = new Set(); s.yig.forEach(y => { for (let i = y.length - 1; i >= 0; i--) { const m = mak.get(y[i].id); if (m) kal.add(m.id); if (m && m.yer === 'yigin' && m.y - ms < H) (i ? ar : onl).push(m); } }); l.forEach(m => { if (m.yer === 'yigin' && !kal.has(m.id)) onl.push(m); }); dolapCiz(ar);
@@ -248,8 +247,8 @@ window.Cizim.hazir.then(() => {
   function tezgahCiz(z, l, onl) {
     // Bölüm açılırken desen köşeden köşeye ilmek ilmek belirir
     if (giris < 1) { const w = desenC.width / EN, h = desenC.height / BOY; x.fillStyle = '#5a3a20'; x.fillRect(kx, ky, kw, kh); for (let i = 0; i < N; i++) { const c = i % EN, v = BOY - 1 - Math.floor(i / EN), k = Math.max(0, Math.min(1, giris * 2.6 - (c + BOY - 1 - v) / (EN + BOY) * 1.6)); if (!k) continue; const o = k < .7 ? k / .7 * 1.14 : 1.14 - (k - .7) / .3 * .14, X = kx + (c + .5) * q, Y = ky + (v + .5) * q; x.drawImage(desenC, c * w, v * h, w, h, X - q * o / 2, Y - q * o / 2, q * o, q * o); } }
-    // Dokunmuş kumaşın üst kenarı desen kâğıdına ince gölge düşürür. Kumaş durağan sahnededir; bölüm açılışında üstü örtüldüğü için oradan alınır
-    if (giris < 1) for (let c = 0; c < EN; c++) if (vy[c]) { const X = kx + c * q, Y = ky + (BOY - vy[c]) * q, h = vy[c] * q; x.drawImage(arka, X * dpr, Y * dpr, q * dpr, h * dpr, X, Y, q, h); }
+    // Dokunmuş kumaşın üst kenarı desen kâğıdına ince gölge düşürür. Kumaş kendi katmanındadır; bölüm açılışında üstü örtüldüğü için oradan alınır
+    if (giris < 1) for (let c = 0; c < EN; c++) if (vy[c]) { const X = kx + c * q, Y = ky + (BOY - vy[c]) * q, h = vy[c] * q; x.drawImage(kumE, Math.max(0, X * dpr - kumE.X), Math.max(0, Y * dpr - kumE.Y), Math.min(q * dpr, kumE.width), Math.min(h * dpr, kumE.height), X, Y, q, h); }
     for (let c = 0; c < EN; c++) if (vy[c] && vy[c] < BOY) { const Y = ky + (BOY - vy[c]) * q; for (let k = 0; k < 4; k++) { x.fillStyle = `rgba(42,18,6,${.22 - k * .05})`; x.fillRect(kx + c * q, Y - 1.5 * (k + 1), q, 1.5); } }
     tak.forEach(t => { if (t.t < 0 || t.p) return; const [X, Y] = yerI(t.i), k = t.t, g = k < .6 ? .7 + k / .6 * .38 : 1.08 - (k - .6) * .2, b = k < .6 ? 1.35 - k / .6 * .43 : .92 + (k - .6) * .2; x.save(); x.translate(X + q / 2, Y + q - (1 - k) * 5); if (!az) x.scale(g, b); x.drawImage(ilR(t.i), -q / 2, -q, q, q); if (k < .5) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = .35 * (1 - k * 2); x.drawImage(ilR(t.i), -q / 2, -q, q, q); } x.restore(); });
     // Biten sıradan geçen ışık bandı

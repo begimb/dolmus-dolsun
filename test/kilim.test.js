@@ -349,10 +349,10 @@ test('inceleme bulguları: sandık çıkan kazanmada da Paylaş var; uçan akçe
 });
 test('hız: durağan sahne ayrı katmandır; dokunan ilmek, dolabın içi ve kutlamanın arkası her karede yeniden boyanmaz', () => {
   const html = require('fs').readFileSync(`${__dirname}/../oyunlar/kilim/index.html`, 'utf8');
-  assert.match(html, /<canvas id="ca" aria-hidden="true"><\/canvas><canvas id="c"/); assert.match(html, /#c,#ca\{position:fixed/); assert.match(html, /#kut,#kut>\*\{position:fixed/);
+  assert.match(html, /<div id="kat"><canvas id="ca" aria-hidden="true"><\/canvas><canvas id="ck" aria-hidden="true"><\/canvas><canvas id="cd" aria-hidden="true"><\/canvas><canvas id="c"/); assert.match(html, /#kat,#c,#ca\{position:fixed/); assert.match(html, /#kut,#kut>\*\{position:fixed/);
   const govde = ad => { const i = oyunJs.indexOf(`\n  function ${ad}(`); assert(i > 0, ad); return oyunJs.slice(i, oyunJs.indexOf('\n  }\n', i)); };
   const kare = ['ciz', 'tezgahCiz', 'ustCiz', 'kutlama', 'saatCiz', 'yarisCiz', 'gosterge', 'makCiz'].map(govde).join('\n');
   assert.doesNotMatch(kare, /shadowBlur|\.filter = /, 'karede bulanık gölge yok');
   assert.doesNotMatch(kare, /drawImage\(arka, 0, 0/, 'tam ekran sahne tuvale basılmaz');
-  assert.match(govde('kumasBas'), /arka\.getContext/); assert.match(govde('dolapCiz'), /if \(k === dolK\) return/); assert.match(govde('ciz'), /else if \(!kutE\) \{ halka = \[\]/);
+  assert.match(oyunJs, /function kumasBas\(i\) \{.*kumE\.getContext/); assert.doesNotMatch(kare + govde('dolapCiz'), /arka\.getContext/, 'oyun sürerken tam ekran katman değişmez'); assert.match(govde('dolapCiz'), /if \(k === dolK\) return/); assert.match(govde('ciz'), /else if \(!kutE\) \{ halka = \[\]/);
 });
