@@ -49,7 +49,7 @@ test('kabuk: Preferences eklentisi kurulu, iki platformda bağlı, window.ddYede
 });
 test('oyun: yedek çağrı anında okunur, veri silinince yedek de silinir, gizlilik sayfası söyler', () => {
   assert.doesNotMatch(html, /^ {0,2}(const|let) \w+ = window\.ddYedek/m);   // betiğin en üst düzeyinde saklanmaz: kabuk oyun betiğinden sonra yüklenir
-  assert.match(html, /k === ACC \|\| k === GECICI\)\.forEach\(k => localStorage\.removeItem\(k\)\);[^\n]*ddYedek[^\n]*\.sil\(ACC\)/);
+  assert.match(html, /k === ACC \|\| k === GECICI \|\| k === BEKLIYOR\)\.forEach\(k => localStorage\.removeItem\(k\)\);[^\n]*ddYedek[^\n]*\.sil\(ACC\)/);
   const g = oku('www/gizlilik.html');
   assert.match(g, /uygulamanın ayar deposunda da bir kopyası/); assert.match(g, /keeps a copy in its own settings storage/);
 });
@@ -58,7 +58,7 @@ test('hesap seçimi: yedek okunamadıysa (hata) yedeğin üstüne yazılmaz; yal
   assert.deepEqual(S.hesapSec(A, null, true), { acc: JSON.parse(A), yerele: false, yedege: false });
   assert.deepEqual(S.hesapSec(null, null, true), { acc: null, yerele: false, yedege: false });
   assert.match(html, /try \{ yedek = await y\.al\(ACC\); \} catch \(e\) \{ yedekBozuk = true; \}/);
-  assert.match(html, /const yedekYaz = a => \{ const y = window\.ddYedek; if \(y && !yedekBozuk\)/);
+  assert.match(html, /const yedekYaz = a => \{ const y = window\.ddYedek, m = JSON\.stringify\(a\); if \(y && !yedekBozuk\)/);
 });
 test('gizlilik: anahtarın nerede durduğu sayfanın kalanıyla çelişmez', () => {
   const g = oku('www/gizlilik.html');
@@ -72,5 +72,40 @@ test('geçici hesap: yedek okunamayan oturumda açılan hesap, yedek sonra okunu
   assert.deepEqual(S.hesapSec(A, B, true, true), { acc: JSON.parse(A), yerele: false, yedege: false });         // yine okunamadı: hiçbir şey yazılmaz
   assert.deepEqual(S.hesapSec(A, A, false, true), { acc: JSON.parse(A), yerele: false, yedege: false });
   assert.match(html, /setAcc\(acc, yedekBozuk\);/);                                                              // yalnız kendiliğinden açılan hesap işaretlenir
-  assert.match(html, /const s = SAF\.hesapSec\(yerel, yedek, yedekBozuk, gecici\);\n\s*if \(!yedekBozuk\) try \{ localStorage\.removeItem\(GECICI\); \}/);
+  assert.match(html, /const s = SAF\.hesapSec\(yerel, yedek, yedekBozuk, gecici, bekliyor\);/);
+});
+
+const kayit = (maxLevel, stars = {}, t = 5) => ({ t, d: { level: JSON.stringify(maxLevel), maxLevel: JSON.stringify(maxLevel), stars: JSON.stringify(stars) } });
+test('geçiş: geçici hesaptan eski hesaba dönerken ilerisi korunur (eski hesap 40. bölümde, geçici 3. bölümde → 40)', () => {
+  assert.equal(S.gecisSec({ maxLevel: 3, stars: { 1: 3, 2: 3 } }, kayit(40, { 1: 2 })), 'uzak');
+  assert.equal(S.gecisSec({ maxLevel: 50, stars: {} }, kayit(40, { 1: 3 })), 'yerel');                     // geçici hesapta daha ileri gidilmişse yerel kalır
+  assert.equal(S.gecisSec({ maxLevel: 40, stars: { 1: 1 } }, kayit(40, { 1: 3, 2: 3 })), 'uzak');          // bölüm eşitse yıldızı çok olan
+  assert.equal(S.gecisSec({ maxLevel: 40, stars: { 1: 3, 2: 3 } }, kayit(40, { 1: 1 })), 'yerel');
+  assert.equal(S.gecisSec({ maxLevel: 40, stars: { 1: 3 } }, kayit(40, { 1: 3 })), 'uzak');                // eşitlikte eski hesabın kaydı
+  for (const bos of [null, undefined, {}, { t: 1 }, { t: 1, d: null }]) assert.equal(S.gecisSec({ maxLevel: 3, stars: {} }, bos), 'yerel');   // eski hesapta kayıt yok
+  assert.equal(S.gecisSec({ maxLevel: 3, stars: {} }, { t: 1, d: { maxLevel: '-5', stars: '"x"' } }), 'yerel');   // bozuk uzak kayıt ilerleme sayılmaz
+});
+test('geçiş bekliyor: işaret, yedekte geçerli hesap okununca geçiş ister; yedek okunamadıysa ya da boşsa istemez', () => {
+  assert.equal(S.hesapGecis(B, false, true), true);
+  assert.equal(S.hesapGecis(A, false, true), true);     // yarıda kalmış geçiş: yerel zaten eski hesaba çevrilmiş, işaret duruyor
+  assert.equal(S.hesapGecis(B, true, true), false);
+  assert.equal(S.hesapGecis(null, false, true), false);
+  assert.equal(S.hesapGecis(B, false, false), false);
+});
+test('oyun: geçişte eski hesabın kaydı çekilmeden yükleme açılmaz, çekilemezse hiç açılmaz; işaret geçiş bitince kalkar', () => {
+  assert.match(html, /if \(hesapGecis\) \{\n\s*let rem; try \{ rem = await net\.getSave\(\); \} catch \(e\) \{ netState = 'yok'; return; \}/);
+  const blok = html.slice(html.indexOf('if (hesapGecis) {'), html.indexOf('let saving = Promise.resolve();'));
+  assert.doesNotMatch(blok, /putSave|saveSoon|pushScore|saveHook =/);
+  assert.match(blok, /if \(SAF\.gecisSec\([^\n]*=== 'uzak'\) \{ if \(!kayitUygula\(rem\)\) \{ netState = 'yok'; return; \} gecisBitti\(\); location\.reload\(\); return; \}\n\s*gecisBitti\(\);/);
+  assert.match(html, /if \(!yedekBozuk && !hesapGecis\) try \{ localStorage\.removeItem\(GECICI\); \}/);
+});
+test('yedek bekliyor: bilerek bağlanılan hesap yedeğe yazılamadıysa sonraki açılışta yedek yerel hesapla ezilir', () => {
+  assert.deepEqual(S.hesapSec(A, B, false, false, true), { acc: JSON.parse(A), yerele: false, yedege: true });
+  assert.deepEqual(S.hesapSec(A, null, false, false, true), { acc: JSON.parse(A), yerele: false, yedege: true });
+  assert.deepEqual(S.hesapSec(A, A, false, false, true), { acc: JSON.parse(A), yerele: false, yedege: true });   // işaret koy() çözülünce kalkar: yeniden yazmak zararsız
+  assert.deepEqual(S.hesapSec(A, B, true, false, true), { acc: JSON.parse(A), yerele: false, yedege: false });   // okunamadı: bekle
+  assert.deepEqual(S.hesapSec(A, B, false, true, true), { acc: JSON.parse(A), yerele: false, yedege: true });    // bilerek seçim geçici işaretinden önce gelir
+  assert.deepEqual(S.hesapSec(A, B), { acc: JSON.parse(A), yerele: false, yedege: false });                      // işaretsiz uyuşmazlık: ezilmez
+  assert.match(html, /y\.koy\(ACC, m\)\)\.then\(\(\) => \{ if \(localStorage\.getItem\(ACC\) === m\) localStorage\.removeItem\(BEKLIYOR\); \}\)/);   // işaret yalnız koy() çözülünce kalkar
+  assert.match(html, /if \(gecici\) \{ localStorage\.setItem\(GECICI, '1'\); localStorage\.removeItem\(BEKLIYOR\); \} else \{ localStorage\.removeItem\(GECICI\); if \(window\.ddYedek\) localStorage\.setItem\(BEKLIYOR, '1'\); \}/);
 });

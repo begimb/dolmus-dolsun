@@ -1994,10 +1994,26 @@ SAF.meydanOku = (metin, enYuksek) => { if (typeof metin !== 'string' || !/^[1-9]
 // Yalnız sunucunun verdiği biçim kabul edilir (bulut/worker.js kimlik(): 36 hanelik hesap no + 40 hanelik anahtar); başka alan taşınmaz.
 // Yedekte başka geçerli bir hesap varsa yedek ezilmez. Yereldeki hesap "geçici" ise (yedek okunamayan oturumda kendiliğinden açılmış)
 // yedekteki eski hesaba dönülür; yedek okunamadıysa hiçbir şey yazılmaz.
-SAF.hesapSec = (yerel, yedek, okunamadi = false, gecici = false) => {
-  const coz = m => { try { const a = JSON.parse(m); return a && typeof a.id === 'string' && /^[0-9a-f-]{36}$/.test(a.id) && typeof a.gizli === 'string' && /^[a-z0-9]{40}$/.test(a.gizli) ? { id: a.id, gizli: a.gizli } : null; } catch (e) { return null; } };
-  const y = coz(yerel), d = okunamadi ? null : coz(yedek), k = y && !(gecici && d && d.id !== y.id) ? null : d;
+// bekliyor: oyuncunun bilerek seçtiği hesap (taşıma kodu, yeni açılan hesap) yedeğe henüz yazılamamış; yedek okununca yerel hesapla ezilir.
+// "Üstüne yazma" kuralı yalnız işaretsiz uyuşmazlıkta geçerlidir.
+SAF.hesapCoz = m => { try { const a = JSON.parse(m); return a && typeof a.id === 'string' && /^[0-9a-f-]{36}$/.test(a.id) && typeof a.gizli === 'string' && /^[a-z0-9]{40}$/.test(a.gizli) ? { id: a.id, gizli: a.gizli } : null; } catch (e) { return null; } };
+SAF.hesapSec = (yerel, yedek, okunamadi = false, gecici = false, bekliyor = false) => {
+  const y = SAF.hesapCoz(yerel), d = okunamadi ? null : SAF.hesapCoz(yedek);
+  if (y && bekliyor) return { acc: y, yerele: false, yedege: !okunamadi };
+  const k = y && !(gecici && d && d.id !== y.id) ? null : d;
   return { acc: k || y, yerele: !!k, yedege: !okunamadi && !!y && !d };
+};
+// Geçici hesaptan yedekteki eski hesaba geçiş bekliyor mu? İşaret geçiş bitene dek durur: yarıda kalırsa (yerel hesap çevrilmiş, kayıt çekilememiş) yeniden denenir.
+SAF.hesapGecis = (yedek, okunamadi, gecici) => !okunamadi && !!gecici && !!SAF.hesapCoz(yedek);
+// Geçişte hangi ilerleme kalır? İlerisi: önce en yüksek bölüm, eşitse yıldız toplamı; eşitlikte eski hesabın bulut kaydı ('uzak').
+// yerel: { maxLevel, stars } (telefondaki), rem: sunucudaki kayıt { t, d } (yoksa ya da ilerleme okunamıyorsa 'yerel').
+SAF.gecisSec = (yerel, rem) => {
+  if (!rem || !rem.d) return 'yerel';
+  const u = SAF.kayitSuz(rem.d), oku = m => { try { return JSON.parse(m); } catch (e) { return null; } };
+  const top = st => st && typeof st === 'object' ? Object.keys(st).reduce((a, k) => a + Math.max(0, Math.min(3, +st[k] || 0)), 0) : 0;
+  const um = Math.max(+oku(u.level) || 0, +oku(u.maxLevel) || 0), ym = Math.max(1, +yerel.maxLevel || 1);
+  if (!um) return 'yerel';
+  return um > ym || (um === ym && top(oku(u.stars)) >= top(yerel.stars)) ? 'uzak' : 'yerel';
 };
 
 // Buluttan gelen kayıt telefona yazılmadan önce süzülür: sunucudaki kayıt başka bir cihazdan (ya da ele geçmiş bir hesaptan) gelmiş olabilir.
@@ -5177,15 +5193,25 @@ const ART = (function () {
   const getAcc = () => { try { return JSON.parse(localStorage.getItem(ACC) || 'null'); } catch (e) { return null; } };
   // Kalıcı yedek (window.ddYedek, yalnız uygulamada; kabuk oyun betiğinden SONRA yüklenir: her çağrıda yeniden okunur). Kural: SAF.hesapSec
   let yedekBozuk = false;   // yedek okunamadıysa (hata) bu oturumda üstüne yazılmaz: içinde eski hesabın anahtarı duruyor olabilir
-  const yedekYaz = a => { const y = window.ddYedek; if (y && !yedekBozuk) Promise.resolve().then(() => y.koy(ACC, JSON.stringify(a))).catch(() => {}); };
-  const GECICI = 'ddb_hesap_gecici';   // yedek okunamayan oturumda kendiliğinden açılan hesabın işareti (SAF.hesapSec)
-  const setAcc = (a, gecici) => { try { localStorage.setItem(ACC, JSON.stringify(a)); if (gecici) localStorage.setItem(GECICI, '1'); else localStorage.removeItem(GECICI); } catch (e) {} yedekYaz(a); };
+  const GECICI = 'ddb_hesap_gecici';     // yedek okunamayan oturumda kendiliğinden açılan hesabın işareti (SAF.hesapSec, SAF.hesapGecis)
+  const BEKLIYOR = 'ddb_hesap_bekliyor'; // seçilen hesap yedeğe henüz yazılamadı: yedek okununca ezilir, işaret yalnız koy() çözülünce kalkar
+  let hesapGecis = false;                // bu açılışta geçici hesaptan yedekteki eski hesaba dönülüyor: kaydı çekilene dek yükleme açılmaz
+  const yedekYaz = a => { const y = window.ddYedek, m = JSON.stringify(a); if (y && !yedekBozuk) Promise.resolve().then(() => y.koy(ACC, m)).then(() => { if (localStorage.getItem(ACC) === m) localStorage.removeItem(BEKLIYOR); }).catch(() => {}); };
+  const setAcc = (a, gecici) => {
+    try {
+      localStorage.setItem(ACC, JSON.stringify(a));
+      if (gecici) { localStorage.setItem(GECICI, '1'); localStorage.removeItem(BEKLIYOR); } else { localStorage.removeItem(GECICI); if (window.ddYedek) localStorage.setItem(BEKLIYOR, '1'); }
+    } catch (e) {}
+    yedekYaz(a);
+  };
+  const gecisBitti = () => { hesapGecis = false; try { localStorage.removeItem(GECICI); } catch (e) {} };
   async function hesapBul() {
-    let yerel = null, yedek = null, gecici = false; try { yerel = localStorage.getItem(ACC); gecici = !!localStorage.getItem(GECICI); } catch (e) {}
+    let yerel = null, yedek = null, gecici = false, bekliyor = false; try { yerel = localStorage.getItem(ACC); gecici = !!localStorage.getItem(GECICI); bekliyor = !!localStorage.getItem(BEKLIYOR); } catch (e) {}
     if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true })); // kabuk yüklensin
     const y = window.ddYedek; if (y) try { yedek = await y.al(ACC); } catch (e) { yedekBozuk = true; }
-    const s = SAF.hesapSec(yerel, yedek, yedekBozuk, gecici);
-    if (!yedekBozuk) try { localStorage.removeItem(GECICI); } catch (e) {}
+    const s = SAF.hesapSec(yerel, yedek, yedekBozuk, gecici, bekliyor);
+    hesapGecis = !bekliyor && SAF.hesapGecis(yedek, yedekBozuk, gecici);
+    if (!yedekBozuk && !hesapGecis) try { localStorage.removeItem(GECICI); } catch (e) {}
     if (s.yerele) try { localStorage.setItem(ACC, JSON.stringify(s.acc)); } catch (e) {}
     if (s.yedege) yedekYaz(s.acc);
     return s.acc;
@@ -5211,15 +5237,17 @@ const ART = (function () {
       },
     };
   }
+  // Buluttan gelen kaydı telefona yazar; yazılabildiyse true (çağıran sayfayı yeniler)
+  function kayitUygula(rem) {
+    Object.entries(SAF.kayitSuz(rem.d)).forEach(([k, v]) => { try { localStorage.setItem('dd_' + k, v); } catch (e) {} }); // süzgeç: tür ve içerik denetimi
+    try { localStorage.setItem('dd_saveT', JSON.stringify(+rem.t)); } catch (e) {}
+    return store.get('saveT', 0) === +rem.t;
+  }
   // Buluttaki kayıt bu cihazdakinden yeniyse yükle (force: taşıma kodundan sonra sormadan)
   async function pullSave(force) {
     const rem = await net.getSave(), locT = store.get('saveT', 0);
     if (!rem || !rem.d || (!force && +rem.t <= locT)) return false;
-    const apply = () => {
-      Object.entries(SAF.kayitSuz(rem.d)).forEach(([k, v]) => { try { localStorage.setItem('dd_' + k, v); } catch (e) {} }); // süzgeç: tür ve içerik denetimi
-      try { localStorage.setItem('dd_saveT', JSON.stringify(+rem.t)); } catch (e) {}
-      if (store.get('saveT', 0) === +rem.t) { location.reload(); return true; }
-    };
+    const apply = () => { if (kayitUygula(rem)) { location.reload(); return true; } };
     if (force || !playedThisLoad) return !!apply();
     let rl = 1; try { rl = JSON.parse(rem.d.maxLevel || '1'); } catch (e) {}
     const o = overlay(`<div class="big">☁️</div><h2>Kayıtlı oyunun bulundu</h2><p>Başka cihazda <b>${esc(rl)}. bölümdesin</b>. Oradan devam?</p>
@@ -5240,7 +5268,13 @@ const ART = (function () {
         net = await httpNet();
       } else return;
       netState = 'bekliyor';
-      try { if (await pullSave(false)) return; } catch (e) {}
+      // Geçici hesaptan eski hesaba dönüş: geçici hesabın eşitleme saati (saveT) eski hesabın kaydını ezmesin. Önce eski hesabın kaydı çekilir;
+      // çekilemezse bu oturumda hiçbir şey yüklenmez ve işaret durur (sonraki açılışta yeniden denenir). İlerisi kalır (SAF.gecisSec).
+      if (hesapGecis) {
+        let rem; try { rem = await net.getSave(); } catch (e) { netState = 'yok'; return; }
+        if (SAF.gecisSec({ maxLevel: Math.max(store.get('level', 1), store.get('maxLevel', 1)), stars: store.get('stars', {}) }, rem) === 'uzak') { if (!kayitUygula(rem)) { netState = 'yok'; return; } gecisBitti(); location.reload(); return; }
+        gecisBitti();
+      } else try { if (await pullSave(false)) return; } catch (e) {}
       let saving = Promise.resolve();
       const snap = () => ({ t: store.get('saveT', Date.now()), d: localSnapshot() });
       saveHook = () => { saving = saving.then(() => net.putSave(snap())).catch(() => {}); };
@@ -5352,7 +5386,7 @@ const ART = (function () {
       try { if (getAcc()) await api('/hesap', { method: 'DELETE' }); }
       catch (err) { if (err.status !== 401) { b.disabled = false; saveHook = hook; toast('Silinemedi. İnternetini kontrol et.'); return; } } // 401: sunucuda zaten yok
       net = null;
-      Object.keys(localStorage).filter(k => k.startsWith('dd_') || k === ACC || k === GECICI).forEach(k => localStorage.removeItem(k)); try { const y = window.ddYedek; if (y) await y.sil(ACC); } catch (err) {}
+      Object.keys(localStorage).filter(k => k.startsWith('dd_') || k === ACC || k === GECICI || k === BEKLIYOR).forEach(k => localStorage.removeItem(k)); try { const y = window.ddYedek; if (y) await y.sil(ACC); } catch (err) {}
       location.reload();
     };
   }
