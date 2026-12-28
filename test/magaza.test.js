@@ -15,7 +15,7 @@ test('Püskül ağa yalnız üç izinli uca çıkar: kimliksiz ölçüm, uzaktan
   assert.deepEqual(cagri, ['OLCUM_UC', 'AYAR_UC']); assert.doesNotMatch(o, /XMLHttpRequest|sendBeacon|WebSocket|EventSource/);
   assert(o.includes(`const OLCUM_UC = '${IZIN[0]}', AYAR_UC = '${IZIN[1]}';`)); assert.equal(o.match(/credentials: 'omit', referrerPolicy: 'no-referrer'/g).length, 2, 'çerez ve geldiği adres gönderilmez');
   // meydan okuma: tek adres, çerezsiz; yalnız yayındaki oyunda açık (canlı değilse sunucuya hiç gidilmez)
-  const y = oku('oyunlar/kilim/meydan.js'); assert.equal(y.match(/\bfetch\(/g).length, 1); assert.deepEqual(y.match(/https?:\/\/[^\s'"`$<]+/g), ['https://dolmus-bulut.nivo-web.workers.dev/v1']); assert.match(y, /credentials: 'omit', referrerPolicy: 'no-referrer'/); assert.match(y, /if \(!acik\) return null/); assert.match(o, /Y\.ag\('puskul', canli\),/);
+  const y = oku('oyunlar/kilim/meydan.js'); assert.equal(y.match(/\bfetch\(/g).length, 1); assert.deepEqual(y.match(/https?:\/\/[^\s'"`$<]+/g), ['https://dolmus-bulut.nivo-web.workers.dev/v1']); assert.match(y, /credentials: 'omit', referrerPolicy: 'no-referrer'/); assert.match(y, /if \(!acik\) return null/); assert.match(o, /Y\.ag\('puskul', canli && !Dk\.kapali\('meydan'\)\)/);
   // oyundaki bütün adresler: iki uç, gizlilik ve destek sayfası (bağlantı, istek değil)
   assert.deepEqual([...new Set(o.match(/https?:\/\/[^\s'"`$<]+/g))].sort(), [...IZIN, 'https://begimb.github.io/dolmus-dolsun/destek.html?oyun=puskul', 'https://begimb.github.io/dolmus-dolsun/gizlilik.html?oyun=puskul'].sort());
 });

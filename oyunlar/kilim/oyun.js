@@ -560,7 +560,7 @@ window.Cizim.hazir.then(() => {
   }
   // ---- Meydan okuma: tek başına (ortalama oyuncu ve sıralamayla kıyas) ya da rakibe karşı. Kurallar meydan.js, tahta Dk.meydanKur ----
   // s.mey = { b: tahta, r: rakip ya da yok }. Ana ilerlemeye, görevlere, seriye dokunmaz; yarım kalan bölüm K.bek'te bekler, meydandan çıkınca geri gelir
-  const Y = window.Meydan, meAg = Y.ag('puskul', canli), meAdlar = Object.keys(Dk.KISI), CIZ = '<img class="meI" src="g/o-meydan.webp" alt="">';
+  const Y = window.Meydan, meAg = Y.ag('puskul', canli && !Dk.kapali('meydan')), meAdlar = Object.keys(Dk.KISI), CIZ = '<img class="meI" src="g/o-meydan.webp" alt="">';
   // Sunucuya giden ad kişisel değil: dokumacının adı + bir kez çekilen sayı
   const meAd = () => D.tr.kisi[K.kisi][0] + ' ' + (K.mn = K.mn || 10 + Math.floor(Math.random() * 90));
   const meYuz = r => meAdlar.find(k => D.tr.kisi[k][0] === r.n.split(' ')[0]) || meAdlar[[...r.n].reduce((a, c) => a + c.charCodeAt(0), 0) % meAdlar.length];
@@ -574,6 +574,7 @@ window.Cizim.hazir.then(() => {
   }
   // Rakip arama: önce sunucudan bölümü yakın gerçek bir oyuncu; yoksa ya da ağ yoksa bilgisayar rakip, kartta öyle yazar
   async function meAra() {
+    if (Dk.kapali('meydan')) return meydan();
     const T = L(), k = Y.temiz(K.m), gun = bugun(); let i = 0;
     perde(`<h2>${T.meA}</h2><div class="meD">${CIZ}</div><p id="meAd" role="status">${T.meAn[0]}</p><div class="d"><button id="tm" class="yan">${T.vazgec}</button></div>`, { tm: meydan });
     const e = $('meAd'), tik = setInterval(() => { if (++i < 3) e.textContent = T.meAn[i]; }, 600), [v] = await Promise.all([meAg.rakip(K.b, [gun, ...k.oyn]), new Promise(r => setTimeout(r, 1800))]); clearInterval(tik);
