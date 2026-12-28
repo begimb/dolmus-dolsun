@@ -126,6 +126,7 @@ test('tarayıcıda/PWA\'da reklam nesnesi yok (düğme çizilmez); uygulamada Ad
   const o = oku('oyunlar/kilim/oyun.js'); assert.match(o, /const Rk = window\.Reklam\?\.yerel\(window\)/);
   for (const id of ['rkKat', 'rkDevam', 'rkAkce', 'rkGiz']) { const n = o.split(`id="${id}"`).length - 1; assert(n >= 1, id); assert.equal(o.split(`? \`<button id="${id}"`).length - 1, n, id + ' koşulsuz çizilmemeli'); }
   assert.match(o, /const rkOlur = [^\n]*?=> !!Rk && /, 'her teklif önce reklam nesnesine bakar');
+  assert.match(oku('oyunlar/kilim/web.mjs'), /degis\(s, '<script src="reklam\.js"><\/script>', ''\)/, 'web sayfasına reklam.js girmez');
   for (const f of ['reklam.js', 'oyun.js']) assert.doesNotMatch(oku('oyunlar/kilim/' + f), /Interstitial|prepareBanner|showBanner|AppOpen/i, f + ': yalnız ödüllü reklam');
 });
 
@@ -219,9 +220,11 @@ test('dükkân videosu: 40 akçe, günde en çok 3, ertesi gün yeniden', () => 
 });
 
 test('2 kat akçe: bölümün kazandırdığı kadar, bölüm başına bir kez, küçük ödülde teklif yok', () => {
-  const K = kese(), s = { od: Dk.odul({ ilk: true, y: 3, kal: 9000, sn: 40, tamlar: 4, yaris: true }) }, a0 = K.ak;
-  assert.equal(Dk.katOlur(K, s, GUN, 9), true); assert.equal(Dk.reklamKat(K, s, GUN, 9), 82); assert.equal(K.ak, a0 + 82); assert.equal(s.od.kat, 82);
-  assert.equal(Dk.katOlur(K, s, GUN, 9), false); assert.equal(Dk.reklamKat(K, s, GUN, 9), 0); assert.equal(K.ak, a0 + 82);
+  const K = kese(), s = { od: Dk.odul({ ilk: true, y: 3, kal: 9000, sn: 40, tamlar: 4, yaris: true }) }, a0 = K.ak, top = s.od.top;
+  assert(top >= 80, 'ilk bitiriş, üç yıldız, yarış: ' + top); assert.equal(Dk.katOlur(K, s, GUN, 9), true); assert.equal(Dk.reklamKat(K, s, GUN, 9), top); assert.equal(K.ak, a0 + top); assert.equal(s.od.kat, top);
+  assert.equal(Dk.katOlur(K, s, GUN, 9), false); assert.equal(Dk.reklamKat(K, s, GUN, 9), 0); assert.equal(K.ak, a0 + top);
+  // Haftanın yedinci parçası: haftalık toplu ödül ikiye katlanmaz, yalnız o günün kilimi
+  const hf = { od: Dk.odul({ gunluk: true, y: 3 }) }, gunlukTop = hf.od.top; hf.od.p.hafta = Dk.HAFTA; hf.od.top += Dk.HAFTA; assert.equal(Dk.katAk(hf), gunlukTop); assert.equal(Dk.reklamKat(kese(), hf, GUN, 0), gunlukTop);
   const tekrar = { od: Dk.odul({ ilk: false, y: 3, eski: 3 }) }; assert.equal(tekrar.od.top, 5); assert.equal(Dk.katOlur(K, tekrar, GUN, 9), false, 'yeniden oynanan bölüm reklamla akçe basmaz'); assert.equal(Dk.reklamKat(K, tekrar, GUN, 9), 0);
   assert.equal(Dk.katOlur(K, {}, GUN, 9), false); assert.equal(Dk.katOlur(K, { od: { top: 82 } }, GUN, 3), false, 'ilk 3 bölümde yok');
   for (let i = 0; i < 3; i++) assert.equal(Dk.reklamKat(K, { od: { top: 30 } }, GUN, 9), 30); assert.equal(Dk.katOlur(K, { od: { top: 30 } }, GUN, 9), false, 'günde 4');
@@ -229,28 +232,35 @@ test('2 kat akçe: bölümün kazandırdığı kadar, bölüm başına bir kez, 
 
 test('videoyla devam: güçle aynı etki (rafta +1 yer ya da +15 sn), bölüm başına bir kez, bedava hak dururken yok', () => {
   const K = kese(), s = Dk.hazirla(M.kur(B[9], B[9].t), 10, 'elif'), yer = s.yer;
-  assert.equal(Dk.devamOlur(K, s, GUN, 10), false, 'bölümün bedava hakkı (ek) dururken video teklif edilmez'); s.ek = 0;
-  assert.equal(Dk.devamOlur(K, s, GUN, 10), true); assert.equal(Dk.reklamDevam(K, s, GUN, 10), true); assert.equal(s.yer, yer + 1); assert.equal(s.rk, 1);
-  assert.equal(Dk.devamOlur(K, s, GUN, 10), false); assert.equal(Dk.reklamDevam(K, s, GUN, 10), false); assert.equal(s.yer, yer + 1);
+  assert.equal(Dk.reklamDevamOlur(K, s, GUN, 10), false, 'bölümün bedava hakkı (ek) dururken video teklif edilmez'); s.ek = 0;
+  assert.equal(Dk.reklamDevamOlur(K, s, GUN, 10), true); assert.equal(Dk.reklamDevam(K, s, GUN, 10), true); assert.equal(s.yer, yer + 1); assert.equal(s.rk, 1);
+  assert.equal(Dk.reklamDevamOlur(K, s, GUN, 10), false); assert.equal(Dk.reklamDevam(K, s, GUN, 10), false); assert.equal(s.yer, yer + 1);
   const t = Dk.hazirla(M.kur(B[9], B[9].t), 10, 'elif'); t.ek = 0; t.kal = 0; assert.equal(Dk.reklamDevam(K, t, GUN, 10, true), true); assert.equal(t.kal, 15000); assert.equal(t.yer, yer, 'süre bittiyse raf değişmez');
-  const dolu = Dk.hazirla(M.kur(B[9], B[9].t), 10, 'elif'); dolu.ek = 0; dolu.yer = 6; assert.equal(Dk.devamOlur(K, dolu, GUN, 10), false, 'raf en çok 6 yer'); assert.equal(Dk.devamOlur(K, dolu, GUN, 10, true), true);
+  const dolu = Dk.hazirla(M.kur(B[9], B[9].t), 10, 'elif'); dolu.ek = 0; dolu.yer = 6; assert.equal(Dk.reklamDevamOlur(K, dolu, GUN, 10), false, 'raf en çok 6 yer'); assert.equal(Dk.reklamDevamOlur(K, dolu, GUN, 10, true), true);
   assert.equal(M.kopya(s).rk, 1, 'geri alma hakkı sıfırlamaz');
-  const ogr = Dk.hazirla(M.kur(B[1], B[1].t), 2, 'elif'); ogr.ek = 0; assert.equal(Dk.devamOlur(kese(2), ogr, GUN, 2), false);
-  for (let i = 0; i < 2; i++) { const u = { ek: 0, yer: 3, a: {} }; assert.equal(Dk.reklamDevam(K, u, GUN, 10), true); } assert.equal(Dk.devamOlur(K, { ek: 0, yer: 3, a: {} }, GUN, 10), false, 'günde 4');
+  const ogr = Dk.hazirla(M.kur(B[1], B[1].t), 2, 'elif'); ogr.ek = 0; assert.equal(Dk.reklamDevamOlur(kese(2), ogr, GUN, 2), false);
+  for (let i = 0; i < 2; i++) { const u = { ek: 0, yer: 3, a: {} }; assert.equal(Dk.reklamDevam(K, u, GUN, 10), true); } assert.equal(Dk.reklamDevamOlur(K, { ek: 0, yer: 3, a: {} }, GUN, 10), false, 'günde 4');
+  // Bedava devam yalnız ilk 10 bölümde (Can'da 25) ve haftanın kiliminde: sonrasında ilk kayıpta da video seçeneği vardır; güç gibi yıldız hakkını (ek) harcar
+  const K2 = kese(30), on1 = Dk.hazirla(M.kur(B[10], B[10].t), 11, 'elif'); assert.equal(on1.ek, 1); assert.equal(Dk.devamBedava(on1, 11), false); assert.equal(Dk.reklamDevamOlur(K2, on1, GUN, 11), true);
+  assert.equal(Dk.reklamDevam(K2, on1, GUN, 11), true); assert.equal(on1.ek, 0); assert.equal(M.yildiz(on1), 1);
+  const cn = Dk.hazirla(M.kur(B[10], B[10].t), 11, 'can'); assert.equal(Dk.reklamDevamOlur(K2, cn, GUN, 11), false, 'Can: 25. bölüme kadar ilk devam bedava');
+  const hk = Dk.hazirla(M.kur(B[10], B[10].t), 0, 'elif'); assert.equal(Dk.reklamDevamOlur(K2, hk, GUN, 0), false, 'haftanın kiliminde ilk devam bedava'); hk.ek = 0; assert.equal(Dk.reklamDevamOlur(K2, hk, GUN, 0), true);
+  // Süre ödülü güçle aynı: Damla'da 22 saniye
+  const dm = Dk.hazirla(M.kur(B[10], B[10].t), 11, 'damla'); dm.kal = 0; assert.equal(Dk.reklamDevam(K2, dm, GUN, 11, true), true); assert.equal(dm.kal, Dk.sureEk(dm) * 1000); assert.equal(dm.kal, 22000);
 });
 
 test('vaat = verilen: videoyla devam yalnız gerçekten oyunu sürdürecekse teklif edilir', () => {
   const K = kese(), mak = (r, n, id, x = {}) => ({ r, n, id, ...x }), kur0 = () => { const s = M.kur(B[9], B[9].t); s.ek = 0; s.raf = []; s.a = { ...s.a }; delete s.a.kedi; return s; };
   // Raf dolu, sığmayan makara: bir yer açılınca gider → teklif var
   const a = kur0(); a.d.fill(9); a.raf = Array.from({ length: a.yer }, (_, i) => mak(1, 2, 100 + i)); a.yig = [[mak(2, 4, 20)], []];
-  assert.equal(M.bitti(a), 'kaybetti'); assert.equal(Dk.devamOlur(K, a, GUN, 10, false, M.bitti), true);
+  assert.equal(M.bitti(a), 'kaybetti'); assert.equal(Dk.reklamDevamOlur(K, a, GUN, 10, false, M.bitti), true);
   // Bağlı makaralar birbirini kilitlemiş: raf yeri kurtarmaz → teklif yok, ödül de verilmez (reklam boşa izletilmez)
   const b = kur0(); b.d.fill(9); b.yig = [[mak(1, 1, 1, { bag: 1 }), mak(2, 1, 2, { bag: 2 })], [mak(2, 1, 3, { bag: 2 }), mak(1, 1, 4, { bag: 1 })]];
-  assert.equal(M.bitti(b), 'kaybetti'); assert.equal(M.bitti({ ...b, yer: b.yer + 1 }), 'kaybetti'); assert.equal(Dk.devamOlur(K, b, GUN, 10, false, M.bitti), false);
+  assert.equal(M.bitti(b), 'kaybetti'); assert.equal(M.bitti({ ...b, yer: b.yer + 1 }), 'kaybetti'); assert.equal(Dk.reklamDevamOlur(K, b, GUN, 10, false, M.bitti), false);
   assert.equal(Dk.reklamDevam(K, b, GUN, 10, false, M.bitti), false); assert.equal(b.rk, undefined); assert.equal(Dk.reklamKalan(K, 'devam', GUN), 4, 'verilmeyen ödül günlük hakkı da yemez');
   // Süre bitti ama ip de karışık: 15 saniye kurtarmaz → teklif yok. Hamle varsa teklif var
-  assert.equal(Dk.devamOlur(K, b, GUN, 10, true, M.bitti), false); const c = kur0(); assert.equal(M.bitti(c), null); assert.equal(Dk.devamOlur(K, c, GUN, 10, true, M.bitti), true);
-  const o = oku('oyunlar/kilim/oyun.js'); assert.match(o, /Dk\.devamOlur\(K, s, bugun\(\), no, sureBitti, M\.bitti\)/); assert.match(o, /Dk\.reklamDevam\(K, s, bugun\(\), no, sr, M\.bitti\)/);
+  assert.equal(Dk.reklamDevamOlur(K, b, GUN, 10, true, M.bitti), false); const c = kur0(); assert.equal(M.bitti(c), null); assert.equal(Dk.reklamDevamOlur(K, c, GUN, 10, true, M.bitti), true);
+  const o = oku('oyunlar/kilim/oyun.js'); assert.match(o, /Dk\.reklamDevamOlur\(K, s, bugun\(\), no, sureBitti, M\.bitti\)/); assert.match(o, /Dk\.reklamDevam\(K, s, bugun\(\), no, sr, M\.bitti\)/);
   // Ödül verilince geri alma kaydı silinir ve oyun hemen kaydedilir (yarım bölüm yeniden açılınca ödül durur)
   assert.match(o, /const surdur = \(\) => \{ once = null;[^\n]*kaydet\(\);/);
 });

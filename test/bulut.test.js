@@ -53,9 +53,15 @@ test('bulut: hesap, kayıt, skor, cihaz taşıma kodu', { skip: !Miniflare && 'm
 
     // Uygunsuz ad kabul edilmez; 3 ayrı hesap bildirince ad silinir ve geri yazılamaz
     await call('/skor', { method: 'PUT', auth: b0, body: { n: 'S1ktir', s: 10, lv: 3 } });
-    assert.equal((await call('/skorlar')).j.find(x => x.id === b0.id).n, 'Oyuncu');
+    assert.equal((await db.prepare('SELECT n FROM skor WHERE id = ?').bind(b0.id).first()).n, 'Oyuncu');
+    // Adsız ('Oyuncu') hesap sıralamada dönmez; yüzlercesi olsa da adlı oyuncunun yerini almaz (26.12.2026: ilk 200'ün 197'si adsızdı)
+    assert.equal((await call('/skorlar')).j.some(x => x.id === b0.id), false);
+    await db.batch(Array.from({ length: 250 }, (_, i) => db.prepare("INSERT INTO skor (id, n, s, lv, t) VALUES (?, 'Oyuncu', ?, 1, 1)").bind('adsiz-' + i, 900000 + i)));
+    const adli = (await call('/skorlar')).j;
+    assert.deepEqual(adli.map(x => x.id), [a.id]); assert.equal(adli.every(x => x.n !== 'Oyuncu'), true);
+    await db.prepare("DELETE FROM skor WHERE id LIKE 'adsiz-%'").run();
     await call('/skor', { method: 'PUT', auth: b0, body: { n: 'Malik Klasik', s: 10, lv: 3 } });
-    const ad = async () => (await call('/skorlar')).j.find(x => x.id === b0.id).n;
+    const ad = async () => (await db.prepare('SELECT n FROM skor WHERE id = ?').bind(b0.id).first()).n; // adsız olunca /skorlar'da dönmez
     assert.equal(await ad(), 'Malik Klasik', 'masum adlar geçer');
     assert.equal((await call('/bildir', { method: 'POST', auth: b0, body: { id: b0.id } })).st, 400, 'kendini bildiremez');
     assert.equal((await call('/bildir', { method: 'POST', body: { id: b0.id } })).st, 401);
@@ -80,7 +86,8 @@ test('bulut: hesap, kayıt, skor, cihaz taşıma kodu', { skip: !Miniflare && 'm
     // Hesap silme: kayıt, skor ve anahtarlar gider
     assert.equal((await call('/hesap', { method: 'DELETE', auth: b })).st, 200);
     assert.equal((await call('/kayit', { auth: a })).st, 401);
-    assert.equal((await call('/skorlar')).j.length, 1);
+    assert.equal((await db.prepare('SELECT COUNT(*) c FROM skor').first()).c, 1); // kalan: adı silinmiş (adsız) hesap
+    assert.equal((await call('/skorlar')).j.length, 0);
 
     // Destek formu: hesapsız yazılır, okunamaz; bot tuzağı ve eksik mesaj kaydedilmez; eski mesaj silinir; günlük sınır
     const D = body => call('/destek', { method: 'POST', body }), say = async () => (await db.prepare('SELECT * FROM destek ORDER BY no').all()).results;
@@ -97,5 +104,67 @@ test('bulut: hesap, kayıt, skor, cihaz taşıma kodu', { skip: !Miniflare && 'm
     assert.equal((await call('/skorlar')).cors, '*');
     const pre = await mf.dispatchFetch(U + '/kayit', { method: 'OPTIONS' });
     assert.equal(pre.status, 204);
+  } finally { await mf.dispose(); }
+});
+
+// Hesap açma sınırı: aynı adresten günde en çok HESAP_GUN hesap; adres düz saklanmaz
+test('bulut: aynı adresten sınırsız hesap açılamaz', { skip: !Miniflare && 'miniflare yüklü değil' }, async () => {
+  const mf = new Miniflare({ modules: true, scriptPath: path.join(__dirname, '../bulut/worker.js'), d1Databases: { DB: 'sinir-db' } });
+  try {
+    const db = await mf.getD1Database('DB');
+    for (const q of fs.readFileSync(path.join(__dirname, '../bulut/schema.sql'), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(q).run();
+    const ac = async ip => (await mf.dispatchFetch('http://x/v1/hesap', { method: 'POST', headers: { 'CF-Connecting-IP': ip } })).status;
+    const say = async () => (await db.prepare('SELECT COUNT(*) c FROM anahtar').first()).c;
+    const SINIR = +fs.readFileSync(path.join(__dirname, '../bulut/worker.js'), 'utf8').match(/HESAP_GUN = (\d+)/)[1];
+    assert(SINIR >= 30 && SINIR <= 200, 'sınır cömert ama sonlu olmalı');
+    for (let i = 0; i < SINIR; i++) assert.equal(await ac('203.0.113.7'), 200, i + '. hesap açılmalı');
+    assert.equal(await ac('203.0.113.7'), 429, 'sınırdan sonra reddedilir');
+    assert.equal(await say(), SINIR, 'reddedilen istek hesap yazmaz');
+    assert.equal(await ac('203.0.113.8'), 200, 'başka adres etkilenmez');
+    // IPv6'da ilk 64 bit sayılır: aynı ağdan adres değiştirerek sınır aşılmaz
+    for (let i = 0; i < SINIR; i++) await ac('2001:db8:1:2::' + (i + 1).toString(16));
+    assert.equal(await ac('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), 429);
+    assert.equal(await ac('2001:db8:1:3::1'), 200);
+    // Sıfır gruplu önek: sıkıştırılmış, açık ve büyük harfli yazım aynı ağ sayılır
+    for (let i = 0; i < SINIR; i++) await ac(['2001:db8::' + (i + 1).toString(16), '2001:db8:0:0:0:0:0:' + (i + 1).toString(16), '2001:0DB8:0000:0000:1::' + (i + 1).toString(16)][i % 3]);
+    assert.equal(await ac('2001:DB8:0:0:ffff::1'), 429, 'yazım değiştirerek sınır aşılmaz');
+    assert.equal(await ac('2001:db8:0:1::1'), 200, 'komşu ağ etkilenmez');
+    // Yarış: aynı anda gelen istekler sınırı aşamaz, yer hesap açılmadan önce ayrılır
+    const once = await say(), sonuc = await Promise.all(Array.from({ length: SINIR + 15 }, () => ac('198.51.100.9')));
+    assert.equal(sonuc.filter(x => x === 200).length, SINIR); assert.equal(sonuc.filter(x => x === 429).length, 15);
+    assert.equal(await say() - once, SINIR);
+    assert.match(fs.readFileSync(path.join(__dirname, '../bulut/worker.js'), 'utf8'), /WHERE n < \?\d? ?RETURNING n/, 'yer tek sorguda ayrılır');
+    // Sayaç bozulursa (tablo yok dışında bir hata) hesap açılmaz, hata yutulmaz
+    await db.prepare('ALTER TABLE hesap_sinir RENAME COLUMN n TO m').run();
+    const o2 = await say(); assert.notEqual(await ac('192.0.2.1'), 200); assert.equal(await say(), o2);
+    await db.prepare('ALTER TABLE hesap_sinir RENAME COLUMN m TO n').run();
+    // Adres ve tam özeti saklanmaz; satır yalnız kısa bir özet parçası ve gün taşır
+    const satir = (await db.prepare('SELECT * FROM hesap_sinir').all()).results;
+    assert(satir.length >= 5); for (const r of satir) { assert.match(r.k, /^[0-9a-f]{6}$/); assert.doesNotMatch(JSON.stringify(r), /203\.0|2001:/); }
+    // Ertesi gün sayaç sıfırlanır, eski satırlar silinir
+    await db.prepare('UPDATE hesap_sinir SET gun = gun - 1').run();
+    assert.equal(await ac('203.0.113.7'), 200);
+    assert.equal((await db.prepare('SELECT COUNT(*) c FROM hesap_sinir').first()).c, 1);
+    // Tablo henüz yoksa (şema Worker'dan sonra uygulanırsa) hesap açma bozulmaz
+    await db.prepare('DROP TABLE hesap_sinir').run();
+    assert.equal(await ac('203.0.113.7'), 200);
+  } finally { await mf.dispose(); }
+});
+
+test('bulut: kimliksiz ölçüm yalnız toplam tutar, tanımadığını reddeder, günlük sınırı var', { skip: !Miniflare && 'miniflare yüklü değil' }, async () => {
+  const mf = new Miniflare({ modules: true, scriptPath: path.join(__dirname, '../bulut/worker.js'), d1Databases: { DB: 'olcum-db' } });
+  try {
+    const db = await mf.getD1Database('DB');
+    for (const q of fs.readFileSync(path.join(__dirname, '../bulut/schema.sql'), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(q).run();
+    const yolla = async body => (await mf.dispatchFetch('http://x/v1/olcum', { method: 'POST', body: JSON.stringify(body) })).status;
+    for (let i = 0; i < 4; i++) assert.equal(await yolla({ oyun: 'simit', k: 20261227, o: { a0: 1, k3: 2 } }), 200);
+    assert.equal(await yolla({ oyun: 'simit', k: 20261227, o: { a1: 1, x3: 2 } }), 200);
+    for (const b of [{}, { oyun: 'yok', k: 20261227, o: { a0: 1 } }, { oyun: 'simit', k: 20261227, o: {} }, { oyun: 'simit', k: 20261227, o: { ad: 1 } }, { oyun: 'simit', k: 20261227, o: { a0: 999 } }, { oyun: 'simit', k: 'x', o: { a0: 1 } }, { oyun: 'simit', k: 99999999, o: { a0: 1 } }, { oyun: 'simit', k: 20261227, o: Object.fromEntries(Array.from({ length: 13 }, (_, i) => ['k' + (i + 1), 1])) }]) assert.equal(await yolla(b), 400, JSON.stringify(b));
+    const { results } = await db.prepare("SELECT olay, kohort, n FROM olcum WHERE oyun = 'simit' ORDER BY olay").all();
+    assert.deepEqual(results, [{ olay: 'a0', kohort: 20261227, n: 4 }, { olay: 'a1', kohort: 20261227, n: 1 }, { olay: 'k3', kohort: 0, n: 8 }, { olay: 'x3', kohort: 0, n: 2 }]);
+    // bulut/olcum.sql sorguları çalışır ve doğru yüzde verir
+    const [donus, huni] = await Promise.all(fs.readFileSync(path.join(__dirname, '../bulut/olcum.sql'), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean).map(async q => (await db.prepare(q).bind('simit').all()).results));
+    assert.deepEqual([donus[0].yeni, donus[0].d1], [4, 25]); assert.deepEqual(huni[0], { bolum: 3, kazanma: 8, kayip: 2, kayip_yuzde: 20 });
+    await db.prepare("UPDATE olcum SET n = 40000 WHERE olay = 'yazma'").run(); assert.equal(await yolla({ oyun: 'simit', k: 20261227, o: { a0: 1 } }), 429);
   } finally { await mf.dispose(); }
 });

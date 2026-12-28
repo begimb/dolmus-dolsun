@@ -1,0 +1,119 @@
+/* Püskül web sayfaları (indir, gizlilik, destek). Renkler, yazı tipi, ahşap ve düğmeler oyundan (index.html, g/) alınır. */
+:root{color-scheme:light;--kok:#cf2f3a;--koyu:#4a2411;--soluk:#74401f;--krem:#fff6e2;--hardal:#f0ae24;--gece:#0c3a66;--mavi:#1f6f9c;
+  /* Örgü: mavi zeminde açık koyu zikzak sıraları */
+  --orgu:linear-gradient(135deg,#ffffff0b 25%,#0000 25%) -13px 0/26px 26px,linear-gradient(225deg,#ffffff0b 25%,#0000 25%) -13px 0/26px 26px,linear-gradient(315deg,#0000000f 25%,#0000 25%) 0 0/26px 26px,linear-gradient(45deg,#0000000f 25%,#0000 25%) 0 0/26px 26px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scrollbar-color:#e2a25c var(--gece)}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--orgu),var(--gece);color:var(--koyu);font:500 17px/1.5 "Fredoka",system-ui,sans-serif}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3,p,ul,ol,figure{margin:0}p,li{text-wrap:pretty}h1,h2,h3{text-wrap:balance}ul,ol{padding:0;list-style:none}
+a{color:#a3182b;text-underline-offset:3px;text-decoration-thickness:2px}
+::selection{background:var(--hardal);color:var(--koyu)}
+:focus-visible{outline:3px solid var(--koyu);outline-offset:3px}a:focus-visible{border-radius:6px}
+.ust :focus-visible,.tezgah :focus-visible,.alt :focus-visible{outline-color:#fff}
+[hidden]{display:none!important}
+html[lang=tr] .en,html[lang=en] .tr{display:none}
+.ic{width:min(100%,1080px);margin:0 auto}
+
+/* Üst: atölyenin mavi duvarı */
+.ust{position:relative;z-index:1;background:radial-gradient(90% 70% at 70% 0,#3d9cc955,#0000 70%),var(--orgu),linear-gradient(#23779f,#165b86);color:#fff;padding:max(12px,env(safe-area-inset-top)) 20px 0}
+.gezin{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.gezin a{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:24px;color:var(--koyu);font-weight:700;text-decoration:none;background:linear-gradient(#fffdf6,#f6e3c0);box-shadow:inset 0 0 0 2px #e2a25c,0 3px 0 #a8683a,0 8px 12px #0000003d;transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+.gezin a:hover{transform:translateY(-2px)}.gezin a:active{transform:translateY(2px)}
+.gezin .ad{padding:0;background:none;box-shadow:none}.gezin .ad img{width:132px}
+.gezin .dil{margin-left:auto}
+
+/* Düğme: oyundaki yeşil düğmenin koyusu (beyaz yazı okunur kalsın), altın çerçeveli */
+.ana{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:8px 24px;border:0;border-radius:18px;font:inherit;font-weight:700;font-size:23px;line-height:1.1;color:#fff;text-decoration:none;text-align:center;cursor:pointer;background:linear-gradient(#ffffff1c 0 46%,#fff0 46%),linear-gradient(#27953b,#1c7a30);box-shadow:inset 0 0 0 3px #f6c453,0 0 0 2px #8f5122,0 6px 0 #0e4d1c,0 14px 18px #00000052;text-shadow:0 2px 0 #0c5a1c;transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s cubic-bezier(.2,.8,.2,1)}
+.ana:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 3px #ffd97a,0 0 0 2px #8f5122,0 8px 0 #0e4d1c,0 18px 22px #00000052}
+.ana:active{transform:translateY(4px);box-shadow:inset 0 0 0 3px #f6c453,0 0 0 2px #8f5122,0 2px 0 #0e4d1c,0 4px 8px #00000052}
+.ana svg{width:22px;height:22px;flex:none;fill:currentColor;filter:drop-shadow(0 2px 0 #0c5a1c)}
+button[aria-disabled=true]{opacity:.6;cursor:progress}
+
+/* Açılış: oyunun kendi yazısı duvarın üstünde, cümle Püskül'ün ipucu balonunda */
+.giris{display:grid;justify-items:center;gap:20px;padding:14px 0 40px;text-align:center}
+.giris h1{width:min(88%,400px);filter:drop-shadow(0 10px 12px #00000060)}
+.soz{display:flex;align-items:center;gap:10px;max-width:24em;padding:8px 20px 8px 8px;border-radius:40px 24px 24px 40px;background:linear-gradient(#fffdf6,#f6e3c0);color:var(--koyu);font-size:18px;line-height:1.3;text-align:left;text-wrap:pretty;box-shadow:inset 0 0 0 2px #e2a25c,0 4px 0 #a8683a,0 12px 16px #0000003d}
+.soz img{width:60px;flex:none}
+.giris .ana{width:min(100%,360px)}
+.not{font-weight:700;font-size:16px;color:#fff;text-shadow:0 1px 0 #0c3a66}
+.vitrin{display:none}
+.tel{width:100%;aspect-ratio:540/1173;border:5px solid #3a1a0b;border-radius:26px;background:#2c86b8;box-shadow:0 0 0 2px #e2a25c,0 10px 0 #2a120650,0 22px 26px #1a0a0450}
+
+/* Tezgâh: ekran görüntüleri ahşabın üstünde, üstte kilim şeridi */
+.tezgah{position:relative;background:repeating-linear-gradient(90deg,#2a12064d 0 2px,#ffdca814 2px 4px,#0000 4px 96px),linear-gradient(#7a4420,#5d3116 60%,#4a2411);padding:17px 0 0}
+.tezgah:before{content:"";position:absolute;inset:0 0 auto;height:17px;background:linear-gradient(#f0ae24,#f0ae24) 0 14px/100% 3px no-repeat,linear-gradient(135deg,#cf2f3a 25%,#0000 25%) 0 0/14px 14px repeat-x,linear-gradient(225deg,#cf2f3a 25%,#0000 25%) 0 0/14px 14px repeat-x,linear-gradient(315deg,#cf2f3a 25%,#0000 25%) 0 0/14px 14px repeat-x,linear-gradient(45deg,#cf2f3a 25%,#0000 25%) 0 0/14px 14px repeat-x,linear-gradient(#fff6e2,#fff6e2) 0 0/100% 14px no-repeat}
+.serit{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:26px 20px 30px;scrollbar-color:#e2a25c #4a2411}
+.serit li{flex:none;width:min(62vw,250px);display:grid;gap:14px;align-content:start;scroll-snap-align:center}
+.serit p{color:var(--krem);font-weight:700;font-size:17px;line-height:1.25;text-align:center;text-wrap:balance}
+/* Saçak: kilimin kenarı ve püskülleri, bir sonraki bölüme sarkar */
+.sacak{height:12px;background:linear-gradient(135deg,#cf2f3a 25%,#0000 25%) -6px 0/12px 12px,linear-gradient(225deg,#cf2f3a 25%,#0000 25%) -6px 0/12px 12px,linear-gradient(315deg,#cf2f3a 25%,#0000 25%) 0 0/12px 12px,linear-gradient(45deg,#cf2f3a 25%,#0000 25%) 0 0/12px 12px,var(--hardal);position:relative}
+.sacak:after{content:"";position:absolute;left:0;right:0;top:100%;height:40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='40'%3E%3Cpath d='M15 0v8' stroke='%23fff6e2' stroke-width='2'/%3E%3Ccircle cx='15' cy='10' r='4.5' fill='%23f0ae24'/%3E%3Cpath d='M10 13h10l2.5 22q-7.5 4-15 0z' fill='%23f0ae24'/%3E%3Cpath d='M12 19v17M15 19v18M18 19v17' stroke='%23b97a12'/%3E%3Cpath d='M9.5 15h11' stroke='%23cf2f3a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 50% 0/30px 40px repeat-x;filter:drop-shadow(0 3px 2px #00000060)}
+
+/* Oyundaki krem kart, ahşap çerçeveli */
+.govde{padding:74px 14px 44px}
+.kart{background:linear-gradient(#fff6d2,#fbe0b4);border-radius:26px;padding:26px 22px 28px;box-shadow:inset 0 0 0 3px #fffaf0,0 0 0 4px #e2a25c,0 0 0 7px #8f5122,0 14px 0 #00000052,0 30px 40px #00000066}
+.kart h1{font-size:clamp(32px,8vw,40px);line-height:1.1;font-weight:700;color:#a3182b}
+.kart h2{font-size:26px;line-height:1.15;font-weight:700;color:#a3182b;margin-bottom:14px;text-wrap:balance}
+.kart h3{font-size:19px;line-height:1.25;font-weight:700;margin:20px 0 6px}
+.kart p+p{margin-top:10px}
+.iki{display:grid;gap:40px}
+/* Özellikler: kırmızı ipe dizili ilmekler (oyunun ilmek resimleri) */
+.ilmekler{display:grid;gap:18px}
+.ilmekler li{position:relative;padding-left:46px;text-wrap:pretty}
+.ilmekler li:before{content:"";position:absolute;left:0;top:-2px;width:32px;height:32px;background:url(g/ilmek.webp) calc(var(--i)*-32px) 0/224px 32px;filter:drop-shadow(0 2px 1px #2a120655);z-index:1}
+.ilmekler li:not(:last-child):after{content:"";position:absolute;left:14px;top:30px;bottom:-18px;width:4px;border-radius:2px;background:repeating-linear-gradient(#cf2f3a 0 7px,#0000 7px 12px)}
+.ilmekler b{display:block;font-weight:700;font-size:19px;line-height:1.3}
+.ilmekler span{color:var(--soluk);line-height:1.4;display:block}
+/* Adımlar: oyunun "Nasıl oynanır" listesindeki mavi numaralar */
+.adim{display:grid;gap:10px;counter-reset:n}
+.adim li{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:center;counter-increment:n;line-height:1.35}
+.adim li:before{content:counter(n);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:radial-gradient(circle at 35% 30%,#4f83d6,#2b57a8 60%,#183672);box-shadow:0 2px 3px #2a120655}
+.kur>p{color:var(--soluk)}
+.kur .kedi{width:150px;margin:22px 0 -12px auto;filter:drop-shadow(0 6px 5px #2a120644)}
+
+.alt{margin-top:auto;color:#d5e6f3;padding:0 20px max(28px,env(safe-area-inset-bottom))}
+.alt .ic{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px}
+.alt a{color:#fff;display:inline-flex;align-items:center;min-height:48px;font-weight:700}
+.alt span{margin-left:auto}
+
+/* Gizlilik ve Destek: mavi duvarın önünde tek kart */
+.yazi .ust{padding-bottom:14px}
+.yazi .sacak{z-index:1}
+.yazi .kart{max-width:720px;margin:0 auto}
+.yazi .kart h1{margin-bottom:4px}
+.yazi .kart h2{font-size:22px;margin:28px 0 6px;color:var(--koyu)}
+.yazi .kart>p,.yazi .kart div>p{max-width:68ch}
+.tarih{color:var(--soluk);font-size:16px}
+form{display:grid;gap:14px;margin-top:6px}
+label{display:grid;gap:4px;font-weight:700}
+textarea,input{font:inherit;color:inherit;caret-color:#a3182b;background:#fffdf6;border:2px solid #94602c;border-radius:14px;padding:11px 12px;width:100%;min-height:48px}
+::placeholder{color:#74553a;opacity:1}
+.tuzak{position:absolute;left:-9999px}
+.durum:empty{display:none}
+.durum{background:#f6dca4;border-radius:14px;padding:10px 14px;font-weight:700}
+
+@media(min-width:900px){
+  .ust{padding-left:40px;padding-right:40px}
+  .serit{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;overflow:visible;width:min(100%,1160px);padding:40px 40px 44px}
+  .serit li{width:auto}
+  .govde{padding:90px 40px 56px}
+  .kart{padding:40px 48px 44px}
+  .iki{grid-template-columns:1.1fr .9fr;gap:0 64px}
+}
+/* İki sütunlu açılış ancak yazı ile telefonlar yan yana sığınca */
+@media(min-width:1080px){
+  .sahne{display:grid;grid-template-columns:minmax(0,1fr) 470px;column-gap:40px}
+  .gezin{grid-column:1/-1}
+  .giris{justify-items:start;align-content:center;text-align:left;gap:24px;padding:30px 0 76px}
+  .giris h1{width:min(500px,100%);margin-left:-14px}
+  .soz{font-size:20px}
+  /* İki telefon duvarın önünde durur, alt kenarları tezgâha taşar */
+  .vitrin{display:block;position:relative;height:540px;margin-bottom:-64px}
+  .vitrin .tel{position:absolute;bottom:0;width:250px;animation:in .7s cubic-bezier(.16,1,.3,1) backwards}
+  .vitrin .tel:first-child{left:0;bottom:26px;rotate:-5deg}
+  .vitrin .tel:last-child{right:0;rotate:4deg;animation-delay:.1s}
+  .serit{padding-top:112px}
+}
+@keyframes in{from{translate:0 48px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

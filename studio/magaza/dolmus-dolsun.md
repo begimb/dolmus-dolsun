@@ -112,6 +112,7 @@ Delete data: Home > gear icon > "Delete my data". It removes the server record a
 | Cihaz kimliği (AdMob) | Üçüncü taraf reklam | Evet | Evet, izin verilirse |
 | Yaklaşık konum (AdMob, IP adresinden) | Üçüncü taraf reklam | Evet | Evet |
 | Reklam verisi, ürün etkileşimi (AdMob) | Üçüncü taraf reklam, analiz | Evet | Evet |
+| Ürün etkileşimi (kendi kimliksiz sayacımız) | Analiz | Hayır | Hayır |
 | Çökme ve performans verisi (AdMob) | Analiz | Hayır | Hayır |
 
 AdMob satırlarını göndermeden önce Google'ın güncel tablosuyla karşılaştır: https://developers.google.com/admob/ios/privacy/data-disclosure

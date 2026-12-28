@@ -6,10 +6,17 @@ Yol haritasının şubat oyunu. Makaraya dokun, ip kendi rengindeki açık ilmek
 
 - `motor.js` kurallar, `cizim.js` çizimler, `oyun.js` ekran, `bolumler.js` 48 bölüm (`bolum_uret.js` yazar).
 - Zorluk: `node bolum_uret.js` her bölüm için 320 dağıtım dener; hedef kayıp oranına yakın, gerilimi sona süren ve düşünmeden oynanınca kaybedilen dağıtımı seçer. Hedefler `ayar(n)` içindedir. Kural değişince yeniden çalıştır.
-- Yenilik sırası: 3 dar raf, 4 renk kuşağı, 5 TAM ve Altın mekik, 6 altı renk, 7 kapalı makara, 8 nazar boncuğu, 10 dar süre, 12 bağlı makaralar, 17 kedi, 21 üç yerlik raf.
-- `dukkan.js` akçe, güçler, karakterler, süre ve yarış kuralları (ekrandan bağımsız, testli). `karakter.js` altı dokumacının resimlerini verir (dörder yüz ifadesi, `cizim3b/insan.py` ile çizilir).
-- Süre: 4. bölümden itibaren her bölümde. Dar süreli ve zor bölümler yarıştır; rakip süre dolunca bitirir. Haftanın kilimi süresizdir.
+- Yenilik sırası: 3 dar raf, 4 renk kuşağı, 5 TAM ve Altın mekik, 6 altı renk, 7 kapalı makara, 8 nazar boncuğu, 10 dar süre, 12 bağlı makaralar, 17 kedi, 12 üç yerlik raf (nefes bölümleri hariç), 19 iki bağlı çift.
+- Ana ekran Dolmuş Dolsun ile aynı düzendedir: üstte ayarlar ve kese, ortada tezgâh, önünde canlı kedi (koşarak gelir, oynar, dokununca sevilir), solda kilim sandığı, sağda günlük hediye, altta tek büyük düğme ve dört sekme (Kilimler, Haftalık, Dokumacı, Atölye). Yeni oyuncu görmez, doğrudan 1. bölüme başlar. Denemesi: `node uygulama/deneme/ana_ekran.cjs`.
+- `dukkan.js` akçe, güçler, karakterler, süre ve yarış kuralları (ekrandan bağımsız, testli). `karakter.js` 22 dokumacının (ikisi hayvan dostu: Karabaş, Pamuk) resimlerini verir (dörder yüz ifadesi, `cizim3b/insan.py` ile çizilir).
+- Ödüller: 7 adımlık günlük hediye (gün kaçınca sıfırlanmaz), her 5 kilimde bir sandık (2. sandıkta Defne, 4. ve 8. sandıkta atölye, 6. sandıkta Karabaş), haftanın kilimi bitince 300 akçe ve dört güç. Sayılar `dukkan.js` içindedir.
+- Sahnede hep tek Püskül vardır. Oyunda rafın sağ ucunda oturur, raf dolarken telaşlanır, 7 saniye beklenirse bir makara gösterir, kaybedince ipe dolanır. Rakip olmaz.
+- Kedi oyunda da canlıdır: zincir 3 olunca, boncukta, altın mekikte ve son koşuda yumağın peşinden rafın üstünden koşar; ipuçlarını o verir.
+- Süre: 4. bölümden itibaren her bölümde, yalnız düşünürken işler. Makara başına 2,8 saniyeden 2,2'ye iner; dar süreli bölümlerde 2,1'den 1,7'ye (`bolum_uret.js`). Dar süreli ve zor bölümler yarıştır; rakip süre dolunca bitirir. Tezgâhın üstündeki sıralama tablosunda öndeki üst şeritte durur; geçilince şeritler yer değiştirir ve yazıyla haber verilir. Haftanın kilimi süresizdir.
 - Akçe oynayarak (uygulamada istenirse ödüllü reklamla) kazanılır, gerçek para yoktur. Akçe güçlere, yeni dokumacılara ve atölye görünümlerine gider.
+- Dükkân dört sekmedir: Güçler (günün fırsatı, üç paket, güçler), Dokumacı (fiyata göre sıralı 22 dokumacı), Püskül (kedinin görünümleri: örgü bere, çiçek tacı, duman, smokin; altın taç yalnız Usta Yolu'ndan), Atölye. Günün fırsatı alınmamış bir eşyayı gün boyu yüzde 30 ucuz verir. Yeni alınan eşya ışık ve konfetiyle kutlanır.
+- Günün görevleri (ana ekranda üstteki liste düğmesi): her gün üç görev, üçü bitince ek ödül. Usta Yolu (madalya düğmesi): ayda bir yenilenen 15 basamaklı ödül yolu; puan kilim bitirmekten (yıldız kadar) ve görevlerden (5) gelir. Üst üste ilk bitirişlerde seri ödülü vardır. Kuralların hepsi `dukkan.js` içinde, testleri `test/kilim.test.js` içinde.
+- Püskül'ün görünümleri `KEDI=<ad> python cizim3b/kedi.py <klasör>/<ad>` (ardından aynı komuta `otur pati kos dans`) ile çizilir, `paket.py` bunları `g/<ad>-ked-*.webp` ve `g/<ad>-kedi-*.webp` yapar. Oyunda `kediGiy()` şeritleri yükleyip CSS değişkenleriyle değiştirir.
 - `reklam.js` ödüllü reklam (aşağıda "Reklamlar"), `reklam_kontrol.mjs` tarayıcıda sahte köprüyle dener.
 - `cozum.js` tam çözücü ve zorluk ölçümü, `sanal_oyuncu.mjs` ekrandan oynayan bot, `test/kilim.test.js` testler.
 - Yazı tipi Fredoka (SIL Open Font License). Motif anlamlarının kaynağı: https://en.wikipedia.org/wiki/Kilim_motifs
@@ -22,15 +29,15 @@ MacBook'ta `scripts/ios.zsh kilim-sim` simülatörde oynatır, `scripts/ios.zsh 
 
 ## Reklamlar (AdMob, yalnız ödüllü)
 
-Uygulamada (Android/iOS) `@capacitor-community/admob` 9.1.0; web/PWA'da reklam yok, düğmeler hiç çizilmez, sahte reklam da yok. Geçiş reklamı yok.
+Uygulamada (Android/iOS) `@capacitor-community/admob` 9.1.0; web/PWA'da reklam yok, düğmeler hiç çizilmez, sahte reklam da yok (`web.mjs` `reklam.js`'i web sayfasına koymaz). Geçiş reklamı yok.
 
 - `reklam.js`: izin akışı, yükleme, gösterim. Ödül yalnız eklentinin "ödül kazanıldı" olayından sonra, reklam kapanınca verilir. Yarıda kapatma, yüklenememe, gösterilememe ödül vermez; düğme geri açılır, "Reklam şu an yok" (ya da "Ödül için sonuna kadar izle") çıkar.
 - İzin kapalı başlar: Google'ın izin bilgisi (UMP) alınamazsa ya da "reklam istenebilir" demezse o oturumda SDK başlamaz, iPhone'da izleme izni (ATT) sorulmaz, reklam istenmez.
-- İzin penceresi öğreticide açılmaz: reklam, ilk teklifin mümkün olduğu 4. bölüm açılırken başlar. Avrupa'da Mola › "Reklam gizliliği" düğmesi çıkar.
+- İzin penceresi öğreticide açılmaz: reklam, ilk teklifin mümkün olduğu 4. bölüm açılırken başlar. Avrupa'da Ayarlar ve Mola pencerelerinde "Reklam gizliliği" düğmesi çıkar.
 - Yerleşim ve sınırlar `dukkan.js` `REKLAM` içinde (testli), ilk 3 bölümde teklif yok:
-  1. Bölüm sonu "2 kat akçe": bölümün kazandırdığı kadar daha, bölüm başına bir kez, ödül 20 akçeden azsa teklif yok, günde 4.
-  2. Kaybedince "videoyla devam": güçle aynı etki (rafta +1 yer ya da +15 sn), bölüm başına bir kez, bölümün bedava hakkı bittikten sonra ve yalnız oyunu gerçekten sürdürecekse, günde 4.
-  3. Dükkân "izle, 40 akçe kazan": günde 3.
+  1. Bölüm sonu "2 kat akçe": bölümün kazandırdığı kadar daha (haftanın yedi parçası bitince gelen toplu ödül katlanmaz), bölüm başına bir kez, ödül 20 akçeden azsa teklif yok, günde 4.
+  2. Kaybedince "videoyla devam": güçle aynı etki (rafta +1 yer ya da `sureEk` kadar süre: 15 sn, Damla'da 22; güç gibi üç yıldız hakkını harcar), bölüm başına bir kez, yalnız bedava devam yokken (`devamBedava`: ilk 10 bölümde ve haftanın kiliminde ilk devam bedavadır) ve yalnız oyunu gerçekten sürdürecekse, günde 4.
+  3. Dükkân (Güçler sekmesi) "izle, 40 akçe kazan": günde 3. En ucuz güç 30, günlük hediyenin ilk günü 30, görev ödülleri 30-60 akçe.
 - Kimlikler tek yerde: reklam birimleri `reklam.js` `AYAR` (`canli` gerçek, `test` Google'ın örnek birimleri); uygulama kimlikleri
   `uygulama/android/app/src/main/res/values/strings.xml` (`admob_app_id`) ve `uygulama/ios/App/App/Info.plist` (`GADApplicationIdentifier`).
 
@@ -42,3 +49,19 @@ yüklemeden sonra `npm run www` bayraksız yeniden çalıştırılır (yoksa son
 
 Kontrol: `npm test` (kökte; `test/puskul-reklam.test.js` her `test:hizli` koşusunda da çalışır), `node oyunlar/kilim/reklam_kontrol.mjs <çıktı>` (tarayıcı, sahte köprü, TR/EN ekran görüntüleri).
 Yayından önce: AdMob'da UMP/GDPR mesajı, `app-ads.txt`, uygulamanın mağaza kaydına bağlanması.
+
+## Web sayfası
+
+Adres (yayınlanınca): `https://begimb.github.io/puskul/`, indirme sayfası `indir.html`. `begimb/begimb.github.io` deposunun `puskul/` klasöründen yayınlanır:
+
+1. `node web.mjs && node web_kontrol.mjs`
+2. `web-cikti/` içeriği `begimb.github.io/puskul/` klasörüne kopyalanır, main'e gider.
+3. `node web_kontrol.mjs /tmp/puskul-web https://begimb.github.io/puskul/` ile canlı sayfa denenir.
+
+`node oyunlar/kilim/web.mjs` oyun dosyalarını ve `web/` klasörünü `web-cikti/` içinde birleştirir (yayın adresi `https://begimb.github.io/puskul/`), `node oyunlar/kilim/web_kontrol.mjs` çıktıyı alt adreste açıp tanıtım, gizlilik ve destek sayfalarını, ilk hamleyi ve internetsiz açılışı dener.
+Arama motorları için `web.mjs` tanıtım sayfasını iki adrese yazar (`indir.html` Türkçe, `download.html` İngilizce) ve her sayfaya başlık, paylaşım kartı (`web/tanitim/kart.jpg`), `sitemap.xml`, `llms.txt` ekler; `robots.txt` begimb.github.io kökündedir.
+`web/indir.html` tanıtım sayfası, `gizlilik.html` ve `destek.html` yan sayfalar; görünüm `sayfa.css`, dil ve destek formu `sayfa.js`. Tanıtım ekran görüntüleri (`web/tanitim/`, Türkçe ve İngilizce) oyundan üretilir: `node oyunlar/kilim/web_ekran.mjs`.
+
+## Atölyem ve bildirimler (27.12.2026)
+- **Atölyem:** toplanan yıldızla sekiz eşya açılır (`Dk.ESYA`), dokununca odaya konur ve 25 akçe verir. Çizim: `cizim3b/esya.py`, resimler `g/e-*.webp`.
+- **Bildirim:** yalnız uygulamada, telefonda zamanlanır (`@capacitor/local-notifications`, sunucu yok): yarın, 3. ve 7. gün 19:00'da birer hatırlatma (`Dk.bildirimPlan`). İzin açılışta sorulmaz; üçüncü bölümden sonra eve dönünce oyunun kendi kartı sorar. Ayarlarda aç-kapa. Tam saatli alarm izni manifestten çıkarılır.

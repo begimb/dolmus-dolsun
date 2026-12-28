@@ -7,7 +7,7 @@
     "test": "node --test --test-force-exit test/*.test.js",
     "test:hizli": "python3 scripts/etkilenen_testler.py --kos",
     "shim": "node scripts/build_shim.mjs",
-    "build": "python3 scripts/inject_pwa.py source/game.html www/index.html && npm run shim",
+    "build": "python3 scripts/inject_pwa.py source/game.html www/index.html && python3 scripts/sayfa_en.py www/indir.html www/download.html && npm run shim",
     "test:web": "python3 scripts/inject_pwa.py source/game.html www/index.html --autotest && node test/e2e/web.mjs shots/web; r=$?; python3 scripts/inject_pwa.py source/game.html www/index.html; rm -f www/autotest.js; exit $r"
   },
   "repository": {
@@ -27,7 +27,8 @@
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
-    "@capacitor/ios": "^9.2.0"
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/share": "^9.0.3"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",

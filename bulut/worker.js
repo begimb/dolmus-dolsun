@@ -51,6 +51,36 @@ function kotuAd(v) {
 }
 const OYUNLAR = ['dolmus', 'puskul', 'simit'], DESTEK_GUN = 200, DESTEK_SAKLA = 180 * 24 * 3600 * 1000; // günde en çok 200 mesaj, 180 gün saklanır
 const BILDIRIM_SINIR = 3; // bu kadar ayrı hesap bildirince ad silinir
+// Ölçüm anahtarları: a0-a90 ilk günden beri geçen gün, k/x + bölüm kazanma/kayıp (g: günün tepsisi, s: sonsuz), d0-d4 oturum süresi aralığı, pay paylaşma, od ödüllü reklam
+const OLCUM_ANAHTAR = /^(a([0-9]|[1-8][0-9]|90)|[kx]([1-9][0-9]{0,2}|g|s)|d[0-4]|pay|od)$/, OLCUM_ISTEK = 12, OLCUM_GUN = 40000; // günlük yazma sınırı: ölçüm, bulut kaydının ücretsiz payını tüketmesin
+const HESAP_GUN = 200; // aynı ağdan günde en çok bu kadar yeni hesap (operatörün ortak adresindeki oyuncular için cömert)
+
+// Hesap açma sınırı. Adres saklanmaz: gün + adresin SHA-256 özetinin yalnız ilk 3 baytı durur (tek bir adrese geri
+// götürülemez, ertesi gün başka değer alır), satır bir gün sonra silinir. IPv6'da ağın ilk 64 biti sayılır.
+// IPv6 yazımı tek biçime getirilir (:: açılır, baştaki sıfırlar atılır, küçük harf): aynı ağ hep aynı anahtarı verir.
+function agOneki(ip) {
+  const v4 = /^(?:::ffff:)?(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (v4 || !ip.includes(':')) return v4 ? v4[1] : ip;
+  const [bas, son] = ip.toLowerCase().split('%')[0].split('::'), a = bas ? bas.split(':') : [], b = son ? son.split(':') : [];
+  const g = son === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  return g.slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':');
+}
+// Yer, hesap açılmadan önce tek sorguda ayrılır (aynı anda gelen istekler sınırı aşamaz). true: yer var, false: sınır doldu.
+// Tablo yoksa (şema henüz uygulanmadıysa) sınır uygulanmaz ki hesap açma bozulmasın; başka her hata yukarı çıkar.
+async function hesapYeriAyir(req, db) {
+  const gun = Math.floor(Date.now() / 86400000), k = (await ozet(gun + '|' + agOneki(req.headers.get('CF-Connecting-IP') || ''))).slice(0, 6);
+  try {
+    const [, yer] = await db.batch([
+      db.prepare('DELETE FROM hesap_sinir WHERE gun < ?').bind(gun),
+      db.prepare('INSERT INTO hesap_sinir (k, gun, n) VALUES (?1, ?2, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 WHERE n < ?3 RETURNING n').bind(k, gun, HESAP_GUN),
+    ]);
+    return yer.results.length > 0;
+  } catch (e) {
+    if (!/no such table/i.test(String(e && e.message))) throw e;
+    console.warn(JSON.stringify({ olay: 'hesap_sinir_tablosu_yok' }));
+    return true;
+  }
+}
 
 export default {
   async fetch(req, env) {
@@ -61,11 +91,13 @@ export default {
 
       if (yol === '/v1/hesap' && req.method === 'POST') {
         await db.prepare('DELETE FROM destek WHERE t < ?').bind(Date.now() - DESTEK_SAKLA).run(); // form boş kalsa da süresi dolan mesaj silinsin
+        if (!await hesapYeriAyir(req, db)) return hata(429, 'bugün bu ağdan çok hesap açıldı');
         return json(await anahtarVer(db, crypto.randomUUID()));
       }
 
       if (yol === '/v1/skorlar' && req.method === 'GET') {
-        const { results } = await db.prepare('SELECT id, n, s, lv FROM skor ORDER BY s DESC LIMIT 200').all();
+        // Adını yazmamış hesaplar ('Oyuncu'; çoğu otomatik deneme) oyunda zaten gösterilmez: 200'lük yeri adlı oyunculardan almasınlar
+        const { results } = await db.prepare("SELECT id, n, s, lv FROM skor WHERE n <> 'Oyuncu' ORDER BY s DESC LIMIT 200").all();
         return json(results);
       }
 
@@ -88,6 +120,16 @@ export default {
         if (!OYUNLAR.includes(b.oyun) || mesaj.length < 5) return hata(400, 'mesaj eksik');
         if ((await db.prepare('SELECT COUNT(*) c FROM destek WHERE t > ?').bind(t - 24 * 3600 * 1000).first()).c >= DESTEK_GUN) return hata(429, 'bugün çok mesaj geldi');
         await db.prepare('INSERT INTO destek (t, oyun, mesaj, iletisim, dil) VALUES (?, ?, ?, ?, ?)').bind(t, b.oyun, mesaj, al(b.iletisim, 100), b.dil === 'en' ? 'en' : 'tr').run();
+        return json({ tamam: true });
+      }
+
+      // Kimliksiz ölçüm: hesap, adres ya da cihaz bilgisi okunmaz ve saklanmaz; yalnız günlük toplam artar
+      if (yol === '/v1/olcum' && req.method === 'POST') {
+        const b = await govde(req), k = +b.k, o = b.o && typeof b.o === 'object' && !Array.isArray(b.o) ? Object.entries(b.o) : [], d = new Date(), gun = d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+        if (!OYUNLAR.includes(b.oyun) || !o.length || o.length > OLCUM_ISTEK || !o.every(([a, n]) => OLCUM_ANAHTAR.test(a) && Number.isInteger(n) && n > 0 && n <= 50) || !(Number.isInteger(k) && k >= 20261201 && k <= gun + 8900)) return hata(400, 'geçersiz ölçüm');
+        const yer = await db.prepare("INSERT INTO olcum (gun, oyun, olay, kohort, n) VALUES (?1, '', 'yazma', 0, ?2) ON CONFLICT DO UPDATE SET n = n + ?2 WHERE n < ?3 RETURNING n").bind(gun, o.length, OLCUM_GUN).first();
+        if (!yer) return hata(429, 'bugünlük doldu');
+        await db.batch(o.map(([a, n]) => db.prepare('INSERT INTO olcum (gun, oyun, olay, kohort, n) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO UPDATE SET n = n + ?5').bind(gun, b.oyun, a, a[0] === 'a' ? k : 0, n)));
         return json({ tamam: true });
       }
 

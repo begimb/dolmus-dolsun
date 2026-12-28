@@ -128,6 +128,9 @@ try {
   }
   const sk2 = await A.evaluate(u => fetch(u + '/v1/skorlar').then(r => r.json()), BULUT);
   kontrol(!sk2.some(x => x.id === hesapA.id), 'Silinen hesap sıralamadan kalktı');
+  // Ölçüm ucu ayakta mı: geçersiz gövde 400 döner (uç yoksa 401), canlı sayaçlara deneme verisi yazılmaz
+  const ol = await A.evaluate(u => fetch(u + '/v1/olcum', { method: 'POST', body: '{}' }).then(async r => [r.status, (await r.json()).hata]), BULUT);
+  kontrol(ol[0] === 400 && /ölçüm/.test(ol[1]), 'Kimliksiz ölçüm ucu açık, geçersiz veriyi reddediyor');
   sonuc.tamam = true;
 } catch (e) {
   sonuc.tamam = false; sonuc.hata = e.message; console.error(e.message);

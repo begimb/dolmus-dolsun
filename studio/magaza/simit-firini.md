@@ -72,7 +72,8 @@ GOOD TO KNOW
 
 ## İnceleme notu (App Review, İngilizce yazılır)
 
-No sign-in and no in-app purchases. The whole game runs on the device and works in airplane mode; the network is used only for Google AdMob rewarded ads.
+No sign-in and no in-app purchases. The whole game runs on the device and works in airplane mode.
+The network is used for two things only: Google AdMob rewarded ads, and anonymous counters (no identifiers) sent to our server. Turn the counters off in Menu > "Anonymous stats".
 Rewarded ads are optional: they start only when the player taps a button with the video icon. There are no interstitial or banner ads, and no ad offers in the first three days of the game.
 The ad consent form and the tracking prompt appear when day 4 opens, not at first launch.
 Simit is a Turkish sesame bread ring.
@@ -87,10 +88,12 @@ The first day teaches the rules step by step. Menu (top right) > "How to play" s
 
 ## App Privacy cevapları
 
-İlk sürüm (1.0, reklamsız) "Veri toplanmıyor" ile gönderildi. Reklamlı sürümde "Veri toplanmıyor" SEÇİLMEZ: oyunun kendisi veri toplamaz, hesap yoktur, ilerleme telefonda durur; aşağıdaki satırların hepsi Google'ın reklam eklentisinden gelir.
+"Veri toplanmıyor" SEÇİLMEZ (27.12.2026: kimliksiz ölçüm eklendi; reklamlı sürümde Google'ın reklam eklentisi de veri toplar). İlk sürüm (1.0, reklamsız ve ölçümsüz) "Veri toplanmıyor" ile gönderilmişti.
+Hesap yoktur, ilerleme telefonda durur. İlk satır oyunun kendi kimliksiz ölçümüdür (oyuncu Menü › Anonim ölçüm ile kapatır); AdMob satırlarının hepsi Google'ın reklam eklentisinden gelir.
 
 | Veri | Amaç | Kimliğe bağlı | İzleme |
 |---|---|---|---|
+| Ürün etkileşimi (geri dönüş, geçilen ve kaybedilen gün, oturum süresi aralığı, paylaşma sayısı) | Analiz | Hayır | Hayır |
 | Cihaz kimliği (AdMob) | Üçüncü taraf reklam | Evet | Evet, izin verilirse |
 | Yaklaşık konum (AdMob, IP adresinden) | Üçüncü taraf reklam | Evet | Evet |
 | Reklam verisi, ürün etkileşimi (AdMob) | Üçüncü taraf reklam, analiz | Evet | Evet |

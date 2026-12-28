@@ -16,9 +16,16 @@
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/ios": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1",
     "@capacitor/preferences": "^9.0.3"
   },
-  "devDependencies": { "@capacitor/cli": "^9.2.0" },
-  "overrides": { "@webview-native-ui/engine": "1.2.1" },
-  "engines": { "node": ">=24" }
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  },
+  "overrides": {
+    "@webview-native-ui/engine": "1.2.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
 }

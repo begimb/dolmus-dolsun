@@ -1,8 +1,9 @@
-// Web/PWA'da (window.ddAds yok) sahte reklam akışı hâlâ ödül veriyor mu? Tarayıcıda (playwright) kontrol eder.
+// Tarayıcıda (window.ddAds yok) ödüllü reklam yok ve ödül bedava verilmez (begim 2026-12-26). Playwright ile kontrol eder.
 // Kullanım: node scripts/reklam_web_kontrol.mjs [www/index.html]
-// 1) Bölüm sonu: "Reklam izle: +30" → 1 sn sonra jeton +30, sonra "Sonraki bölüm" bir sonraki bölümü açar.
-// 2) Süre bitti (kayıp): "Reklam: +15 sn" → oyun 15 sn ile devam eder.
-// 3) Uygulama yolu (sahte window.ddAds ile): reklam yoksa ödül yok + "Reklam şu an yok", düğme geri açılır;
+// 1) Bölüm sonu: reklam düğmesi gizli; zorla tıklansa da jeton gelmez. "Devam" bir sonraki bölümü açar.
+// 2) Süre bitti (kayıp): reklamla ek süre düğmesi gizli, jetonla ek süre duruyor.
+// 3) Kumbara ve garajın elmas kutusu: düğme kapalı, "Uygulamada" yazıyor.
+// 4) Uygulama yolu (sahte window.ddAds ile): düğmeler görünür; reklam yoksa ödül yok + "Reklam şu an yok", düğme geri açılır;
 //    reklam tamamlanınca ödül; "Sonraki bölüm" ddAds.interstitialAfterLevel(n)'i çağırır.
 import { createRequire } from 'node:module';
 import { resolve, join } from 'node:path';
@@ -42,31 +43,41 @@ async function endLevel(pct, target) {
 
 await page.goto(url);
 await page.waitForTimeout(1500);
-check(await page.evaluate(() => !window.ddAds), 'tarayıcıda window.ddAds yok (sahte akış)');
+check(await page.evaluate(() => !window.ddAds), 'tarayıcıda window.ddAds yok');
+const gorunur = sel => page.evaluate(sel => { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0; }, sel);
 
 await endLevel(0.8, '#x2');
 const c0 = await page.evaluate(() => window.__dd.coins);
-await page.click('#x2', { force: true });
-check((await page.textContent('#x2')).includes('Reklam oynuyor'), 'bölüm sonu: düğme "Reklam oynuyor…" oldu');
+check(!(await gorunur('#x2')) && await gorunur('#next'), 'bölüm sonu: reklam düğmesi gizli, "Devam" görünüyor');
+await page.evaluate(() => document.querySelector('#x2').click());
 await page.waitForTimeout(1600);
-const c1 = await page.evaluate(() => window.__dd.coins);
-check(c1 - c0 === 30, `bölüm sonu: sahte reklam +30 jeton verdi (${c0} → ${c1})`);
-await page.click('#x2', { force: true });
-await page.waitForTimeout(1600);
-check((await page.evaluate(() => window.__dd.coins)) - c1 === 50, 'bölüm sonu: 2. reklam +50 jeton');
+const st0 = await page.evaluate(() => ({ c: window.__dd.coins, toast: [...document.querySelectorAll('.toast')].map(t => t.textContent).join('|') }));
+check(st0.c === c0 && st0.toast.includes('Reklamlı ödül uygulamada'), `bölüm sonu: zorla tıklanınca jeton gelmedi (${c0} → ${st0.c}; ${st0.toast})`);
 await page.click('#next', { force: true });
 await page.waitForTimeout(1500);
-check(await page.evaluate(() => !document.querySelector('#x2')), '"Sonraki bölüm" kazanma ekranını kapattı');
+check(await page.evaluate(() => !document.querySelector('#x2')), '"Devam" kazanma ekranını kapattı');
 
 await page.goto(url);
 await page.waitForTimeout(1500);
 await endLevel(0.1, '#cont');
-await page.click('#cont', { force: true });
+check(!(await gorunur('#cont')) && await gorunur('#buy') && await gorunur('#retry'), 'süre bitti: reklamla ek süre gizli, jetonla ek süre ve "Baştan" görünüyor');
+await page.evaluate(() => document.querySelector('#cont').click());
 await page.waitForTimeout(1600);
-const after = await page.evaluate(() => ({ t: window.__dd.timeLeft, s: window.__dd.state.status }));
-check(after.s === 'play' && after.t > 10, `süre bitti: sahte reklam +15 sn verdi (durum=${after.s}, süre=${after.t.toFixed(1)})`);
+const after = await page.evaluate(() => ({ s: window.__dd.state.status }));
+check(after.s !== 'play', `süre bitti: zorla tıklanınca ek süre gelmedi (durum=${after.s})`);
 
-// 3) Uygulama yolu: sahte ddAds
+// 3) Kumbara ve elmas kutusu
+const kutu = await page.evaluate(() => {
+  document.querySelectorAll('.overlay,#coach,.banner').forEach(e => e.remove()); localStorage.setItem('dd_pig', '300');
+  window.__dd.dbg.showPig(); const b = document.querySelector('#brk'), pig = [b.disabled, b.textContent]; b.click();
+  document.querySelectorAll('.overlay').forEach(e => e.remove());
+  window.__dd.showGarage('gem'); const g = document.querySelector('#geAd');
+  return { pig, kalan: localStorage.getItem('dd_pig'), gem: [g.disabled, g.querySelector('i').textContent] };
+});
+check(kutu.pig[0] && kutu.pig[1] === 'Uygulamada kırılır' && kutu.kalan === '300', `kumbara: düğme kapalı, "Uygulamada kırılır", jeton yerinde (${kutu.pig[1]})`);
+check(kutu.gem[0] && kutu.gem[1] === 'Uygulamada', `elmas kutusu: reklam kapalı, "Uygulamada" (${kutu.gem[1]})`);
+
+// 4) Uygulama yolu: sahte ddAds
 await page.addInitScript(() => {
   window.__adMode = 'fail'; window.__int = [];
   window.ddAds = {
@@ -77,6 +88,7 @@ await page.addInitScript(() => {
 await page.goto(url);
 await page.waitForTimeout(1500);
 await endLevel(0.8, '#x2');
+check(await page.evaluate(() => { const e = document.querySelector('#x2'); return e.getClientRects().length > 0 && !e.hidden; }), 'uygulama: reklam düğmesi görünüyor');
 const a0 = await page.evaluate(() => window.__dd.coins);
 const label = await page.textContent('#x2');
 await page.click('#x2', { force: true });
