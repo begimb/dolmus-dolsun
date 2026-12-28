@@ -105,7 +105,7 @@ window.Cizim.hazir.then(() => {
     if (kutE) kutSil(); dpr = Math.min(keskin, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cen = $('cen').offsetHeight; altG = $('alt').offsetHeight; const yan = W > H && H < 560, kisa = H < 720; alt = altG + (yan || $('guc').hidden ? 0 : kisa ? 56 : 64); cv.width = W * dpr; cv.height = H * dpr;
     // Tezgâh çerçevesi ilmekle birlikte büyür: her yanda 1,45 ilmek
     // Yarışta iki şerit için tezgâhın üstünde ek yer açılır
-    ek = s?.rak && !yan ? (kisa ? 24 : 26) : 0; const ust = cen + 60 + ek, ga = Math.min(W, 640), kasa = kisa ? 126 : Math.max(130, H * .135);
+    ek = s?.rak && !yan ? (kisa ? 24 : 26) : 0; const ust = cen + 60 + ek, ga = Math.min(W, 640), kasa = kisa ? 126 : Math.max(130, H * (W > H * .8 ? .22 : .135)); // kareye yakın ekran (açık katlanan telefon, yatay tablet): makaralar küçülüp kesilmesin
     q = Math.floor(Math.min((ga - 4) / (EN + 2.9), (H - alt - ust - 24 - 34 - 52 - kasa) / (BOY + 2.9))); kw = q * EN; kh = q * BOY; kx = Math.round((W - kw) / 2); ky = Math.round(ust + 1.45 * q);
     const bos = H - alt - ust - q * (BOY + 2.9) - 24; rs = Math.max(48, Math.min(84, bos * .26)); sw = Math.min(W - 6, Math.max(kw + 3.2 * q, 340)); sx = (W - sw) / 2; rk = Math.min(.5, sw / 1024); sk = Math.min(.5, sw / 1024);
     rafY = Math.round(ky + kh + 1.45 * q + rs * 1.02 + 4 + Math.min(12, bos * .02)); sy = Math.round(rafY + 58 * rk + 10); st = sy + 84 * sk;
