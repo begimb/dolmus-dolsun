@@ -4,6 +4,9 @@
   "webDir": "www",
   "backgroundColor": "#2c86b8",
   "android": { "allowMixedContent": false },
-  "plugins": { "SystemBars": { "style": "LIGHT", "initialViewportFitValueHint": "cover" } },
+  "plugins": {
+    "SystemBars": { "style": "LIGHT", "initialViewportFitValueHint": "cover" },
+    "LocalNotifications": { "smallIcon": "bildirim", "iconColor": "#cf2f3a" }
+  },
   "ios": { "contentInset": "never" }
 }
