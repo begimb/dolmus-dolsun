@@ -1,7 +1,16 @@
 // Geçiş reklamı sıklık sınırlayıcısı (saf mantık; reklam SDK'sına dokunmaz).
 // Kurallar (studio/plan/reklam.md): ilk 8 bölümde yok; en az 3 bölümde bir; son gösterimden en az 120 sn;
 // günde en fazla 6; son 60 sn içinde ödüllü reklam izlendiyse yok; kayıp ekranında asla.
-export const RULES = { freeLevels: 8, everyLevels: 3, gapMs: 120000, dailyMax: 6, rewardQuietMs: 60000 };
+// Bu sayılar yerleşik değerlerdir; uzaktan ayar onları yalnız dar bir aralıkta oynatabilir (aşağıda kuralKur).
+const YERLESIK = Object.freeze({ freeLevels: 8, everyLevels: 3, gapMs: 120000, dailyMax: 6, rewardQuietMs: 60000 });
+export const RULES = { ...YERLESIK };
+// Uzaktan ayar (www/ayar.json): kurallar yalnız oyundaki tek doğrulayıcıdan (SAF.ayarDogrula; sınırlar orada) geçmiş
+// değerlerle değişir: shim.js açılışta window.ddAyar.reklam'ı verir. Eksik ya da bozuk bir şey gelirse tümü yerleşik kalır.
+export function kuralKur(r) {
+  const tam = !!r && typeof r === 'object' && Object.keys(YERLESIK).every(k => Number.isSafeInteger(r[k]) && r[k] >= 0);
+  for (const k of Object.keys(YERLESIK)) RULES[k] = tam ? r[k] : YERLESIK[k];
+  return RULES;
+}
 export const KEY = 'dd_adcap';
 
 // Yerel tarih (YYYY-AA-GG): "gün" oyuncunun saatine göre döner.

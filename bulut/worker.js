@@ -51,7 +51,7 @@ function kotuAd(v) {
 }
 const OYUNLAR = ['dolmus', 'puskul', 'simit'], DESTEK_GUN = 200, DESTEK_SAKLA = 180 * 24 * 3600 * 1000; // günde en çok 200 mesaj, 180 gün saklanır
 const BILDIRIM_SINIR = 3; // bu kadar ayrı hesap bildirince ad silinir
-// Ölçüm anahtarları: a0-a90 ilk günden beri geçen gün, k/x + bölüm kazanma/kayıp (g: günün tepsisi, s: sonsuz), d0-d4 oturum süresi aralığı, pay paylaşma, od ödüllü reklam
+// Ölçüm anahtarları: a0-a90 ilk günden beri geçen gün, k/x + bölüm kazanma/kayıp (g: günün tepsisi, s: sonsuz; Dolmuş Dolsun'da xs = hata sayacı: betik hatası sayısı, içerik yok), d0-d4 oturum süresi aralığı, pay paylaşma, od ödüllü reklam
 const OLCUM_ANAHTAR = /^(a([0-9]|[1-8][0-9]|90)|[kx]([1-9][0-9]{0,2}|g|s)|d[0-4]|pay|od)$/, OLCUM_ISTEK = 12, OLCUM_GUN = 40000; // günlük yazma sınırı: ölçüm, bulut kaydının ücretsiz payını tüketmesin
 const HESAP_GUN = 200; // aynı ağdan günde en çok bu kadar yeni hesap (operatörün ortak adresindeki oyuncular için cömert)
 

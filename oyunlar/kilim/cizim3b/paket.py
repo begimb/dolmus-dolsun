@@ -18,7 +18,7 @@ def soluk():
     yaz(o, 'soluk', 90)
 # Düğmenin iki ucu aynı parlasın: sol yarı sağa yansıtılır
 def esle(i): y = i.crop((0, 0, i.width // 2, i.height)); i.paste(y.transpose(Image.FLIP_LEFT_RIGHT), (i.width - i.width // 2, 0)); return i
-serit([f'm{r}{d}' for r in range(1, 8) for d in range(9)], 240, 264, 'makara', 9)
+for r in range(1, 8): serit([f'm{r}{d}' for d in range(9)], 240, 264, f'makara-{r}', 9)  # renk başına bir şerit: oyun yalnız gereken rengi açar
 serit([f'i{r}' for r in range(1, 8)], 96, 96, 'ilmek'); serit([f'a{r}' for r in range(1, 8)], 130, 130, 'acik'); soluk(); serit([f'k{r}' for r in range(8)], 192, 112, 'mekik')
 for ad, w in [('mkap', 240), ('boncuk', 128), ('tarak', 900), ('tezgah', 1024), ('raf', 1024), ('yuva', 200), ('sandik', 1024), ('kedi-uyur', 330), ('kedi-bak', 260), ('kedi-mutlu', 460), ('kedi-uzgun', 460), ('y1', 200), ('y0', 200), ('kart', 600), ('serit', 900), ('d-yesil', 360), ('d-krem', 360), ('d-mavi', 120)]:
     i = ac(ad)

@@ -4,13 +4,21 @@
 //  2) Uygulama arka plandan dönünce AudioContext "interrupted"/"suspended" kalır → yeniden başlatılır.
 //  4) Paylaşma: window.ddShare → telefonun paylaşma menüsü (Android WebView'de navigator.share yok).
 //  3) Gerçek reklamlar (AdMob): window.ddAds (native/ads.js). Tarayıcıda tanımlanmaz, oyun sahte akışı kullanır.
+//  4) Yerel bildirimle geri çağırma: window.ddBildirim (native/bildirim.js). Tarayıcıda tanımlanmaz, oyun özelliği gizler.
+//  5) Mağaza puanı isteme: window.ddPuan (sistem penceresi; ne zaman sorulacağına oyun karar verir).
+//  6) Kalıcı yedek: window.ddYedek (Preferences). Oyun yalnız bulut hesabının anahtarını yazar: WebView deposu silinirse ilerleme kaybolmasın.
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { App } from '@capacitor/app';
 import { Share } from '@capacitor/share';
 import { AdMob } from '@capacitor-community/admob';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { InAppReview } from '@capacitor-community/in-app-review';
+import { Preferences } from '@capacitor/preferences';
 import { pulses } from './pattern.js';
 import { createAds, resolveLive, ADS_LIVE } from './ads.js';
+import { createBildirim } from './bildirim.js';
+import { kuralKur } from './adcap.js';
 
 if (Capacitor.isNativePlatform()) {
   // Uygulamada titreşim her zaman Haptics ile: iOS'ta navigator.vibrate yok, Android WebView'deki ise
@@ -25,6 +33,9 @@ if (Capacitor.isNativePlatform()) {
   };
 
   window.ddShare = ({ text, url }) => Share.share({ text, url });
+  // Yalnız bulut kaydının hesap anahtarı (ddb_hesap) yazılabilir: başka hiçbir şey bu depoya (ve onunla cihaz yedeğine) girmez.
+  const yedekAd = key => key === 'ddb_hesap' ? Promise.resolve(key) : Promise.reject(new Error('yedek: bilinmeyen anahtar'));
+  window.ddYedek = { al: k => yedekAd(k).then(key => Preferences.get({ key })).then(r => r.value), koy: (k, value) => yedekAd(k).then(key => Preferences.set({ key, value })), sil: k => yedekAd(k).then(key => Preferences.remove({ key })) };
 
   const contexts = new Set();
   const wrap = (Orig) => Orig && class extends Orig { constructor(...a) { super(...a); contexts.add(this); } };
@@ -42,10 +53,22 @@ if (Capacitor.isNativePlatform()) {
     const debug = Capacitor.DEBUG === true;
     const live = resolveLive({ buildLive: ADS_LIVE, debug });
     if (ADS_LIVE && !live) console.warn('[ddAds] debug derlemesi: canlı derleme olsa da test reklamı isteniyor');
+    kuralKur(window.ddAyar && window.ddAyar.reklam); // uzaktan ayar: oyunun doğruladığı reklam sıklığı (yoksa yerleşik)
     const ads = createAds({ AdMob, platform: Capacitor.getPlatform(), storage: window.localStorage, live, log: (...a) => console.warn('[ddAds]', ...a) });
     window.ddAds = { rewarded: ads.rewarded, interstitialAfterLevel: ads.interstitialAfterLevel, privacyRequired: ads.privacyRequired, showPrivacyOptions: ads.showPrivacyOptions };
-    // İzin formu/ATT penceresi arayüz hazır olunca açılsın
-    const go = () => setTimeout(() => ads.start(), 1200);
+    // İzin formu/ATT penceresi açılışta çıkmaz: gerekmiyorsa sessizce başlar, gerekiyorsa ilk reklam fırsatında sorulur
+    const go = () => setTimeout(() => ads.startQuiet(), 1200);
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
   } catch (e) { console.warn('[ddAds] kurulamadı', e); }
+
+  try {
+    // Açılışta ve öne gelince bekleyen bildirimler iptal edilir; arka plana geçerken oyunun verdiği özetle yeniden planlanır.
+    const bld = createBildirim({ LN: LocalNotifications, log: (...a) => console.warn('[ddBildirim]', ...a) });
+    window.ddBildirim = { izin: bld.izin, iste: bld.iste, bagla: bld.bagla };
+    bld.basla();
+    App.addListener('appStateChange', ({ isActive }) => { bld.olay(isActive); });
+  } catch (e) { console.warn('[ddBildirim] kurulamadı', e); }
+
+  // Mağaza puanı: oyun iyi bir anda çağırır (kural oyunda, SAF.puanSor); pencereyi sistem gösterir ya da göstermez.
+  window.ddPuan = () => { InAppReview.requestReview().catch(() => {}); };
 }

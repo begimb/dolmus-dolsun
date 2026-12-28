@@ -4,9 +4,13 @@
   const CP = root.CanvasRenderingContext2D?.prototype; if (CP && !CP.roundRect) CP.roundRect = function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
   // [taban, ışık, gölge, parlak, derin, desen kâğıdındaki boya]
   const RENK = [0, ['#e3122b', '#ff5a62', '#9c0a1e', '#ffb0ae', '#5a0714', '#f6a9b8'], ['#1f62e6', '#5b95ff', '#123a96', '#b4d0ff', '#0a1f57', '#a9c6fa'], ['#fff0d0', '#fffaf0', '#d8b682', '#ffffff', '#8a6331', '#fff7e6'], ['#ffbe0a', '#ffdf62', '#c57f04', '#fff2b0', '#7a4702', '#ffee9c'], ['#12a856', '#4fd98a', '#0a6a37', '#b0f3cb', '#053d1f', '#a4e2be'], ['#ff7a1c', '#ffab66', '#bd4a06', '#ffdab8', '#6e2a02', '#ffc48e'], ['#a033d6', '#cb78f2', '#661a90', '#ebc4ff', '#3a0c55', '#d9b4f3']];
-  // Resimler: oyun ancak hepsi yüklenince başlar
-  const R = {}, ADLAR = ['makara', 'ilmek', 'soluk', 'acik', 'mekik', 'mkap', 'boncuk', 'tarak', 'tezgah', 'raf', 'yuva', 'sandik', 'duvar', 'kedi-uyur', 'kedi-bak', 'kedi-mutlu', 'kedi-uzgun', 'y1', 'y0', ...['gunbatimi', 'zeytin', 'gece'].flatMap(t => ['duvar-' + t, 'sandik-' + t])];
-  const hazir = Promise.all(ADLAR.map(a => new Promise(r => { const i = R[a] = new Image(); i.onload = i.onerror = r; i.src = 'g/' + a + '.webp'; })));
+  // Resimler: oyun ancak hepsi yüklenince başlar. Makaralar renk başına ayrı şerittir (makara-1..7): tek büyük resim yerine yalnız bölümde geçen renkler açılır.
+  // Seçili olmayan atölye görünümlerinin duvar ve sandığı açılışı bekletmez, oyun başladıktan sonra yüklenir (yüklenene dek boş çizilir)
+  const R = {}, ADLAR = [...[1, 2, 3, 4, 5, 6, 7].map(r => 'makara-' + r), 'ilmek', 'soluk', 'acik', 'mekik', 'mkap', 'boncuk', 'tarak', 'tezgah', 'raf', 'yuva', 'sandik', 'duvar', 'kedi-uyur', 'kedi-bak', 'kedi-mutlu', 'kedi-uzgun', 'y1', 'y0', ...['gunbatimi', 'zeytin', 'gece'].flatMap(t => ['duvar-' + t, 'sandik-' + t])];
+  let secili = ''; try { secili = JSON.parse(root.localStorage.getItem('kilim1')).tema || ''; } catch (e) {}
+  const sonra = a => /^(duvar|sandik)-/.test(a) && !a.endsWith('-' + secili), yukle = a => new Promise(r => { const i = R[a]; i.onload = r; i.onerror = () => { R[a] = new Image(); r(); }; i.src = 'g/' + a + '.webp'; }); // yüklenemeyen resim boş çizilir, çizim hata vermez
+  ADLAR.forEach(a => { R[a] = new Image(); });
+  const hazir = Promise.all(ADLAR.filter(a => !sonra(a)).map(yukle)), temalar = hazir.then(() => new Promise(r => setTimeout(r, 1200))).then(() => Promise.all(ADLAR.filter(sonra).map(yukle)));
   const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
   const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
   const gec = (g, a, b, c, d, ...r) => { const q = g.createLinearGradient(a, b, c, d); r.forEach((k, i) => Array.isArray(k) ? q.addColorStop(...k) : q.addColorStop(i / (r.length - 1), k)); return q; };
@@ -25,7 +29,7 @@
   }
 
   // Makara: 9 doluluk adımı x 7 renk. a en, boy 1.1a
-  const makara = (r, a, dolu, kap) => kap ? kopya('mkap', 0, 0, 240, 264, a, a * 1.1) : kopya('makara', Math.round(dolu * 8) * 240, (r - 1) * 264, 240, 264, a, a * 1.1);
+  const makara = (r, a, dolu, kap) => kap ? kopya('mkap', 0, 0, 240, 264, a, a * 1.1) : kopya('makara-' + r, Math.round(dolu * 8) * 240, 0, 240, 264, a, a * 1.1);
   // Mekik: r 0 Altın mekik
   const mekik = (a, r) => kopya('mekik', r * 192, 0, 192, 112, a * 2.4, a * 1.4);
   const boncuk = a => kopya('boncuk', 0, 0, 128, 128, a, a);
@@ -66,11 +70,15 @@
     const my = ky + kh * .5, mr = Math.max(W, H) * .78; g.fillStyle = isik(g, W / 2, my, mr, te.dip + '00', te.dip + 'b3', Math.min(W, kw + 3 * q) * .5); g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = 'lighter'; g.fillStyle = isik(g, W / 2, my, Math.max(kw, kh) * .95, '#fff3c42e', '#fff3c400'); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
     // Parça önce ayrı tuvale dizilir: gölge dilimlerin arasına düşmesin
-    const golge = (y, bl, f) => { const t = tuval(W * dpr, H * dpr), a = t.getContext('2d'); a.scale(dpr, dpr); a.imageSmoothingQuality = 'high'; f(a); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = '#0a1c40aa'; g.shadowBlur = bl * dpr; g.shadowOffsetY = y * dpr; g.drawImage(t, 0, 0); g.restore(); };
+    // Ara tuval yalnız parçanın kutusu kadardır (tam ekran değil): gölge bulanıklığı o alanda hesaplanır, açılış hızlanır. Kutu tam piksele oturur, çizim aynı kalır
+    const golge = (y, bl, X, Y, En, Boy, f) => {
+      const x0 = Math.max(0, Math.floor((X - 1) * dpr)), y0 = Math.max(0, Math.floor((Y - 1) * dpr)), x1 = Math.min(c.width, Math.ceil((X + En + 1) * dpr)), y1 = Math.min(c.height, Math.ceil((Y + Boy + 1) * dpr)); if (x1 <= x0 || y1 <= y0) return;
+      const t = tuval(x1 - x0, y1 - y0), a = t.getContext('2d'); a.setTransform(dpr, 0, 0, dpr, -x0, -y0); a.imageSmoothingQuality = 'high'; f(a); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = '#0a1c40aa'; g.shadowBlur = bl * dpr; g.shadowOffsetY = y * dpr; g.drawImage(t, x0, y0); g.restore();
+    };
     g.fillStyle = '#7a4a26'; g.fillRect(kx - q * .4, ky - q * .4, kw + q * .8, kh + q * .8);
-    golge(7, 14, a => a.drawImage(R.tezgah, kx - 1.5 * q, ky - 1.5 * q, 16 * q, 18 * q));
-    golge(5, 10, a => dilim(a, 'raf', sx, rafY - 50 * rk, sw, 224 * rk, [0, 250, 0, 250], rk));
-    golge(-3, 14, a => dilim(a, 'sandik' + te.ek, sx, sy, sw, Math.max(260 * sk, H - sy + 60 * sk), [92, 80, 60, 80], sk));
+    golge(7, 14, kx - 1.5 * q, ky - 1.5 * q, 16 * q, 18 * q, a => a.drawImage(R.tezgah, kx - 1.5 * q, ky - 1.5 * q, 16 * q, 18 * q));
+    golge(5, 10, sx, rafY - 50 * rk, sw, 224 * rk, a => dilim(a, 'raf', sx, rafY - 50 * rk, sw, 224 * rk, [0, 250, 0, 250], rk));
+    golge(-3, 14, sx, sy, sw, Math.max(260 * sk, H - sy + 60 * sk), a => dilim(a, 'sandik' + te.ek, sx, sy, sw, Math.max(260 * sk, H - sy + 60 * sk), [92, 80, 60, 80], sk));
     g.fillStyle = gec(g, 0, sy + 80 * sk, 0, sy + 80 * sk + 34, '#1c0a05aa', '#1c0a0500'); g.fillRect(sx + 62 * sk, sy + 80 * sk, sw - 124 * sk, 34); return c;
   }
   // Ana ekran: duvarda büyük tezgâh, altta sandık. d desen, y sütun başına dokunmuş ilmek, p sandığın yeri
@@ -91,5 +99,5 @@
   function kumasIsik(w, h) { const c = tuval(w + 12, h + 12), g = c.getContext('2d'); g.fillStyle = gec(g, 0, 0, 0, 16, '#2a120677', '#2a120600'); g.fillRect(0, 0, w + 12, 16); g.fillStyle = gec(g, 0, 0, 14, 0, '#2a120655', '#2a120600'); g.fillRect(0, 0, 14, h + 12); g.fillStyle = gec(g, w + 12, 0, w, 0, '#2a120655', '#2a120600'); g.fillRect(w - 2, 0, 14, h + 12); return c; }
   // Kutlamadaki dönen ışık
   function isinlar(R) { const c = tuval(2 * R, 2 * R), g = c.getContext('2d'); g.translate(R, R); g.fillStyle = isik(g, 0, 0, R, '#ffd05acc', '#ffd05a00'); for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, i * Math.PI / 6, i * Math.PI / 6 + .26); g.fill(); } return c; }
-  root.Cizim = { hazir, R, yuva, TEMA, RENK, SAC, tuval, rr, gec, isik, boncuk, kizil, ilmek, acik, desen, makara, mekik, tarak, kedi, kucuk, sahne, evSahne, kumasIsik, isinlar };
+  root.Cizim = { hazir, temalar, R, yuva, TEMA, RENK, SAC, tuval, rr, gec, isik, boncuk, kizil, ilmek, acik, desen, makara, mekik, tarak, kedi, kucuk, sahne, evSahne, kumasIsik, isinlar };
 })(this);

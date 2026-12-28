@@ -11,5 +11,5 @@ SELECT CAST(SUBSTR(olay, 2) AS INTEGER) AS bolum, SUM(CASE WHEN olay LIKE 'k%' T
   ROUND(100.0 * SUM(CASE WHEN olay LIKE 'x%' THEN n ELSE 0 END) / SUM(n), 1) AS kayip_yuzde
 FROM olcum WHERE oyun = ?1 AND olay GLOB '[kx][0-9]*' GROUP BY bolum ORDER BY bolum;
 
--- 3) Oturum süresi (d0 <1 dk, d1 1-3, d2 3-5, d3 5-10, d4 10+), paylaşma ve ödüllü reklam
-SELECT olay, SUM(n) AS adet FROM olcum WHERE oyun = ?1 AND (olay GLOB 'd[0-4]' OR olay IN ('pay', 'od')) GROUP BY olay ORDER BY olay;
+-- 3) Oturum süresi (d0 <1 dk, d1 1-3, d2 3-5, d3 5-10, d4 10+), paylaşma, ödüllü reklam ve hata sayacı (xs: Dolmuş Dolsun'da betik hatası; gün gün bakmak için GROUP BY'a gun ekle)
+SELECT olay, SUM(n) AS adet FROM olcum WHERE oyun = ?1 AND (olay GLOB 'd[0-4]' OR olay IN ('pay', 'od', 'xs')) GROUP BY olay ORDER BY olay;
