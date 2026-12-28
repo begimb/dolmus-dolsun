@@ -16,6 +16,7 @@ const SAHNE = {
   duvar: [tik('#evS [data-e="0"]')], hafta: [tik('#evS [data-e="1"]')], dukkan: ['__kl.dukkan(0);'], dokumaci: ['__kl.dukkan(1);'], kedi: ['__kl.dukkan(2);'], gorunum: ['__kl.dukkan(3);'],
   atolye: ['__kl.atolye();'], gorev: ['__kl.gorev();'], yol: ['__kl.yol();'], hediye: [tik('#evH')], sandik: [tik('#evN')], 'sandik-acik': [tik('#evN') + tik('#sanA')],
   ayar: [tik('#evM')], tasi: [tik('#evM') + tik('#tasi')], nasil: [tik('#evM') + tik('#nas')], mola: [oyna(10) + `document.querySelector('#vs').className='';` + tik('#menuB')], izin: ['__kl.bilSor();', { bil: undefined }],
+  meydan: [tik('#evV')], 'meydan-rakip': [tik('#evV') + tik('#meR'), {}, 4500],
   paylas: [oyna(9) + `const i=new Image();i.src=__kl.kartCiz(9,3,'Göz').toDataURL();i.style.cssText='position:fixed;z-index:99;left:0;top:0;width:100%';document.body.append(i);`],
 };
 const yamala = (p, k) => `<script>(()=>{const T=new Date(2026,11,28,12,30).getTime(),D=Date;window.Date=class extends D{constructor(...a){a.length?super(...a):super(T)}static now(){return T}};let t=7;Math.random=()=>(t=t*16807%2147483647)/2147483647;
