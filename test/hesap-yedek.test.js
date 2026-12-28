@@ -16,7 +16,7 @@ const A = hesap('a'), B = hesap('b');
 test('hesap seçimi: yerel kayıt varsa o kullanılır, yedek eksik ya da farklıysa yenilenir', () => {
   assert.deepEqual(S.hesapSec(A, null), { acc: JSON.parse(A), yerele: false, yedege: true });
   assert.deepEqual(S.hesapSec(A, A), { acc: JSON.parse(A), yerele: false, yedege: false });
-  assert.deepEqual(S.hesapSec(A, B), { acc: JSON.parse(A), yerele: false, yedege: true });
+  assert.deepEqual(S.hesapSec(A, B), { acc: JSON.parse(A), yerele: false, yedege: false });   // yedekte başka geçerli hesap varsa ezilmez
 });
 test('hesap seçimi: yerel boş ya da bozuksa yedekten döner', () => {
   for (const yerel of [null, '', 'null', '{bozuk', '{"id":"x"}', '{"id":5,"gizli":"a"}', '{"id":"abc","gizli":"kisa"}']) assert.deepEqual(S.hesapSec(yerel, B), { acc: JSON.parse(B), yerele: true, yedege: false }, String(yerel));
@@ -49,7 +49,7 @@ test('kabuk: Preferences eklentisi kurulu, iki platformda bağlı, window.ddYede
 });
 test('oyun: yedek çağrı anında okunur, veri silinince yedek de silinir, gizlilik sayfası söyler', () => {
   assert.doesNotMatch(html, /^ {0,2}(const|let) \w+ = window\.ddYedek/m);   // betiğin en üst düzeyinde saklanmaz: kabuk oyun betiğinden sonra yüklenir
-  assert.match(html, /k === ACC\)\.forEach\(k => localStorage\.removeItem\(k\)\);[^\n]*ddYedek[^\n]*\.sil\(ACC\)/);
+  assert.match(html, /k === ACC \|\| k === GECICI\)\.forEach\(k => localStorage\.removeItem\(k\)\);[^\n]*ddYedek[^\n]*\.sil\(ACC\)/);
   const g = oku('www/gizlilik.html');
   assert.match(g, /uygulamanın ayar deposunda da bir kopyası/); assert.match(g, /keeps a copy in its own settings storage/);
 });
@@ -64,4 +64,13 @@ test('gizlilik: anahtarın nerede durduğu sayfanın kalanıyla çelişmez', () 
   const g = oku('www/gizlilik.html');
   assert.doesNotMatch(g, /Hesap numaran ve anahtarın yalnız telefonunda durur/); assert.doesNotMatch(g, /account number and key stay only on your phone/);
   assert.match(g, /Gizli anahtarın kendisi sunucumuzda durmaz/); assert.match(g, /Your secret key itself is never stored on our server/);
+});
+
+test('geçici hesap: yedek okunamayan oturumda açılan hesap, yedek sonra okununca eski hesabı ezmez; eski hesaba dönülür', () => {
+  assert.deepEqual(S.hesapSec(A, B, false, true), { acc: JSON.parse(B), yerele: true, yedege: false });
+  assert.deepEqual(S.hesapSec(A, null, false, true), { acc: JSON.parse(A), yerele: false, yedege: true });      // yedek kesin boş: geçici hesap kalıcı olur
+  assert.deepEqual(S.hesapSec(A, B, true, true), { acc: JSON.parse(A), yerele: false, yedege: false });         // yine okunamadı: hiçbir şey yazılmaz
+  assert.deepEqual(S.hesapSec(A, A, false, true), { acc: JSON.parse(A), yerele: false, yedege: false });
+  assert.match(html, /setAcc\(acc, yedekBozuk\);/);                                                              // yalnız kendiliğinden açılan hesap işaretlenir
+  assert.match(html, /const s = SAF\.hesapSec\(yerel, yedek, yedekBozuk, gecici\);\n\s*if \(!yedekBozuk\) try \{ localStorage\.removeItem\(GECICI\); \}/);
 });

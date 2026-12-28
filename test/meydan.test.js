@@ -32,3 +32,14 @@ test('oyun: paylaşım adresi bölümü taşır, açılışta satır çıkar, ik
   assert.match(html, /'Seni bekliyor': 'Waiting for you'/);
   assert.doesNotMatch(html, /startLevel\(\+params\.get\('meydan'\)/);
 });
+
+test('meydan bölümü ana ilerlemeyi değiştirmez: kayıtlı bölüm yazılmaz, bitince oyuncu kendi bölümüne döner', () => {
+  assert.match(html, /levelNo = n; if \(!gunMod && !meydanDon\) store\.set\('level', n\);/);
+  assert.match(html, /if \(m\.acik\) b\.onclick = \(\) => \{ meydanBitti = true; meydanDon = store\.get\('level', 1\); s\.remove\(\); bolumGit\(m\.n\); \};/);
+  assert.match(html, /const goNext = \(\) => \{ if \(gunMod \|\| meydanDon\) \{ o\.remove\(\); splash\(\); return; \}/);
+  assert.match(html, /if \(meydanDon\) \{ meydanDon = 0; levelNo = store\.get\('level', 1\); \}/);
+});
+test('meydan satırı gerçekten 44 px; kısa ekranda Sefer şeridiyle üst üste binmez', () => {
+  assert.match(html, /#meydan \{ min-height: 44px; margin-bottom: 4px; \} #meydan::after \{ display: none; \}/);
+  assert.match(html, /@media \(max-height: 700px\) \{ #meydan \+ #sysr \{ display: none; \} \}/);
+});

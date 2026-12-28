@@ -61,3 +61,9 @@ test('sonsuz hat: 101+ bölümlerde ölçülen kayıp hedefe 0,15 içinde (nefes
     assert(solve(lv), n + ' çözülebilir');
   }
 });
+
+test('oyun: hazır olmayan bölüme atlanınca (harita, meydan) üretim ana iş parçacığında yapılmaz, iş parçacığı beklenir', () => {
+  assert.match(html, /function bolumGit\(n\) \{\n\s*n = Math\.min\(SONLV, Math\.max\(1, n\)\);\n\s*if \(!bolumIsci \|\| bolumDepo\.var\(n\)\) return startLevel\(n\);/);
+  assert.match(html, /Bölüm hazırlanıyor…/); assert.match(html, /'Bölüm hazırlanıyor…': 'Getting the level ready…'/);
+  assert.match(html, /\.mapst:not\(\.off\)'\)\.forEach\(b => b\.onclick = \(\) => \{ o\.remove\(\); document\.querySelectorAll\('#splash'\)\.forEach\(x => x\.remove\(\)\); bolumGit\(\+b\.dataset\.n\); \}\);/);
+});

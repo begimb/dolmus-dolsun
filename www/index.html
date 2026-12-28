@@ -1127,6 +1127,9 @@
   .sysr::after, .wchip.rk::after, .setx .newplayer::after, .evpill::after { content: ''; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
   .evpill::after { top: -6px; bottom: -16px; }
   .setl a, .setl button { padding: 13px 4px; }
+  #meydan { min-height: 44px; margin-bottom: 4px; } #meydan::after { display: none; }
+  @media (max-height: 700px) { #meydan + #sysr { display: none; } } /* kısa ekranda iki şerit üst üste biniyordu (etkin 36 px): meydan satırı varken Sefer şeridi gizlenir */
+  #app .btn.setok { position: sticky; bottom: 2px; z-index: 2; } /* Ayarlar: 320x568'de Tamam kaydırma istiyordu */
   .seg button { color: #4a5361; } /* seçili olmayan dil: karşıtlık 4,18 idi, şimdi 4,5 üstü */
   @media (max-width: 340px) { #app footer .btn { font-size: 12px; } } /* 320 px: İpucu / Restart yazısı kesilmesin */
 </style>
@@ -1989,10 +1992,12 @@ SAF.meydanOku = (metin, enYuksek) => { if (typeof metin !== 'string' || !/^[1-9]
 // yerel: localStorage'daki metin, yedek: kalıcı depodaki metin. Yerel geçerliyse o kullanılır (yedek eskiyse yenilenir);
 // yerel yok ya da bozuksa yedekten dönülür; ikisi de yoksa acc null (yeni hesap açılır).
 // Yalnız sunucunun verdiği biçim kabul edilir (bulut/worker.js kimlik(): 36 hanelik hesap no + 40 hanelik anahtar); başka alan taşınmaz.
-SAF.hesapSec = (yerel, yedek, okunamadi = false) => {
+// Yedekte başka geçerli bir hesap varsa yedek ezilmez. Yereldeki hesap "geçici" ise (yedek okunamayan oturumda kendiliğinden açılmış)
+// yedekteki eski hesaba dönülür; yedek okunamadıysa hiçbir şey yazılmaz.
+SAF.hesapSec = (yerel, yedek, okunamadi = false, gecici = false) => {
   const coz = m => { try { const a = JSON.parse(m); return a && typeof a.id === 'string' && /^[0-9a-f-]{36}$/.test(a.id) && typeof a.gizli === 'string' && /^[a-z0-9]{40}$/.test(a.gizli) ? { id: a.id, gizli: a.gizli } : null; } catch (e) { return null; } };
-  const y = coz(yerel), k = y ? null : coz(yedek);
-  return { acc: y || k, yerele: !!k, yedege: !okunamadi && !!y && JSON.stringify(y) !== JSON.stringify(coz(yedek)) };
+  const y = coz(yerel), d = okunamadi ? null : coz(yedek), k = y && !(gecici && d && d.id !== y.id) ? null : d;
+  return { acc: k || y, yerele: !!k, yedege: !okunamadi && !!y && !d };
 };
 
 // Buluttan gelen kayıt telefona yazılmadan önce süzülür: sunucudaki kayıt başka bir cihazdan (ya da ele geçmiş bir hesaptan) gelmiş olabilir.
@@ -3369,6 +3374,23 @@ const ART = (function () {
     else if (bosta) { const uret = () => { if (!bolumDepo.var(n)) bolumDepo.koy(n, generateLevel(n)); }; if (window.requestIdleCallback) requestIdleCallback(uret, { timeout: 2000 }); else setTimeout(uret, 900); }
   }
   const stopName = n => { const st = (CITIES[cityFor(n)] || city()).stops, tur = mixMode() === 'off' ? Math.floor((n - 1) / st.length) + 1 : 1; return st[(n - 1) % st.length] + (tur > 1 ? (LANG === 'tr' ? ` · ${tur}. tur` : ` · round ${tur}`) : ''); };
+  // Hazır olmayan bölüme atlanınca (harita, meydan) üretim ana iş parçacığında yapılmaz (101+ bölümde 2 sn'ye varıyordu):
+  // iş parçacığının sonucu beklenir, 150 ms'yi geçerse kısa bir gösterge çıkar. İş parçacığı yoksa ya da 8 sn'de gelmezse eskisi gibi üretilir.
+  let bolumBekliyor = false;
+  function bolumGit(n) {
+    n = Math.min(SONLV, Math.max(1, n));
+    if (!bolumIsci || bolumDepo.var(n)) return startLevel(n);
+    if (bolumBekliyor) return;
+    bolumBekliyor = true; bolumHazirla(n);
+    const t0 = performance.now(); let o = null;
+    const bak = () => {
+      const gecen = performance.now() - t0;
+      if (bolumDepo.var(n) || !bolumIsci || gecen > 8000) { bolumBekliyor = false; if (o) o.remove(); return startLevel(n); }
+      if (!o && gecen > 150) o = overlay('<div class="big">🚐</div><p>Bölüm hazırlanıyor…</p>');
+      setTimeout(bak, 40);
+    };
+    bak();
+  }
   function makeLevel(n) {
     const lv = bolumDepo.al(n);
     lv.stop = stopName(n);
@@ -3683,7 +3705,7 @@ const ART = (function () {
     n = Math.min(SONLV, Math.max(1, n));
     if (streakRisk && !gunMod) { streak = 0; store.set('streak', 0); fails[n] = (fails[n] || 0) + 1; store.set('fails', fails); }
     if (!gunMod && streakRisk) { streakRisk = false; store.set('streakRisk', false); }
-    levelNo = n; if (!gunMod) store.set('level', n); playedThisLoad = true; syncCity(n);
+    levelNo = n; if (!gunMod && !meydanDon) store.set('level', n); playedThisLoad = true; syncCity(n);
     level = gunMod ? gunLevel() : makeLevel(n);
     if (!gunMod) bolumHazirla(n + 1);
     state = newState(level);
@@ -5156,12 +5178,14 @@ const ART = (function () {
   // Kalıcı yedek (window.ddYedek, yalnız uygulamada; kabuk oyun betiğinden SONRA yüklenir: her çağrıda yeniden okunur). Kural: SAF.hesapSec
   let yedekBozuk = false;   // yedek okunamadıysa (hata) bu oturumda üstüne yazılmaz: içinde eski hesabın anahtarı duruyor olabilir
   const yedekYaz = a => { const y = window.ddYedek; if (y && !yedekBozuk) Promise.resolve().then(() => y.koy(ACC, JSON.stringify(a))).catch(() => {}); };
-  const setAcc = a => { try { localStorage.setItem(ACC, JSON.stringify(a)); } catch (e) {} yedekYaz(a); };
+  const GECICI = 'ddb_hesap_gecici';   // yedek okunamayan oturumda kendiliğinden açılan hesabın işareti (SAF.hesapSec)
+  const setAcc = (a, gecici) => { try { localStorage.setItem(ACC, JSON.stringify(a)); if (gecici) localStorage.setItem(GECICI, '1'); else localStorage.removeItem(GECICI); } catch (e) {} yedekYaz(a); };
   async function hesapBul() {
-    let yerel = null, yedek = null; try { yerel = localStorage.getItem(ACC); } catch (e) {}
+    let yerel = null, yedek = null, gecici = false; try { yerel = localStorage.getItem(ACC); gecici = !!localStorage.getItem(GECICI); } catch (e) {}
     if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true })); // kabuk yüklensin
     const y = window.ddYedek; if (y) try { yedek = await y.al(ACC); } catch (e) { yedekBozuk = true; }
-    const s = SAF.hesapSec(yerel, yedek, yedekBozuk);
+    const s = SAF.hesapSec(yerel, yedek, yedekBozuk, gecici);
+    if (!yedekBozuk) try { localStorage.removeItem(GECICI); } catch (e) {}
     if (s.yerele) try { localStorage.setItem(ACC, JSON.stringify(s.acc)); } catch (e) {}
     if (s.yedege) yedekYaz(s.acc);
     return s.acc;
@@ -5174,7 +5198,7 @@ const ART = (function () {
   }
   async function httpNet() {
     let acc = await hesapBul();
-    if (!acc) { acc = await api('/hesap', { method: 'POST', acc: null }); setAcc(acc); }
+    if (!acc) { acc = await api('/hesap', { method: 'POST', acc: null }); setAcc(acc, yedekBozuk); }
     myId = acc.id;
     return {
       kind: 'http',
@@ -5328,7 +5352,7 @@ const ART = (function () {
       try { if (getAcc()) await api('/hesap', { method: 'DELETE' }); }
       catch (err) { if (err.status !== 401) { b.disabled = false; saveHook = hook; toast('Silinemedi. İnternetini kontrol et.'); return; } } // 401: sunucuda zaten yok
       net = null;
-      Object.keys(localStorage).filter(k => k.startsWith('dd_') || k === ACC).forEach(k => localStorage.removeItem(k)); try { const y = window.ddYedek; if (y) await y.sil(ACC); } catch (err) {}
+      Object.keys(localStorage).filter(k => k.startsWith('dd_') || k === ACC || k === GECICI).forEach(k => localStorage.removeItem(k)); try { const y = window.ddYedek; if (y) await y.sil(ACC); } catch (err) {}
       location.reload();
     };
   }
@@ -5390,14 +5414,15 @@ const ART = (function () {
     } catch (e) { /* oyuncu vazgeçti */ }
   }
   // Meydan okuma: bağlantıyla gelen oyuncuya açılışta bir satır. Bölümü açmışsa dokununca o bölüm başlar; açmamışsa yalnız haber verir.
-  let meydanBitti = false;
-  Object.assign(I18N.D, { 'Meydan okuma': 'Challenge', 'Seni bekliyor': 'Waiting for you' });
+  var meydanBitti = false, meydanDon = 0; // meydanDon: meydan bölümü oynanırken oyuncunun kendi bölümü; o sırada kayıtlı bölüm yazılmaz (var: startLevel erken çağrılabilir)
+  Object.assign(I18N.D, { 'Bölüm hazırlanıyor…': 'Getting the level ready…', 'Meydan okuma': 'Challenge', 'Seni bekliyor': 'Waiting for you' });
   EK.splash.push(s => {
+    if (meydanDon) { meydanDon = 0; levelNo = store.get('level', 1); } // meydan bölümünden çıkıldı: kendi bölümüne dön
     const m = meydanBitti ? null : SAF.meydanOku(params.get('meydan'), Math.max(store.get('level', 1), store.get('maxLevel', 1))), play = s.querySelector('#play');
     if (!m || !play) return;
     const b = document.createElement(m.acik ? 'button' : 'div'); b.className = 'sysr'; b.id = 'meydan'; if (!m.acik) b.style.cursor = 'default';
     b.innerHTML = `<span>⚔️</span><span class="syad">${m.acik ? 'Meydan okuma' : 'Seni bekliyor'}</span><b>Bölüm ${m.n}</b>`;
-    if (m.acik) b.onclick = () => { meydanBitti = true; s.remove(); startLevel(m.n); };
+    if (m.acik) b.onclick = () => { meydanBitti = true; meydanDon = store.get('level', 1); s.remove(); bolumGit(m.n); };
     play.before(b); play.parentNode.classList.add('symenu');
   });
   function onWin(o2 = {}) {
@@ -5462,7 +5487,7 @@ const ART = (function () {
     const sonMu = levelNo === MAXLV || levelNo >= SONLV; // ana hattın sonu: final ekranı (oradan sonsuz hatta devam edilir)
     const goOn = () => { if (sonMu) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showChests(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
     // begim (2026-12-26): şehir ilk bölüm bittikten sonra sorulur (oyuncu önce oyunu tanısın); level önceden yazılır ki dil değişip sayfa yenilenirse 2. bölümden devam etsin
-    const goNext = () => { if (gunMod) { o.remove(); splash(); return; } if (!store.get('city', null) && !params.get('city') && levelNo < MAXLV) { o.remove(); store.set('level', levelNo + 1); pickCity(goOn); } else goOn(); };
+    const goNext = () => { if (gunMod || meydanDon) { o.remove(); splash(); return; } if (!store.get('city', null) && !params.get('city') && levelNo < MAXLV) { o.remove(); store.set('level', levelNo + 1); pickCity(goOn); } else goOn(); };
     // Uygulamada geçiş reklamı (sıklık kuralı native/adcap.js); kapanınca ya da gösterilmezse hemen devam
     let going = false;
     o.querySelector('#next').onclick = () => { if (!window.ddAds || sonMu) return goNext(); if (going) return; going = true; window.ddAds.interstitialAfterLevel(levelNo).then(goNext, goNext); };
@@ -5716,7 +5741,7 @@ const ART = (function () {
     const o = overlay(`<h2>${mixMode() === 'off' ? `🗺️ ${esc(city().name)} hattı` : '🗺️ Karışık hat'}</h2><p>Her durak 1 bölüm · her 10'da 🎁</p><div class="map">${rows}</div><button class="btn green" id="ok">Kapat</button>`);
     o.style.zIndex = 60;
     o.querySelector('#ok').onclick = () => o.remove();
-    o.querySelectorAll('.mapst:not(.off)').forEach(b => b.onclick = () => { o.remove(); document.querySelectorAll('#splash').forEach(x => x.remove()); startLevel(+b.dataset.n); });
+    o.querySelectorAll('.mapst:not(.off)').forEach(b => b.onclick = () => { o.remove(); document.querySelectorAll('#splash').forEach(x => x.remove()); bolumGit(+b.dataset.n); });
     const cur = o.querySelector('.mapst.cur') || o.querySelector(`.mapst[data-n="${max}"]`); if (cur) cur.scrollIntoView({ block: 'center' });
   }
 
@@ -6291,7 +6316,7 @@ const ART = (function () {
       ${olcum ? `<div class="setrow"><span>📊 Anonim ölçüm</span><button class="tg ${olcum.acik ? 'on' : ''}" id="tgO" aria-label="Anonim ölçüm"><i></i></button></div>` : ''}
       <p class="note">Sessizde her hamle titreşir (iPhone: iOS 18+).</p>
       ${document.getElementById('splash') ? `<div class="setx"><button class="btn white" id="setHow">❔ Nasıl oynanır?</button>${httpCloud ? '<button class="btn white" id="setCloud">☁️ Başka cihazda devam</button>' : ''}${store.get('level', 1) > 1 ? '<button class="newplayer" id="setNew">↺ Yeni oyuncu · 1. bölümden başla</button>' : ''}<p class="setl"><a href="https://begimb.github.io/dolmus-dolsun/gizlilik.html${LANG === 'tr' ? '' : '#en'}" target="_blank" rel="noopener">Gizlilik</a> · <a href="https://begimb.github.io/dolmus-dolsun/destek.html${LANG === 'tr' ? '' : '#en'}" target="_blank" rel="noopener">Destek</a>${httpCloud ? ' · <button id="setDel">Verilerimi sil</button>' : ''}</p></div>` : ''}
-      <button class="btn green" id="ok">Tamam</button>`);
+      <button class="btn green setok" id="ok">Tamam</button>`);
     o.style.zIndex = 61;
     const sh = o.querySelector('#setHow'); if (sh) sh.onclick = () => { o.remove(); splashGo && splashGo(true); };
     const sc = o.querySelector('#setCloud'); if (sc) sc.onclick = () => { o.remove(); showCloud(); };
