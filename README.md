@@ -15,6 +15,8 @@ Telefonda oynanan yolcu bindirme bulmacası. Bu depo, Claude artifact'ında geli
 - `scripts/inject_pwa.py` – ham oyuna manifest, ikon, service worker ve titreşim köprüsünü ekleyip `www/index.html` yazar.
 - `www/` – yayınlanan web dosyaları (manifest, `sw.js`, ikonlar, `indir.html` indirme sayfası).
 - `android/`, `ios/` – Capacitor yerel projeleri. `assets/` ikon ve açılış ekranı kaynakları.
+- `scripts/esitlik_ekran.mjs` – iPhone (WebKit) | Android | web ekranlarını yan yana çeker, piksel farkını ve sistem yazı tipine düşen yazıları listeler. Kural: ekranda sistem emojisi/yazı tipi yok (`test/esitlik.test.js`).
+- Gömülü çizim ve yazılar: Google Noto Emoji (Apache 2.0), flag-icons (MIT), Nunito ve Noto Sans SC (SIL OFL 1.1), DejaVu Sans Bold (serbest lisans).
 
 ## Oyunu güncellemek
 

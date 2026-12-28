@@ -3,7 +3,7 @@ import { cp, readFile, writeFile, readdir, rm, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 const kok = import.meta.dirname, out = join(kok, 'web-cikti');
-const KOD = ['fonts/fredoka.css', 'motor.js', 'dukkan.js', 'karakter.js', 'bolumler.js', 'cizim.js', 'oyun.js'], OYUN = ['index.html', 'fonts', 'g', ...KOD.slice(1)];
+const KOD = ['fonts/fredoka.css', 'motor.js', 'dukkan.js', 'karakter.js', 'bolumler.js', 'meydan.js', 'cizim.js', 'oyun.js'], OYUN = ['index.html', 'fonts', 'g', ...KOD.slice(1)];
 await rm(out, { recursive: true, force: true }); await mkdir(out, { recursive: true });
 for (const d of OYUN) await cp(join(kok, d), join(out, d), { recursive: true });
 await cp(join(kok, 'web'), out, { recursive: true });

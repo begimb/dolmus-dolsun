@@ -105,6 +105,7 @@ function sahteLN({ display = 'granted', pending = [] } = {}) {
     getPending: async () => { calls.push(['getPending']); return { notifications: L.pending }; },
     cancel: async o => { calls.push(['cancel', o]); L.pending = []; },
     removeAllDeliveredNotifications: async () => { calls.push(['removeAllDelivered']); },
+    createChannel: async o => { calls.push(['createChannel', o]); },
     schedule: async o => { calls.push(['schedule', o]); L.pending = o.notifications.map(n => ({ id: n.id })); return { notifications: L.pending }; },
   };
   return L;
@@ -121,11 +122,20 @@ test('arka plana geçerken planlanır: tam zamanlı alarm istemeden (isExactNoti
   for (const n of s) {
     assert.equal(n.isExactNotification, false, 'Android: "Alarmlar ve hatırlatıcılar" ayarı açılmasın');
     assert.equal(n.schedule.allowWhileIdle, false);
+    assert.equal(n.channelId, 'dolmus'); assert.equal(n.sound, undefined, 'iPhone sessiz kalır');
     assert.ok(n.schedule.at instanceof Date && n.schedule.at.getTime() > T(10));
     assert.ok(Number.isInteger(n.id) && n.title && n.body);
   }
   assert.equal(s[0].body, '3 günlük serin bitmesin, ödülün hazır 🎁');
   assert.ok(!adlar(L).includes('requestPermissions'), 'planlarken izin penceresi açılmaz');
+});
+
+test('Android kanalı sessiz ve planlamadan önce kurulur; iPhone\'da kanal yok, hatası planlamayı düşürmez', async () => {
+  const L = sahteLN(); await kurulu(L, ozet()).olay(false);
+  assert.deepEqual(L.calls.find(c => c[0] === 'createChannel')[1], { id: 'dolmus', name: 'Hatırlatmalar', importance: 2 });
+  assert.ok(adlar(L).indexOf('createChannel') < adlar(L).indexOf('schedule'));
+  const I = sahteLN(); I.createChannel = async () => { throw new Error('UNIMPLEMENTED'); };
+  await kurulu(I, ozet()).olay(false); assert.equal(I.pending.length, 3);
 });
 
 test('izin yokken schedule çağrılmaz (eklenti schedule içinde kendisi izin isterdi)', async () => {
