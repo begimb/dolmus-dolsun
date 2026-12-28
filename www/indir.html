@@ -48,6 +48,19 @@
 .hat li:last-child { padding-bottom: 0; } .hat li:last-child::after { display: none; }
 .hat b { display: block; font-weight: 900; font-size: 18px; line-height: 1.3; }
 .hat span { color: var(--muted); font-size: 16px; line-height: 1.45; display: block; text-wrap: pretty; }
+/* Videolar: kapak dokununca yerinde oynar; oynayan video tek başına satıra geçer */
+.izle { margin-bottom: 22px; } .izle h2 { margin-top: 18px; }
+.izle-git { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font-weight: 900; color: #2e0d04; }
+.videolar { display: grid; grid-template-columns: repeat(2, minmax(0, 240px)); justify-content: center; gap: 20px; list-style: none; margin: 14px 0 0; padding: 0; }
+.kart .videolar { padding: 0; margin: 14px 0 0; }
+.videolar li:has(video) { grid-column: 1 / -1; width: min(100%, 400px); margin: 0 auto; }
+.videolar button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.videolar img, .videolar video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; margin-bottom: 14px; border-radius: 22px; background: #101820; box-shadow: 0 0 0 3px var(--gold), 0 6px 0 3px #b77f00; }
+.videolar i { position: absolute; left: 50%; top: 0; width: 64px; height: 64px; margin: calc(88.89% - 32px) 0 0 -32px; border-radius: 50%; background: var(--go); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), 0 5px 0 var(--go-alt), 0 0 0 4px #fff; }
+.videolar i::after { content: ""; position: absolute; left: 25px; top: 20px; border: 12px solid transparent; border-left: 19px solid #fff; border-right: 0; }
+.videolar b { display: block; font-weight: 900; font-size: 18px; line-height: 1.3; }
+.videolar b + span, .soluk { display: block; color: var(--muted); font-size: 16px; line-height: 1.45; }
+@media (max-width: 479px) { .videolar { gap: 14px; } }
 .kur p, .kur li { text-wrap: pretty; }
 .kur h3 { margin-top: 18px; } .kur ol { margin: 4px 0 0; padding-left: 22px; } .kur li { margin: 0 0 4px; }
 .kur .dugme { margin-top: 18px; font-size: 17px; }
@@ -80,6 +93,7 @@
 <p class="soz" data-en="Send each rider to the vehicle of their color and clear the stop.">Yolcuları kendi rengindeki araca bindir, durağı boşalt.</p>
 <a class="dugme yesil" href="./" data-en="▶ Play in your browser">▶ Tarayıcıda oyna</a>
 <p class="not" data-en="Free. No sign-up, no ads in the browser.">Ücretsiz. Üyelik yok, tarayıcıda reklam yok.</p>
+<a class="izle-git" href="#videolar" data-en="How to play: watch the video">Nasıl oynanır? Videoyu izle</a>
 </div>
 <div class="vitrin" aria-hidden="true">
 <img class="tel" src="tanitim/acilis-tr.jpg" data-en-src="tanitim/acilis-en.jpg" data-en-alt="" alt="" width="540" height="1173">
@@ -97,7 +111,16 @@
 </ul>
 <div class="cizgi"></div>
 </section>
-<div class="govde genis"><div class="kart iki">
+<div class="govde genis">
+<section class="kart izle" id="videolar" aria-labelledby="videolar-b">
+<h2 id="videolar-b" data-en="Watch it first">Önce videoyla bak</h2>
+<p class="soluk" data-en="Narration and captions are in Turkish.">Sesli ve altyazılı. Dokununca başlar.</p>
+<ul class="videolar">
+<li><button type="button" data-video="dolmus-nasil"><img src="video/1/dolmus-nasil.jpg" data-en-src="video/1/dolmus-nasil.jpg" data-en-alt="" alt="" width="360" height="640" loading="lazy"><i aria-hidden="true"></i><b data-en="How to play">Nasıl oynanır?</b><span data-en="First level, rules, boosts, shop · 1&nbsp;min&nbsp;20&nbsp;s">İlk bölüm, kurallar, güçler, dükkân · 1&nbsp;dk&nbsp;20&nbsp;sn</span></button></li>
+<li><button type="button" data-video="dolmus-tanitim"><img src="video/1/dolmus-tanitim.jpg" data-en-src="video/1/dolmus-tanitim.jpg" data-en-alt="" alt="" width="360" height="640" loading="lazy"><i aria-hidden="true"></i><b data-en="Meet the game">Oyunu tanı</b><span data-en="Short trailer · 43 s">Kısa tanıtım · 43 sn</span></button></li>
+</ul>
+</section>
+<div class="kart iki">
 <section>
 <h2 data-en="What's in the game">Oyunda neler var</h2>
 <ul class="hat">
