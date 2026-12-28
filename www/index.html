@@ -966,14 +966,15 @@
   #app { --sc: 34px; }
   .lane { max-width: 86px; gap: 8px; }
   .veh.k3 { width: 54px !important; } .veh.k4 { width: 60px !important; } .veh.k6 { width: 64px !important; } .veh.k8 { width: 68px !important; }
-  .slot .veh.k3 { width: 56px !important; } .slot .veh.k4 { width: 62px !important; } .slot .veh.k6 { width: 66px !important; } .slot .veh.k8 { width: 70px !important; }
-  .slot { max-width: 86px; height: 140px; }
+  .slot .veh.k3 { width: 56px !important; } .slot .veh.k4 { width: 62px !important; } .slot .veh.k6 { width: 66px !important; } .slot .veh.k8 { width: 68px !important; }
+  /* 8 kişilik araçta "8 boş" etiketi durak adını ve "0 / 4 YER BOŞ" uyarısını örtüyordu */
+  .slot { max-width: 86px; height: 146px; padding-bottom: 2px; } .slot .left { margin-bottom: 0; }
   @media (max-height: 700px) {
     #app { --sc: 22px; }
     .lane { gap: 6px; }
     .veh.k3 { width: 46px !important; } .veh.k4 { width: 50px !important; } .veh.k6 { width: 54px !important; } .veh.k8 { width: 56px !important; }
-    .slot .veh.k3 { width: 46px !important; } .slot .veh.k4 { width: 50px !important; } .slot .veh.k6 { width: 52px !important; } .slot .veh.k8 { width: 54px !important; }
-    .slot { height: 108px; }
+    .slot .veh.k3 { width: 46px !important; } .slot .veh.k4 { width: 50px !important; } .slot .veh.k6 { width: 52px !important; } .slot .veh.k8 { width: 52px !important; }
+    .slot { height: 112px; }
   }
   @media (min-width: 600px) and (min-height: 960px) {
     #app { --sc: 70px; } .lane { max-width: 110px; }
@@ -983,6 +984,8 @@
   }
   /* begim (2026-12-22): Royal Match kalitesinde his: kalın konturlu parlak düğmeler, altın çerçeveli pencereler, iri yıldızlar */
   #app .card { background: linear-gradient(180deg, #fffaf0 0, #fff1d2 100%); border: 4px solid #ffcf4a; box-shadow: 0 0 0 3px #8a5314, inset 0 3px 0 rgba(255,255,255,.9), inset 0 -4px 0 rgba(190,130,40,.18), 0 22px 50px rgba(0,0,0,.45); }
+  /* Hazine kartının yazıları mor zemine göre; üstteki krem zemin ödül satırını okunmaz yapıyordu */
+  #app .card.chestcard { background: radial-gradient(circle at 50% 28%, #7b3fd6 0%, #45198f 45%, #1f0a4a 100%); }
   #app .card.win { background: radial-gradient(circle at 50% 0%, #fff6cf 0%, #fff1d2 55%); }
   #app .btn { position: relative; overflow: hidden; border: 3px solid rgba(40,25,5,.55); border-radius: 18px; letter-spacing: .3px; transition: transform .08s; }
   #app .btn::before { content: ''; position: absolute; left: 7px; right: 7px; top: 3px; height: 40%; border-radius: 12px 12px 24px 24px; background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.06)); pointer-events: none; }
@@ -3330,11 +3333,12 @@ const ART = (function () {
     const needTut = (n === 1 && !store.get('tutDone', false)) || opts.tutorial;
     const seenTypes = store.get('typesSeen', [4]);
     const needMini = !needTut && level.lanes.flat().some(v => !seenTypes.includes(v.cap));
+    const acil = level.time && !store.get('timeSeen', false) ? 'time' : level.depart && !store.get('departSeen', false) ? 'depart' : '';
     if (needTut) introTimer = setTimeout(startTutorial, FAST ? 0 : 1700);
+    // Kaybettiren kural önce: saat ve kalkış uyarısı "yeni araç" penceresinin arkasında bir bölüm geç kalıyordu. Kapasite aracın üstünde ve bölüm başında zaten yazar.
+    else if (acil) { if (needMini) store.set('typesSeen', [...new Set([...seenTypes, ...level.lanes.flat().map(v => v.cap)])]); introTimer = setTimeout(() => mechIntro(acil), FAST ? 0 : 1700); }
     else if (needMini) introTimer = setTimeout(miniIntro, FAST ? 0 : 1700);
     else if (level.lanes.flat().some(v => v.extra) && !store.get('extraSeen', false)) introTimer = setTimeout(() => mechIntro('extra'), FAST ? 0 : 1700);
-    else if (level.depart && !store.get('departSeen', false)) introTimer = setTimeout(() => mechIntro('depart'), FAST ? 0 : 1700);
-    else if (level.time && !store.get('timeSeen', false)) introTimer = setTimeout(() => mechIntro('time'), FAST ? 0 : 1700);
     else if (level.lanes.flat().some(v => v.bonus) && !store.get('bonusSeen', false)) introTimer = setTimeout(bonusIntro, FAST ? 0 : 1700);
     else if (level.lanes.flat().some(v => v.hidden) && !store.get('hiddenSeen', false)) introTimer = setTimeout(() => mechIntro('hidden'), FAST ? 0 : 1700);
     else if (level.lanes.flat().some(v => v.lock) && !store.get('lockSeen', false)) introTimer = setTimeout(() => mechIntro('lock'), FAST ? 0 : 1700);
