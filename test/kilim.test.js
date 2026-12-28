@@ -347,10 +347,12 @@ test('inceleme bulguları: sandık çıkan kazanmada da Paylaş var; uçan akçe
   assert.match(oyunJs, /class="yolL" tabindex="0" role="group" aria-label=/);
   assert.match(oyunJs, /C\.temalar\.then\(/);
 });
-test('hız: durağan sahne oyun tuvalinin altında ayrı katman; sarsıntı ve bitiş sahnesinde tuvale çizilir; geçişli boyamalar hazır resimden basılır', () => {
+test('hız: durağan sahne ayrı katmandır; dokunan ilmek, dolabın içi ve kutlamanın arkası her karede yeniden boyanmaz', () => {
   const html = require('fs').readFileSync(`${__dirname}/../oyunlar/kilim/index.html`, 'utf8');
-  assert.match(html, /<canvas id="ca" aria-hidden="true"><\/canvas><canvas id="c"/); assert.match(html, /#c,#ca\{position:fixed/);
-  assert(oyunJs.includes("$('ca').replaceWith(arka); onb = {};"));
-  assert(oyunJs.includes("if (sa || zo || is?.o.tur === 'son') x.drawImage(arka, 0, 0, W, H); else {"));
-  assert.match(oyunJs, /sabit\('golge', /); assert.match(oyunJs, /sabit\('esik', /);
+  assert.match(html, /<canvas id="ca" aria-hidden="true"><\/canvas><canvas id="c"/); assert.match(html, /#c,#ca\{position:fixed/); assert.match(html, /#kut,#kut>\*\{position:fixed/);
+  const govde = ad => { const i = oyunJs.indexOf(`\n  function ${ad}(`); assert(i > 0, ad); return oyunJs.slice(i, oyunJs.indexOf('\n  }\n', i)); };
+  const kare = ['ciz', 'tezgahCiz', 'ustCiz', 'kutlama', 'saatCiz', 'yarisCiz', 'gosterge', 'makCiz'].map(govde).join('\n');
+  assert.doesNotMatch(kare, /shadowBlur|\.filter = /, 'karede bulanık gölge yok');
+  assert.doesNotMatch(kare, /drawImage\(arka, 0, 0/, 'tam ekran sahne tuvale basılmaz');
+  assert.match(govde('kumasBas'), /arka\.getContext/); assert.match(govde('dolapCiz'), /if \(k === dolK\) return/); assert.match(govde('ciz'), /else if \(!kutE\) \{ halka = \[\]/);
 });
