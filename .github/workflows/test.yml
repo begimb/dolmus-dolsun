@@ -87,6 +87,9 @@ jobs:
           for i in 1 2 3; do ./gradlew --no-daemon assembleDebug && break; [ $i = 3 ] && exit 1; echo "Gradle tekrar deneniyor ($i)"; sleep 20; done
           cp app/build/outputs/apk/debug/*.apk ../test.apk
       - name: Emülatörde oyna
+        # Emülatör çökerse adb sonsuza dek bekleyebiliyor. Adım sınırı işi "iptal" değil "başarısız" yapar;
+        # yalnız o zaman continue-on-error (bilgi) iş akışını kırmızıdan korur.
+        timeout-minutes: 32
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -98,7 +101,7 @@ jobs:
           heap-size: 512M
           disable-animations: true
           emulator-options: -no-window ${{ contains(matrix.gpu, '-gpu') && '' || '-gpu swiftshader_indirect' }} ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot -camera-back none
-          script: python3 scripts/device_test.py android --app test.apk --out shots/android || (rm -rf shots/android && adb wait-for-device && python3 scripts/device_test.py android --app test.apk --out shots/android)
+          script: timeout -k 15 780 python3 scripts/device_test.py android --app test.apk --out shots/android || (rm -rf shots/android && timeout 60 adb wait-for-device && timeout -k 15 780 python3 scripts/device_test.py android --app test.apk --out shots/android)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
