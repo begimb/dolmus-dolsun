@@ -4,7 +4,7 @@
 
 Yol haritasının şubat oyunu. Makaraya dokun, ip kendi rengindeki açık ilmekleri dokusun, bölüm sonunda gerçek bir kilim motifi çıksın.
 
-- `motor.js` kurallar, `cizim.js` çizimler, `oyun.js` ekran, `bolumler.js` 48 bölüm (`bolum_uret.js` yazar).
+- `motor.js` kurallar, `cizim.js` çizimler, `oyun.js` ekran, `bolumler.js` 72 bölüm (`bolum_uret.js` yazar).
 - Zorluk: `node bolum_uret.js` her bölüm için 320 dağıtım dener; hedef kayıp oranına yakın, gerilimi sona süren ve düşünmeden oynanınca kaybedilen dağıtımı seçer. Hedefler `ayar(n)` içindedir. Kural değişince yeniden çalıştır.
 - Yenilik sırası: 3 dar raf, 4 renk kuşağı, 5 TAM ve Altın mekik, 6 altı renk, 7 kapalı makara, 8 nazar boncuğu, 10 dar süre, 12 bağlı makaralar, 17 kedi, 12 üç yerlik raf (nefes bölümleri hariç), 19 iki bağlı çift.
 - Ana ekran Dolmuş Dolsun ile aynı düzendedir: üstte ayarlar ve kese, ortada tezgâh, önünde canlı kedi (koşarak gelir, oynar, dokununca sevilir), solda kilim sandığı, sağda günlük hediye, altta tek büyük düğme ve dört sekme (Kilimler, Haftalık, Dokumacı, Atölye). Yeni oyuncu görmez, doğrudan 1. bölüme başlar. Denemesi: `node uygulama/deneme/ana_ekran.cjs`.
@@ -41,3 +41,12 @@ Arama motorları için `web.mjs` tanıtım sayfasını iki adrese yazar (`indir.
 ## Atölyem ve bildirimler (27.12.2026)
 - **Atölyem:** toplanan yıldızla sekiz eşya açılır (`Dk.ESYA`), dokununca odaya konur ve 25 akçe verir. Çizim: `cizim3b/esya.py`, resimler `g/e-*.webp`.
 - **Bildirim:** yalnız uygulamada, telefonda zamanlanır (`@capacitor/local-notifications`, sunucu yok): yarın, 3. ve 7. gün 19:00'da birer hatırlatma (`Dk.bildirimPlan`). İzin açılışta sorulmaz; üçüncü bölümden sonra eve dönünce oyunun kendi kartı sorar. Ayarlarda aç-kapa. Tam saatli alarm izni manifestten çıkarılır.
+
+## Ölçüm, uzaktan ayar, ilerlemeyi taşıma (28.12.2026)
+- **Ağ:** oyun yalnız iki adrese çıkar (`test/magaza.test.js` sınar): kimliksiz ölçüm `POST https://dolmus-bulut.nivo-web.workers.dev/v1/olcum` ve uzaktan ayar `https://begimb.github.io/puskul/ayar.json`. İkisi de yalnız uygulamada (geliştirme derlemesi değil) ve yayındaki sitede çalışır; çerez ve geldiği adres gönderilmez.
+- **Ölçüm** (`Dk.olcumKur`, Simit Fırını'ndaki `www/olcum.js` ile aynı metin): `a0`-`a90` açılış günü, `d0`-`d4` oturum süre aralığı, `k<bölüm>` kazanılan, `x<bölüm>` kaybedilen bölüm (`kg`/`xg` günün kilimi), `pay` paylaşma, `xs` yakalanmayan hata sayısı (mesaj, yığın, adres gitmez). Kimlik, ad, cihaz bilgisi yok. Ayarlar › Anonim ölçüm kapatır. Sunucu: `bulut/worker.js`, sorgular `bulut/olcum.sql` (hata: `olay = 'xs'`).
+- **Uzaktan ayar:** `web/ayar.json` web sayfasıyla yayınlanır; değiştirmek için yalnız o dosya `begimb.github.io/puskul/` altında güncellenir, sürüm gerekmez. Oyun en çok 6 saatte bir indirir, bir sonraki açılışta uygular. Alanlar ve sınırlar `dukkan.js` `AYAR_SINIR` içinde (hediye, dönüş ödülü, eşya ve bölüm akçesi, fiyat ve fırsat yüzdesi, puan isteme eşiği, bildirim saati, süre yüzdesi, bedava devam bölümü); sınır dışı değer yok sayılır, dosya gelmezse gömülü değerler geçerlidir. `kapali`: `puan`, `paylas`, `bilsor`, `firsat`, `olcum` (acil kapatma). Service worker bu dosyayı önbelleğe almaz.
+- **İlerlemeyi taşı:** Ayarlar'da kayıt `PSK1.<base64>.<özet>` kodu olarak verilir, öbür cihazda yapıştırılır (sunucu yok). İçe alınan kod güvensiz girdidir: `Dk.tasiCoz` özeti ve her alanı tür ve sınırla denetler, yalnız bilinen alanları yeni nesneye kopyalar. Bildirim izni, ölçüm kaydı ve süren bölüm taşınmaz.
+- Bunlardan biri değişirse gizlilik sayfaları (`web/gizlilik.html`, `www/gizlilik.html`), `PrivacyInfo.xcprivacy` ve `studio/magaza/puskul.md` birlikte değişir.
+- **Katman:** durağan sahne (`arka`) oyun tuvalinin altında ayrı bir tuvaldir (`#ca`); oyun tuvali her karede silinir, sahne yeniden basılmaz. Sarsıntı, yakınlaşma ve bitiş sahnesinde sahne eskisi gibi tuvale çizilir. Dolabın gölgesi ve ön eşik gibi geçişli boyamalar `sabit()` ile bir kez hazır resme çizilir.
+- **Hız:** makaralar renk başına ayrı şerittir (`g/makara-1..7.webp`); durağan sahne ve hazır resimler ölçü değişmedikçe yeniden çizilmez; desen kâğıdı sahneye bir kez basılır.
