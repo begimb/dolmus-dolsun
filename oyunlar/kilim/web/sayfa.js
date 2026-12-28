@@ -22,6 +22,16 @@
   const serit = document.querySelector('.serit'), odak = () => { serit.tabIndex = serit.scrollWidth > serit.clientWidth ? 0 : -1; };
   if (serit) { odak(); addEventListener('resize', odak); }
 
+  // Videolar: dosya yalnız dokununca iner. Kapağın yerine geçer, adı altında kalır; aynı anda tek video konuşur.
+  document.querySelectorAll('[data-video]').forEach(b => b.addEventListener('click', () => {
+    const y = 'video/1/' + b.dataset.video, v = document.createElement('video'), t = document.createElement('track');
+    v.src = y + '.mp4'; v.poster = y + '.jpg'; v.controls = true; v.playsInline = true; v.setAttribute('aria-label', b.querySelector('b').textContent);
+    t.kind = 'captions'; t.srclang = 'tr'; t.label = 'Türkçe'; t.src = y + '.vtt'; v.append(t);
+    document.querySelectorAll('#videolar video').forEach(o => o.pause());
+    v.addEventListener('play', () => document.querySelectorAll('#videolar video').forEach(o => { if (o !== v) o.pause(); }));
+    b.replaceWith(v, ...b.querySelectorAll('b, b + span')); v.focus(); v.play().catch(() => {});
+  }));
+
   // Destek formu: Atlas Stüdyo'nun ortak destek ucuna yazar (okuma ucu yok). `web` gizli tuzak alandır.
   const f = document.querySelector('form[data-uc]'); if (!f) return;
   const b = f.querySelector('button'), d = f.querySelector('.durum'), m = f.querySelector('textarea');
