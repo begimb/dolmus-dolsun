@@ -100,6 +100,15 @@
   const sureEk = s => s.kisi === 'damla' ? 22 : 15;
   const uygula = (s, g) => { if (g === 'sure') s.kal += sureEk(s) * 1000; if (g === 'raf') s.yer++; if (g === 'mekik') s.mek = 1; };
 
+  // ---- Meydan okuma tahtası: herkese aynı. Günlük listeden seçilir (o günün kilimi değil), raf bir yer geniş, süre makara başına 2,8 sn; karakter gücü, uzaktan ayar ve güçler etkilemez.
+  // MODEL: 56 tahtada dalgın bir sanal oyuncunun kazandığı puanların ortası (bkz. test/meydan-ortak.test.js); yeterli gerçek oyuncu yokken tahmin ve bilgisayar rakip bundan çıkar
+  const MEYDAN = { b: 8, sn: 2.8, model: { ort: 670, ss: 140 } };
+  function meydanKur(M, B, b) {
+    const G = B.gunluk, g = G[(b > 5e7 ? b : M.gunNo(b) + (G.length >> 1)) % G.length], a = { ...g, raf: g.raf + 1, par: g.par + 1 }, s = M.kur(a, a.t);
+    s.kisi = ''; a.sn = Math.round(s.no * MEYDAN.sn); s.kal = a.sn * 1000; return s;
+  }
+  const meydanPuan = (M, Y, s) => Y.puan({ yildiz: M.yildiz(s), hiz: s.kal / (s.a.sn * 1000), bonus: s.tamlar / 6 });
+
   // ---- Günlük görevler: her gün üç görev. b: görevin çıkabileceği ilk bölüm ----
   const GOREV = { kilim: { n: 2, ak: 40 }, yildiz: { n: 5, ak: 50 }, uc: { n: 1, ak: 50 }, zincir: { n: 1, ak: 40 }, tam: { n: 3, ak: 40, b: 6 }, yaris: { n: 1, ak: 60, b: 5 }, gunluk: { n: 1, ak: 50, b: 6 }, guc: { n: 1, ak: 30, b: 2 } }, HEPSI = { ak: 60, guc: 'mekik' }, GOREV_P = 5;
   function gorevler(K, gun) {
@@ -126,8 +135,8 @@
   }
   // ---- Uzaktan ayar: web sayfasıyla yayınlanan ayar.json bu sayıları sürüm çıkarmadan değiştirir. Dosya gelmezse ya da bozuksa gömülü değerler geçerlidir.
   // AYAR_SINIR: [gömülü değer, en az, en çok]; sınır dışı ya da tam sayı olmayan değer tek başına yok sayılır. fiyat, firsat ve sure yüzdedir.
-  // kapali: acil kapatma anahtarları (puan isteme, paylaşma, bildirim izni kartı, günün fırsatı, ölçüm)
-  const AYAR_V = 1, AYAR_KAPALI = ['puan', 'paylas', 'bilsor', 'firsat', 'olcum'], HEDIYE_SINIR = [10, 500];
+  // kapali: acil kapatma anahtarları (puan isteme, paylaşma, bildirim izni kartı, günün fırsatı, ölçüm, meydan okuma)
+  const AYAR_V = 1, AYAR_KAPALI = ['puan', 'paylas', 'bilsor', 'firsat', 'olcum', 'meydan'], HEDIYE_SINIR = [10, 500];
   const AYAR_SINIR = { donus: [100, 0, 500], esya: [25, 0, 200], bolum: [30, 10, 100], fiyat: [100, 50, 200], firsat: [30, 10, 60], puanBolum: [8, 3, 72], puanGun: [3, 1, 30], bilSaat: [19, 9, 21], sure: [100, 80, 150], devam: [10, 0, 72] };
   const var_ = (o, k) => Object.prototype.hasOwnProperty.call(o, k), duz = o => !!o && typeof o === 'object' && !Array.isArray(o), tam = (v, az, cok) => Number.isSafeInteger(v) && v >= az && v <= cok;
   const TABLO = [GUC, KISI, KEDI, TEMA], FIYAT0 = TABLO.map(t => ({ ...t })), PAKET0 = Object.keys(PAKET).map(p => PAKET[p].f), HEDIYE0 = HEDIYE.map(h => h.ak), A = { kapali: [] }, kapali = ad => A.kapali.includes(ad);
@@ -195,6 +204,6 @@
     if (p.length !== 3 || p[0] !== TASI || !p[1] || tasiOzet(p[1]) !== p[2]) return null;
     try { return tasiSuz(JSON.parse(atob(p[1]))); } catch (e) { return null; }
   }
-  const api = { AYAR_SINIR, ayarUygula, kapali, olcumKur, OLCUM, olcumAd, tasiKod, tasiCoz, tasiSuz, tasiOzet,  ESYA, ESYA_AK, yildiz, esyalar, esyaSira, esyaKoy, bildirimPlan, bildirimSor, bildirimCevap, PUAN, puanSor, puanCevap, GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, DONUS, donus, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur };
+  const api = { MEYDAN, meydanKur, meydanPuan, AYAR_SINIR, ayarUygula, kapali, olcumKur, OLCUM, olcumAd, tasiKod, tasiCoz, tasiSuz, tasiOzet,  ESYA, ESYA_AK, yildiz, esyalar, esyaSira, esyaKoy, bildirimPlan, bildirimSor, bildirimCevap, PUAN, puanSor, puanCevap, GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, DONUS, donus, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur };
   if (typeof module !== 'undefined') module.exports = api; else root.Dukkan = api;
 })(this);
