@@ -84,6 +84,8 @@ try {
 
   const c = await cihaz('C', { dil: 'en-US' }); await c.tap('#evV'); await c.waitForSelector('#meT'); await bekle(300); await cek(c, '15-en-menu'); await c.tap('#meR'); await c.waitForSelector('#meO'); await bekle(300); await cek(c, '16-en-rakip'); await c.tap('#meO'); await basla(c); await oyna(c, false); await c.waitForSelector('.meV em'); await bekle(400); await cek(c, '17-en-sonuc');
   const d = await cihaz('D', { w: 844, h: 390 }); await cek(d, '18-yatay-ana'); await d.tap('#evV'); await d.waitForSelector('#meT'); await bekle(300); await cek(d, '19-yatay-menu'); await tasma(d, 'yatay menü');
+  await d.evaluate(() => { localStorage.setItem('kilim_ayar', JSON.stringify({ t: Date.now(), a: { v: 1, kapali: ['meydan'] } })); localStorage.removeItem('meydan_hesap_puskul'); }); await d.reload(); await bekle(1500); kontrol(!(await d.locator('#evV').isVisible()), 'uzaktan kapatılınca düğme yok');
+  await d.evaluate(() => localStorage.setItem('meydan_hesap_puskul', JSON.stringify({ id: 'a'.repeat(32), gizli: 'b'.repeat(64) }))); await d.reload(); await bekle(1500); await d.tap('#evV'); await d.waitForSelector('#meSil'); kontrol(!(await d.locator('#meT, #meR').count()), 'uzaktan kapalıyken de puan kaydı silinebilir');
   kontrol(!hatalar.length, 'sayfa hatası yok'); console.log('SONUÇ: GEÇTİ');
 } catch (e) { console.log(String(e.message || e)); for (const [i, c] of browser.contexts().entries()) for (const p of c.pages()) await p.screenshot({ path: path.join(cikti, `hata-${i}.png`) }).catch(() => {}); console.log('SONUÇ: KALDI'); process.exitCode = 1; }
 finally { await browser.close(); await mf.dispose(); }

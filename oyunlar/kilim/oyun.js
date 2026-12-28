@@ -560,7 +560,7 @@ window.Cizim.hazir.then(() => {
   }
   // ---- Meydan okuma: tek başına (ortalama oyuncu ve sıralamayla kıyas) ya da rakibe karşı. Kurallar meydan.js, tahta Dk.meydanKur ----
   // s.mey = { b: tahta, r: rakip ya da yok }. Ana ilerlemeye, görevlere, seriye dokunmaz; yarım kalan bölüm K.bek'te bekler, meydandan çıkınca geri gelir
-  const Y = window.Meydan, meAg = Y.ag('puskul', canli && !Dk.kapali('meydan')), meAdlar = Object.keys(Dk.KISI), CIZ = '<img class="meI" src="g/o-meydan.webp" alt="">';
+  const Y = window.Meydan, meAg = Y.ag('puskul', canli), meAdlar = Object.keys(Dk.KISI), CIZ = '<img class="meI" src="g/o-meydan.webp" alt="">';
   // Sunucuya giden ad kişisel değil: dokumacının adı + bir kez çekilen sayı
   const meAd = () => D.tr.kisi[K.kisi][0] + ' ' + (K.mn = K.mn || 10 + Math.floor(Math.random() * 90));
   const meYuz = r => meAdlar.find(k => D.tr.kisi[k][0] === r.n.split(' ')[0]) || meAdlar[[...r.n].reduce((a, c) => a + c.charCodeAt(0), 0) % meAdlar.length];
@@ -569,7 +569,7 @@ window.Cizim.hazir.then(() => {
   const meYan = (kim, ad, alt, ruh) => `${Kr.html(kim, ruh)}<b>${ad}</b>${alt}`;
   function meydan() {
     const T = L(), k = Y.temiz(K.m), t = k.tek?.gun === bugun() ? k.tek.p : 0;
-    perde(`<h2>${CIZ}${T.me}</h2><p>${T.meN}</p><button id="meT" class="meB"><img src="g/o-yol.webp" alt=""><b>${T.meT}</b><small>${t ? T.meTb(t) : T.meTn + ' <nobr>· +' + Y.MO.TEK + ' ' + AK + '</nobr>'}</small></button><button id="meR" class="meB">${CIZ}<b>${T.meR}</b><small>${T.meRn(k.g, k.m)}</small></button><p class="meG">${T.meG}${meAg.var() ? ` <button id="meSil">${T.meSil}</button>` : ''}</p><!--alt--><div class="d"><button id="tm" class="yan">${T.tamam}</button></div>`, {
+    perde(`<h2>${CIZ}${T.me}</h2>${Dk.kapali('meydan') ? '' /* uzaktan kapatılınca yalnız puan silme kalır */ : `<p>${T.meN}</p><button id="meT" class="meB"><img src="g/o-yol.webp" alt=""><b>${T.meT}</b><small>${t ? T.meTb(t) : T.meTn + ' <nobr>· +' + Y.MO.TEK + ' ' + AK + '</nobr>'}</small></button><button id="meR" class="meB">${CIZ}<b>${T.meR}</b><small>${T.meRn(k.g, k.m)}</small></button>`}<p class="meG">${T.meG}${meAg.var() ? ` <button id="meSil">${T.meSil}</button>` : ''}</p><!--alt--><div class="d"><button id="tm" class="yan">${T.tamam}</button></div>`, {
       tm: perdeKapat, meT: () => meBas({ b: bugun() }), meR: meAra, meSil: async () => { $('meSil').disabled = true; const ok = await meAg.sil(); if ($('meSil')) $('meSil').textContent = ok ? T.meSilT : T.meSilY; } });
   }
   // Rakip arama: önce sunucudan bölümü yakın gerçek bir oyuncu; yoksa ya da ağ yoksa bilgisayar rakip, kartta öyle yazar
@@ -692,7 +692,7 @@ window.Cizim.hazir.then(() => {
     $('evH').className = 'evY' + (haz ? ' haz' : ''); $('evH').lastChild.textContent = haz ? T.hediye : T.yarin; $('evH').setAttribute('aria-label', (haz ? T.hediye + ', ' + T.hedB(Dk.hediyeN(K).ak) : T.yarin + ', ' + T.hedY));
     $('evO').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500l12.500 7.500L7 19.500z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><s class="par"></s><span>${suren() ? T.devam : ad}</span>`; $('evB2').textContent = [suren() && ad, T.mot[a.ad][0], !suren() && a.zor && T.zor, K.seri > 1 && T.seri(K.seri)].filter(Boolean).join(' · ');
     const gb = Dk.gorevler(K, bugun()).filter(g => !g.al).length, gh = Dk.gorevBekleyen(K, bugun()), yd = Dk.yolDurum(K, AY()), yb = yd.acik - yd.al; $('evG').lastChild.textContent = gb || ''; $('evG').lastChild.className = gh ? 'haz' : ''; $('evG').setAttribute('aria-label', T.gorev + (gb ? ', ' + T.gvA(gb) : '')); $('evU').lastChild.textContent = yb || ''; $('evU').lastChild.className = 'haz'; const eh = Dk.esyalar(K).filter(e => e.hazir).length; $('evE').lastChild.textContent = eh || ''; $('evE').lastChild.className = 'haz'; $('evE').setAttribute('aria-label', T.esT + (eh ? ', ' + eh : '') + ', ★ ' + Dk.yildiz(K)); $('evU').setAttribute('aria-label', T.yol + ', ' + (yd.esik ? T.yolA(yd.kalan) : T.yolTam));
-    $('evV').hidden = K.b < Dk.MEYDAN.b || Dk.kapali('meydan'); $('evV').className = 'evY' + (Y.temiz(K.m).tek?.gun === bugun() ? '' : ' haz'); $('evV').lastChild.textContent = T.meK; $('evV').setAttribute('aria-label', T.me);
+    $('evV').hidden = Dk.kapali('meydan') ? !meAg.var() : K.b < Dk.MEYDAN.b; $('evV').className = 'evY' + (Y.temiz(K.m).tek?.gun === bugun() ? '' : ' haz'); $('evV').lastChild.textContent = T.meK; $('evV').setAttribute('aria-label', T.me);
     Kr.resim(K.kisi, 'iyi'); $('evK').src = Kr.yol(K.kisi, 'sevinc'); $('evK').hidden = K.kisi === 'tekir';
     const alt = [`${bit}/${B.length}`, kap ? KILIT + 6 : haftam().length + '/7', `${K.kisiler.length}/${Object.keys(Dk.KISI).length}`, `${K.temalar.length}/${Object.keys(Dk.TEMA).length}`];
     $('evS').innerHTML = T.sekE.map((t, i) => `<button data-e="${i}" ${i === 1 && kap ? 'disabled' : ''}>${i === 2 ? Kr.html(K.kisi, 'iyi') : '<canvas></canvas>'}<b>${t}</b><small>${alt[i]}</small></button>`).join('');
