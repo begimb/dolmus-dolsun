@@ -155,7 +155,79 @@ def pamuk(i): # kuzu: yün bulutu, siyah yüz
     if i == 'uzgun': kure((.045, .03, .07), (.27, -.45, Z - .11), mal('yas', '#8fe0ff', .05, 1, isima=.3))
     if i == 'telas': kure((.07, .05, .09), (.6, -.4, Z + .42), mal('ter', '#7fdcff', .05, 1, isima=.25))
     ip([(.38 * math.cos(q), -.06 + .36 * math.sin(q), -.4) for q in [j * TAU / 24 for j in range(24)]], .055, mal('tasma', '#1f62e6', .3, .6), True); g = altin(.15); kure((.12, .12, .13), (0, -.47, -.5), g); kutu((.03, .02, .1), (0, -.59, -.54), mal('yarik', '#5a3208', .5), .008); cicek(-.3, -.42, Z + .52, '#ff5a7a', 1.1)
-KISI = {'elif': elif_, 'zeynep': zeynep, 'hasan': hasan, 'ayse': ayse, 'kemal': kemal, 'tekir': tekir, 'defne': defne, 'mert': mert, 'nazli': nazli, 'efe': efe, 'karabas': karabas, 'pamuk': pamuk}
+# --- Üçüncü on dokumacı (27.12.2026): her birinin tipi ayrı ---
+def gozluk(m, r=.15): [halka(r, .02, (e * .205, -.55, Z + .035), m, (P / 2, 0, 0)) for e in (-1, 1)]; ip([(-.06, -.55, Z + .05), (0, -.57, Z + .08), (.06, -.55, Z + .05)], .02, m, derece=2)
+def yaka(renk='#ffffff'): [kure((.24, .12, .13), (e * .17, -.3, -.55), mal('yaka', renk, .5, .2, 0, .3), (0, -e * .5, 0)) for e in (-1, 1)]
+def bade(i): # desenci: bal sarısı yüksek at kuyruğu, mor kurdele
+    sa = mal('sac', '#e8a83a', .4, .5, 0, .2); bas('#ffd2ae', i, '#3a8ad6', 1, '#a86a1c', .026)
+    kure((.56, .52, .52), (0, .13, Z + .12), sa); kure((.3, .1, .12), (-.12, -.33, Z + .43), sa, (0, -.35, 0)); kure((.2, .1, .1), (.3, -.31, Z + .38), sa, (0, .7, 0))
+    [kure((.19 - j * .02, .17, .18), (.52 + .08 * j, .2, Z + .5 - j * .19), sa) for j in range(5)]
+    k = mal('kurdele', '#a033d6', .35, .6); [kure((.14, .06, .1), (.4 + d * .11, .1, Z + .6), k, (0, d * .5, 0)) for d in (-1, 1)]; kure(.06, (.4, .05, Z + .6), k)
+    govde('#12c0a8'); yaka(); cicek(0, -.44, -.62, '#ffbe0a', 1); [baklava(x, -.37, -.92, .1, '#a033d6', .1) for x in (-.4, .4)]
+def damla(i): # boyacı: kızıl küt saç, yuvarlak gözlük, boya lekeli önlük
+    sa = mal('sac', '#d8521c', .4, .5, 0, .2); bas('#ffd9bc', i, '#2f8f63', 1, '#a8401a', .026)
+    kure((.57, .53, .53), (0, .13, Z + .12), sa); kure((.47, .12, .13), (0, -.35, Z + .42), sa); [kure((.2, .3, .36), (e * .47, .06, Z - .12), sa) for e in (-1, 1)]
+    for e in (-1, 1):
+        for q in range(3): kure(.017, (e * (.25 + .06 * q), -.462 + .02 * q, Z - .1 - .03 * (q % 2)), mal('cil', '#d98a56', .6))
+    gozluk(mal('cerceve', '#143a86', .3, .7), .16)
+    govde('#fff0d0'); on_ = mal('onluk', '#12a856', .55, .15, 0, .3); kutu((.62, .3, .7), (0, -.24, -1.02), on_, .1); [ip([(e * .25, -.36, -.72), (e * .3, -.22, -.5), (e * .3, .05, -.42)], .05, on_, derece=2) for e in (-1, 1)]
+    for x, z, r, b in ((-.16, -.86, '#e3122b', .06), (.12, -.8, '#ffbe0a', .05), (.02, -.98, '#1f62e6', .055), (.2, -.96, '#a033d6', .04)): kure((b, .03, b), (x, -.4, z), mal('boya', r, .2, .8))
+def sude(i): # çiçekçi: uzun düz siyah saç, çiçek tacı
+    sa = mal('sac', '#1c1418', .25, .8, 0, .1); bas('#f4b88a', i, '#5a2a10', 1, '#1c120c', .028)
+    kure((.57, .53, .54), (0, .13, Z + .12), sa); [kure((.27, .1, .12), (e * .2, -.32, Z + .43), sa, (0, e * .55, 0)) for e in (-1, 1)]
+    for e in (-1, 1): birles([kure((.2, .26, .5), (e * .5, .12, Z - .2)), kure((.19, .24, .4), (e * .52, .1, Z - .75))], sa, .03, 8)
+    for j in range(-3, 4): q = j * .3; cicek(.56 * math.sin(q), .1 - .53 * math.cos(q), Z + .43, ['#ff5a7a', '#ffffff', '#ffbe0a'][j % 3], 1)
+    govde('#ff7fa8'); g = mal('yaprak', '#12a856', .4, .4); [silindir(.06, .03, (.36 * math.cos(q), -.12 - .33 * math.sin(q), -.5 - .2 * math.sin(q)), g, .01, (P / 2, 0, 0)) for q in [P * (.1 + .1 * j) for j in range(9)]]; cicek(0, -.46, -.72, '#ffffff', 1.2)
+def tugce(i): # terzi: kumral topuz, inci küpe, boynunda mezura
+    sa = mal('sac', '#7a4a26', .35, .6, 0, .15); bas('#ffcba4', i, '#6a4a1c', 1, '#4a2a14', .026)
+    kure((.56, .52, .52), (0, .13, Z + .12), sa); kure((.34, .1, .13), (.1, -.33, Z + .43), sa, (0, .3, 0)); kure((.18, .1, .1), (-.32, -.3, Z + .37), sa, (0, -.8, 0)); kure((.25, .24, .19), (0, .16, Z + .63), sa); halka(.2, .03, (0, .16, Z + .52), mal('toka', '#e3122b', .3, .6))
+    inci = mal('inci', '#fff8ee', .15, 1); [kure(.065, (e * .51, -.1, Z - .22), inci) for e in (-1, 1)]
+    govde('#143a86'); yaka(); me = mal('mezura', '#ffbe0a', .4, .3); [ip([(e * .3, -.18, -.48), (e * .24, -.38, -.7), (e * .2, -.42, -1.1)], .04, me, derece=2) for e in (-1, 1)]
+    for e in (-1, 1):
+        for j in range(4): kutu((.012, .02, .05), (e * .225 - e * j * .012, -.43, -.76 - j * .09), mal('cz', '#143a86', .4), .003)
+def hulya(i): # öğretmen: kısa dalgalı kır saç, kırmızı gözlük, mor şal
+    sa = mal('sac', '#b8a89a', .45, .4, 0, .2); bas('#ffc9a6', i, '#4a6a8a', 1, '#8a7a6e', .028)
+    l = [kure((.55, .52, .5), (0, .13, Z + .14))]
+    for j in range(9): q = P * (j / 8); l.append(kure(.17, (.5 * math.cos(q), -.02 - .05 * math.sin(q), Z + .12 + .42 * math.sin(q))))
+    l += [kure(.16, (e * .5, .08, Z - .12)) for e in (-1, 1)]; birles(l, sa, .03, 5); [kure((.2, .1, .11), (x, -.34, Z + .44), sa, (0, x * 1.4, 0)) for x in (-.25, 0, .25)]
+    gozluk(mal('cerceve', '#e3122b', .25, .8), .155); inci = mal('inci', '#fff8ee', .15, 1); [kure(.03, (.34 * math.cos(q), -.1 - .32 * math.sin(q), -.47 - .12 * math.sin(q)), inci) for q in [P * (.08 + .07 * j) for j in range(13)]]
+    govde('#fff0d0'); s = mal('sal', '#8a2fc0', .6, .1, 0, .4); [kure((.38, .4, .48), (e * .46, .04, -.86), s) for e in (-1, 1)]; [baklava(e * .45, -.36, -.9, .11, '#ffbe0a', .1) for e in (-1, 1)]
+def ibrahim(i): # bakırcı: kel, gür kara sakal, deri önlük
+    bas('#c98452', i, '#3a1c0a', 0, '#1c100a', .05, .02, 1.2); sk = mal('sakal', '#1c120e', .6, .15, 0, .3)
+    birles([kure((.43, .33, .32), (0, -.12, Z - .42)), kure((.14, .24, .34), (-.45, -.04, Z - .14)), kure((.14, .24, .34), (.45, -.04, Z - .14)), kure((.3, .2, .2), (0, -.2, Z - .66))], sk, .025, 6)
+    for e in (-1, 1): ip([(0, -.515, Z - .175), (e * .11, -.535, Z - .185), (e * .22, -.47, Z - .25)], .05, sk, incelt=[.9, 1, .4], derece=2)
+    govde('#fff0d0'); on_ = mal('onluk', '#8a4a22', .6, .1, 0, .3); kutu((.66, .3, .7), (0, -.24, -1.02), on_, .1); [ip([(e * .27, -.36, -.72), (e * .32, -.22, -.5), (e * .3, .05, -.42)], .055, on_, derece=2) for e in (-1, 1)]
+    b = altin(.2, '#e07a34'); [kure(.05, (e * .26, -.4, -.76), b) for e in (-1, 1)]; silindir(.13, .04, (0, -.41, -.98), b, .015, (P / 2, 0, 0)); halka(.09, .018, (0, -.43, -.98), b, (P / 2, 0, 0))
+def huseyin(i): # saatçi: taralı kır saç, kısa kır sakal, altın gözlük, köstekli yelek
+    bas('#eeb086', i, '#4a5a6a', 0, '#9a948c', .04, 0, 1.15); sa = mal('sac', '#c4beb4', .5, .3, 0, .2)
+    kure((.54, .5, .44), (0, .15, Z + .16), sa); kure((.36, .12, .12), (-.08, -.3, Z + .47), sa, (0, -.3, 0)); [kure((.1, .16, .2), (e * .47, -.02, Z + .06), sa) for e in (-1, 1)]
+    birles([kure((.4, .3, .25), (0, -.12, Z - .38)), kure((.12, .2, .26), (-.44, -.04, Z - .18)), kure((.12, .2, .26), (.44, -.04, Z - .18))], sa, .025, 6)
+    for e in (-1, 1): ip([(0, -.515, Z - .175), (e * .1, -.53, Z - .185), (e * .2, -.47, Z - .235)], .04, sa, incelt=[.9, 1, .4], derece=2)
+    gozluk(altin(.15), .145); govde('#fff6e2'); ye = mal('yelek', '#1f6a4a', .6, .1, 0, .5)
+    for e in (-1, 1): kure((.38, .4, .5), (e * .45, .03, -.84), ye)
+    g = altin(); ip([(-.3, -.4, -.8), (-.1, -.44, -.95), (.12, -.44, -.9), (.28, -.4, -.78)], .02, g); silindir(.085, .035, (.28, -.42, -.88), g, .012, (P / 2, 0, 0)); [kure(.035, (0, -.38, -.7 - j * .16), mal('dg', '#3a2a14', .3, .6)) for j in range(3)]
+def can(i): # kurye: kıvırcık saç, turuncu kapüşonlu
+    sa = mal('sac', '#4a2812', .5, .3, 0, .3); bas('#e8a878', i, '#5a3214', 0, '#3a1c0a', .034, 0, 1.05)
+    l = [kure((.53, .5, .46), (0, .13, Z + .14))]
+    for a in range(3):
+        for j in range(8 - a * 2): q = P * ((j + .5) / (8 - a * 2)); l.append(kure(.15, (.5 * (1 - a * .22) * math.cos(q), -.12 + a * .16 - .05 * math.sin(q), Z + .16 + (.37 + a * .05) * math.sin(q))))
+    birles(l, sa, .028, 3)
+    m = govde('#ff7a1c'); birles([kure((.52, .34, .3), (0, .3, -.36))], m, .03, 6); halka(.36, .09, (0, .02, -.42), m, (.25, 0, 0)); ku = mal('ip', '#fff6e2', .6); [ip([(e * .12, -.33, -.48), (e * .13, -.42, -.7), (e * .11, -.44, -.9)], .022, ku, derece=2) for e in (-1, 1)]; [kure(.035, (e * .11, -.45, -.92), ku) for e in (-1, 1)]
+    kutu((.34, .06, .2), (0, -.44, -1.08), mal('cep', '#e0641a', .55, .12), .04)
+def tevfik(i): # aşçı: kabarık kep, pos kara bıyık, yeşil fular
+    bas('#f0b890', i, '#3a2a14', 0, '#1c1008', .05, -.06, 1.3); bi = mal('biyik', '#221208', .5, .3, 0, .2); z = {'sevinc': .035, 'uzgun': -.02}.get(i, 0)
+    for e in (-1, 1): ip([(0, -.52, Z - .185 + z), (e * .12, -.545, Z - .2 + z), (e * .26, -.5, Z - .22 + z), (e * .36, -.44, Z - .17 + z)], .08, bi, incelt=[.8, 1.1, .8, .25]); kure((.08, .13, .17), (e * .47, -.05, Z + .1), bi)
+    b = mal('kep', '#ffffff', .55, .15, 0, .3); silindir(.46, .2, (0, .06, Z + .45), b, .05); l = [kure((.4, .38, .2), (0, .06, Z + .62))]
+    for j in range(7): q = j * TAU / 7; l.append(kure(.21, (.38 * math.cos(q), .06 + .36 * math.sin(q), Z + .6)))
+    birles(l, b, .03, 6)
+    govde('#ffffff'); d = mal('dg', '#143a86', .3, .6); [kure(.04, (e * .14, -.4, -.72 - j * .15), d) for e in (-1, 1) for j in range(3)]
+    f = mal('fular', '#12a856', .45, .3, 0, .3); ip([(.34 * math.cos(q), .02 - .36 * math.sin(q), -.46 - .04 * math.sin(q)) for q in [TAU * j / 24 for j in range(24)]], .075, f, True); [kure((.07, .05, .14), (e * .09, -.4, -.62), f, (0, -e * .4, 0)) for e in (-1, 1)]
+def erden(i): # bahçıvan: hasır şapka, sarı saç, keçi sakalı, askılı tulum
+    sa = mal('sac', '#e0b04a', .45, .4, 0, .2); bas('#f6c096', i, '#2f7a3a', 0, '#b8862a', .036, 0, 1.1)
+    kure((.53, .5, .44), (0, .14, Z + .12), sa); [kure((.18, .1, .1), (x, -.34, Z + .34), sa, (0, x * 1.2, 0)) for x in (-.24, 0, .24)]; [kure((.08, .13, .22), (e * .47, -.05, Z + .02), sa) for e in (-1, 1)]; kure((.1, .07, .11), (0, -.4, Z - .43), sa)
+    h = mal('hasir', '#f2cc6a', .7, .05, 0, .3); o = kure((.82, .78, .07), (0, .08, Z + .43), h); o.rotation_euler = (.12, 0, 0); kure((.47, .45, .34), (0, .1, Z + .56), h); silindir(.475, .1, (0, .1, Z + .52), mal('bant', '#12a856', .5, .2, 0, .3), .03)
+    govde('#fff0d0'); t = mal('tulum', '#2f8f63', .55, .15, 0, .3); kutu((.62, .3, .66), (0, -.24, -1.04), t, .1); [ip([(e * .25, -.36, -.74), (e * .3, -.22, -.5), (e * .3, .05, -.42)], .055, t, derece=2) for e in (-1, 1)]; [kure(.045, (e * .25, -.4, -.78), altin()) for e in (-1, 1)]; cicek(0, -.42, -.98, '#ff5a7a', 1.1)
+KISI = {'elif': elif_, 'zeynep': zeynep, 'hasan': hasan, 'ayse': ayse, 'kemal': kemal, 'tekir': tekir, 'defne': defne, 'mert': mert, 'nazli': nazli, 'efe': efe, 'karabas': karabas, 'pamuk': pamuk, 'bade': bade, 'damla': damla, 'sude': sude, 'tugce': tugce, 'hulya': hulya, 'ibrahim': ibrahim, 'huseyin': huseyin, 'can': can, 'tevfik': tevfik, 'erden': erden}
 if __name__ == '__main__':
     for ad in sys.argv[2:] or KISI:
         k, _, i = ad.partition('-')

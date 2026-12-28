@@ -44,8 +44,11 @@ try {
     const [x, y] = await p.evaluate(() => __kl.yer(0)); if (mobil) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y);
     await p.waitForFunction(() => __kl.s.hamle === 1 && !__kl.mesgul); await cek('3-hamle');
     const mf = await p.evaluate(async () => { const m = await (await fetch(document.querySelector('link[rel=manifest]').href)).json(); return Promise.all(m.icons.map(async i => (await fetch(i.src)).status)); }); assert(mf.length && mf.every(s => s === 200), 'simge eksik');
+    // Kedi görünümleri ilk kurulumda inmez; ilk istendiğinde önbelleğe girer ve internetsiz de gelir
+    assert.equal(await p.evaluate(() => caches.match('g/bere-ked-otur.webp').then(v => !!v)), false, 'görünüm ilk kurulumda indi');
+    assert.equal(await p.evaluate(() => fetch('g/bere-ked-otur.webp').then(r => r.status)), 200); await p.waitForFunction(() => caches.match('g/bere-ked-otur.webp').then(v => !!v));
     // İnternetsiz: oyun yine açılır
-    await c.setOffline(true); await p.reload(); await p.waitForFunction(() => window.__kl?.s && !__kl.mesgul); await p.waitForTimeout(800); await cek('4-internetsiz');
+    await c.setOffline(true); assert.equal(await p.evaluate(() => fetch('g/bere-ked-otur.webp').then(r => r.status)), 200, 'görünüm internetsiz gelmedi'); await p.reload(); await p.waitForFunction(() => window.__kl?.s && !__kl.mesgul); await p.waitForTimeout(800); await cek('4-internetsiz');
     const eksik = await p.evaluate(() => [...document.querySelectorAll('img[src]')].filter(i => !(i.complete && i.naturalWidth)).map(i => i.getAttribute('src'))); assert.deepEqual(eksik, [], 'resim internetsiz gelmedi');
     await p.goto(url + tanitim); await p.evaluate(() => document.fonts.ready); await cek('5-indir-internetsiz'); // tanıtım sayfası internetsiz de kendi yazı tipiyle açılır
     assert(await p.evaluate(() => [...document.fonts].some(f => /Fredoka/.test(f.family) && f.status === 'loaded')), 'tanıtım sayfasında yazı tipi internetsiz gelmedi');

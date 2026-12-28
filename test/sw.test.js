@@ -43,3 +43,12 @@ test('service worker: kabuk listesindeki her dosya www içinde var (biri eksikse
   for (const y of ['destek.html', 'gizlilik.html', 'indir.html', 'sayfa.css', 'sayfa.js']) assert(liste.includes(y), y);
   for (const y of liste) assert(fs.existsSync(path.join(__dirname, '../www', y || 'index.html')), y);
 });
+
+test('service worker: uzaktan ayar (ayar.json) önbelleğe girmez, hep ağdan okunur', async () => {
+  const s = kur(); await s.kurulum();
+  assert.equal(await s.git('ayar.json', 'cors'), undefined, 'service worker araya girmemeli');
+  assert.equal(await s.git('ayar.json?x=1', 'cors'), undefined);
+  assert(![...s.depo.keys()].some(k => k.includes('ayar.json')), 'ayar.json önbelleğe yazıldı');
+  assert.equal(await s.git('sayfa.css', 'no-cors'), 'kabuk:./sayfa.css', 'öteki dosyalar önbellekten gelmeye devam eder');
+  assert(!KAYNAK.match(/const SHELL = \[([\s\S]*?)\];/)[1].includes('ayar.json'));
+});

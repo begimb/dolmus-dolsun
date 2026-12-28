@@ -58,6 +58,30 @@ test('iOS: UMP gerekiyorsa form, sonra ATT, sonra başlatma', async () => {
   assert.equal(p.isTesting, false); assert.equal(p.adId, IDS.ios.rewarded);
 });
 
+test('açılış: izin formu ya da ATT gerekecekse pencere açılmaz, ilk ödüllü reklamda sorulur', async () => {
+  const A = fakeAdMob({ consent: { status: 'REQUIRED', isConsentFormAvailable: true, canRequestAds: false } });
+  const ads = createAds({ AdMob: A, platform: 'ios', storage: memStore() });
+  assert.equal(await ads.startQuiet(), false);
+  const ad = () => A.calls.map(c => c[0]);
+  assert.ok(!ad().some(n => /showConsentForm|requestTrackingAuthorization|initialize/.test(n)), 'açılışta pencere ve SDK yok');
+  let odul = 0; ads.rewarded(() => odul++, () => {}); await flush();
+  assert.ok(ad().includes('showConsentForm') && ad().includes('requestTrackingAuthorization') && ad().includes('showRewardVideoAd'));
+  A.emit(EV.rewReward); A.emit(EV.rewDismissed); assert.equal(odul, 1);
+});
+
+test('açılış: pencere gerekmiyorsa sessizce başlar; iOS\'ta yalnız ATT bekliyorsa da ertelenir ve 7. bölüm sonunda sorulur', async () => {
+  const A = fakeAdMob();
+  assert.equal(await createAds({ AdMob: A, platform: 'android', storage: memStore() }).startQuiet(), true);
+  assert.ok(A.calls.some(c => c[0] === 'initialize'));
+  const B = fakeAdMob(), ads = createAds({ AdMob: B, platform: 'ios', storage: memStore() });
+  assert.equal(await ads.startQuiet(), false);
+  for (const n of [1, 5, 6]) await ads.interstitialAfterLevel(n);
+  assert.ok(!B.calls.some(c => c[0] === 'requestTrackingAuthorization'), 'ilk bölümlerde sorulmaz');
+  await ads.interstitialAfterLevel(7); await flush();
+  assert.ok(B.calls.some(c => c[0] === 'requestTrackingAuthorization') && B.calls.some(c => c[0] === 'initialize'));
+  assert.equal(B.calls.filter(c => c[0] === 'initialize').length, 1);
+});
+
 test('izin yoksa reklam istenmez, ödüllü onFail(unavailable)', async () => {
   const A = fakeAdMob({ consent: { status: 'REQUIRED', isConsentFormAvailable: false, canRequestAds: false } });
   const ads = createAds({ AdMob: A, platform: 'android', storage: memStore() });
@@ -67,6 +91,33 @@ test('izin yoksa reklam istenmez, ödüllü onFail(unavailable)', async () => {
   await flush();
   assert.equal(got, false); assert.equal(why, 'unavailable');
   assert.ok(!A.calls.some(c => c[0] === 'initialize'));
+});
+
+test('izin sonucu belli olmadan hiçbir reklam isteği gitmez; izin reddedilirse hiç gitmez ve gösterilmez', async () => {
+  const A = fakeAdMob({ consent: { status: 'REQUIRED', isConsentFormAvailable: true, canRequestAds: false } });
+  A.showConsentForm = (...a) => { A.calls.push(['showConsentForm', ...a]); return Promise.resolve({ status: 'OBTAINED', isConsentFormAvailable: true, canRequestAds: false }); }; // oyuncu reddetti
+  const ads = createAds({ AdMob: A, platform: 'android', storage: memStore() });
+  const istek = () => A.calls.filter(c => /^prepare|^show(Interstitial|RewardVideoAd)/.test(c[0])).length;
+  assert.equal(await ads.startQuiet(), false);
+  for (const n of [1, 2, 3, 4, 5, 6]) { assert.equal(await ads.interstitialAfterLevel(n), false); await flush(); }
+  assert.equal(istek(), 0, '1-6. bölüm sonu: izin sorulmadan istek yok');
+  assert.ok(!A.calls.some(c => c[0] === 'showConsentForm'));
+  assert.equal(await ads.interstitialAfterLevel(7), false); await flush();
+  assert.equal(A.calls.filter(c => c[0] === 'showConsentForm').length, 1, '7. bölüm sonunda izin formu');
+  for (const n of [8, 9, 12, 15]) { assert.equal(await ads.interstitialAfterLevel(n), false); await flush(); }
+  let fail = null; ads.rewarded(() => { fail = 'odul'; }, w => { fail = w; }); await flush();
+  assert.equal(fail, 'unavailable'); assert.equal(istek(), 0, 'izin reddi: hiçbir reklam isteği ve gösterimi yok');
+});
+
+test('izin formu açıkken bölüm sonu bekler: söz, form kapanınca çözülür (sonraki bölüm o zaman başlar)', async () => {
+  const A = fakeAdMob({ consent: { status: 'REQUIRED', isConsentFormAvailable: true, canRequestAds: false } });
+  let kapat; A.showConsentForm = () => new Promise(r => { kapat = () => r({ status: 'OBTAINED', isConsentFormAvailable: true, canRequestAds: true }); });
+  const ads = createAds({ AdMob: A, platform: 'android', storage: memStore() });
+  await ads.startQuiet();
+  let bitti = false; const p = ads.interstitialAfterLevel(7).then(v => { bitti = true; return v; });
+  await flush(); assert.equal(bitti, false, 'form açıkken oyun ilerlemez'); assert.equal(typeof kapat, 'function');
+  kapat(); assert.equal(await p, false); await flush();
+  assert.ok(A.calls.some(c => c[0] === 'prepareInterstitial'), 'izin verildi: reklam şimdi yüklenir');
 });
 
 test('ödül yalnız Rewarded olayından sonra, reklam kapanınca verilir; sonra yeniden yüklenir', async () => {
@@ -229,8 +280,8 @@ const oyunIslev = (ad, ortam) => {
 };
 
 test('tarayıcı: ödüllü reklam ödülü bedava verilmez; uygulamada akış aynı', async () => {
-  const bildirim = []; let zamanlayici = 0;
-  const ortam = { window: {}, toast: m => bildirim.push(m), setTimeout: () => { zamanlayici++; }, D: 1 };
+  const bildirim = [], olculen = []; let zamanlayici = 0;
+  const ortam = { olcum: { say: k => olculen.push(k) }, window: {}, toast: m => bildirim.push(m), setTimeout: () => { zamanlayici++; }, D: 1, ekCall: () => {} };
   let odul = 0, hata = null;
   oyunIslev('playAd', ortam)({ isConnected: true }, () => odul++, why => { hata = why; });
   assert.equal(zamanlayici, 0, 'sahte bekleme kalktı');
@@ -244,8 +295,8 @@ test('tarayıcı: ödüllü reklam ödülü bedava verilmez; uygulamada akış a
   const pencere = { isConnected: true };
   oyunIslev('playAd', ortam)(pencere, () => odul++, why => { hata = why; });
   assert.equal(cagri.length, 1, 'uygulamada gerçek reklam istenir');
-  cagri[0][1]('unavailable'); assert.equal(odul, 0); assert.equal(hata, 'unavailable'); assert.deepEqual(bildirim, ['Reklam şu an yok']);
-  cagri[0][0](); assert.equal(odul, 1, 'reklam bitince ödül');
+  cagri[0][1]('unavailable'); assert.equal(odul, 0); assert.equal(hata, 'unavailable'); assert.deepEqual(bildirim, ['Reklam şu an yok']); assert.deepEqual(olculen, [], 'yarım reklam ölçülmez');
+  cagri[0][0](); assert.equal(odul, 1, 'reklam bitince ödül'); assert.deepEqual(olculen, ['od']);
   pencere.isConnected = false; cagri[0][0](); assert.equal(odul, 1, 'pencere kapandıysa ödül yok');
 });
 

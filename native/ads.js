@@ -51,6 +51,7 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
   let npa = false;
   let privacyReq = false;
   let ready = Promise.resolve(false);
+  let ok = false; // izin akışı bitti ve reklam istenebilir: bu olmadan hiçbir reklam isteği gitmez, yüklenmiş reklam gösterilmez
   const loaded = { rew: false, int: false };
   const loading = { rew: null, int: null };
   let rew = null; // ekrandaki/yüklenen ödüllü reklam oturumu
@@ -59,6 +60,7 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
   const wait = ms => new Promise(r => setTimeout(() => r(false), ms));
 
   function prep(k) {
+    if (!ok) return Promise.resolve(false);
     if (loaded[k]) return Promise.resolve(true);
     if (!loading[k]) {
       const opts = { adId: k === 'rew' ? ids.rewarded : ids.interstitial, isTesting, npa };
@@ -95,11 +97,24 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
       AdMob.addListener(EV.intDismissed, () => { loaded.int = false; if (intFinish) intFinish(true); prep('int'); }),
       AdMob.addListener(EV.intFailedToShow, () => { loaded.int = false; if (intFinish) intFinish(false); prep('int'); }),
     ]);
+    ok = true;
     prep('rew'); prep('int');
     return true;
   }
 
-  function start() { ready = init().catch(e => { log('reklam başlatılamadı', e && e.message); return false; }); return ready; }
+  let started = false;
+  function start() { if (!started) { started = true; ready = init().catch(e => { log('reklam başlatılamadı', e && e.message); return false; }); } return ready; }
+
+  // Açılışta çağrılır: izin formu ya da ATT penceresi çıkmayacaksa hemen başlatır. Çıkacaksa oyunu örtmesin diye
+  // ilk reklam fırsatına bırakır: ödüllü reklam düğmesine ilk basış ya da geçiş reklamı serbest kalmadan önceki bölüm sonu.
+  async function startQuiet() {
+    try {
+      const c = await AdMob.requestConsentInfo();
+      if (c.status === 'REQUIRED' && c.isConsentFormAvailable) return false;
+      if (platform === 'ios' && (await AdMob.trackingAuthorizationStatus()).status === 'notDetermined') return false;
+    } catch (e) { log('izin bilgisi alınamadı', e && e.message); return false; }
+    return start();
+  }
 
   function rewarded(onReward, onFail) {
     const fail = why => { if (onFail) try { onFail(why); } catch (e) { log(e); } };
@@ -111,7 +126,7 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
       if (res === 'ok' && s.got) onReward(); else fail(res === 'ok' ? 'cancel' : res);
     };
     (async () => {
-      if (!(await ready)) return s.finish('unavailable');
+      if (!(await start())) return s.finish('unavailable');
       if (!(await Promise.race([prep('rew'), wait(loadWaitMs)]))) return s.finish('unavailable');
       if (s.done) return;
       try {
@@ -129,6 +144,9 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
   function interstitialAfterLevel(levelNo, { lost = false } = {}) {
     const st = cap.noteLevelDone(cap.load(storage));
     cap.save(storage, st);
+    // İzin penceresi bölüm sonunda, ilk geçiş reklamından önce. Söz, pencere kapanınca çözülür: oyun sonraki bölümü (ve saati) o zaman başlatır.
+    if (!started && levelNo >= cap.RULES.freeLevels - 1) return new Promise(r => { const t = setTimeout(r, stuckMs); start().then(() => { clearTimeout(t); r(); }, () => { clearTimeout(t); r(); }); }).then(() => false);
+    if (!ok) return Promise.resolve(false);
     if (!loaded.int) { prep('int'); return Promise.resolve(false); }
     if (rew || intFinish || !cap.canShow(st, { levelNo, now: now(), lost })) return Promise.resolve(false);
     return new Promise(resolve => {
@@ -146,5 +164,5 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
     return AdMob.showPrivacyOptionsForm().then(() => true, e => { log('gizlilik formu açılamadı', e && e.message); return false; });
   }
 
-  return { start, rewarded, interstitialAfterLevel, privacyRequired, showPrivacyOptions };
+  return { start, startQuiet, rewarded, interstitialAfterLevel, privacyRequired, showPrivacyOptions };
 }

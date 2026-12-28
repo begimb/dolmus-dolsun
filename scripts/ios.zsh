@@ -24,8 +24,15 @@ cap() {
   local major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
   if (( major >= 24 )); then npx cap "$@"; else npx -y node@24 node_modules/@capacitor/cli/bin/capacitor "$@"; fi
 }
+# npm ci: node_modules yoksa ya da package-lock.json son kurulumdan beri değiştiyse (yeni eklenti sessizce düşmesin).
+deps() {
+  local ozet=$(shasum -a 256 package-lock.json | cut -d' ' -f1)
+  [[ -d node_modules && $(cat node_modules/.kilit-ozet 2>/dev/null) == $ozet ]] && return 0
+  npm ci
+  print -r -- $ozet > node_modules/.kilit-ozet
+}
 prepare() {
-  [[ -d node_modules ]] || npm ci
+  deps
   npm test
   npm run build
   # Yalnız ekran görüntüsü için: oyunun kendi URL parametreleriyle (ör. level=4&city=istanbul) o bölümden aç.
@@ -61,10 +68,10 @@ KILIM=oyunlar/kilim/uygulama
 KILIM_DD=${KILIM_DD:-$HOME/Library/Developer/Xcode/DerivedData/kilim}
 # Kilim kabuğunun web dosyalarını ve eklentilerini hazırlar; "oto" verilirse ilk iki bölümü kendisi oynar (yalnız simülatör).
 prepare_kilim() {
-  [[ -d node_modules ]] || npm ci
+  deps
   npm test
   ( cd $KILIM
-    [[ -d node_modules ]] || npm ci
+    deps
     npm run www
     [[ ${1:-} == oto ]] && node deneme/oto.mjs
     cap sync ios )

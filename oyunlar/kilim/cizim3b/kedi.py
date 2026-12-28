@@ -1,9 +1,12 @@
 # Atölyenin kedisi Püskül: turuncu tekir. Kullanım: python kedi.py çıktı-klasörü [uyur bak mutlu uzgun]
 from ortak import *
 P = math.pi
+# Kedinin görünümü: KEDI ortam değişkeni. takke (asıl), bere, cicek, tac, duman (gri kürk), smokin (kara kürk, silindir şapka, papyon)
+GIYSI = os.environ.get('KEDI', 'takke')
+KURK = {'takke': ('#e0641a', '#e86c1c', '#ffa23a', '#ffa83f', '#d9581a'), 'duman': ('#6a7488', '#727c90', '#a4aec0', '#aab4c6', '#5c667a'), 'smokin': ('#17171c', '#1c1c22', '#33333c', '#383842', '#0c0c10')}
 def kurk():
     """Kaplan çizgili turuncu kürk: çizgiler nesnenin kendi eksenine göre"""
-    m = mal('kurk', '#ff9a2e', .5, .22, 0, .25, 0, .1); n, l, b = dugum(m); t = n.new('ShaderNodeTexCoord'); w = n.new('ShaderNodeTexWave'); w.bands_direction = 'X'; w.inputs['Scale'].default_value = 1.15; w.inputs['Distortion'].default_value = 1.6; w.inputs['Detail Scale'].default_value = .8; l.new(t.outputs['Object'], w.inputs[0]); l.new(rampa(m, w.outputs[0], (.0, '#e0641a'), (.2, '#e86c1c'), (.34, '#ffa23a'), (1, '#ffa83f')), b.inputs['Base Color']); return m
+    R = KURK.get(GIYSI, KURK['takke']); m = mal('kurk', R[3], .5, .22, 0, .25, 0, .1); n, l, b = dugum(m); t = n.new('ShaderNodeTexCoord'); w = n.new('ShaderNodeTexWave'); w.bands_direction = 'X'; w.inputs['Scale'].default_value = 1.15; w.inputs['Distortion'].default_value = 1.6; w.inputs['Detail Scale'].default_value = .8; l.new(t.outputs['Object'], w.inputs[0]); l.new(rampa(m, w.outputs[0], (.0, R[0]), (.2, R[1]), (.34, R[2]), (1, R[3])), b.inputs['Base Color']); return m
 def birles(l, m, voksel=.035, yum=10):
     """Küreleri tek, yumuşak bir gövdede kaynaştırır"""
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in l]; bpy.context.view_layer.objects.active = l[0]; bpy.ops.object.convert(target='MESH'); bpy.ops.object.join(); o = bpy.context.object; bpy.ops.object.transform_apply(location=False)
@@ -29,7 +32,7 @@ def kafa(c, ifade, k=1, m=None):
         elif ifade == 'mutlu': ip([(x - .14, -.48, .02), (x - .07, -.52, .15), (x + .07, -.52, .15), (x + .14, -.48, .02)], .032, ko)
         elif ifade == 'uzgun': goz_(x, -.45, .05, 1, (-.01 * e, .02)); ip([(e * .12, -.5, .33), (e * .25, -.5, .3), (e * .38, -.46, .22)], .03, ko, derece=2)
         else: goz_(x, -.45, .06, 1.08, (0, .01))
-    for i in (-1, 0, 1): ip([(i * .13, -.41, .33), (i * .12, -.33, .42), (i * .1, -.2, .485)], .034, mal('cz', '#d9581a', .5, .2), incelt=[.5, 1, .7], derece=2)
+    for i in (-1, 0, 1): ip([(i * .13, -.41, .33), (i * .12, -.33, .42), (i * .1, -.2, .485)], .034, mal('cz', KURK.get(GIYSI, KURK['takke'])[4], .5, .2), incelt=[.5, 1, .7], derece=2)
     if ifade == 'mutlu': kure((.12, .06, .12), (0, -.545, -.28), mal('agiz', '#8e1230', .4, .3)); kure((.075, .04, .055), (0, -.59, -.325), pe)
     if ifade == 'uzgun': kure((.05, .03, .085), (.33, -.55, -.17), mal('yas', '#8fe0ff', .05, 1, isima=.3))
     bpy.ops.object.empty_add(location=(0, 0, 0)); u = bpy.context.object
@@ -61,9 +64,30 @@ def uzgun():
     for e in (-1, 1): ip([(e * .45, -.1, .8), (e * .52, -.42, .6), (e * .3, -.6, .42)], .15, m, derece=2); kure((.17, .16, .16), (e * .27, -.62, .4), kr)
     for r, z, R, a in [(1, .55, .68, .22), (4, .78, .62, -.25), (2, .38, .74, .1), (5, .68, .66, .35)]: ip([(R * math.cos(t), R * .95 * math.sin(t) - .08, z + a * math.cos(t + r)) for t in [i * TAU / 30 for i in range(30)]], .052, yun(r, 70), True)
     topu(.32, (1, -.35, .3), 1); topu(.25, (-1.02, -.3, .24), 4)
+def cicek_(yer, renk, k):
+    m = mal('yp', renk, .4, .4)
+    for i in range(5): kure((.06 * k, .04 * k, .06 * k), (yer[0] + .068 * k * math.cos(i * TAU / 5 + .3), yer[1], yer[2] + .068 * k * math.sin(i * TAU / 5 + .3)), m)
+    kure(.045 * k, (yer[0], yer[1] - .028 * k, yer[2]), altin(.25))
 def takke(c, k=1):
-    """Püsküllü, kilim bordürlü takke. c: kafanın merkezi, k: kafanın ölçeği"""
+    """Kedinin başlığı. takke: püsküllü, kilim bordürlü. c: kafanın merkezi, k: kafanın ölçeği"""
     y = lambda x, a, z: (c[0] + x * k, c[1] + a * k, c[2] + z * k); g = mal('puskul', '#ffbe0a', .45, .3, 0, .2)
+    if GIYSI == 'bere': # örgü bere, ponponlu
+        b = mal('bere', '#1f62e6', .7, .05, 0, .5); kure((.3 * k, .29 * k, .25 * k), y(0, -.05, .56), b); silindir(.305 * k, .1 * k, y(0, -.05, .5), mal('kat', '#fff0d0', .7, .05, 0, .5), .04 * k); kure(.11 * k, y(0, -.05, .84), mal('ponpon', '#ffffff', .8, 0, 0, .6))
+        for j in range(-3, 4): t = j * .36; kure((.03 * k, .03 * k, .12 * k), y(.3 * math.sin(t), -.05 - .29 * math.cos(t), .62), mal('ser', '#ffbe0a', .6, .1))
+        return
+    if GIYSI == 'cicek': # çiçek tacı
+        ip([y(.43 * math.cos(t), -.03 + .4 * math.sin(t), .44 + .03 * math.cos(t)) for t in [i * TAU / 24 for i in range(24)]], .035 * k, mal('dal', '#12a856', .4, .4), True)
+        for j in range(-3, 4): t = j * .42; cicek_(y(.45 * math.sin(t), -.03 - .43 * math.cos(t), .46 + .02 * math.cos(t)), ['#ff5a7a', '#ffffff', '#ffbe0a', '#a033d6'][j % 4], 1.25 * k)
+        return
+    if GIYSI == 'tac': # altın taç, yakut ve zümrüt
+        a_ = altin(.14); silindir(.25 * k, .1 * k, y(0, -.05, .56), a_, .03 * k)
+        for j in range(8):
+            t = j * TAU / 8; bpy.ops.mesh.primitive_cone_add(radius1=.07 * k, radius2=.012 * k, depth=.2 * k, location=y(.22 * math.sin(t), -.05 - .22 * math.cos(t), .69)); bag(bpy.context.object, a_); kure(.035 * k, y(.22 * math.sin(t), -.05 - .22 * math.cos(t), .8), a_)
+        for j in range(-2, 3): t = j * .6; kure((.04 * k, .03 * k, .04 * k), y(.255 * math.sin(t), -.05 - .255 * math.cos(t), .56), mal('tas', ['#e3122b', '#12a856'][j % 2], .08, 1, isima=.2))
+        kure((.2 * k, .2 * k, .1 * k), y(0, -.05, .6), mal('kadife', '#a01030', .6, .1, 0, .6)); return
+    if GIYSI == 'smokin': # silindir şapka ve papyon
+        s_ = mal('sapka', '#1c1c22', .35, .6); silindir(.33 * k, .035 * k, y(0, -.05, .5), s_, .012 * k); silindir(.22 * k, .34 * k, y(0, -.05, .67), s_, .03 * k); silindir(.225 * k, .07 * k, y(0, -.05, .55), mal('bant', '#e3122b', .4, .4), .01 * k)
+        p_ = mal('papyon', '#e3122b', .4, .5, 0, .3); [kure((.17 * k, .07 * k, .12 * k), y(e * .15, -.47, -.53), p_, (0, e * .35, 0)) for e in (-1, 1)]; kure(.065 * k, y(0, -.52, -.53), p_); return
     kure((.277 * k, .268 * k, .241 * k), y(0, -.054, .554), mal('takke', '#d8142f', .5, .2, 0, .4)); silindir(.286 * k, .116 * k, y(0, -.054, .527), mal('bant', '#ffbe0a', .4, .3), .045 * k)
     for j in range(-3, 4):
         t = j * .36; o = kutu((.067 * k, .036 * k, .067 * k), y(.29 * math.sin(t), -.054 - .29 * math.cos(t), .527), mal('bk', ['#1f62e6', '#e3122b'][j % 2], .3, .6), .011 * k); o.rotation_mode = 'ZXY'; o.rotation_euler = (0, P / 4, t)

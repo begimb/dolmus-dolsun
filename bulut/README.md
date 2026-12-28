@@ -17,6 +17,7 @@ claude.ai prototipinde ise artifact veritabanı kullanılır; ikisi de `source/g
 | `POST /v1/kod`, `POST /v1/kod/kullan` | Taşıma kodu al / kullan |
 | `POST /v1/bildir` | Uygunsuz takma adı bildir (3 ayrı hesap → ad silinir) |
 | `POST /v1/destek` | Destek formu mesajı (hesapsız; günde en çok 200, 180 gün saklanır). Mesajlar yalnız D1'deki `destek` tablosundan okunur |
+| `POST /v1/olcum` | Kimliksiz oyuncu ölçümü: yalnız günlük toplam sayaç (hesapsız; günde en çok 40.000 yazma). Okuma ucu yok, sorgular `bulut/olcum.sql` |
 | `DELETE /v1/hesap` | Hesabı ve tüm verisini sil |
 
 ## Güncelleme

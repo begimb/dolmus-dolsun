@@ -117,7 +117,9 @@ try {
 
   // ---- Yanlış kod ----
   const C = await cihaz('C', pixel);
-  await C.goto(site + '?fast'); await C.waitForSelector('#spset'); await bulutAc(C);
+  await C.goto(site + '?fast'); await C.waitForSelector('#spset');
+  await C.waitForFunction(() => !!localStorage.getItem('ddb_hesap'), null, { timeout: 30000 }); // hesap açılmadan pencere açılmaz (yavaş ağda #cin hiç gelmiyordu)
+  await bulutAc(C);
   await C.fill('#cin', 'ZZZZ-2222'); await C.click('#cuse');
   await C.waitForFunction(() => /bulunamadı/.test(document.body.innerText), null, { timeout: 15000 });
   kontrol(true, 'Yanlış kod girilince "Kod bulunamadı" uyarısı çıkıyor');
@@ -128,6 +130,9 @@ try {
   }
   const sk2 = await A.evaluate(u => fetch(u + '/v1/skorlar').then(r => r.json()), BULUT);
   kontrol(!sk2.some(x => x.id === hesapA.id), 'Silinen hesap sıralamadan kalktı');
+  // Ölçüm ucu ayakta mı: geçersiz gövde 400 döner (uç yoksa 401), canlı sayaçlara deneme verisi yazılmaz
+  const ol = await A.evaluate(u => fetch(u + '/v1/olcum', { method: 'POST', body: '{}' }).then(async r => [r.status, (await r.json()).hata]), BULUT);
+  kontrol(ol[0] === 400 && /ölçüm/.test(ol[1]), 'Kimliksiz ölçüm ucu açık, geçersiz veriyi reddediyor');
   sonuc.tamam = true;
 } catch (e) {
   sonuc.tamam = false; sonuc.hata = e.message; console.error(e.message);

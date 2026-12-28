@@ -100,7 +100,7 @@ async function handleOverlay(st, log) {
     const b = await page.$('#coach .bubble .btn');
     if (b) { await sleep(rnd(900, 1600)); await tapSel('#coach .bubble .btn'); return 'öğretici-düğme'; }
     const lane = await page.evaluate(() => window.__dd.tut && window.__dd.tut.lane);
-    if (lane >= 0) { await sleep(rnd(700, 1200)); await tapSel(`#lot .veh.front[data-lane="${lane}"]`); return 'öğretici-araç'; }
+    if (lane >= 0) { await sleep(rnd(700, 1200)); await tapSel(`#lot .veh.front[data-lane="${lane}"]`); if (!log.firstVehAt) log.firstVehAt = now(); return 'öğretici-araç'; }
     return null;
   }
   const o = st.ovs[st.ovs.length - 1];
@@ -123,7 +123,7 @@ async function handleOverlay(st, log) {
   return null;
 }
 
-const log = { cihaz: `Pixel 7 (Chromium), tr-TR · düşünme ${THINK[0] / 1000}-${THINK[1] / 1000} sn`, gurultu: NOISE, screens: [], levels: [], firstTapAt: null, uiTapsBeforeFirstMove: 0, errors };
+const log = { cihaz: `Pixel 7 (Chromium), tr-TR · düşünme ${THINK[0] / 1000}-${THINK[1] / 1000} sn`, gurultu: NOISE, screens: [], levels: [], firstTapAt: null, firstVehAt: null, uiTapsBeforeFirstMove: 0, errors };
 await page.goto(url);
 await sleep(1500);
 await shot('acilis');
@@ -174,6 +174,7 @@ for (let guard = 0; guard < 20000; guard++) {
     const ok = await tapSel(`#lot .veh.front[data-lane="${p.lane}"]`);
     if (ok) {
       if (!log.firstTapAt) log.firstTapAt = now();
+      if (!log.firstVehAt) log.firstVehAt = log.firstTapAt;
       lv.taps++; if (p.slip) lv.slips++;
       lv.playSec += (Date.now() - t0) / 1000;
       if (lv.taps === 4 && !playShots.has(lv.n) && (lv.n <= 3 || lv.n % 5 === 0 || lv.n === 6 || lv.n === 7 || lv.n === 10)) { playShots.add(lv.n); await sleep(500); await shot('oyun-bolum-' + lv.n); }
@@ -190,7 +191,7 @@ log.toplamSn = Math.round(now());
 // Özet
 const L = log.levels;
 const md = [`# Sanal oyuncu raporu`, ``, `Cihaz: ${log.cihaz} · dalgınlık %${Math.round(NOISE * 100)} · toplam ${Math.round(log.toplamSn / 60)} dk`, ``,
-  `- İlk araç dokunuşuna kadar: **${log.firstTapAt?.toFixed(1)} sn**, ${log.uiTapsBeforeFirstMove} arayüz dokunuşu`,
+  `- İlk araç dokunuşu (öğreticinin gösterdiği araç dahil): **${log.firstVehAt?.toFixed(1)} sn**; öğretici bittikten sonraki ilk serbest dokunuş: ${log.firstTapAt?.toFixed(1)} sn, ${log.uiTapsBeforeFirstMove} arayüz dokunuşu (süre, sayfa açılmadan başlar)`,
   `- Oynanan bölüm: ${L.length}, ilk denemede geçilen: ${L.filter(l => l.results[0] === 'win@1').length}, bırakılan: ${L.filter(l => l.gaveUp).length}`,
   `- Sayfa hatası: ${errors.length}`, ``,
   `| Bölüm | Deneme | Sonuç | Araç dokunuşu | Arayüz dokunuşu | Süre (sn) | Kalan sn | Yıldız | Jeton | Elmas | Kayıp nedeni |`, `|---|---|---|---|---|---|---|---|---|---|---|`,

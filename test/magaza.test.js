@@ -8,8 +8,21 @@ test('gizlilik ve destek sayfaları iki dilde, üç oyunu da anlatır', () => {
 test('oyunların içinden gizlilik ve destek sayfasına gidilir', () => {
   for (const f of ['source/game.html', 'oyunlar/kilim/oyun.js']) for (const s of SAYFA) assert(oku(f).includes(`https://begimb.github.io/dolmus-dolsun/${s}.html`), f + ' ' + s);
 });
-test('Püskül veri toplamıyor: kodda ağ isteği yok', () => {
-  for (const f of fs.readdirSync(path.join(__dirname, '../oyunlar/kilim')).filter(f => /^(motor|cizim|oyun|dukkan|karakter|bolumler)\.js$/.test(f))) assert.doesNotMatch(oku('oyunlar/kilim/' + f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket/, f);
+test('Püskül ağa yalnız iki izinli adrese çıkar: kimliksiz ölçüm ve uzaktan ayar; başka ağ yolu yok', () => {
+  const IZIN = ['https://dolmus-bulut.nivo-web.workers.dev/v1/olcum', 'https://begimb.github.io/puskul/ayar.json'], ag = /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts/;
+  for (const f of fs.readdirSync(path.join(__dirname, '../oyunlar/kilim')).filter(f => /^(motor|cizim|dukkan|karakter|bolumler)\.js$/.test(f)).concat('index.html')) assert.doesNotMatch(oku('oyunlar/kilim/' + f), ag, f);
+  const o = oku('oyunlar/kilim/oyun.js'), cagri = o.match(/\bfetch\(\s*([^,)]+)/g).map(m => m.replace(/^fetch\(\s*/, ''));
+  assert.deepEqual(cagri, ['OLCUM_UC', 'AYAR_UC']); assert.doesNotMatch(o, /XMLHttpRequest|sendBeacon|WebSocket|EventSource/);
+  assert(o.includes(`const OLCUM_UC = '${IZIN[0]}', AYAR_UC = '${IZIN[1]}';`)); assert.equal(o.match(/credentials: 'omit', referrerPolicy: 'no-referrer'/g).length, 2, 'çerez ve geldiği adres gönderilmez');
+  // oyundaki bütün adresler: iki uç, gizlilik ve destek sayfası (bağlantı, istek değil)
+  assert.deepEqual([...new Set(o.match(/https?:\/\/[^\s'"`$<]+/g))].sort(), [...IZIN, 'https://begimb.github.io/dolmus-dolsun/destek.html?oyun=puskul', 'https://begimb.github.io/dolmus-dolsun/gizlilik.html?oyun=puskul'].sort());
+});
+test('Püskül: gizlilik sayfaları, Apple gizlilik dosyası ve mağaza beyanı ölçümü aynı sözlerle anlatır; ayarlardan kapanır', () => {
+  for (const f of ['www/gizlilik.html', 'oyunlar/kilim/web/gizlilik.html']) { const g = oku(f); assert.equal(g.match(/<strong>Anonim ölçüm<\/strong>/g).length, 1, f); assert.equal(g.match(/<strong>Anonymous stats<\/strong>/g).length, 1, f); assert.doesNotMatch(g, /hiçbir veri toplamaz|hiçbir veri göndermez|collects no data|sends us no data/, f); for (const x of ['hata sayısı', 'GitHub Pages', 'İlerlemeyi taşı', 'Move progress', 'never the error text']) assert(g.includes(x), f + ': ' + x); }
+  const p = oku('oyunlar/kilim/uygulama/ios/App/App/PrivacyInfo.xcprivacy'); assert.match(p, /CollectedDataTypeProductInteraction[\s\S]*CollectedDataTypeOtherDiagnosticData/); assert.equal(p.match(/<key>NSPrivacyCollectedDataTypeLinked<\/key>\s*<false\/>/g).length, 2); assert.match(p, /<key>NSPrivacyTracking<\/key>\s*<false\/>/);
+  const m = oku('studio/magaza/puskul.md'); for (const x of ['Product Interaction', 'Other Diagnostic Data', 'App interactions', 'Diagnostics', 'local notifications', 'anonymous counters', 'review prompt']) assert(m.includes(x), 'puskul.md: ' + x); assert.doesNotMatch(m, /Data Not Collected|no network requests|collects no data|hiçbir verini toplamaz/);
+  const o = oku('oyunlar/kilim/oyun.js'); assert(o.includes('id="olc"') && o.includes("olc: 'Anonim ölçüm'") && o.includes("olc: 'Anonymous stats'"));
+  const d = oku('oyunlar/kilim/web/destek.html'); assert.doesNotMatch(d, /İlerleme yalnız oynadığın cihazda durur|Progress stays on the device you play on/); assert(d.includes('İlerlemeyi taşı') && d.includes('Move progress'));
 });
 test('iPhone: gizlilik dosyası pakette, izin metni iki dilde, SKAdNetwork listesi tam', () => {
   const p = oku('ios/App/App.xcodeproj/project.pbxproj'), i = oku('ios/App/App/Info.plist');
@@ -52,4 +65,11 @@ test('tanıtım sayfası: iki dil, önizleme etiketleri, gerçek görseller; ma�
   for (const g of [...h.matchAll(/(?:src|data-en-src)="(tanitim\/[^"]+)"/g)].map(m => m[1]).concat('tanitim/og.jpg')) { const b = fs.statSync(path.join(__dirname, '../www', g)).size; assert(b > 5000 && b < 150000, g + ' ' + b); }
   assert.equal(h.match(/data-en-src=/g).length, h.match(/<img /g).length, 'her görüntünün İngilizcesi var');
   assert.match(oku('source/game.html'), /MAXLV = 100\b/);
+});
+
+test('Püskül: ortak destek sayfası ilerlemenin taşıma koduyla taşındığını söyler; gizlilik bölümünün tarihi var', () => {
+  const d = oku('www/destek.html'), g = oku('www/gizlilik.html');
+  assert(d.includes('Ayarlar › İlerlemeyi taşı') && d.includes('Settings › Move progress'));
+  assert.doesNotMatch(d, /<p>İlerleme telefonda durur\.|<p>Progress stays on the phone\./);
+  assert(g.includes('Püskül bölümü son güncelleme: 28 Aralık 2026') && g.includes('Püskül section last updated: 28 December 2026'));
 });
