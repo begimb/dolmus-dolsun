@@ -5757,7 +5757,7 @@ const ART = (function () {
       <div class="cities"></div>
       <div class="mix">${[['off', '📌', 'Hep bu şehir'], ['country', '🔀', 'Ülkeyi karıştır'], ['world', '🌍', 'Dünyayı karıştır']].map(([id, ic, tx]) => `<button data-m="${id}"><i>${ic}</i><span>${tx}</span></button>`).join('')}</div>
       <p class="note mixnote">Her bölümde yeni bir şehir.</p>
-      <button class="btn green" id="ok">Devam</button>`);
+      <button class="btn green secim" id="ok">Devam</button>`);
     o.style.zIndex = 60;
     const drawMix = () => {
       const can = mixPool('country', cty).length > 1; if (mix === 'country' && !can) mix = 'off';

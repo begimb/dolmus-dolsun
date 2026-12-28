@@ -28,8 +28,17 @@ public class MainActivity extends BridgeActivity {
         WebView web = getBridge().getWebView();
         web.getSettings().setTextZoom(100);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        if (webViewSurumu() < GUVENLI_ALAN_VEREN_WEBVIEW) tamEkran();
+    }
+
+    // Okunamazsa eski sayılır: payı biz yazarız, oyun yine doğru yerleşir
+    private int webViewSurumu() {
         PackageInfo p = WebView.getCurrentWebViewPackage();
-        if (p != null && Integer.parseInt(p.versionName.split("\\D")[0]) < GUVENLI_ALAN_VEREN_WEBVIEW) tamEkran();
+        try {
+            return Integer.parseInt(p.versionName.split("\\D")[0]);
+        } catch (RuntimeException e) {
+            return 0;
+        }
     }
 
     // Eski WebView güvenli alanı sayfaya bildirmez; Capacitor bu yüzden oyunu çubukların arasına alır, üstte ve altta düz renk kalır.

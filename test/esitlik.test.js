@@ -27,14 +27,16 @@ test('yazılar gömülü Nunito ile: platforma özel yazı tipi istenmez', () =>
 const belge = (ogeler) => { const olay = []; const e = o => ({ style: { display: o.gizli ? 'none' : '' }, querySelector: s => o.dugme && s.split(', ').includes(o.dugme) ? { click: () => olay.push(o.dugme) } : null }); return { olay, querySelectorAll: s => ogeler.filter(o => o.sec === s).map(e), querySelector: s => s === '#home' ? { click: () => olay.push('#home') } : null }; };
 const bas = o => { const d = belge(o); geri(d, () => d.olay.push('kucult')); return d.olay; };
 test('Android geri tuşu: pencere, garaj, oyun, ana ekran sırası', () => {
-  assert.deepEqual(bas([{ sec: '#splash' }, { sec: '.gar', dugme: '#gx' }, { sec: '.overlay', dugme: '#ok' }]), ['#ok']);
-  assert.deepEqual(bas([{ sec: '.overlay', dugme: '#ok' }, { sec: '.overlay', dugme: '#no' }]), ['#no'], 'en üstteki pencere');
+  const OK = '#ok:not(.secim)';
+  assert.match(html, /<button class="btn green secim" id="ok">Devam/, 'şehir seçimini geri tuşu onaylamaz');
+  assert.deepEqual(bas([{ sec: '#splash' }, { sec: '.gar', dugme: '#gx' }, { sec: '.overlay', dugme: OK }]), [OK]);
+  assert.deepEqual(bas([{ sec: '.overlay', dugme: OK }, { sec: '.overlay', dugme: '#no' }]), ['#no'], 'en üstteki pencere');
   assert.deepEqual(bas([{ sec: '.gar', dugme: '#gx' }]), ['#gx']);
   assert.deepEqual(bas([]), ['#home'], 'oyundan ana ekrana');
   assert.deepEqual(bas([{ sec: '#splash' }]), ['kucult']);
   assert.deepEqual(bas([{ sec: '.overlay' }]), ['kucult'], 'seçim bekleyen pencere (kazandın, soru) zorla kapanmaz');
-  assert.deepEqual(bas([{ sec: '.overlay', dugme: '#ok' }, { sec: '.overlay', gizli: true }]), ['#ok'], 'gizli pencere sayılmaz');
-  for (const id of KAPAT.split(', ')) assert.ok(id === '#close' || html.includes(`id="${id.slice(1)}"`), id);
+  assert.deepEqual(bas([{ sec: '.overlay', dugme: OK }, { sec: '.overlay', gizli: true }]), [OK], 'gizli pencere sayılmaz');
+  for (const id of KAPAT.split(', ')) assert.ok(id === '#close' || html.includes(`id="${id.slice(1).split(':')[0]}"`), id);
 });
 
 test('kabuk: dinleyiciler sayfa yüklendikten sonra kaydolur (Android erken kaydı siler)', () => {
