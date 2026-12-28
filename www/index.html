@@ -3782,6 +3782,7 @@ const ART = (function () {
 
   function startLevel(n, opts = {}) {
     clearTimeout(introTimer);
+    if (moYarim()) { document.querySelectorAll('.overlay').forEach(x => x.remove()); splash(); return; } // rakipli maçta tek deneme var: baştan başlamak maçı bırakmaktır
     n = Math.min(SONLV, Math.max(1, n));
     if (streakRisk && !gunMod) { streak = 0; store.set('streak', 0); fails[n] = (fails[n] || 0) + 1; store.set('fails', fails); }
     if (!gunMod && streakRisk) { streakRisk = false; store.set('streakRisk', false); }
@@ -6117,20 +6118,24 @@ const ART = (function () {
   // ---- Meydan Okuma: tek başına (ortalama oyuncu ve sıralamayla kıyas) ya da rakibe karşı (denk rakip seçilir, ikisi aynı tahtayı oynar) ----
   // Günün Bölümü gibi ana ilerlemeye dokunmaz (gunMod da açılır). Herkes aynı şartta oynar: seri hediyesi, "bir el" ve güçlendirme yok.
   // Sunucu (bulut/worker.js /v1/meydan) yoksa ya da yeterli oyuncu yoksa kıyas tahminidir ve öyle yazılır; denk oyuncu yoksa rakip bilgisayardır ve öyle yazılır.
-  var moMod = null; // { tur: 'tek' | 'rakip', b: tahta no, rakip, t0, bitti, denedi }; var: startLevel bu satırdan önce de çağrılabilir
+  var moMod = null; // { tur: 'tek' | 'rakip', b: tahta no, rakip, t0, bitti, kaybetti }; var: startLevel bu satırdan önce de çağrılabilir
   const MO_MIN = AYAR.kapali('mo') ? Infinity : AYAR.ac('mo', 10), MO_OYUN = 'dolmus';
   const moT = (tr, en) => LANG === 'tr' ? tr : en; // bu bölümün metinleri translate="no" altında, dili burada seçilir
   const moKayit = () => SAF.moTemiz(store.get('mo', null));
   const moMx = () => Math.max(store.get('level', 1), store.get('maxLevel', 1));
   const moSureli = (pr, ms) => Promise.race([pr, new Promise((_, r) => setTimeout(() => r(new Error('süre')), ms))]);
   function moLevel() { const lv = SAF.moTahta(moMod.b); lv.stop = stopName(lv.n); return lv; }
-  function moEtiket() { return moMod.tur === 'rakip' ? `<span translate="no">⚔️ ${esc(moMod.rakip.n)} ${moMod.rakip.p}</span>` : `<span translate="no">🎯 ${moT('Meydan', 'Challenge')}</span>`; }
+  function moEtiket() { return moMod.tur === 'rakip' ? `<span translate="no">⚔️ ${moT("Hedef", "Beat")} ${moMod.rakip.p}</span>` : `<span translate="no">🎯 ${moT('Meydan', 'Challenge')}</span>`; }
   function moBasla(tur, b, rakip) {
-    moMod = { tur, b, rakip: rakip || null, t0: 0, bitti: false, denedi: false }; gunMod = true;
+    moMod = { tur, b, rakip: rakip || null, t0: 0, bitti: false, kaybetti: false }; gunMod = true;
     document.querySelectorAll('#splash').forEach(x => x.remove());
     startLevel(SAF.MO.SEVIYE);
+    $('restart').disabled = tur === 'rakip';
   }
+  // Rakipli maç başladı (ilk hamle yapıldı ya da bölüm kaybedildi) ama sonuçlanmadı
+  function moYarim() { return !!moMod && moMod.tur === 'rakip' && !moMod.bitti && moMod.t0 > 0 && (moMod.kaybetti || history.length > 0); }
   document.head.insertAdjacentHTML('beforeend', `<style>
+  #splash .sside:has(#sbmo) { justify-content: flex-end; } /* sığmayan simge başlığın değil yolun üstüne geçsin */
   .mocard h2 { font-size: 26px; } .mocard p { margin: 0 0 10px; font-size: 14px; color: #4a5568; }
   .mosec { display: grid; grid-template-columns: 46px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; width: 100%; min-height: 64px; margin: 0 0 8px; padding: 10px 12px; border: 2px solid #e2c37a; border-radius: 16px; background: #fff; box-shadow: 0 3px 0 #c9a55a; font-family: inherit; color: #1d2a44; text-align: left; cursor: pointer; }
   .mosec:active { transform: translateY(2px); box-shadow: 0 1px 0 #c9a55a; }
@@ -6142,13 +6147,13 @@ const ART = (function () {
   .movs b { display: block; font-size: 15px; font-weight: 900; color: #1d2a44; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .movs em { display: block; font-style: normal; font-size: 26px; font-weight: 900; color: #b45309; } .movs small { font-size: 12px; font-weight: 700; color: #5a4a2a; }
   .movs i { font-style: normal; font-weight: 900; color: #6b5a3a; }
   .mopuan { font-size: 46px; font-weight: 900; color: #b45309; line-height: 1; margin: 2px 0 0; } .mopuan + small { display: block; font-size: 13px; font-weight: 800; color: #5a4a2a; margin-bottom: 10px; }
-  .mobar { position: relative; height: 14px; border-radius: 999px; background: linear-gradient(90deg, #f3d9a4, #f59f00 55%, #2fae62); margin: 26px 10px 26px; }
+  .mobar { position: relative; height: 14px; border-radius: 999px; background: linear-gradient(90deg, #f3d9a4, #f59f00 55%, #2fae62); margin: 26px 10px 32px; }
   .mobar i { position: absolute; top: -5px; width: 4px; height: 24px; margin-left: -2px; border-radius: 2px; background: #1d2a44; } .mobar i.ben { background: #c2410c; width: 6px; margin-left: -3px; }
-  .mobar i::after { content: attr(data-ad); position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 800 12px/1 inherit; font-style: normal; color: #1d2a44; top: 27px; } .mobar i.ben::after { top: -17px; color: #c2410c; }
+  .mobar i::after { content: attr(data-ad); font-style: normal; position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-weight: 800; font-size: 12px; line-height: 1; color: #1d2a44; top: 27px; } .mobar i.ben::after { top: -17px; color: #c2410c; }
   .mosat { display: flex; justify-content: space-between; align-items: center; background: #f4eee3; border-radius: 12px; padding: 8px 12px; margin: 0 0 6px; font-weight: 800; font-size: 15px; color: #1d2a44; } .mosat b { font-weight: 900; }
   .monot { font-size: 12.5px !important; color: #5a4a2a !important; margin: 6px 0 2px !important; }
   .motag { display: inline-block; background: #e8eefc; color: #23408e; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 800; margin: 0 0 8px; }
-  @media (max-height: 640px) { .mocard h2 { font-size: 22px; } .mosec { min-height: 56px; padding: 7px 10px; } .mopuan { font-size: 38px; } .mobar { margin: 22px 10px 22px; } }
+  @media (max-height: 640px) { .mocard h2 { font-size: 22px; } .mosec { min-height: 56px; padding: 7px 10px; } .mopuan { font-size: 38px; } .mobar { margin: 22px 10px 30px; } }
   </style>`);
   const moOdulVer = jeton => { if (jeton) { coins += jeton; store.set('coins', coins); } };
   function showMo() {
@@ -6178,7 +6183,7 @@ const ART = (function () {
       ${rakip.bot ? `<div class="motag">${moT('Bilgisayar rakip: şu an sana denk oyuncu yok', 'Computer rival: no player at your level right now')}</div>` : `<div class="motag">${moT('Gerçek oyuncu', 'Real player')}</div>`}
       <div class="movs"><div><b>${esc(nick())}</b><small>${moT('Bölüm', 'Level')} ${moMx()}</small></div><i>VS</i><div><b>${esc(rakip.n)}</b><small>${moT('Bölüm', 'Level')} ${rakip.lv}</small></div></div>
       <div class="mosat"><span>${moT('Geçmen gereken puan', 'Score to beat')}</span><b>${rakip.p}</b></div>
-      <p class="monot">${moT('İkiniz de aynı tahtayı oynarsınız. Bölümü geçemezsen maç rakibin olur.', 'You both play the same board. Fail the level and the match goes to your rival.')}</p>
+      <p class="monot">${moT('Aynı tahtayı oynarsınız ve tek denemen var. Bölümü geçemez ya da yarıda bırakırsan maç rakibin olur.', 'You both play the same board and you get one try. Fail or quit and the match goes to your rival.')}</p>
       <button class="btn green" id="go">⚔️ ${moT('Başla', 'Start')}</button><button class="btn white" id="ok">${moT('Vazgeç', 'Cancel')}</button></div>`, 'mocard');
     r.style.zIndex = 61; r.querySelector('#ok').onclick = () => r.remove();
     r.querySelector('#go').onclick = () => moBasla('rakip', rakip.b, rakip);
@@ -6188,22 +6193,23 @@ const ART = (function () {
     m.bitti = true; store.set('mo', r.kayit); moOdulVer(r.jeton);
     return { sonuc, jeton: r.jeton };
   }
+  function moRakipKart(m, p, sonuc, jeton) { // p null: bölüm geçilemedi
+    const baslik = sonuc === 'kazandi' ? moT('Maçı aldın!', 'You won the match!') : sonuc === 'berabere' ? moT('Berabere', 'Draw') : moT(`${m.rakip.n} kazandı`, `${m.rakip.n} won`);
+    const o = overlay(`<div translate="no"><h2>${sonuc === 'kazandi' ? '🏆 ' : ''}${esc(baslik)}</h2>
+      <div class="movs"><div class="${sonuc === 'kazandi' ? 'kzn' : ''}"><b>${esc(nick())}</b><em>${p == null ? '–' : p}</em></div><i>VS</i><div class="${sonuc === 'kaybetti' ? 'kzn' : ''}"><b>${esc(m.rakip.n)}</b><em>${m.rakip.p}</em></div></div>
+      ${jeton ? `<div class="mosat"><span>${moT('Ödül', 'Reward')}</span><b>+${jeton} 🪙</b></div>` : sonuc === 'kazandi' ? `<p class="monot">${moT('Bugünkü maç ödüllerini topladın; maçlar sayılmaya devam eder.', "You've collected today's match rewards; matches still count.")}</p>` : ''}
+      <button class="btn green" id="yeni">⚔️ ${moT('Yeni rakip', 'New rival')}</button><button class="btn white" id="ok">${moT('Tamam', 'OK')}</button></div>`, 'mocard');
+    o.style.zIndex = 62; if (sonuc === 'kazandi') { sfx('bonus'); confetti(3); }
+    o.querySelector('#ok').onclick = () => o.remove();
+    o.querySelector('#yeni').onclick = () => { document.querySelectorAll('.overlay').forEach(x => x.remove()); splash(); moRakipAra(); };
+  }
   EK.win.push(c => {
     if (!c.mo || !moMod || moMod.bitti) return;
     const m = moMod, p = SAF.moPuan({ stars: c.stars, sn: (performance.now() - m.t0) / 1000, bonus: c.bonus }), bugun = SAF.moGunNo(new Date());
     const yaz = b => net && net.meydanYaz && b < SAF.MO.BOT_TAHTA ? moSureli(net.meydanYaz({ oyun: MO_OYUN, gun: b, p, lv: moMx(), n: nick() }), 4000).catch(() => null) : Promise.resolve(null);
     if (m.tur === 'rakip') {
       const { sonuc, jeton } = moRakipBitir(p); yaz(m.b);
-      setTimeout(() => {
-        const baslik = sonuc === 'kazandi' ? moT('Maçı aldın!', 'You won the match!') : sonuc === 'berabere' ? moT('Berabere', 'Draw') : moT(`${m.rakip.n} kazandı`, `${m.rakip.n} won`);
-        const o = overlay(`<div translate="no"><h2>${sonuc === 'kazandi' ? '🏆 ' : ''}${esc(baslik)}</h2>
-          <div class="movs"><div class="${sonuc === 'kazandi' ? 'kzn' : ''}"><b>${esc(nick())}</b><em>${p}</em></div><i>VS</i><div class="${sonuc === 'kaybetti' ? 'kzn' : ''}"><b>${esc(m.rakip.n)}</b><em>${m.rakip.p}</em></div></div>
-          ${jeton ? `<div class="mosat"><span>${moT('Ödül', 'Reward')}</span><b>+${jeton} 🪙</b></div>` : sonuc === 'kazandi' ? `<p class="monot">${moT('Bugünkü maç ödüllerini topladın; maçlar sayılmaya devam eder.', "You've collected today's match rewards; matches still count.")}</p>` : ''}
-          <button class="btn green" id="yeni">⚔️ ${moT('Yeni rakip', 'New rival')}</button><button class="btn white" id="ok">${moT('Tamam', 'OK')}</button></div>`, 'mocard');
-        o.style.zIndex = 62; if (sonuc === 'kazandi') { sfx('bonus'); confetti(3); }
-        o.querySelector('#ok').onclick = () => o.remove();
-        o.querySelector('#yeni').onclick = () => { document.querySelectorAll('.overlay').forEach(x => x.remove()); splash(); moRakipAra(); };
-      }, 1300 * D);
+      setTimeout(() => moRakipKart(m, p, sonuc, jeton), 1300 * D);
       return;
     }
     const r = SAF.moKaydet(store.get('mo', null), { tur: 'tek', gun: bugun, b: m.b, p });
@@ -6224,11 +6230,16 @@ const ART = (function () {
       o.querySelector('#ok').onclick = () => o.remove();
     });
   });
-  EK.lose.push(c => { if (c.mo && moMod) moMod.denedi = true; });
+  EK.lose.push(c => {
+    if (!c.mo || !moMod || moMod.tur !== 'rakip') return;
+    moMod.kaybetti = true;
+    setTimeout(() => { const b = document.querySelector('.losecard #retry, .overlay #retry'); if (b) { b.setAttribute('translate', 'no'); b.textContent = moT('Maçı bırak', 'Give up the match'); } }); // pencere bu kancadan sonra açılır
+  });
   EK.splash.push(s => {
     if (moMod) {
-      // Rakipli maç sonuçlanmadan çıkıldı ve bölüm en az bir kez kaybedildiyse maç rakibin
-      if (moMod.tur === 'rakip' && !moMod.bitti && moMod.denedi) { const ad = moMod.rakip.n; moRakipBitir(null); setTimeout(() => toast(moT(`⚔️ Maçı ${ad} aldı`, `⚔️ ${ad} took the match`), true), 600 * D); }
+      // Rakipli maç yarım bırakıldı: maç rakibin
+      if (moYarim()) { const m = moMod; moRakipBitir(null); setTimeout(() => moRakipKart(m, null, 'kaybetti', 0), 500 * D); }
+      $('restart').disabled = false;
       moMod = null;
     }
     if (moMx() < MO_MIN) return;

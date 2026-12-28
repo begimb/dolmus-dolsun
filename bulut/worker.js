@@ -221,7 +221,7 @@ export default {
         if (!await db.prepare('SELECT 1 FROM skor WHERE id = ?').bind(hedef).first()) return hata(404, 'oyuncu yok');
         await db.prepare('INSERT OR IGNORE INTO bildirim (id, kim, t) VALUES (?, ?, ?)').bind(hedef, id, Date.now()).run();
         const { c } = await db.prepare('SELECT COUNT(*) c FROM bildirim WHERE id = ?').bind(hedef).first();
-        if (c >= BILDIRIM_SINIR) await db.prepare("UPDATE skor SET n = 'Oyuncu' WHERE id = ?").bind(hedef).run();
+        if (c >= BILDIRIM_SINIR) await db.batch(['skor', 'meydan'].map(t => db.prepare(`UPDATE ${t} SET n = 'Oyuncu' WHERE id = ?`).bind(hedef)));
         return json({ tamam: true });
       }
 

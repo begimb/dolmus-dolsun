@@ -223,6 +223,11 @@ test('bulut: meydan okuma — puan yazılır, ortalama ve sıra döner, denk rak
     assert.equal((await rakip(b, { lv: 30, haric: ['x); DROP TABLE meydan;--', bugun, dun] })).j, null, 'hariç listesi yalnız sayı kabul eder');
     assert.equal((await rakip(d, { oyun: 'puskul', lv: 30 })).j, null);
 
+    // Adı yeterince bildirilen oyuncunun adı rakip havuzundan da silinir
+    await call('/skor', { method: 'PUT', auth: b, body: { oyun: 'dolmus', p: 10, lv: 33, n: 'Bora' } });
+    for (const x of [a, c, d]) await call('/bildir', { method: 'POST', auth: x, body: { id: b.id } });
+    assert.equal((await db.prepare('SELECT n FROM meydan WHERE id = ? AND gun = ?').bind(b.id, bugun).first()).n, 'Oyuncu');
+
     // 7 günden eski tahta rakip olarak verilmez; 30 günden eskisi yazarken silinir
     await db.prepare("INSERT INTO meydan (oyun, gun, id, p, lv, n, t) VALUES ('dolmus', 20200101, 'eski', 700, 30, 'Eski', 1)").run();
     await db.prepare("INSERT INTO meydan_ozet (oyun, gun, kova, n, toplam) VALUES ('dolmus', 20200101, 35, 1, 700)").run();

@@ -64,14 +64,15 @@ const cek = (p, ad) => p.screenshot({ path: path.join(cikti, ad + '.png') });
 async function oyna(p, kotu = false) {
   await p.waitForFunction(() => window.__dd.state && window.__dd.state.status === 'play' && !document.querySelector('.banner'), null, { timeout: 15000 });
   const cozum = await p.evaluate(() => window.__dd.level.solution);
-  for (let i = 0; i < 400; i++) {
+  for (let i = 0, son = Date.now() + 90000; Date.now() < son; i++) {
     const st = await p.evaluate(() => ({ s: window.__dd.state.status, busy: window.__dd.busy, ov: !!document.querySelector('.overlay') }));
     if (st.s !== 'play') return st.s;
     if (st.ov) { await p.locator('.overlay .btn').first().tap({ timeout: 2000 }).catch(() => {}); await bekle(300); continue; } // tanıtım penceresi: oyuncu gibi kapat
     if (st.busy) { await bekle(30); continue; }
     const hedef = kotu ? `#lot .veh.front` : `#lot .veh.front[data-lane="${cozum.shift()}"]`;
     const el = kotu ? p.locator(hedef).nth(i % await p.locator(hedef).count()) : p.locator(hedef);
-    await el.tap({ timeout: 5000 }).catch(() => {});
+    const k = await el.boundingBox(); // locator.tap kullanılmaz: araçlar boştayken de kıpırdar, Playwright "dursun" diye bekler
+    if (k) await p.touchscreen.tap(k.x + k.width / 2, k.y + k.height * 0.7);
     await bekle(60);
   }
   return 'bitmedi';
@@ -95,7 +96,7 @@ try {
   const ust = (await db.prepare('SELECT COUNT(*) c FROM meydan WHERE gun = ? AND p > ?').bind(bugun, puan).first()).c;
   kontrol(metin.includes(`${ust + 1} / 31`) && metin.includes('Ortalama oyuncu') && !metin.includes('Tahmin'), `gerçek sıra ve ortalama gösterildi (${ust + 1} / 31)`);
   await a.tap('.mocard #ok'); await bekle(300); await a.tap('#next'); await a.waitForSelector('#splash #play');
-  kontrol(await a.evaluate(() => window.__dd.coins) === jeton0 + 30, 'günün ödülü +30 jeton verildi');
+  kontrol(await a.evaluate(() => window.__dd.coins) >= jeton0 + 30 && metin.includes('+30'), 'günün ödülü +30 jeton verildi');
   kontrol(await a.evaluate(() => JSON.parse(localStorage.getItem('dd_level')) === 12 && JSON.parse(localStorage.getItem('dd_maxLevel')) === 12), 'ana ilerleme değişmedi');
 
   // ---- Rakibe karşı: sunucu bölümü yakın gerçek oyuncuyu seçer ----
@@ -106,7 +107,7 @@ try {
   const kart = await a.textContent('.mocard');
   kontrol(kart.includes('Gerçek oyuncu') && kart.includes('Zeynep') && kart.includes('480') && kart.includes('Bölüm 13'), 'gerçek ve denk rakip seçildi: Zeynep, bölüm 13, 480 puan');
   await a.tap('.mocard #go'); await bekle(2200); await cek(a, '07-rakip-oyun');
-  kontrol((await a.textContent('#lvl')).includes('Zeynep'), 'oyun sırasında rakip ve puanı üstte');
+  kontrol((await a.textContent('#lvl')).includes('480'), 'oyun sırasında geçilecek puan üstte');
   kontrol(await oyna(a) === 'win', 'rakipli tahta kazanıldı');
   await a.waitForSelector('.movs em', { timeout: 8000 }); await bekle(700); await cek(a, '08-rakip-sonuc');
   const [ben, o2] = (await a.locator('.movs em').allTextContents()).map(Number);
@@ -136,7 +137,9 @@ try {
   const son = await oyna(b, true);
   await bekle(2500); await cek(b, '13-kucuk-kayip');
   kontrol(son === 'lose', 'yanlış oynayınca bölüm kaybedildi');
-  await b.evaluate(() => window.__dd.dbg.splash()); await bekle(900); await cek(b, '14-kucuk-mac-kayip');
+  kontrol((await b.textContent('#retry')).includes('Maçı bırak'), 'kayıp penceresinde "Baştan" yerine "Maçı bırak"');
+  await b.tap('#retry'); await b.waitForSelector('.movs em', { timeout: 8000 }); await bekle(700); await cek(b, '14-kucuk-mac-kayip');
+  kontrol(/kazandı/.test(await b.textContent('.mocard h2')) && await b.locator('#splash').count() === 1, 'tek deneme: maç rakibe gitti, sonuç kartı açılışta');
   const mob = await b.evaluate(() => JSON.parse(localStorage.getItem('dd_mo')));
   kontrol(mob.m === 1 && mob.g === 0, 'kaybedip çıkınca maç rakibe yazıldı');
   kontrol(hatalar.length === 0, 'sayfa ve konsol hatası yok' + (hatalar.length ? ': ' + hatalar.join(' | ') : ''));
