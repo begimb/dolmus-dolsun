@@ -35,4 +35,5 @@ test('kaydırılan listeler klavyeyle odaklanabilir; kilitli sıra ve lig sıras
   assert.match(html, /<ul class="lb lglist" tabindex="0">/);
   assert.match(html, /\.kn-row\.kilit \.kn-no \{ background: #7d6e52; \}/);
   assert.match(html, /\.lb li \.rk \{ width: 30px; text-align: center; color: #756853; \}/);
+  assert.match(html, /\.lglist li\.zone \{[^}]*color: #17703c; background: #e7f6ec;[^}]*\} \.lglist li\.zone\.dn \{ color: #c01820; background: #fdecec; \}/);   // yükselme/düşme çizgisi yazısı: 2,55 idi
 });
