@@ -12,6 +12,8 @@
   ADLAR.forEach(a => { R[a] = new Image(); });
   const hazir = Promise.all(ADLAR.filter(a => !sonra(a)).map(yukle)), temalar = hazir.then(() => new Promise(r => setTimeout(r, 1200))).then(() => Promise.all(ADLAR.filter(sonra).map(yukle)));
   const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+  // Yazının dikey ortası: textBaseline 'middle' WebKit ve Chromium'da farklı yere düşer, taban çizgisi ölçüyle bulunur (Fredoka: 0,974 üst, 0,236 alt)
+  const orta = b => b * .369;
   const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
   const gec = (g, a, b, c, d, ...r) => { const q = g.createLinearGradient(a, b, c, d); r.forEach((k, i) => Array.isArray(k) ? q.addColorStop(...k) : q.addColorStop(i / (r.length - 1), k)); return q; };
   const isik = (g, x, y, r, k0, k1, r0 = 0) => { const q = g.createRadialGradient(x, y, r0, x, y, r); q.addColorStop(0, k0); q.addColorStop(1, k1); return q; };
@@ -99,5 +101,5 @@
   function kumasIsik(w, h) { const c = tuval(w + 12, h + 12), g = c.getContext('2d'); g.fillStyle = gec(g, 0, 0, 0, 16, '#2a120677', '#2a120600'); g.fillRect(0, 0, w + 12, 16); g.fillStyle = gec(g, 0, 0, 14, 0, '#2a120655', '#2a120600'); g.fillRect(0, 0, 14, h + 12); g.fillStyle = gec(g, w + 12, 0, w, 0, '#2a120655', '#2a120600'); g.fillRect(w - 2, 0, 14, h + 12); return c; }
   // Kutlamadaki dönen ışık
   function isinlar(R) { const c = tuval(2 * R, 2 * R), g = c.getContext('2d'); g.translate(R, R); g.fillStyle = isik(g, 0, 0, R, '#ffd05acc', '#ffd05a00'); for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, i * Math.PI / 6, i * Math.PI / 6 + .26); g.fill(); } return c; }
-  root.Cizim = { hazir, temalar, R, yuva, TEMA, RENK, SAC, tuval, rr, gec, isik, boncuk, kizil, ilmek, acik, desen, makara, mekik, tarak, kedi, kucuk, sahne, evSahne, kumasIsik, isinlar };
+  root.Cizim = { hazir, temalar, R, orta, yuva, TEMA, RENK, SAC, tuval, rr, gec, isik, boncuk, kizil, ilmek, acik, desen, makara, mekik, tarak, kedi, kucuk, sahne, evSahne, kumasIsik, isinlar };
 })(this);
