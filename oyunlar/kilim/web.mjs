@@ -58,7 +58,7 @@ s = degis(s, '</body>', `<script>if('serviceWorker' in navigator)addEventListene
 await writeFile(join(out, 'index.html'), s);
 for (const y of ['indir.html', 'download.html', 'gizlilik.html', 'destek.html']) await writeFile(join(out, y), degis(await readFile(join(out, y), 'utf8'), '"fonts/fredoka.css"', `"${v('fonts/fredoka.css')}"`)); // önbellekteki sürümlü adresle aynı olsun: internetsiz de yazı tipi gelir
 const surumlu = new Set(KOD);
-const liste = ['./', ...dosyalar.filter(d => d !== 'sw.js' && !/^ayar\.json$|^tanitim\/|-512\.png$|LICENSE$|^g\/(tac|bere|cicek|duman|smokin)-/.test(d)) /* uzaktan ayar önbelleğe girmez; oyun için gerekmeyenler ve dükkândan alınan kedi görünümleri (3,6 MB) ilk kurulumda inmez; görünüm ilk kullanıldığında önbelleğe girer */.map(d => './' + (surumlu.has(d) ? v(d) : d))];
+const liste = ['./', ...dosyalar.filter(d => d !== 'sw.js' && !/^ayar\.json$|^(tanitim|video)\/|-512\.png$|LICENSE$|^g\/(tac|bere|cicek|duman|smokin)-/.test(d)) /* uzaktan ayar önbelleğe girmez; oyun için gerekmeyenler ve dükkândan alınan kedi görünümleri (3,6 MB) ilk kurulumda inmez; görünüm ilk kullanıldığında önbelleğe girer */.map(d => './' + (surumlu.has(d) ? v(d) : d))];
 let sw = await readFile(join(out, 'sw.js'), 'utf8');
 sw = degis(degis(sw, '__SURUM__', surum), '__DOSYALAR__', JSON.stringify(liste)); await writeFile(join(out, 'sw.js'), sw);
 await writeFile(join(out, 'surum.txt'), surum + '\n');

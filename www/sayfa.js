@@ -41,6 +41,15 @@
   d.querySelectorAll('.dil').forEach(function (b) {
     b.addEventListener('click', function () { if (es) { location.href = es + location.search; return; } var yeni = h.dataset.dil === 'en' ? 'tr' : 'en'; history.replaceState(null, '', location.pathname + location.search + '#' + yeni); uygula(yeni); });
   });
+  // Videolar: dosya yalnız dokununca iner. Kapağın yerine geçer, adı altında kalır; aynı anda tek video konuşur.
+  d.querySelectorAll('[data-video]').forEach(b => b.addEventListener('click', () => {
+    const y = 'video/1/' + b.dataset.video, v = document.createElement('video'), t = document.createElement('track');
+    v.src = y + '.mp4'; v.poster = y + '.jpg'; v.controls = true; v.playsInline = true; v.setAttribute('aria-label', b.querySelector('b').textContent);
+    t.kind = 'captions'; t.srclang = 'tr'; t.label = 'Türkçe'; t.src = y + '.vtt'; v.append(t);
+    document.querySelectorAll('#videolar video').forEach(o => o.pause());
+    v.addEventListener('play', () => document.querySelectorAll('#videolar video').forEach(o => { if (o !== v) o.pause(); }));
+    b.replaceWith(v, ...b.querySelectorAll('b, b + span')); v.focus(); v.play().catch(() => {});
+  }));
   addEventListener('hashchange', function () { uygula(dilSec()); });
   uygula(dilSec());
 })();

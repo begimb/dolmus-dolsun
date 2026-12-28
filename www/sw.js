@@ -1,6 +1,6 @@
 // Dolmuş Dolsun service worker: oyunu internetsiz de açar.
 // Aynı adreste başka oyunlar da var: yalnız kendi (dd-) önbellekleri silinir.
-const VERSION = 'dd-v66';
+const VERSION = 'dd-v67';
 const SHELL = ['./index.html', './manifest.webmanifest', './manifest-tr.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png',
   './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './indir.html', './download.html', './destek.html', './gizlilik.html', './sayfa.css', './sayfa.js', './fonts/nunito.woff2', './fonts/nunito-tr.woff2', './native-shim.js'];
@@ -15,6 +15,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (new URL(req.url).pathname.includes('/video/')) return; // tanıtım videoları: parça parça okunur, önbelleğe girmez
   if (new URL(req.url).pathname.endsWith('/ayar.json')) return; // uzaktan ayar önbelleğe girmez: hep ağdan, yoksa oyun saklı kopyayla sürer
   if (req.mode === 'navigate') {
     // Önce ağ (güncel sürüm), yoksa önbellek. Yalnız oyunun kendisi index.html'e yazılır; Destek, Gizlilik, İndir oyunun yerine geçmez
