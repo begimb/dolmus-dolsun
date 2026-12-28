@@ -23,7 +23,7 @@ def sh(cmd, **kw):
 
 
 class Android:
-    TOTAL_TIMEOUT = 1200  # iş akışı başarısızlıkta bir kez daha dener: iki deneme 45 dk'ya sığmalı
+    TOTAL_TIMEOUT = 720  # normal koşu ~5 dk; iş akışı bir kez daha dener, iki deneme 32 dk'lık adım sınırına sığmalı
 
     def __init__(self, a):
         self.a = a
