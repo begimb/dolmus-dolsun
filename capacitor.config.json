@@ -4,5 +4,9 @@
   "webDir": "www",
   "backgroundColor": "#10293f",
   "android": { "allowMixedContent": false },
+  "plugins": {
+    "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" },
+    "LocalNotifications": { "smallIcon": "ic_stat_dolmus", "iconColor": "#f2b200" }
+  },
   "ios": { "contentInset": "never" }
 }

@@ -14,6 +14,7 @@ claude.ai prototipinde ise artifact veritabanı kullanılır; ikisi de `source/g
 | `POST /v1/hesap` | Yeni hesap + anahtar (aynı ağdan günde en çok 60; adres saklanmaz, yalnız günlük kısa özet parçası) |
 | `GET/PUT /v1/kayit` | Kaydı oku / yaz (yalnız daha yenisi üstüne yazar) |
 | `PUT /v1/skor`, `GET /v1/skorlar` | Gerçek oyuncu puanı / ilk 200 |
+| `PUT/GET /v1/meydan`, `POST /v1/meydan/rakip` | Meydan okuma: gün tahtasına en iyi puan, oyuncu sayısı, ortalama ve sıra / son 7 günden bölümü yakın rakip (30 gün saklanır) |
 | `POST /v1/kod`, `POST /v1/kod/kullan` | Taşıma kodu al / kullan |
 | `POST /v1/bildir` | Uygunsuz takma adı bildir (3 ayrı hesap → ad silinir) |
 | `POST /v1/destek` | Destek formu mesajı (hesapsız; günde en çok 200, 180 gün saklanır). Mesajlar yalnız D1'deki `destek` tablosundan okunur |

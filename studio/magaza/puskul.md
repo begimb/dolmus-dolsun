@@ -92,7 +92,7 @@ No sign-in, no ads, no in-app purchases. The whole game runs on the device and w
 Coins are earned by playing only and cannot be bought.
 Levels unlock in order; the first levels teach the rules. Settings (gear, top left of the home screen) > "How to play" shows them again.
 Notifications: local notifications only, scheduled on the device (no push server), at most one a day. Permission is not asked at launch: after level 3, when the player returns to the home screen, the game shows its own card first ("Shall we tell you when your gift and quests are ready?"), and only "Yes" opens the system prompt. Settings > Notifications turns them off.
-Network: the app sends anonymous counters to our server (first-open day, days since, levels won and lost, a session length band, share count, error count). No user ID, device ID, advertising ID, name or error text is sent, and nothing is linked to the user. Settings > "Anonymous stats" turns this off. It also downloads a small settings file (reward and price numbers) from our web page. No third-party SDK is used.
+Network: the app sends anonymous counters to our server (first-open day, days since, levels won and lost, a session length band, share count, error count). The counters carry no user ID, device ID, advertising ID, name or error text. Only if the player opens Challenge, a random account number is created and the day's score, level and a game-given name (e.g. "Nazlı 48") are stored under it for 30 days; the player can delete them in the Challenge window. Settings > "Anonymous stats" turns this off. It also downloads a small settings file (reward and price numbers) from our web page. No third-party SDK is used.
 Rating: the app asks for the system review prompt (StoreKit) at most three times, at least 30 days apart, only after a three-star level on the home screen; it has no custom rating screen.
 Share: the result card is shared through the system share sheet only when the player taps "Share".
 Move progress: Settings > "Move progress" shows a text code the player can copy and paste on another device. No account and no server are involved.
@@ -105,21 +105,24 @@ Move progress: Settings > "Move progress" shows a text code the player can copy 
 
 ## App Privacy cevapları (App Store)
 
-"Veri toplanıyor" seçilir; iki tür, ikisi de **kimliğe bağlı değil** (Not Linked to You) ve **izleme için kullanılmıyor** (No tracking):
+"Veri toplanıyor" seçilir; dört tür. Hiçbiri **izleme için kullanılmıyor** (No tracking). İlk ikisi **kimliğe bağlı değil** (Not Linked to You), meydan okumanın iki türü rastgele hesap numarasına bağlı (Linked to You; yalnız meydan okuma oynayanda):
 
 | Veri türü | Amaç | Neden |
 |---|---|---|
 | Usage Data › Product Interaction | Analytics | Kimliksiz sayaçlar: ilk açılış günü, geçen gün, kazanılan ve kaybedilen bölüm, oturum süre aralığı, paylaşma sayısı |
 | Diagnostics › Other Diagnostic Data | Analytics | Yakalanmayan hata sayısı (metin, yığın, cihaz bilgisi yok) |
+| Identifiers › User ID | App Functionality | Meydan okuma: rastgele hesap numarası |
+| User Content › Gameplay Content | App Functionality | Meydan okuma: günün puanı, bölüm, oyunun verdiği ad (30 gün) |
 
-Başka veri türü yok: hesap, ad, e-posta, konum, tanımlayıcı, reklam verisi toplanmaz. Üçüncü taraf SDK yok. `PrivacyInfo.xcprivacy` aynı iki türü bildirir (NSPrivacyTracking false). Oyuncu Ayarlar › Anonim ölçüm ile kapatır.
+Başka veri türü yok: ad, e-posta, konum, cihaz ya da reklam tanımlayıcısı toplanmaz. Üçüncü taraf SDK yok. `PrivacyInfo.xcprivacy` aynı dört türü bildirir (NSPrivacyTracking false). Oyuncu Ayarlar › Anonim ölçüm ile kapatır.
 Destek formu web sayfasındadır, uygulamanın içinde değildir; uygulamanın beyanına girmez.
 
 ## Veri güvenliği cevapları (Google Play)
 
-- Veri toplanıyor mu: Evet. Paylaşılıyor mu: Hayır. Aktarımda şifreli: Evet (HTTPS). Silme isteği: sayaçlar kimliksiz olduğu için kişiye ait kayıt yok; oyuncu ölçümü Ayarlar'dan kapatır.
+- Veri toplanıyor mu: Evet. Paylaşılıyor mu: Hayır. Aktarımda şifreli: Evet (HTTPS). Silme isteği: meydan okuma penceresinde "Puan kaydımı sil"; sayaçlar kimliksiz olduğu için kişiye ait kayıt yok, oyuncu ölçümü Ayarlar'dan kapatır.
 - App activity › App interactions: toplanır, paylaşılmaz, amaç Analytics, isteğe bağlı (kapatılabilir), kullanıcıya bağlı değil.
 - App info and performance › Diagnostics: toplanır, paylaşılmaz, amaç Analytics, isteğe bağlı, kullanıcıya bağlı değil (yalnız hata sayısı).
+- Personal info › User IDs ve App activity › Other user-generated content: meydan okuma puanı ve rastgele hesap numarası; toplanır, paylaşılmaz, amaç App functionality, isteğe bağlı.
 - Reklam kimliği: kullanılmıyor (AD_ID izni yok). Hedef kitle: 13 yaş ve üstü; çocuklara yönelik değil.
 
 Bu cevaplar, gizlilik sayfaları ve kod aynı şeyi söylemeli; `test/magaza.test.js` bunu sınar. Oyuna reklam ya da başka bir ölçüm eklenirse üçü birlikte değişir.
