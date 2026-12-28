@@ -35,6 +35,8 @@ Adres (yayınlanınca): `https://begimb.github.io/puskul/`, indirme sayfası `in
 3. `node web_kontrol.mjs /tmp/puskul-web https://begimb.github.io/puskul/` ile canlı sayfa denenir.
 
 `node oyunlar/kilim/web.mjs` oyun dosyalarını ve `web/` klasörünü `web-cikti/` içinde birleştirir (yayın adresi `https://begimb.github.io/puskul/`), `node oyunlar/kilim/web_kontrol.mjs` çıktıyı alt adreste açıp tanıtım, gizlilik ve destek sayfalarını, ilk hamleyi ve internetsiz açılışı dener.
+
+`node oyunlar/kilim/esitlik_ekran.mjs <klasör> [sahne,sahne]` iPhone (WebKit), Android ve web ekranlarını yan yana çeker, farkı ölçer. Görünüm değişince koş: üçü aynı kalmalı.
 Arama motorları için `web.mjs` tanıtım sayfasını iki adrese yazar (`indir.html` Türkçe, `download.html` İngilizce) ve her sayfaya başlık, paylaşım kartı (`web/tanitim/kart.jpg`), `sitemap.xml`, `llms.txt` ekler; `robots.txt` begimb.github.io kökündedir.
 `web/indir.html` tanıtım sayfası, `gizlilik.html` ve `destek.html` yan sayfalar; görünüm `sayfa.css`, dil ve destek formu `sayfa.js`. Tanıtım ekran görüntüleri (`web/tanitim/`, Türkçe ve İngilizce) oyundan üretilir: `node oyunlar/kilim/web_ekran.mjs`.
 

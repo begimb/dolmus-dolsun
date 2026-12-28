@@ -356,3 +356,14 @@ test('hız: durağan sahne ayrı katmandır; dokunan ilmek, dolabın içi ve kut
   assert.doesNotMatch(kare, /drawImage\(arka, 0, 0/, 'tam ekran sahne tuvale basılmaz');
   assert.match(govde('kumasBas'), /arka\.getContext/); assert.match(govde('dolapCiz'), /if \(k === dolK\) return/); assert.match(govde('ciz'), /else if \(!kutE\) \{ halka = \[\]/);
 });
+test('iPhone, Android ve web aynı görünür: simgeler gömülü yazı tipinde, Android açılışı, bildirimi ve kenarları iPhone gibi', () => {
+  const oku = f => require('fs').readFileSync(`${__dirname}/../oyunlar/kilim/${f}`, 'utf8'), css = oku('fonts/fredoka.css'), html = oku('index.html');
+  // Sistem yazı tipine düşen işaret iki telefonda farklı görünür (paylaşım metnindeki emoji başka uygulamada açılır, o serbest)
+  for (const k of new Set((oyunJs + html).match(/[\u2190-\u2bff]/g))) if (k !== '⭐') assert(css.includes('U+' + k.codePointAt(0).toString(16).toUpperCase()), k + ' gömülü yazı tipinde yok');
+  for (const w of [500, 700]) assert.match(css, new RegExp(`font-weight:${w};[^}]*kilim-simge`), 'ağırlık aralığı yazılırsa Chromium öbür harfleri bulamaz');
+  assert(!/textBaseline = 'middle'/.test(oyunJs), 'dikey orta WebKit ve Chromium\'da farklı');
+  assert.match(oyunJs, /'createChannel', \{ id: 'puskul'[^}]*importance: 2 \}[\s\S]*channelId: 'puskul'/);
+  const ay = JSON.parse(oku('uygulama/capacitor.config.json')).plugins.LocalNotifications, res = 'uygulama/android/app/src/main/res/'; oku(`${res}drawable/${ay.smallIcon}.xml`);
+  assert.match(oku(res + 'values/styles.xml'), /windowSplashScreenAnimatedIcon">@drawable\/acilis_rozet</); oku(res + 'drawable-xxhdpi/acilis_rozet.png');
+  assert.match(oku('uygulama/android/app/src/main/java/com/begimb/kilim/MainActivity.java'), /setTextZoom\(100\)/);
+});
