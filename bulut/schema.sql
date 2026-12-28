@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS hesap_sinir (k TEXT PRIMARY KEY, gun INTEGER NOT NULL
 -- 30 günden eski satırlar yazarken silinir; hesap silinince satırları da silinir
 CREATE TABLE IF NOT EXISTS meydan (oyun TEXT NOT NULL, gun INTEGER NOT NULL, id TEXT NOT NULL, p INTEGER NOT NULL, lv INTEGER NOT NULL, n TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (oyun, gun, id)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS meydan_p ON meydan (oyun, gun, p);
-CREATE INDEX IF NOT EXISTS meydan_lv ON meydan (oyun, lv, gun);
+CREATE INDEX IF NOT EXISTS meydan_lv ON meydan (oyun, gun, lv);
 CREATE INDEX IF NOT EXISTS meydan_id ON meydan (id);
 -- Tahta başına 20 puanlık dilim özeti: kaç oyuncu, puan toplamı (ortalama ve sıra buradan)
 CREATE TABLE IF NOT EXISTS meydan_ozet (oyun TEXT NOT NULL, gun INTEGER NOT NULL, kova INTEGER NOT NULL, n INTEGER NOT NULL, toplam INTEGER NOT NULL, PRIMARY KEY (oyun, gun, kova)) WITHOUT ROWID;

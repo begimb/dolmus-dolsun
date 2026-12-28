@@ -201,17 +201,18 @@ export default {
         if (!OYUNLAR.includes(q.get('oyun')) || !meydanGun(gun)) return hata(400, 'geçersiz tahta');
         return json(await meydanOzet(db, q.get('oyun'), gun, id));
       }
-      // Rakip seç: son 7 günün tahtalarından, bölümü oyuncuya en yakın başka bir oyuncunun puanı. Aralık ±5, ±25, sonra herkes; adaylardan biri rastgele.
-      // Hesap no dönmez. haric: oyuncunun zaten oynadığı tahtalar (yalnız sayı, en çok 8).
+      // Rakip seç: son 7 günün tahtalarından, bölümü oyuncuya en yakın başka bir oyuncunun puanı; eşit yakınlar arasından rastgele.
+      // Hesap no dönmez. haric: oyuncunun zaten oynadığı tahtalar. Gün başına iki yandan en yakın 6 satır okunur (meydan_lv dizini): istek en çok ~110 satır
       if (yol === '/v1/meydan/rakip' && req.method === 'POST') {
         const b = await govde(req);
         if (!OYUNLAR.includes(b.oyun)) return hata(400, 'geçersiz oyun');
-        const lv = Math.max(1, Math.min(10000, Math.round(+b.lv || 1))), haric = (Array.isArray(b.haric) ? b.haric : []).filter(Number.isInteger).slice(0, 8), ilk = gunNo(Date.now() - MEYDAN_RAKIP_GUN * GUN_MS);
-        for (const w of [5, 25, 10000]) {
-          const { results } = await db.prepare(`SELECT n, lv, p, gun FROM meydan WHERE oyun = ?1 AND lv BETWEEN ?2 AND ?3 AND gun >= ?4 AND id <> ?5${haric.length ? ` AND gun NOT IN (${haric.join(',')})` : ''} LIMIT 40`).bind(b.oyun, lv - w, lv + w, ilk, id).all();
-          if (results.length) { const en = Math.min(...results.map(r => Math.abs(r.lv - lv))), yakin = results.filter(r => Math.abs(r.lv - lv) <= en + 2); return json(yakin[crypto.getRandomValues(new Uint32Array(1))[0] % yakin.length]); }
-        }
-        return json(null);
+        const lv = Math.max(1, Math.min(10000, Math.round(+b.lv || 1))), haric = (Array.isArray(b.haric) ? b.haric : []).slice(0, 12), gunler = [];
+        for (let i = -1; i <= MEYDAN_RAKIP_GUN; i++) { const g = gunNo(Date.now() - i * GUN_MS); if (!haric.includes(g)) gunler.push(g); }
+        if (!gunler.length) return json(null);
+        const aday = (await db.batch(gunler.flatMap(g => [['>=', ''], ['<', ' DESC']].map(([k, y]) => db.prepare(`SELECT id, n, lv, p, gun FROM meydan WHERE oyun = ? AND gun = ? AND lv ${k} ? ORDER BY lv${y} LIMIT 6`).bind(b.oyun, g, lv))))).flatMap(r => r.results).filter(r => r.id !== id);
+        if (!aday.length) return json(null);
+        const en = Math.min(...aday.map(r => Math.abs(r.lv - lv))), yakin = aday.filter(r => Math.abs(r.lv - lv) <= en + 2), { id: _, ...sec } = yakin[crypto.getRandomValues(new Uint32Array(1))[0] % yakin.length];
+        return json(sec);
       }
 
       // Uygunsuz adı bildir: aynı hesap bir kez sayılır

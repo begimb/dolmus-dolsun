@@ -111,12 +111,27 @@ test('kayıt ve ödül: rakibe karşı galibiyet ödülü günde sınırlı, sko
   assert.equal(r.jeton, SAF.MO.RAKIP_JETON, 'yeni gün sınır sıfırlanır');
 });
 
-test('oynanan tahtalar hatırlanır (son 8), bozuk kayıt temizlenir', () => {
+test('oynanan tahtalar hatırlanır (son 10, bilgisayar tahtaları hariç), bozuk kayıt temizlenir', () => {
   let k = null;
   for (let i = 0; i < 12; i++) k = SAF.moKaydet(k, { tur: 'rakip', gun: 20261228, b: 20261201 + i, sonuc: 'kaybetti' }).kayit;
-  assert.equal(k.oyn.length, 8);
+  assert.equal(k.oyn.length, 10);
   assert.equal(k.oyn.at(-1), 20261212);
   const t = SAF.moTemiz({ g: -3, m: 'x', oyn: [1, 'a', 2.5, 20261228], tek: { gun: 'x', p: 5 }, od: { gun: 1, n: 99 }, sira: 7 });
   assert.deepEqual(t, { g: 0, m: 0, oyn: [1, 20261228], tek: null, od: { gun: 1, n: 99 }, bot: 0 });
   assert.deepEqual(SAF.moTemiz('bozuk'), { g: 0, m: 0, oyn: [], tek: null, od: { gun: 0, n: 0 }, bot: 0 });
+});
+
+test('bilgisayar maçları gerçek tahtaları unutturmaz; tahta oyun başlarken görülmüş sayılır', () => {
+  let k = SAF.moGor(null, 20261227); assert.deepEqual(k.oyn, [20261227]);
+  for (let i = 0; i < 12; i++) k = SAF.moKaydet(k, { tur: 'rakip', gun: 20261228, b: SAF.MO.BOT_TAHTA + i, sonuc: 'kaybetti' }).kayit;
+  assert.deepEqual(k.oyn, [20261227]); assert.equal(k.m, 12);
+});
+test('yarım maç kayıtta kalır, sonuç yazılınca kalkar', () => {
+  const k = SAF.moTemiz({ mac: { b: 20261227, p: 480, n: 'Ze<b>y"nep', x: 1 } }); assert.deepEqual(k.mac, { b: 20261227, p: 480, n: 'Zebynep' });
+  const s = SAF.moKaydet(k, { tur: 'rakip', gun: 20261228, b: 20261227, sonuc: 'kaybetti' }).kayit; assert.equal(s.mac, undefined); assert.equal(s.m, 1);
+  assert.equal(SAF.moTemiz({ mac: { b: 'x', p: 1 } }).mac, undefined);
+});
+test('gece yarısı: 8 gün önceki tahta kabul edilir, 9 gün önceki edilmez; geçen tur kendi gününe yazılır', () => {
+  assert.ok(SAF.moRakipSuz({ n: 'A', lv: 1, p: 500, gun: 20261220 }, 20261228)); assert.equal(SAF.moRakipSuz({ n: 'A', lv: 1, p: 500, gun: 20261219 }, 20261228), null);
+  const a = SAF.moKaydet(null, { tur: 'tek', gun: 20261227, b: 20261227, p: 700 }), b = SAF.moKaydet(a.kayit, { tur: 'tek', gun: 20261228, b: 20261228, p: 400 }); assert.equal(b.jeton, 30); assert.equal(b.kayit.tek.p, 400);
 });

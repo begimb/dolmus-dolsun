@@ -223,6 +223,10 @@ test('bulut: meydan okuma — puan yazılır, ortalama ve sıra döner, denk rak
     assert.equal((await rakip(b, { lv: 30, haric: ['x); DROP TABLE meydan;--', bugun, dun] })).j, null, 'hariç listesi yalnız sayı kabul eder');
     assert.equal((await rakip(d, { oyun: 'puskul', lv: 30 })).j, null);
 
+    // Kalabalıkta gerçekten en yakın bölüm seçilir (kayıt sırasına göre değil) ve az satır okunur
+    for (let i = 0; i < 60; i++) for (const lv of [95, 100]) await db.prepare('INSERT INTO meydan (oyun, gun, id, p, lv, n, t) VALUES (?, ?, ?, 500, ?, ?, 0)').bind('simit', bugun, `${lv}-${i}`, lv, 'L' + lv).run();
+    for (let i = 0; i < 8; i++) assert.equal((await rakip(b, { oyun: 'simit', lv: 100 })).j.n, 'L100');
+    const plan = (await db.prepare("EXPLAIN QUERY PLAN SELECT id FROM meydan WHERE oyun = 'simit' AND gun = 1 AND lv >= 5 ORDER BY lv LIMIT 6").all()).results.map(r => r.detail).join(); assert.match(plan, /meydan_lv/); assert.doesNotMatch(plan, /TEMP B-TREE/);
     // Adı yeterince bildirilen oyuncunun adı rakip havuzundan da silinir
     await call('/skor', { method: 'PUT', auth: b, body: { oyun: 'dolmus', p: 10, lv: 33, n: 'Bora' } });
     for (const x of [a, c, d]) await call('/bildir', { method: 'POST', auth: x, body: { id: b.id } });

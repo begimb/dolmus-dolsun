@@ -107,7 +107,7 @@ try {
   const kart = await a.textContent('.mocard');
   kontrol(kart.includes('Gerçek oyuncu') && kart.includes('Zeynep') && kart.includes('480') && kart.includes('Bölüm 13'), 'gerçek ve denk rakip seçildi: Zeynep, bölüm 13, 480 puan');
   await a.tap('.mocard #go'); await bekle(2200); await cek(a, '07-rakip-oyun');
-  kontrol((await a.textContent('#lvl')).includes('480'), 'oyun sırasında geçilecek puan üstte');
+  kontrol((await a.textContent('#lvl')).includes('480') && await a.evaluate(() => { const e = document.querySelector('#lvl'); return e.scrollWidth <= e.clientWidth + 1; }), 'oyun sırasında geçilecek puan üstte, kesilmeden');
   kontrol(await oyna(a) === 'win', 'rakipli tahta kazanıldı');
   await a.waitForSelector('.movs em', { timeout: 8000 }); await bekle(700); await cek(a, '08-rakip-sonuc');
   const [ben, o2] = (await a.locator('.movs em').allTextContents()).map(Number);
@@ -142,6 +142,11 @@ try {
   kontrol(/kazandı/.test(await b.textContent('.mocard h2')) && await b.locator('#splash').count() === 1, 'tek deneme: maç rakibe gitti, sonuç kartı açılışta');
   const mob = await b.evaluate(() => JSON.parse(localStorage.getItem('dd_mo')));
   kontrol(mob.m === 1 && mob.g === 0, 'kaybedip çıkınca maç rakibe yazıldı');
+  // Maç ortasında uygulama kapanırsa maç yine rakibin, bir kez yazılır
+  await b.tap('.mocard #yeni'); await b.waitForSelector('.mocard #go', { timeout: 10000 }); await b.tap('.mocard #go'); await bekle(2600);
+  const k1 = await b.locator('#lot .veh.front').first().boundingBox(); await b.touchscreen.tap(k1.x + k1.width / 2, k1.y + k1.height * 0.7); await bekle(400);
+  await b.reload(); await b.waitForSelector('.movs em', { timeout: 10000 }); const mr = await b.evaluate(() => JSON.parse(localStorage.getItem('dd_mo'))); kontrol(mr.m === 2 && !mr.mac, 'maç ortasında kapatıp açınca maç rakibe yazıldı');
+  await b.reload(); await b.waitForSelector('#splash #play'); await bekle(1500); kontrol(await b.evaluate(() => JSON.parse(localStorage.getItem('dd_mo')).m) === 2 && await b.locator('.movs').count() === 0, 'aynı kayıp ikinci kez yazılmadı');
   kontrol(hatalar.length === 0, 'sayfa ve konsol hatası yok' + (hatalar.length ? ': ' + hatalar.join(' | ') : ''));
   console.log('SONUÇ: GEÇTİ');
 } catch (e) { console.log(String(e.message || e)); console.log('SONUÇ: KALDI'); process.exitCode = 1; }
