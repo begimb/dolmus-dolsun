@@ -171,3 +171,73 @@ test('bulut: kimliksiz ölçüm yalnız toplam tutar, tanımadığını reddeder
     await db.prepare("UPDATE olcum SET n = 40000 WHERE olay = 'yazma'").run(); assert.equal(await yolla({ oyun: 'simit', k: 20261227, o: { a0: 1 } }), 429);
   } finally { await mf.dispose(); }
 });
+
+test('bulut: meydan okuma — puan yazılır, ortalama ve sıra döner, denk rakip seçilir', { skip: !Miniflare && 'miniflare yüklü değil' }, async () => {
+  const mf = new Miniflare({ modules: true, scriptPath: path.join(__dirname, '../bulut/worker.js'), d1Databases: { DB: 'test-db-meydan' } });
+  try {
+    const db = await mf.getD1Database('DB');
+    for (const q of fs.readFileSync(path.join(__dirname, '../bulut/schema.sql'), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(q).run();
+    const call = async (yol, { method = 'GET', auth, body } = {}) => {
+      const r = await mf.dispatchFetch('http://x/v1' + yol, { method, headers: { ...(auth ? { Authorization: 'Bearer ' + auth.id + '.' + auth.gizli } : {}), 'Content-Type': 'application/json', 'CF-Connecting-IP': '10.0.0.' + Math.floor(Math.random() * 250) }, body: body === undefined ? undefined : JSON.stringify(body) });
+      return { st: r.status, j: await r.json().catch(() => null) };
+    };
+    const gunNo = t => { const d = new Date(t); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
+    const bugun = gunNo(Date.now()), dun = gunNo(Date.now() - 864e5);
+    const hesap = async () => (await call('/hesap', { method: 'POST' })).j;
+    const yaz = (auth, body) => call('/meydan', { method: 'PUT', auth, body: { oyun: 'dolmus', gun: bugun, lv: 30, n: 'Ali', ...body } });
+    const [a, b, c, d] = [await hesap(), await hesap(), await hesap(), await hesap()];
+
+    // Giriş ister; bozuk istek reddedilir
+    assert.equal((await call('/meydan', { method: 'PUT', body: { oyun: 'dolmus', gun: bugun, p: 500 } })).st, 401);
+    for (const kotu of [{ oyun: 'yok' }, { gun: 20200101 }, { gun: bugun + 40 }, { gun: 20261340 }, { gun: 'x' }, { p: 'x' }, { p: -5 }, { p: 5000 }, { p: 500.5 }])
+      assert.equal((await yaz(a, { p: 500, ...kotu })).st, 400, JSON.stringify(kotu));
+
+    // İlk puan: tek oyuncu
+    assert.deepEqual((await yaz(a, { p: 500 })).j, { say: 1, ort: 500, sira: 1, p: 500 });
+    // Düşük puan en iyiyi ezmez, sayı artmaz; yüksek puan ezer
+    assert.deepEqual((await yaz(a, { p: 300 })).j, { say: 1, ort: 500, sira: 1, p: 500 });
+    assert.deepEqual((await yaz(a, { p: 600 })).j, { say: 1, ort: 600, sira: 1, p: 600 });
+    // Öbür oyuncular: ortalama ve sıra (aynı 20'lik dilimdeki daha yüksek puan da sayılır)
+    assert.deepEqual((await yaz(b, { p: 800, n: 'Bora', lv: 33 })).j, { say: 2, ort: 700, sira: 1, p: 800 });
+    assert.deepEqual((await yaz(c, { p: 610, n: '<b>S1ktir</b>', lv: 90 })).j, { say: 3, ort: 670, sira: 2, p: 610 });
+    assert.equal((await db.prepare('SELECT n FROM meydan WHERE id = ?').bind(c.id).first()).n, 'Oyuncu', 'uygunsuz ad saklanmaz');
+    assert.deepEqual((await call(`/meydan?oyun=dolmus&gun=${bugun}`, { auth: a })).j, { say: 3, ort: 670, sira: 3, p: 600 });
+    // Oynamamış oyuncu: ortalamayı görür, sırası yok
+    assert.deepEqual((await call(`/meydan?oyun=dolmus&gun=${bugun}`, { auth: d })).j, { say: 3, ort: 670, sira: 0, p: null });
+    assert.equal((await call('/meydan?oyun=dolmus&gun=1', { auth: d })).st, 400);
+    // Başka oyun ve başka gün ayrı tutulur
+    assert.deepEqual((await yaz(a, { oyun: 'simit', p: 100 })).j, { say: 1, ort: 100, sira: 1, p: 100 });
+    assert.deepEqual((await yaz(a, { gun: dun, p: 900 })).j, { say: 1, ort: 900, sira: 1, p: 900 });
+
+    // Rakip: kendisi gelmez; bölümü en yakın olan seçilir; yalnız ad, bölüm, puan, tahta döner
+    const rakip = (auth, body) => call('/meydan/rakip', { method: 'POST', auth, body: { oyun: 'dolmus', ...body } });
+    assert.equal((await rakip(null, { lv: 30 })).st, 401);
+    assert.equal((await rakip(a, { oyun: 'yok', lv: 30 })).st, 400);
+    const r1 = (await rakip(a, { lv: 31 })).j;
+    assert.deepEqual(r1, { n: 'Bora', lv: 33, p: 800, gun: bugun });
+    assert.deepEqual((await rakip(a, { lv: 88 })).j, { n: 'Oyuncu', lv: 90, p: 610, gun: bugun }, 'yakın bölümde biri yoksa aralık genişler');
+    for (let i = 0; i < 10; i++) assert.notEqual((await rakip(b, { lv: 33 })).j.n, 'Bora', 'kendi kaydı rakip olmaz');
+    // Oynadığım tahtalar hariç tutulur; kimse kalmazsa null (istemci bilgisayar rakibe döner)
+    assert.deepEqual((await rakip(b, { lv: 30, haric: [bugun] })).j, { n: 'Ali', lv: 30, p: 900, gun: dun });
+    assert.equal((await rakip(b, { lv: 30, haric: [bugun, dun] })).j, null);
+    assert.equal((await rakip(b, { lv: 30, haric: ['x); DROP TABLE meydan;--', bugun, dun] })).j, null, 'hariç listesi yalnız sayı kabul eder');
+    assert.equal((await rakip(d, { oyun: 'puskul', lv: 30 })).j, null);
+
+    // 7 günden eski tahta rakip olarak verilmez; 30 günden eskisi yazarken silinir
+    await db.prepare("INSERT INTO meydan (oyun, gun, id, p, lv, n, t) VALUES ('dolmus', 20200101, 'eski', 700, 30, 'Eski', 1)").run();
+    await db.prepare("INSERT INTO meydan_ozet (oyun, gun, kova, n, toplam) VALUES ('dolmus', 20200101, 35, 1, 700)").run();
+    assert.equal((await rakip(b, { lv: 30, haric: [bugun, dun] })).j, null);
+    await yaz(d, { p: 400 });
+    assert.equal((await db.prepare("SELECT COUNT(*) c FROM meydan WHERE gun = 20200101").first()).c + (await db.prepare("SELECT COUNT(*) c FROM meydan_ozet WHERE gun = 20200101").first()).c, 0);
+
+    // Hesap silinince puanları ve özetteki payı da gider
+    assert.equal((await call(`/meydan?oyun=dolmus&gun=${bugun}`, { auth: a })).j.say, 4);
+    assert.equal((await call('/hesap', { method: 'DELETE', auth: b })).st, 200);
+    assert.deepEqual((await call(`/meydan?oyun=dolmus&gun=${bugun}`, { auth: a })).j, { say: 3, ort: Math.round((600 + 610 + 400) / 3), sira: 2, p: 600 });
+    assert.equal((await db.prepare('SELECT COUNT(*) c FROM meydan WHERE id = ?').bind(b.id).first()).c, 0);
+    // Özet tablosu satırlarla tutarlı
+    const oz = await db.prepare("SELECT SUM(n) n, SUM(toplam) t FROM meydan_ozet WHERE oyun = 'dolmus' AND gun = ?").bind(bugun).first();
+    const st = await db.prepare("SELECT COUNT(*) n, SUM(p) t FROM meydan WHERE oyun = 'dolmus' AND gun = ?").bind(bugun).first();
+    assert.deepEqual(oz, st);
+  } finally { await mf.dispose(); }
+});
