@@ -46,6 +46,10 @@ test('kabuk ayarları: açık renk durum çubuğu, bildirim simgesi, sabit yazı
   const c = JSON.parse(oku('capacitor.config.json')), R = 'android/app/src/main/res/';
   assert.equal(c.plugins.SystemBars.style, 'DARK'); assert.equal(c.plugins.SystemBars.initialViewportFitValueHint, 'cover');
   assert.ok(existsSync(`${R}drawable/${c.plugins.LocalNotifications.smallIcon}.xml`));
-  assert.match(oku('android/app/src/main/java/com/begimb/dolmusdolsun/MainActivity.java'), /setTextZoom\(100\)/);
+  const m = oku('android/app/src/main/java/com/begimb/dolmusdolsun/MainActivity.java');
+  assert.match(m, /getBridge\(\) == null\) return/); assert.match(m, /setTextZoom\(100\)/); assert.match(m, /OVER_SCROLL_NEVER/);
+  // Eski WebView'da pay MainActivity'den gelir: sayfa her yerde aynı iki değişkeni kullanır
+  for (const d of ['--ust', '--alt']) { assert.ok(m.includes(`'${d}'`)); assert.ok(html.includes(`${d}: env(safe-area-inset-`)); }
+  assert.equal((html.match(/env\(safe-area-inset-(top|bottom)/g) || []).length, 2, 'env() yalnız :root içinde');
   assert.ok(oku(R + 'values/colors.xml').toLowerCase().includes(c.backgroundColor));
 });

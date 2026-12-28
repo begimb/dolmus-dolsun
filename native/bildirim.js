@@ -11,7 +11,7 @@
 // son oynamadan 7 gün sonrasına bildirim yok. Uygulama açılınca/öne gelince bekleyenler iptal edilir, arka plana
 // geçerken yeniden planlanır: oynayan oyuncuya bildirim gitmez.
 //
-// Ses: sound verilmezse iPhone sessiz, Android sesli bildirir; 'default' ikisinde de telefonun kendi bildirim sesidir.
+// Ses: iPhone'da sessizdir (sound verilmez). Android kanalı da sessizdir (importance 2); eklentinin kendi kanalı sesle çalar.
 //
 // Android: tam zamanlı alarm KULLANILMAZ. Eklenti varsayılanı isExactNotification=true'dur ve Android 12+'da
 // "Alarmlar ve hatırlatıcılar" ayar ekranını açar; burada her bildirim isExactNotification:false ile gider ve
@@ -84,7 +84,8 @@ export function createBildirim({ LN, simdi = () => Date.now(), log = () => {} })
     if ((await izin()) !== 'granted') return;
     const list = planla({ ...o, simdi: simdi() });
     if (!list.length) return;
-    await LN.schedule({ notifications: list.map(n => ({ id: n.id, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: false }, isExactNotification: false, sound: 'default' })) });
+    try { await LN.createChannel({ id: 'dolmus', name: o.dil === 'tr' ? 'Hatırlatmalar' : 'Reminders', importance: 2 }); } catch (e) { /* iPhone'da kanal yok */ }
+    await LN.schedule({ notifications: list.map(n => ({ id: n.id, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: false }, isExactNotification: false, channelId: 'dolmus' })) });
   }
 
   return {
