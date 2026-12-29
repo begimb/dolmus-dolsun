@@ -1,6 +1,6 @@
 # Püskül: App Store ve Google Play sayfası (28.12.2026)
 
-Yayınlanmadı, mağazaya gönderilmedi. Uzunluklar ölçülerek yazıldı. Metinler oyunun bugünkü hâline göre; oyun değişirse güncellenir.
+1.0 (reklamsız) 29.12.2026'da App Store'da yayına girdi (id6850834681). Bu dosya sıradaki sürümü, 1.1'i (ödüllü reklamlı) anlatır. Uzunluklar ölçülerek yazıldı. Metinler oyunun bugünkü hâline göre; oyun değişirse güncellenir.
 
 Klasör `oyunlar/kilim`, paket `com.begimb.kilim`.
 
@@ -15,6 +15,12 @@ Klasör `oyunlar/kilim`, paket `com.begimb.kilim`.
 
 Ana dil Türkçe, ek dil English (U.S.). Kategori: Oyunlar › Bulmaca, ikinci: Gündelik. Fiyat: ücretsiz.
 Gizlilik adresi: https://begimb.github.io/dolmus-dolsun/gizlilik.html (İngilizce: `#en`). Destek adresi: https://begimb.github.io/dolmus-dolsun/destek.html (İngilizce: `#en`).
+Marketing URL (iki dilde de dolu olmalı; AdMob `app-ads.txt` dosyasını bu adresin kökünde arar): https://begimb.github.io/puskul/
+
+## Yenilikler (1.1)
+
+- TR: 72 bölüm, zengin dükkân, yeni dokumacılar ve kedi görünümleri! Günlük görevler, Usta Yolu, Atölyem ve Meydan Okuma geldi. İstersen kısa bir video izleyip fazladan akçe ya da bir şans daha kazan.
+- EN: 72 levels, a richer shop, new weavers and cat looks! Daily tasks, the Master’s Path, your own workshop and Challenge mode are here. You can also choose to watch a short video for extra coins or another chance.
 
 ## Açıklama (Türkçe)
 
