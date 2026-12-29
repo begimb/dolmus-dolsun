@@ -40,8 +40,8 @@ test('her hamleden sonra kalan ip, kalan ilmeklere eşit (mekik ve boncuk dahil)
 test('son koşu yalnız kaybedilemeyecekken başlar ve kazandırır', () => {
   let n = 0; for (const b of B) { const s = M.kur(b, b.t); for (const k of coz(s).yol) { const y = M.sonKosu(s); if (y) { y.forEach(i => assert(M.yolla(s, i))); assert.equal(M.bitti(s), 'kazandi'); n++; break; } M.yolla(s, k); } } assert(n > 30);
 });
-test('ip toplamı desene tam eşit, 48 bölümün hepsi çözülür', () => {
-  assert.equal(B.length, 48);
+test('ip toplamı desene tam eşit, 72 bölümün hepsi çözülür', () => {
+  assert.equal(B.length, 72);
   B.forEach((b, i) => { const s = M.kur(b, b.t), say = {}; s.d.forEach(r => say[r] = (say[r] || 0) + 1); s.yig.flat().forEach(m => say[m.r] -= m.n); assert(Object.values(say).every(v => !v), `bölüm ${i + 1}`); const c = coz(s); assert(c, `bölüm ${i + 1} çözülmüyor`); assert.equal(c.par, b.par); c.yol.forEach(k => M.yolla(s, k)); assert.equal(M.bitti(s), 'kazandi'); assert.equal(M.yildiz(s), 3); });
 });
 test('öğretici: tam dokuma, rafa kalma, zincir', () => { const s = M.kur(B[0], B[0].t), o = B[0].ilk.map(k => M.yolla(s, k)); assert.equal(o[0].length, 1); assert.equal(o[1][1].tur, 'raf'); assert(o[2].some(e => e.tur === 'devam')); });
@@ -215,4 +215,155 @@ test('web önbelleği: sürüm değişince oyuncunun aldığı kedi görünümü
   let bekle; olay.activate({ waitUntil: p => { bekle = p; } }); await bekle;
   assert.deepEqual([...depo.keys()].sort(), ['puskul-yeni', 'simit-v1']);
   const y = depo.get('puskul-yeni'); assert.equal(y.get(A), 'eski-A'); assert.equal(y.get(B), 'eski-B'); assert.equal(y.has(C), false, 'eski kod taşınmaz');
+});
+
+test('mağaza puanı: yalnız iyi bir andan sonra, en çok 3 kez ve 30 gün arayla istenir', () => {
+  const K = Dk.bas({}); K.b = 9; K.hs = 3; assert.equal(Dk.puanSor(K, 100, 3), true);
+  assert.equal(Dk.puanSor(K, 100, 2), false, 'üç yıldız değilse yok'); assert.equal(Dk.puanSor({ ...K, b: 8 }, 100, 3), false, 'ilk 8 bölümde yok'); assert.equal(Dk.puanSor({ ...K, hs: 2 }, 100, 3), false, 'üç ayrı günde gelmemişse yok');
+  Dk.puanCevap(K, 100); assert.deepEqual(K.pu, { n: 1, g: 100 }); assert.equal(Dk.puanSor(K, 129, 3), false); assert.equal(Dk.puanSor(K, 130, 3), true);
+  Dk.puanCevap(K, 130); Dk.puanCevap(K, 160); assert.equal(Dk.puanSor(K, 999, 3), false, 'üçten sonra hiç');
+  assert.equal(Dk.tamamla({ pu: 'x' }).pu, undefined);
+});
+
+test('72 bölüme geçiş: eski döngüde 48 sonrası kazanılan yıldızlar silinir, oyuncu 49dan başlar, bir kez', () => {
+  const K = Dk.bas({}); K.b = 60; K.y = {}; for (let n = 1; n < 60; n++) K.y[n] = 3; Dk.tamamla(K);
+  assert.deepEqual([K.b, K.y[48], K.y[49], K.y[59], Object.keys(K.y).length], [49, 3, undefined, undefined, 48]);
+  K.b = 55; K.y[49] = 2; Dk.tamamla(K); assert.deepEqual([K.b, K.y[49]], [55, 2], 'ikinci kez dokunmaz');
+  const Y = Dk.bas({}); Y.b = 30; Y.y = { 29: 3 }; Dk.tamamla(Y); assert.deepEqual([Y.b, Y.y[29]], [30, 3], '48e gelmemiş oyuncu etkilenmez');
+});
+
+// ---- Kimliksiz ölçüm (Simit Fırını'ndaki www/olcum.js ile aynı kurallar) ----
+const oku = y => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', y), 'utf8');
+const olcumDene = () => {
+  const h = {}, giden = []; let t = new Date(2026, 11, 27, 10), ok = true;
+  const o = Dk.olcumKur({ oyun: 'puskul', h, sakla: () => {}, gonder: async v => { giden.push(v); if (!ok) throw new Error('ağ yok'); return true; }, simdi: () => t });
+  return { h, giden, o, an: d => { t = d; }, ag: v => { ok = v; } };
+};
+test('ölçüm: günde bir kez sayılır; ilk gün ve geçen gün gider, kimlik gitmez', async () => {
+  const { h, giden, o, an } = olcumDene(); o.ac(); await new Promise(setImmediate); assert.deepEqual(giden, [{ oyun: 'puskul', k: 20261227, o: { a0: 1 } }]);
+  o.ac(); assert.equal(giden.length, 1); an(new Date(2027, 0, 3, 9)); o.ac(); await new Promise(setImmediate);
+  assert.deepEqual(giden[1], { oyun: 'puskul', k: 20261227, o: { a7: 1 } }); assert.deepEqual(Object.keys(h).sort(), ['b', 'g', 'k']);
+});
+test('ölçüm: internet yoksa sayaç kaybolmaz; süre aralığı doğru', async () => {
+  const { h, giden, o, an, ag } = olcumDene(); ag(false); o.say('k3'); o.ac(); await new Promise(setImmediate); assert.deepEqual(h.b, { k3: 1, a0: 1 });
+  ag(true); an(new Date(2026, 11, 27, 10, 6)); o.kapan(); await new Promise(setImmediate); assert.deepEqual(giden[1].o, { k3: 1, a0: 1, d3: 1 }); assert.deepEqual(h.b, {});
+});
+test('ölçüm: kapatılınca hiçbir şey sayılmaz ve gitmez', () => {
+  const { h, giden, o } = olcumDene(); o.say('k1'); assert.equal(o.cevir(), false); o.say('k2'); o.ac(); o.kapan(); assert.deepEqual(h.b, {}); assert.equal(giden.length, 0); assert.equal(o.cevir(), true);
+});
+test('ölçüm: oyunun yolladığı her anahtarı sunucu kabul eder; oyun adı sunucunun listesinde', () => {
+  const w = oku('bulut/worker.js'), desen = new RegExp(w.match(/const OLCUM_ANAHTAR = \/(.*?)\/,/)[1]);
+  const ad = []; for (let n = 0; n <= 90; n++) ad.push('a' + n); for (let d = 0; d < 5; d++) ad.push('d' + d);
+  for (const n of [0, 1, 72, 73, 500, 5000]) ad.push(Dk.olcumAd('k', n), Dk.olcumAd('x', n)); ad.push(Dk.OLCUM.pay, Dk.OLCUM.hata);
+  for (const a of ad) assert.match(a, desen, a);
+  assert.deepEqual([Dk.olcumAd('k', 0), Dk.olcumAd('x', 7), Dk.olcumAd('k', 5000)], ['kg', 'x7', 'k999']); assert.notEqual(Dk.OLCUM.hata, Dk.olcumAd('x', 0));
+  assert(w.match(/const OYUNLAR = \[([^\]]*)\]/)[1].includes("'puskul'"));
+});
+
+// ---- Uzaktan ayar: gömülü değerler, sınır denetimi, acil kapatma ----
+const ayarSifir = () => Dk.ayarUygula(null);
+test('uzaktan ayar: dosya yoksa ya da bozuksa gömülü değerler', () => {
+  for (const ham of [null, undefined, 'x', 5, [], {}, { v: 2 }, { v: 0 }, { v: '1' }, { v: 1.5 }]) {
+    const a = Dk.ayarUygula(ham); assert.deepEqual([a.donus, a.fiyat, a.firsat, a.puanBolum, a.bilSaat, a.sure, a.devam, a.kapali], [100, 100, 30, 8, 19, 100, 10, []]);
+    assert.deepEqual([Dk.HEDIYE.map(h => h.ak), Dk.GUC.raf, Dk.KISI.zeynep, Dk.PAKET.usta.f, Dk.KEDI.tac, Dk.KISI.elif], [[30, 40, 50, 60, 80, 100, 200], 60, 300, 420, Infinity, 0]);
+  }
+});
+test('uzaktan ayar: geçerli değer uygulanır, sınır dışı ve bozuk değer tek tek yok sayılır', () => {
+  const a = Dk.ayarUygula({ v: 1, sayi: { donus: 150, bolum: 9999, fiyat: 150, firsat: '40', puanBolum: 12, puanGun: -1, bilSaat: 3, devam: 15, sure: 120, __proto__: { esya: 100 } }, hediye: [40, 50, 60, 70, 90, 110, 250], kapali: ['puan', 'yok', 7, 'olcum'] });
+  assert.deepEqual([a.donus, a.bolum, a.fiyat, a.firsat, a.puanBolum, a.puanGun, a.bilSaat, a.devam, a.sure, a.esya], [150, 30, 150, 30, 12, 3, 19, 15, 120, 25]);
+  assert.deepEqual(a.kapali, ['puan', 'olcum']); assert(Dk.kapali('puan') && !Dk.kapali('paylas'));
+  assert.deepEqual([Dk.HEDIYE[0].ak, Dk.HEDIYE[6].ak, Dk.DONUS.ak, Dk.GUC.geri, Dk.KISI.zeynep, Dk.PAKET.sepet.f, Dk.KEDI.tac, Dk.PUAN.bolum], [40, 250, 150, 45, 450, 225, Infinity, 12]);
+  assert.equal(Dk.odul({ ilk: true, y: 0 }).p.bolum, 30); assert.equal(Dk.devamBedava({ ek: 1 }, 15), true);
+  // bir hediye bile bozuksa liste olduğu gibi kalır
+  assert.deepEqual(Dk.ayarUygula({ v: 1, hediye: [40, 50, 60, 70, 90, 110, 99999] }) && Dk.HEDIYE.map(h => h.ak), [30, 40, 50, 60, 80, 100, 200]);
+  ayarSifir(); assert.equal(Dk.GUC.geri, 30);
+});
+test('uzaktan ayar: acil kapatma puan istemeyi, izin kartını ve fırsatı durdurur; süre çarpanı ve bildirim saati işler', () => {
+  const K = Dk.bas({}); K.b = 20; K.hs = 5; assert.equal(Dk.puanSor(K, 100, 3), true); assert.equal(Dk.bildirimSor(K, 100), true); assert(Dk.firsat(K, 20261227));
+  Dk.ayarUygula({ v: 1, kapali: ['puan', 'bilsor', 'firsat'], sayi: { sure: 150, bilSaat: 10, firsat: 50 } });
+  assert.deepEqual([Dk.puanSor(K, 100, 3), Dk.bildirimSor(K, 100), Dk.firsat(K, 20261227)], [false, false, null]);
+  K.bil = { ac: true }; assert.equal(new Date(Dk.bildirimPlan(K, new Date(2026, 11, 27, 12).getTime())[0].at).getHours(), 10);
+  const s1 = Dk.hazirla(M.kur(B[9], 1), 10, 'elif').a.sn; ayarSifir(); const s0 = Dk.hazirla(M.kur(B[9], 1), 10, 'elif').a.sn; assert.equal(s1, Math.round(s0 * 1.5));
+  Dk.ayarUygula({ v: 1, sayi: { firsat: 50 } }); const f = Dk.firsat(K, 20261227); assert.equal(f.f, Math.round(f.eski * .5 / 10) * 10); ayarSifir();
+});
+test('uzaktan ayar: yayınlanan ayar.json gömülü değerlerle aynı; service worker onu önbelleğe almaz', () => {
+  const j = JSON.parse(oku('oyunlar/kilim/web/ayar.json')), a = { ...Dk.ayarUygula(j) }, h = Dk.HEDIYE.map(x => x.ak), b = Dk.ayarUygula(null);
+  assert.deepEqual(a, { ...b }); assert.deepEqual(h, Dk.HEDIYE.map(x => x.ak)); assert.deepEqual(Object.keys(j.sayi).sort(), Object.keys(Dk.AYAR_SINIR).sort());
+  assert.match(oku('oyunlar/kilim/web/sw.js'), /ayar\\\.json/); assert.match(oku('oyunlar/kilim/web.mjs'), /ayar\\\.json/);
+});
+
+// ---- İlerlemeyi taşıma kodu: güvensiz girdi ----
+const dolu = () => { const K = Dk.bas({}); Object.assign(K, { y: {}, b: 31, ak: 1234, seri: 4, ses: false, vib: true, dil: 'en', gor: { seri: 1 }, gt: 20261226, gs: 3, hed: 20261227, hs: 9, san: 5, es: ['hali', 'saksi'], alt: 2, pu: { n: 1, g: 9000 }, yol: { ay: 202612, p: 40, al: 2 }, hf: { h: 2900, g: [0, 2] } }); for (let n = 1; n < 31; n++) K.y[n] = 1 + n % 3; K.kisiler.push('zeynep'); K.kisi = 'zeynep'; K.kediler.push('bere'); K.temalar.push('gece'); K.guc.mekik = 7; return Dk.tamamla(K); };
+test('taşıma kodu: dışa aktarılan ilerleme aynen geri gelir; cihaza özel alanlar taşınmaz', () => {
+  const K = dolu(); K.bil = { ac: true, sor: 1, n: 1 }; K.ol = { k: 20261201, b: { k3: 1 } }; K.kay = { n: 31, s: 2 }; K.no = 31; K.s = { v: 2 };
+  const kod = Dk.tasiKod(K), Y = Dk.tasiCoz('  ' + kod.slice(0, 40) + '\n ' + kod.slice(40) + ' ');
+  assert.match(kod, /^PSK1\.[A-Za-z0-9+/=]+\.[a-z0-9]+$/); assert(Y);
+  for (const k of ['b', 'ak', 'y', 'guc', 'kisi', 'kisiler', 'kedi', 'kediler', 'tema', 'temalar', 'seri', 'ses', 'vib', 'dil', 'gor', 'gt', 'gs', 'hed', 'hs', 'san', 'es', 'alt', 'pu', 'yol', 'hf', 'v72']) assert.deepEqual(Y[k], K[k], k);
+  for (const k of ['bil', 'ol', 'kay', 'no', 's']) assert(!(k in Y), k);
+});
+test('taşıma kodu: bozuk, eski sürüm, çok uzun ya da metin olmayan kod reddedilir', () => {
+  const kod = Dk.tasiKod(dolu()), [, m, o] = kod.split('.');
+  for (const k of [null, 5, {}, '', 'merhaba', kod.slice(0, -1), kod.replace('PSK1', 'PSK2'), 'PSK1.' + m.slice(0, 20) + (m[20] === 'A' ? 'B' : 'A') + m.slice(21) + '.' + o, 'PSK1.' + m + '.' + o + '.x', 'PSK1.' + 'A'.repeat(30000) + '.' + o]) assert.equal(Dk.tasiCoz(k), null, String(k).slice(0, 30));
+});
+test('taşıma kodu: özeti doğru ama içi kurala uymayan kod reddedilir ya da süzülür; prototip kirlenmez', () => {
+  const yap = h => { const m = Buffer.from(typeof h === 'string' ? h : JSON.stringify(h)).toString('base64'); return 'PSK1.' + m + '.' + Dk.tasiOzet(m); }, iyi = () => JSON.parse(JSON.stringify(Dk.tasiSuz(dolu())));
+  assert(Dk.tasiCoz(yap(iyi())));
+  for (const boz of [h => { h.ak = 1e12; }, h => { h.ak = -5; }, h => { h.b = 0; }, h => { h.b = 1.5; }, h => { h.guc.mekik = 1e9; }, h => { delete h.guc.geri; }, h => { h.kisi = 'yok'; }, h => { h.kisiler = ['elif']; }, h => { h.kediler.push('__proto__'); }, h => { h.temalar = 'gece'; }, h => { h.y = [3]; }, h => { h.kedi = 'tac'; }]) { const h = iyi(); boz(h); assert.equal(Dk.tasiCoz(yap(h)), null, boz.toString()); }
+  for (const ham of ['[1]', 'null', '"x"', '{', '{"__proto__":{"b":5,"ak":1}}']) assert.equal(Dk.tasiCoz(yap(ham)), null, ham);
+  const Y = Dk.tasiCoz(yap('{"__proto__":{"kirli":1},"constructor":{"prototype":{"kirli":1}},"fazla":"<img onerror=x>",' + JSON.stringify(iyi()).slice(1).replace('"y":{', '"y":{"__proto__":3,"999":3,"0":2,"5":9,"abc":1,')));
+  assert(Y); assert.equal({}.kirli, undefined); assert.equal(Object.prototype.kirli, undefined); assert(!('fazla' in Y) && !Object.keys(Y).includes('constructor'));
+  assert.deepEqual([Y.y[999], Y.y[0], Y.y[5], Y.y.abc, Object.keys(Y.y).length], [undefined, undefined, 3, undefined, 30]);
+  const Z = iyi(); Z.gor = { ['a'.repeat(40)]: 1, 'x<y': 1, tamam: 5 }; Z.es = ['hali', 'yok', 5]; Z.dil = 'de'; Z.hed = 5; Z.pu = { n: 99, g: 1 }; Z.hf = { h: 1, g: [0, 9, 0] };
+  const S = Dk.tasiCoz(yap(Z)); assert.deepEqual([S.gor, S.es, S.dil, S.hed, S.pu, S.hf], [{ tamam: 1 }, ['hali'], 'tr', 0, undefined, undefined]);
+});
+
+// ---- İnceleme bulguları (28.12.2026) ----
+test('72 bölüme geçiş: 48i geçmiş eski oyuncu sandık kaybetmez (açılan sandık sayısı yeni bölüme göre düzelir)', () => {
+  const K = Dk.bas({}); Object.assign(K, { b: 100, san: 19, y: {} }); delete K.v72; for (let n = 1; n < 100; n++) K.y[n] = 2;
+  Dk.tamamla(K); assert.deepEqual([K.b, K.san, Dk.sandikVar(K)], [49, 9, 0]);
+  K.b = 51; assert.equal(Dk.sandikVar(K), 1, '50. bölümden sonra sandık çıkar');
+  const Y = Dk.bas({}); Object.assign(Y, { b: 30, san: 2 }); delete Y.v72; Dk.tamamla(Y); assert.equal(Y.san, 2, 'bekleyen sandık durur');
+});
+test('taşıma kodu: günün görev ilerlemesi ve alınmış fırsat taşınır; kurala uymayanı taşınmaz', () => {
+  const yap = h => { const m = Buffer.from(JSON.stringify(h)).toString('base64'); return 'PSK1.' + m + '.' + Dk.tasiOzet(m); };
+  const K = dolu(), gun = 20261228, l = Dk.gorevler(K, gun); Dk.gorevIsle(K, gun, { [l[0].t]: 99 }); Dk.gorevAl(K, gun, 0); K.fg = gun;
+  const Y = Dk.tasiCoz(Dk.tasiKod(K)); assert.deepEqual(Y.gv, K.gv); assert.equal(Y.fg, gun);
+  assert.equal(Dk.gorevAl(Y, gun, 0), null, 'alınmış görev yeni cihazda yeniden alınmaz'); assert.equal(Dk.firsat(Y, gun), null);
+  const iyi = () => JSON.parse(JSON.stringify(Dk.tasiSuz(K)));
+  for (const boz of [h => { h.gv.l[0].ak = 9999; }, h => { h.gv.l[0].t = 'yok'; }, h => { h.gv.l[0].h = 50; }, h => { h.gv.l[1] = h.gv.l[0]; }, h => { h.gv.l.push(h.gv.l[0]); }, h => { h.gv.g = 5; }, h => { h.gv.l = 'x'; }, h => { h.gv.l[0].n = 1; }]) { const h = iyi(); boz(h); const S = Dk.tasiCoz(yap(h)); assert(S, boz.toString()); assert.equal(S.gv, undefined, boz.toString()); }
+  const h = iyi(); h.fg = 'x'; assert.equal(Dk.tasiCoz(yap(h)).fg, undefined);
+});
+test('taşıma kodu: elle yazılan kod uçuk bölüm, akçe ya da yığınla sandık veremez', () => {
+  const yap = h => { const m = Buffer.from(JSON.stringify(h)).toString('base64'); return 'PSK1.' + m + '.' + Dk.tasiOzet(m); }, iyi = () => JSON.parse(JSON.stringify(Dk.tasiSuz(dolu())));
+  for (const boz of [h => { h.b = 100000; }, h => { h.b = 5001; }, h => { h.ak = 1e7; }, h => { h.ak = 1000000; }]) { const h = iyi(); boz(h); assert.equal(Dk.tasiCoz(yap(h)), null, boz.toString()); }
+  const h = iyi(); h.b = 5000; h.san = 0; const S = Dk.tasiCoz(yap(h)); assert(S); assert(Dk.sandikVar(S) <= 10, 'bekleyen sandık ' + Dk.sandikVar(S));
+  const g = iyi(); g.san = 500; assert.equal(Dk.sandikVar(Dk.tasiCoz(yap(g))), 0); assert.equal(Dk.tasiCoz(yap(g)).san, 6, 'açılan sandık bölümden çok olamaz');
+  const d = dolu(); d.san = 4; assert.equal(Dk.tasiCoz(Dk.tasiKod(d)).san, 4, 'gerçek bekleyen sandık taşınır');
+});
+test('inceleme bulguları: sandık çıkan kazanmada da Paylaş var; uçan akçe ekran okuyucudan gizli; Usta Yolu listesi klavyeyle kaydırılır; geç yüklenen tema resmi beklenir', () => {
+  const sandikli = oyunJs.match(/\$\{sv \? `(.*?)` : `<button id="ileri" class="ana">/)[1];
+  assert.match(sandikli, /id="sanB"/); assert.match(sandikli, /id="pay"/); assert.match(sandikli, /kapali\('paylas'\)/);
+  assert(oyunJs.includes("c.alt = ''; c.setAttribute('aria-hidden', 'true'); c.className = 'ucA'"));
+  assert.match(oyunJs, /class="yolL" tabindex="0" role="group" aria-label=/);
+  assert.match(oyunJs, /C\.temalar\.then\(/);
+});
+test('hız: durağan sahne ayrı katmandır; dokunan ilmek, dolabın içi ve kutlamanın arkası her karede yeniden boyanmaz', () => {
+  const html = require('fs').readFileSync(`${__dirname}/../oyunlar/kilim/index.html`, 'utf8');
+  assert.match(html, /<div id="kat"><canvas id="ca" aria-hidden="true"><\/canvas><canvas id="ck" aria-hidden="true"><\/canvas><canvas id="cd" aria-hidden="true"><\/canvas><canvas id="c"/); assert.match(html, /#kat,#c,#ca\{position:fixed/); assert.match(html, /#kut,#kut>\*\{position:fixed/);
+  const govde = ad => { const i = oyunJs.indexOf(`\n  function ${ad}(`); assert(i > 0, ad); return oyunJs.slice(i, oyunJs.indexOf('\n  }\n', i)); };
+  const kare = ['ciz', 'tezgahCiz', 'ustCiz', 'kutlama', 'saatCiz', 'yarisCiz', 'gosterge', 'makCiz'].map(govde).join('\n');
+  assert.doesNotMatch(kare, /shadowBlur|\.filter = /, 'karede bulanık gölge yok');
+  assert.doesNotMatch(kare, /drawImage\(arka, 0, 0/, 'tam ekran sahne tuvale basılmaz');
+  assert.match(oyunJs, /function kumasBas\(i\) \{.*kumE\.getContext/); assert.doesNotMatch(kare + govde('dolapCiz'), /arka\.getContext/, 'oyun sürerken tam ekran katman değişmez'); assert.match(govde('dolapCiz'), /if \(k === dolK\) return/); assert.match(govde('ciz'), /else if \(!kutE\) \{ halka = \[\]/);
+});
+test('iPhone, Android ve web aynı görünür: simgeler gömülü yazı tipinde, Android açılışı, bildirimi ve kenarları iPhone gibi', () => {
+  const oku = f => require('fs').readFileSync(`${__dirname}/../oyunlar/kilim/${f}`, 'utf8'), css = oku('fonts/fredoka.css'), html = oku('index.html');
+  // Sistem yazı tipine düşen işaret iki telefonda farklı görünür (paylaşım metnindeki emoji başka uygulamada açılır, o serbest)
+  for (const k of new Set((oyunJs + html).match(/[\u2190-\u2bff]/g))) if (k !== '⭐') assert(css.includes('U+' + k.codePointAt(0).toString(16).toUpperCase()), k + ' gömülü yazı tipinde yok');
+  for (const w of [500, 700]) assert.match(css, new RegExp(`font-weight:${w};[^}]*kilim-simge`), 'ağırlık aralığı yazılırsa Chromium öbür harfleri bulamaz');
+  assert(!/textBaseline = 'middle'/.test(oyunJs), 'dikey orta WebKit ve Chromium\'da farklı');
+  assert.match(oyunJs, /'createChannel', \{ id: 'puskul'[^}]*importance: 2 \}[\s\S]*channelId: 'puskul'/);
+  const ay = JSON.parse(oku('uygulama/capacitor.config.json')).plugins.LocalNotifications, res = 'uygulama/android/app/src/main/res/'; oku(`${res}drawable/${ay.smallIcon}.xml`);
+  assert.match(oku(res + 'values/styles.xml'), /windowSplashScreenAnimatedIcon">@drawable\/acilis_rozet</); oku(res + 'drawable-xxhdpi/acilis_rozet.png');
+  assert.match(oku('uygulama/android/app/src/main/java/com/begimb/kilim/MainActivity.java'), /setTextZoom\(100\)/);
 });

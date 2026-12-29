@@ -1,0 +1,6 @@
+{
+  "v": 1,
+  "reklam": { "freeLevels": 8, "everyLevels": 3, "gapMs": 120000, "dailyMax": 6, "rewardQuietMs": 60000 },
+  "ac": { "karne": 6, "gun": 8, "yaris": 10 },
+  "kapali": []
+}

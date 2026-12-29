@@ -25,7 +25,7 @@ Hedef sürüm: üç oyunda `targetSdkVersion 37`, en düşük Android 8 (`minSdk
 | Reklam içeriyor mu | Evet (AdMob: oyuncu isterse ödüllü reklam; 8. bölümden sonra bölüm aralarında geçiş reklamı) | Evet (AdMob ödüllü reklam, oyuncu isterse) | Evet (AdMob ödüllü reklam, oyuncu isterse; reklamlı sürümle) |
 | Uygulama erişimi | Tümü girişsiz açık | Tümü girişsiz açık | Tümü girişsiz açık |
 | Hedef kitle | 13 yaş ve üstü | 13 yaş ve üstü | 13 yaş ve üstü |
-| İçerik derecelendirme anketi | Oyun; şiddet, korku, cinsellik, kumar, uyuşturucu yok; oyuncular arası etkileşim: yalnız sıralamada takma ad | Oyun; hepsi yok; etkileşim yok | Oyun; hepsi yok; etkileşim yok |
+| İçerik derecelendirme anketi | Oyun; şiddet, korku, cinsellik, kumar, uyuşturucu yok; oyuncular arası etkileşim: yalnız sıralamada ve Meydan Okuma'da takma ad | Oyun; hepsi yok; etkileşim: Meydan Okuma'da yalnız puan ve oyunun verdiği ad görünür | Oyun; hepsi yok; etkileşim: Meydan Okuma'da yalnız puan ve oyunun verdiği ad görünür |
 | Uygulama içi satın alma | Yok | Yok | Yok |
 | Haber, sağlık, finans, devlet uygulaması | Hayır | Hayır | Hayır |
 | Reklam kimliği (AD_ID) | Kullanır (AdMob) | Kullanır (AdMob) | Kullanır (AdMob; reklamlı sürümle) |
@@ -34,10 +34,13 @@ Hedef kitle neden 13+: çocuklara yönelik seçilirse Aileler politikası devrey
 
 ## Veri güvenliği formu
 
-**Püskül ve Simit Fırını** (Simit'te reklamlı sürümle; eldeki 1.0/1 AAB reklamsızdır, o yüklenirse "veri toplanmıyor"): veri toplanıyor ve paylaşılıyor (yalnız AdMob); aktarımda şifreli (HTTPS). Oyunun kendisi veri toplamaz, hesap ve sunucu kaydı yoktur; silinecek bir sunucu verisi olmadığı için "silme isteği" yolu gizlilik sayfasındaki destek formudur.
+**Püskül ve Simit Fırını** (Simit'te reklamlı sürümle; eldeki 1.0/1 AAB reklamsızdır, o yüklenirse "veri toplanmıyor"): veri toplanıyor ve paylaşılıyor (paylaşım yalnız AdMob); aktarımda şifreli (HTTPS). Oyunun kendisi kimliksiz sayaç tutar (Ayarlar / Menü › Anonim ölçüm ile kapanır); meydan okuma oynanırsa rastgele hesap numarasıyla günün puanı 30 gün durur. Silme isteği: meydan okuma penceresinde "Puan kaydımı sil".
 
 | Veri türü | Toplanıyor | Paylaşılıyor | Amaç | Zorunlu |
 |---|---|---|---|---|
+| Uygulama etkileşimleri, tanılama (oyunun kimliksiz sayaçları; Püskül'de hata sayısı da) | Evet | Hayır | Analiz | Hayır |
+| Kullanıcı kimlikleri (meydan okuma: rastgele hesap numarası) | Evet | Hayır | Uygulama işlevi | Hayır |
+| Oyun içi içerik (meydan okuma: puan, bölüm, oyunun verdiği ad) | Evet | Hayır | Uygulama işlevi | Hayır |
 | Cihaz veya diğer kimlikler (reklam kimliği, AdMob) | Evet | Evet | Reklam, analiz | Hayır |
 | Yaklaşık konum (IP'den, AdMob) | Evet | Evet | Reklam | Hayır |
 | Uygulama etkileşimleri, tanılama (AdMob) | Evet | Evet | Reklam, analiz | Hayır |
@@ -48,6 +51,7 @@ Hedef kitle neden 13+: çocuklara yönelik seçilirse Aileler politikası devrey
 |---|---|---|---|---|
 | Kullanıcı kimlikleri (oyunun ürettiği hesap numarası) | Evet | Hayır | Uygulama işlevi (bulut kaydı, sıralama) | Hayır (bulut kapalıyken oynanır) |
 | Uygulama etkileşimleri, oyun içi içerik (puan, takma ad) | Evet | Hayır | Uygulama işlevi | Hayır |
+| Uygulama etkileşimleri, tanılama (kimliksiz sayaçlar: geçilen bölüm, hata sayısı) | Evet | Hayır | Analiz | Hayır |
 | Cihaz veya diğer kimlikler (reklam kimliği, AdMob) | Evet | Evet | Reklam, analiz | Hayır |
 | Yaklaşık konum (IP'den, AdMob) | Evet | Evet | Reklam | Hayır |
 | Uygulama etkileşimleri, tanılama (AdMob) | Evet | Evet | Reklam, analiz | Hayır |

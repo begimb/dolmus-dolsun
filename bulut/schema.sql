@@ -17,3 +17,11 @@ CREATE INDEX IF NOT EXISTS destek_t ON destek (t);
 CREATE TABLE IF NOT EXISTS olcum (gun INTEGER NOT NULL, oyun TEXT NOT NULL, olay TEXT NOT NULL, kohort INTEGER NOT NULL DEFAULT 0, n INTEGER NOT NULL, PRIMARY KEY (gun, oyun, olay, kohort)) WITHOUT ROWID;
 -- Hesap açma sınırı (POST /v1/hesap): k = gün + adres özetinin ilk 3 baytı (adresin kendisi ve tam özeti saklanmaz), n = o gün açılan hesap; satır ertesi gün silinir
 CREATE TABLE IF NOT EXISTS hesap_sinir (k TEXT PRIMARY KEY, gun INTEGER NOT NULL, n INTEGER NOT NULL);
+-- Meydan okuma (PUT/GET /v1/meydan, POST /v1/meydan/rakip): gun = tahta numarası (YYYYAAGG), hesap başına en iyi puan; n = takma ad (rakibe gösterilir), lv = oyuncunun bölümü
+-- 30 günden eski satırlar yazarken silinir; hesap silinince satırları da silinir
+CREATE TABLE IF NOT EXISTS meydan (oyun TEXT NOT NULL, gun INTEGER NOT NULL, id TEXT NOT NULL, p INTEGER NOT NULL, lv INTEGER NOT NULL, n TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (oyun, gun, id)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS meydan_p ON meydan (oyun, gun, p);
+CREATE INDEX IF NOT EXISTS meydan_lv ON meydan (oyun, gun, lv);
+CREATE INDEX IF NOT EXISTS meydan_id ON meydan (id);
+-- Tahta başına 20 puanlık dilim özeti: kaç oyuncu, puan toplamı (ortalama ve sıra buradan)
+CREATE TABLE IF NOT EXISTS meydan_ozet (oyun TEXT NOT NULL, gun INTEGER NOT NULL, kova INTEGER NOT NULL, n INTEGER NOT NULL, toplam INTEGER NOT NULL, PRIMARY KEY (oyun, gun, kova)) WITHOUT ROWID;

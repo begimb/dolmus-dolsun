@@ -130,6 +130,9 @@ test('tarayıcıda/PWA\'da reklam nesnesi yok (düğme çizilmez); uygulamada Ad
   for (const f of ['reklam.js', 'oyun.js']) assert.doesNotMatch(oku('oyunlar/kilim/' + f), /Interstitial|prepareBanner|showBanner|AppOpen/i, f + ': yalnız ödüllü reklam');
 });
 
+test('meydan okuma: kayıpta videoyla devam teklif edilmez (herkes aynı tahtayı aynı hakla oynar)', () => {
+  assert.match(oku('oyunlar/kilim/oyun.js'), /rd = !s\.mey && rkOlur\('devam', sr\)/);
+});
 test('canlı reklam iki kilitli: derleme bayrağı VE debug olmayan uygulama', () => {
   assert.equal(R.canliMi(), false); assert.equal(R.canliMi({ derleme: true, debug: false }), true); assert.equal(R.canliMi({ derleme: true, debug: true }), false);
   assert.equal(R.canliMi({ derleme: false, debug: false }), false); assert.equal(R.canliMi({ derleme: 'true' }), false, 'yalnız gerçek true');

@@ -20,7 +20,7 @@ for (let n = ilk; n <= sonB;) {
   }
   const s = await page.evaluate(() => JSON.parse(JSON.stringify(__kl.s))), sec = [];
   s.yig.forEach((_, k) => { const t = M.kopya(s); if (M.yolla(t, k)) sec.push([k, t]); });
-  if (s.mek && s.raf.length && (!sec.length || s.raf.length >= M.yerSay(s))) { const id = s.raf[C.altinSec(s)].id, [X, Y] = await page.evaluate(i => __kl.raf(i), id); g.mek++; await page.touchscreen.tap(X, Y); if (await page.evaluate(() => __kl.s.dokunan) === s.dokunan) hata.push(`b${n} mekik işlemedi`); continue; }
+  if (s.mek && s.raf.length && (!sec.length || s.raf.length >= M.yerSay(s))) { const id = s.raf[C.altinSec(s)].id, yer = () => page.evaluate(i => __kl.raf(i), id); let [X, Y] = await yer(); for (let i = 0; i < 25; i++) { await page.waitForTimeout(60); const [x2] = await yer(); if (Math.abs(x2 - X) < .5) break; X = x2; } /* makara rafa uçarken dokunma: yerine oturmasını bekle (yoksa dokunuş kediye gidiyordu) */ g.mek++; await page.touchscreen.tap(X, Y); if (await page.evaluate(() => __kl.s.dokunan) === s.dokunan) hata.push(`b${n} mekik işlemedi`); continue; }
   if (!sec.length) { await page.waitForTimeout(100); continue; }
   const k = rnd() < dal ? sec[Math.floor(rnd() * sec.length)][0] : (sec.forEach(a => a[2] = C.deger(a[1], 1) + rnd() * .3), sec.sort((a, b) => b[2] - a[2])[0][0]);
   if (g.hamle === 5 && g.deneme === 1) await page.screenshot({ path: join(out, `b${n}-oyun.png`) });

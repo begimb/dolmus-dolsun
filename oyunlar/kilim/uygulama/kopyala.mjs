@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const kok = import.meta.dirname, ORNEK = 'ca-app-pub-3940256099942544';
-export const DOSYALAR = ['index.html', 'motor.js', 'bolumler.js', 'dukkan.js', 'karakter.js', 'cizim.js', 'reklam.js', 'oyun.js', 'fonts', 'g'];
+export const DOSYALAR = ['index.html', 'motor.js', 'bolumler.js', 'meydan.js', 'dukkan.js', 'karakter.js', 'cizim.js', 'reklam.js', 'oyun.js', 'fonts', 'g'];
 export const canliIstendi = (env = process.env) => ['1', 'true'].includes(String(env.PUSKUL_ADS_LIVE ?? '').trim().toLowerCase());
 const BAYRAK = '  const DERLEME_CANLI = false;';
 export function canliYaz(kaynak) {

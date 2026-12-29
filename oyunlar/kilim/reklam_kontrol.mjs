@@ -1,5 +1,5 @@
 // Reklam düğmelerini tarayıcıda dener: sahte Capacitor köprüsüyle (uygulama gibi) üç yerleşim, ödül, iptal, "reklam yok";
-// köprüsüz (tarayıcı/PWA) hiçbir reklam düğmesi olmadığı. Türkçe ve İngilizce, iki telefon boyutunda ekran görüntüsü alır.
+// köprüsüz (tarayıcı/PWA) hiçbir reklam düğmesi olmadığı. Türkçe ve İngilizce, üç telefon boyutunda ekran görüntüsü alır.
 // Oyun ana ekrandan açılır: deneme önce Ayarlar'a bakar, sonra büyük düğmeyle bölüme girer. Bildirim izni kartı çıkmasın diye kayıt "sorulmuş" başlar.
 // Kullanım: node reklam_kontrol.mjs [çıktı=/tmp/puskul-reklam]
 import { createRequire } from 'node:module'; import { createServer } from 'node:http'; import { readFile, mkdir } from 'node:fs/promises'; import { join, extname, resolve, sep } from 'node:path'; import assert from 'node:assert/strict';
@@ -41,6 +41,7 @@ const sakin = p => p.waitForFunction(() => !__kl.mesgul, null, { timeout: 30000 
 // Pencerede taşma, kesilme: her düğmenin yazısı sığmalı, kart ekranda kalmalı, içerik kaydırma istememeli
 async function sigar(p, ad, kaydir = false, gorunur = []) {
   const s = await p.evaluate(k => { const kart = document.querySelector('#perde .kart'), r = kart.getBoundingClientRect(), ic = kart.querySelector('.ic'), tas = []; if (r.left < 0 || r.right > innerWidth + .5 || r.top < 0 || r.bottom > innerHeight + .5) tas.push('kart ekrandan taşıyor'); if (!k && ic.scrollHeight > ic.clientHeight + 1) tas.push(`içerik kayıyor ${ic.scrollHeight}>${ic.clientHeight}`); if (getComputedStyle(ic).overflowX !== 'hidden' && ic.scrollWidth > ic.clientWidth + 1) tas.push(`içerik yana taşıyor ${ic.scrollWidth}>${ic.clientWidth}`);
+    kart.querySelectorAll('#rkGiz, #tasi, #nas').forEach(e => { const g = document.createRange(); g.selectNodeContents(e); if (g.getBoundingClientRect().height > 30) tas.push(`${e.id}: yazı iki satıra bölünmüş`); });
     kart.querySelectorAll('button, #rkN, .rks, .kese span').forEach(e => { const q = e.getBoundingClientRect(); if (!q.width) return; if (e.scrollWidth > e.clientWidth + 1) tas.push(`${e.id || e.className}: yazı sığmıyor`); if (q.left < r.left - .5 || q.right > r.right + .5) tas.push(`${e.id || e.className}: karttan taşıyor`); [...e.children].forEach(c => { const z = c.getBoundingClientRect(); if (z.width && (z.left < q.left - 1 || z.right > q.right + 1)) tas.push(`${e.id || e.className}: içi taşıyor`); }); }); return tas; }, kaydir);
   await p.screenshot({ path: join(out, ad + '.png') }); assert.deepEqual(s, [], ad);
   // Kaydırmadan görünmesi gerekenler (küçük ekranda bölüm sonu kartı reklamsız hâliyle de kayar)
@@ -60,7 +61,7 @@ const sureBitir = async p => { await sakin(p); if (!await p.evaluate(() => __kl.
 // Rafı doldurup ipi karıştırır: her hamlede rafta en çok makara bırakan seçilir
 const rafDoldur = async p => { for (let i = 0; i < 200; i++) { await sakin(p); if (await p.locator('#tekrar').count()) return true; if (await p.locator('#ileri').count()) return false; await p.evaluate(() => { __kl.s.kal = 9e5; }); const s = await p.evaluate(() => JSON.parse(JSON.stringify(__kl.s))); let en = -1, u = -1; s.yig.forEach((_, k) => { const t = M.kopya(s); if (M.yolla(t, k) && t.raf.length > u) { u = t.raf.length; en = k; } }); if (en < 0) { if (s.mek && s.raf.length) await p.evaluate(id => __kl.altin(id), s.raf[0].id); else await p.waitForTimeout(100); continue; } await p.evaluate(k => __kl.bas(k), en); } return false; };
 
-for (const [dil, boy, platform] of [['tr', [390, 844], 'ios'], ['en', [390, 844], 'ios'], ['tr', [360, 640], 'android'], ['en', [360, 640], 'android']]) {
+for (const [dil, boy, platform] of [['tr', [390, 844], 'ios'], ['en', [390, 844], 'ios'], ['tr', [360, 640], 'android'], ['en', [360, 640], 'android'], ['tr', [320, 568], 'ios'], ['en', [320, 568], 'ios']]) {
   const ad = n => `${dil}-${boy[0]}x${boy[1]}-${n}`, kucuk = boy[1] < 700, T = dil === 'tr' ? { yok: 'Reklam şu an yok', iptal: 'Ödül için sonuna kadar izle' } : { yok: 'No ad right now', iptal: 'Watch to the end for the reward' };
   // ---- Tarayıcı (köprü yok): hiçbir reklam düğmesi yok ----
   let p = await ac(dil, boy, null);
@@ -76,7 +77,7 @@ for (const [dil, boy, platform] of [['tr', [390, 844], 'ios'], ['en', [390, 844]
   assert.deepEqual(cagri.find(c => c[0] === 'initialize')[1], { maxAdContentRating: 'General' });
   const ist = cagri.find(c => c[0] === 'prepareRewardVideoAd')[1]; assert.equal(ist.adId, R.AYAR.test[platform].odullu, 'depodaki kod yalnız Google test birimini ister'); assert.equal(ist.isTesting, true);
   // Ayarlar (ana ekran) ve Mola (oyun içi): reklam gizliliği düğmesi
-  await p.evaluate(() => __kl.ev()); await p.locator('#evM').tap(); assert.equal(await p.locator('#rkGiz').count(), 1); await sigar(p, ad('ayar-gizlilik'), kucuk); await p.locator('#tm').tap(); await gir(p);
+  await p.evaluate(() => __kl.ev()); await p.locator('#evM').tap(); assert.equal(await p.locator('#rkGiz').count(), 1); await sigar(p, ad('ayar-gizlilik'), kucuk, ['#rkGiz', '#tm', '.giz a']); await p.locator('#tm').tap(); await gir(p);
   await p.locator('#menuB').tap(); assert.equal(await p.locator('#rkGiz').count(), 1); await sigar(p, ad('mola-gizlilik'), kucuk); await p.locator('#rkGiz').tap(); await p.waitForFunction(() => __rk.cagri.some(c => c[0] === 'showPrivacyOptionsForm')); await p.locator('#devam').tap();
   // Dükkân: video izle, akçe kazan (günde 3)
   let d0 = await durum(p); await p.evaluate(() => __kl.dukkan(0)); assert.equal(await p.locator('#rkAkce').count(), 1); await sigar(p, ad('dukkan'), true);
@@ -104,6 +105,8 @@ for (const [dil, boy, platform] of [['tr', [390, 844], 'ios'], ['en', [390, 844]
   await p.context().close(); p = await ac(dil, boy, platform, 12); await sureBitir(p); for (const g of ['#yer', '#rkDevam', '#tekrar']) assert.equal(await p.locator(g).count(), 1, '12. bölüm ilk kayıp: ' + g); await sigar(p, ad('kayip-guc-video'), false, ['#yer', '#rkDevam', '#tekrar']);
   await izle(p, '#rkDevam', 'ok'); d = await durum(p); assert(!d.kilit && d.kal > 9000 && d.kal <= 15000); assert.equal(await p.evaluate(() => [__kl.s.ek, __kl.K.guc.sure].join()), '0,1', 'video güç harcamaz, yıldız hakkını harcar');
   await p.evaluate(() => __kl.baslat(12)); await sakin(p); await kazan(p); assert.equal(await p.locator('#sanB').count(), 0); assert.equal(await p.locator('#rkKat').count(), 1); await sigar(p, ad('bitti-cubuk'), kucuk, ['#rkKat', '#ileri']);
+  // Meydan okuma: herkes aynı tahtayı aynı hakla oynar, kayıpta videoyla devam teklif edilmez
+  await p.evaluate(() => { const g = +new Date().toLocaleDateString('sv').replaceAll('-', ''); __kl.baslat(0, g, { b: g }); }); await sureBitir(p); assert(await p.evaluate(() => !!__kl.s.mey)); await yok(p, 'meydan kayıp'); await sigar(p, ad('meydan-kayip'));
   // Öğretici bölümlerde (ilk 3): teklif yok, izin penceresi de açılmaz; 4. bölüm açılınca reklam başlar
   await p.context().close(); p = await ac(dil, boy, platform, 3); assert.equal(await p.evaluate(() => __kl.K.b), 3); await p.waitForTimeout(1800);
   assert.deepEqual(await p.evaluate(() => __rk.cagri), [], 'öğreticide AdMob\'a hiçbir çağrı yok');

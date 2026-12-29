@@ -117,7 +117,9 @@ try {
 
   // ---- Yanlış kod ----
   const C = await cihaz('C', pixel);
-  await C.goto(site + '?fast'); await C.waitForSelector('#spset'); await bulutAc(C);
+  await C.goto(site + '?fast'); await C.waitForSelector('#spset');
+  await C.waitForFunction(() => !!localStorage.getItem('ddb_hesap'), null, { timeout: 30000 }); // hesap açılmadan pencere açılmaz (yavaş ağda #cin hiç gelmiyordu)
+  await bulutAc(C);
   await C.fill('#cin', 'ZZZZ-2222'); await C.click('#cuse');
   await C.waitForFunction(() => /bulunamadı/.test(document.body.innerText), null, { timeout: 15000 });
   kontrol(true, 'Yanlış kod girilince "Kod bulunamadı" uyarısı çıkıyor');
