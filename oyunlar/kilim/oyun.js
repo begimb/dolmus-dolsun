@@ -9,7 +9,7 @@ window.Cizim.hazir.then(() => {
   const yerel = (eklenti, is, veri = {}) => { const P = window.Capacitor; return P?.isNativePlatform?.() && P.nativePromise ? P.nativePromise(eklenti, is, veri).catch(() => null) : null; };
   // Ödüllü reklam yalnız uygulamada vardır: tarayıcıda Rk null kalır, hiçbir reklam düğmesi çizilmez (reklam.js)
   // rkIzin: Google ya da iPhone izin penceresi oyunun üstünde (açıldığı an); süre ve giriş durur (ortulu). rkSurer: izin akışı sürüyor, bilAcik: bildirim izni soruluyor
-  let rkIzin = 0, rkIzinZ = 0, rkSurer = false, bilAcik = false;
+  let rkIzin = 0, rkSurer = false, bilAcik = false;
   const Rk = window.Reklam?.yerel(window, a => rkPencere(a));
   // ---- Kayıt ----
   // Oyunun üstü örtülü mü: açık pencere ya da ana ekran varken süre durur, dokunuş oyuna geçmez
@@ -470,8 +470,8 @@ window.Cizim.hazir.then(() => {
   // Açık kartın (ör. bildirim izni) ya da sistem sorusunun üstüne açılmaz, kapanmasını bekler. Oyuncu bu arada videoya basarsa hemen başlar
   const rkBekle = () => { if (bilAcik || $('perde').classList.contains('a')) setTimeout(rkBekle, 500); else rkAc(); };
   let rkAcildi = false; const rkAc = () => { if (rkAcildi) return; rkAcildi = rkSurer = true; Rk.baslat().finally(() => { rkSurer = false; }); };
-  // Pencere takılır da hiç kapanmazsa oyun kilitlenmez: 3 sn'den sonra sayfaya ulaşan dokunuş (üstte pencere yok demektir) ya da 2 dakika açar
-  const rkPencere = a => { clearTimeout(rkIzinZ); rkIzin = a ? performance.now() : 0; if (a) rkIzinZ = setTimeout(rkPencere, 120000, false); kipir(200); };
+  // Pencere takılır da hiç kapanmazsa oyun kilitlenmez: 3 sn'den sonra sayfaya ulaşan dokunuş (üstte pencere yok demektir) açar. Süreyle açılmaz: form uzun okunabilir
+  const rkPencere = a => { rkIzin = a ? performance.now() : 0; kipir(200); };
   addEventListener('pointerdown', () => { if (rkIzin && performance.now() - rkIzin > 3000) rkPencere(false); }, true);
   // Reklamı gösterir. ver() yalnız reklam sonuna kadar izlenip kapanınca çalışır; yoksa düğme geri açılır, kısa bildirim çıkar
   let rkAcik = false;

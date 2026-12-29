@@ -45,7 +45,7 @@ export const EV = {
   intShowed: 'interstitialAdShowed', intDismissed: 'interstitialAdDismissed', intFailedToShow: 'interstitialAdFailedToShow',
 };
 
-export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () => Date.now(), loadWaitMs = 8000, stuckMs = 90000, log = () => {} }) {
+export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () => Date.now(), loadWaitMs = 8000, stuckMs = 90000, attMs = 500, attMaxMs = 600000, log = () => {} }) {
   const ids = (live ? IDS : TEST_IDS)[platform === 'ios' ? 'ios' : 'android'];
   const isTesting = !live;
   let npa = false;
@@ -85,7 +85,16 @@ export function createAds({ AdMob, platform, storage, live = ADS_LIVE, now = () 
     if (!consent) npa = true; // izin durumu bilinmiyor: kişiselleştirilmemiş reklam iste
     // 2) iOS ATT: UMP'nin IDFA mesajı göstermediyse biz soralım
     if (platform === 'ios') {
-      try { const t = await AdMob.trackingAuthorizationStatus(); if (t.status === 'notDetermined') await AdMob.requestTrackingAuthorization(); } catch (e) { log('ATT', e && e.message); }
+      try {
+        // İstek, pencere açıkken de dönebiliyor (iOS): karar durumdan okunur. Sayfaya dokunuş ulaşıyorsa üstte pencere yok demektir: beklenmez
+        const asked = async () => (await AdMob.trackingAuthorizationStatus()).status === 'notDetermined';
+        if (await asked()) {
+          await AdMob.requestTrackingAuthorization();
+          const t0 = now(); let touched = false; const d = () => { touched = now() - t0 > attMs * 6; };
+          globalThis.addEventListener?.('pointerdown', d, true);
+          try { while (!touched && now() - t0 < attMaxMs && await asked()) await new Promise(r => setTimeout(r, attMs)); } finally { globalThis.removeEventListener?.('pointerdown', d, true); }
+        }
+      } catch (e) { log('ATT', e && e.message); }
     }
     // 3) SDK + olaylar + önceden yükleme
     await AdMob.initialize({ maxAdContentRating: 'General' });

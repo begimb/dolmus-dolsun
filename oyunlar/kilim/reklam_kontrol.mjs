@@ -22,7 +22,8 @@ function kopru(platform) {
       if (e !== 'AdMob') return Promise.resolve(e === 'Preferences' && is === 'get' ? { value: null } : {});
       window.__rk.cagri.push([is, v]);
       if (is === 'requestConsentInfo') return Promise.resolve({ status: 'OBTAINED', isConsentFormAvailable: true, canRequestAds: true, privacyOptionsRequirementStatus: window.__rk.gizlilik ? 'REQUIRED' : 'NOT_REQUIRED' });
-      if (is === 'trackingAuthorizationStatus') return Promise.resolve({ status: 'notDetermined' });
+      if (is === 'trackingAuthorizationStatus') return Promise.resolve({ status: window.__rk.att || 'notDetermined' });
+      if (is === 'requestTrackingAuthorization') window.__rk.att = 'authorized';
       return Promise.resolve({});
     }
   };
@@ -73,7 +74,7 @@ for (const [dil, boy, platform] of [['tr', [390, 844], 'ios'], ['en', [390, 844]
   // ---- Uygulama (sahte köprü) ----
   p = await ac(dil, boy, platform);
   const cagri = await p.evaluate(() => __rk.cagri), adlar = cagri.map(c => c[0]);
-  assert.deepEqual(adlar.slice(0, platform === 'ios' ? 4 : 2), platform === 'ios' ? ['requestConsentInfo', 'trackingAuthorizationStatus', 'requestTrackingAuthorization', 'initialize'] : ['requestConsentInfo', 'initialize']);
+  assert.deepEqual(adlar.slice(0, platform === 'ios' ? 5 : 2), platform === 'ios' ? ['requestConsentInfo', 'trackingAuthorizationStatus', 'requestTrackingAuthorization', 'trackingAuthorizationStatus', 'initialize'] : ['requestConsentInfo', 'initialize']);
   assert.deepEqual(cagri.find(c => c[0] === 'initialize')[1], { maxAdContentRating: 'General' });
   const ist = cagri.find(c => c[0] === 'prepareRewardVideoAd')[1]; assert.equal(ist.adId, R.AYAR.test[platform].odullu, 'depodaki kod yalnız Google test birimini ister'); assert.equal(ist.isTesting, true);
   // Ayarlar (ana ekran) ve Mola (oyun içi): reklam gizliliği düğmesi

@@ -29,7 +29,7 @@
   const canliMi = ({ derleme = DERLEME_CANLI, debug = false } = {}) => derleme === true && debug !== true;
 
   // cagir(is, veri) eklenti metodunu çağırır (söz döner), dinle(olay, f) eklenti olayına kaydolur
-  function kur({ cagir, dinle, platform, canli = false, ayar = AYAR, bekleMs = 8000, takiliMs = 600000, omurMs = 3000000, simdi = Date.now, log = () => {}, pencere = () => {} }) {
+  function kur({ cagir, dinle, platform, canli = false, ayar = AYAR, bekleMs = 8000, takiliMs = 600000, attMs = 500, omurMs = 3000000, simdi = Date.now, log = () => {}, pencere = () => {} }) {
     koru(canli, ayar);
     const ios = platform === 'ios', adId = (canli ? ayar.canli : ayar.test)[ios ? 'ios' : 'android'].odullu;
     let gizlilik = false, hazir = Promise.resolve(false), aciliyor = false, hata = false, dinlendi = false, yuklu = false, yukZaman = 0, yukleniyor = null, otr = null;
@@ -44,7 +44,13 @@
     // Gösterilen ya da gösterilemeyen reklam bir daha kullanılmaz: yenisi yüklenir
     let hazirMi = false; const dustu = () => { yuklu = false; if (hazirMi) yukle(); };
     // Ekranı kaplayan izin penceresi (form, ATT) açıkken oyuna haber verir: süre ve giriş durur
-    const sor = async is => { pencere(true); try { return await cagir(is, {}); } finally { pencere(false); } };
+    const sor = async (is, bitene) => { pencere(true); try { const v = await cagir(is, {}); if (bitene) await bitene(); return v; } finally { pencere(false); } };
+    // iOS izleme isteği pencere açıkken de dönebiliyor (cevap beklemeden): karar durumdan okunur. Sayfaya dokunuş ulaşıyorsa üstte pencere yok demektir: beklenmez
+    const attSoruluyor = async () => (await cagir('trackingAuthorizationStatus', {})).status === 'notDetermined';
+    const attKarari = async () => {
+      const bas = simdi(); let dok = false; const d = () => { dok = simdi() - bas > attMs * 6; }; globalThis.addEventListener?.('pointerdown', d, true);
+      try { while (!dok && simdi() - bas < takiliMs && await attSoruluyor()) await bekle(attMs); } finally { globalThis.removeEventListener?.('pointerdown', d, true); }
+    };
     async function ac() {
       // 1) Google'ın izin akışı (UMP; AEA ve İngiltere'de form çıkar). Bilgi alınamazsa ya da izin yoksa burada biter
       let izin = await cagir('requestConsentInfo', {});
@@ -52,7 +58,7 @@
       gizlilik = !!izin && izin.privacyOptionsRequirementStatus === 'REQUIRED';
       if (!izin || izin.canRequestAds !== true) return false;
       // 2) iPhone'da izleme izni (ATT): daha önce sorulmadıysa
-      if (ios) try { const t = await cagir('trackingAuthorizationStatus', {}); if (t.status === 'notDetermined') await sor('requestTrackingAuthorization'); } catch (e) { log('izleme izni', e && e.message); }
+      if (ios) try { if (await attSoruluyor()) await sor('requestTrackingAuthorization', attKarari); } catch (e) { log('izleme izni', e && e.message); }
       // 3) SDK, olaylar, ilk reklamı önceden yükle
       await cagir('initialize', { maxAdContentRating: 'General' });
       if (!dinlendi) {

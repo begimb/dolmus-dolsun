@@ -8,12 +8,13 @@ const ORNEK = 'ca-app-pub-3940256099942544';
 
 // Eklentinin sahtesi: çağrılar kaydedilir, olaylar elle tetiklenir
 function sahte({ yukler = true, izin = { status: 'NOT_REQUIRED', isConsentFormAvailable: false, canRequestAds: true }, att = 'notDetermined' } = {}) {
-  const A = { cagri: [], dinleyen: {}, yukler, izin, goster: () => Promise.resolve({}) };
+  const A = { cagri: [], dinleyen: {}, yukler, izin, att, goster: () => Promise.resolve({}) };
   A.cagir = (is, veri) => {
     A.cagri.push([is, veri]);
     if (is === 'requestConsentInfo') return A.izin ? Promise.resolve(A.izin) : Promise.reject(new Error('ağ yok'));
     if (is === 'showConsentForm') return Promise.resolve({ ...A.izin, canRequestAds: true });
-    if (is === 'trackingAuthorizationStatus') return Promise.resolve({ status: att });
+    if (is === 'trackingAuthorizationStatus') return Promise.resolve({ status: A.att });
+    if (is === 'requestTrackingAuthorization') A.att = 'authorized';
     if (is === 'prepareRewardVideoAd') return A.yukler ? Promise.resolve({}) : Promise.reject(new Error('reklam yok'));
     if (is === 'showRewardVideoAd') return A.goster();
     return Promise.resolve({});
@@ -38,7 +39,7 @@ test('depoda her zaman test reklamı: Google örnek birimleri, isTesting, içeri
 test('izin akışı: UMP gerekiyorsa form, iPhone\'da sonra ATT, en son başlatma', async () => {
   const A = sahte({ izin: { status: 'REQUIRED', isConsentFormAvailable: true, canRequestAds: false } }), r = kur(A, { platform: 'ios' });
   assert.equal(await r.baslat(), true);
-  assert.deepEqual(A.adlar().filter(a => /onsent|racking|initialize/.test(a)), ['requestConsentInfo', 'showConsentForm', 'trackingAuthorizationStatus', 'requestTrackingAuthorization', 'initialize']);
+  assert.deepEqual(A.adlar().filter(a => /onsent|racking|initialize/.test(a)), ['requestConsentInfo', 'showConsentForm', 'trackingAuthorizationStatus', 'requestTrackingAuthorization', 'trackingAuthorizationStatus', 'initialize']);
   const B2 = sahte({ att: 'denied' }); await kur(B2, { platform: 'ios' }).baslat(); assert.equal(B2.say('requestTrackingAuthorization'), 0, 'karar verilmişse yeniden sorulmaz');
 });
 
@@ -139,6 +140,23 @@ test('izin pencereleri: açılınca ve kapanınca oyuna haber verilir (süre dur
   const b = kur(A, { platform: 'ios', pencere: a => p.push(a) }).baslat(); await akit(); assert.deepEqual(p, [true], 'form açıkken');
   coz({ status: 'OBTAINED', canRequestAds: true }); assert.equal(await b, true); assert.deepEqual(p, [true, false, true, false], 'form, sonra ATT');
   const B = sahte(), q = []; await kur(B, { pencere: a => q.push(a) }).baslat(); assert.deepEqual(q, [], 'pencere yoksa oyun durmaz');
+});
+test('iPhone izleme penceresi: istek cevap beklemeden dönse de karar verilene kadar SDK başlamaz, süre durur', async () => {
+  const A = sahte(), p = [], eski = A.cagir; A.cagir = (is, v) => is === 'requestTrackingAuthorization' ? (A.cagri.push([is, v]), Promise.resolve({})) : eski(is, v); // iOS hatası: söz hemen döner, durum hâlâ sorulmamış
+  const b = kur(A, { platform: 'ios', attMs: 2, pencere: a => p.push(a) }).baslat(); await new Promise(r => setTimeout(r, 40));
+  assert.equal(A.say('initialize'), 0, 'pencere açıkken SDK başladı'); assert.equal(A.say('prepareRewardVideoAd'), 0); assert.deepEqual(p, [true]); assert.equal(A.say('requestTrackingAuthorization'), 1);
+  A.att = 'denied'; assert.equal(await b, true); assert.deepEqual(p, [true, false]); assert.equal(A.say('initialize'), 1);
+  // Pencere hiç açılmadıysa sonsuza dek beklenmez
+  const C = sahte(), ec = C.cagir; C.cagir = (is, v) => is === 'requestTrackingAuthorization' ? Promise.resolve({}) : ec(is, v);
+  assert.equal(await kur(C, { platform: 'ios', attMs: 2, takiliMs: 20 }).baslat(), true);
+  // Sayfaya dokunulabiliyorsa pencere yoktur: bekleme biter
+  const D = new EventTarget(); globalThis.addEventListener = D.addEventListener.bind(D); globalThis.removeEventListener = D.removeEventListener.bind(D);
+  const E = sahte(), ee = E.cagir; E.cagir = (is, v) => is === 'requestTrackingAuthorization' ? Promise.resolve({}) : ee(is, v);
+  const x = kur(E, { platform: 'ios', attMs: 2 }).baslat(); await new Promise(r => setTimeout(r, 40)); assert.equal(E.say('initialize'), 0); D.dispatchEvent(new Event('pointerdown')); assert.equal(await x, true); delete globalThis.addEventListener; delete globalThis.removeEventListener;
+});
+test('izin penceresi açıkken oyun kendiliğinden sürmez: yalnız pencere kapanınca ya da oyuna dokununca', () => {
+  const o = oku('oyunlar/kilim/oyun.js'), s = o.match(/const rkPencere = [^\n]*/)[0]; assert.doesNotMatch(s, /setTimeout/, 'süre emniyeti uzun okunan formda oyunu açıyordu');
+  assert.match(o, /addEventListener\('pointerdown', \(\) => \{ if \(rkIzin && [^\n]*rkPencere\(false\)/);
 });
 test('canlı reklam iki kilitli: derleme bayrağı VE debug olmayan uygulama', () => {
   assert.equal(R.canliMi(), false); assert.equal(R.canliMi({ derleme: true, debug: false }), true); assert.equal(R.canliMi({ derleme: true, debug: true }), false);
