@@ -76,6 +76,7 @@ No sign-in and no in-app purchases. The whole game runs on the device and works 
 The network is used for Google AdMob rewarded ads, anonymous counters (no identifiers) sent to our server, a small settings file from our web page, and Challenge. Turn the counters off in Menu > "Anonymous stats".
 Only if the player opens Challenge, a random account number is created and the day's score, level and a game-given name are stored under it for 30 days; the player can delete them in the Challenge window.
 Rewarded ads are optional: they start only when the player taps a button with the video icon. There are no interstitial or banner ads, and no ad offers in the first three days of the game.
+From day 4 on, an ad is loaded in advance; Google may receive device data at that point, before any tap.
 The ad consent form and the tracking prompt appear when day 4 opens, not at first launch.
 Simit is a Turkish sesame bread ring.
 The first day teaches the rules step by step. Menu (top right) > "How to play" shows them again.

@@ -29,7 +29,7 @@
   const canliMi = ({ derleme = DERLEME_CANLI, debug = false } = {}) => derleme === true && debug !== true;
 
   // cagir(is, veri) eklenti metodunu çağırır (söz döner), dinle(olay, f) eklenti olayına kaydolur
-  function kur({ cagir, dinle, platform, canli = false, ayar = AYAR, bekleMs = 8000, takiliMs = 600000, omurMs = 3000000, simdi = Date.now, log = () => {} }) {
+  function kur({ cagir, dinle, platform, canli = false, ayar = AYAR, bekleMs = 8000, takiliMs = 600000, omurMs = 3000000, simdi = Date.now, log = () => {}, pencere = () => {} }) {
     koru(canli, ayar);
     const ios = platform === 'ios', adId = (canli ? ayar.canli : ayar.test)[ios ? 'ios' : 'android'].odullu;
     let gizlilik = false, hazir = Promise.resolve(false), aciliyor = false, hata = false, dinlendi = false, yuklu = false, yukZaman = 0, yukleniyor = null, otr = null;
@@ -43,14 +43,16 @@
     }
     // Gösterilen ya da gösterilemeyen reklam bir daha kullanılmaz: yenisi yüklenir
     let hazirMi = false; const dustu = () => { yuklu = false; if (hazirMi) yukle(); };
+    // Ekranı kaplayan izin penceresi (form, ATT) açıkken oyuna haber verir: süre ve giriş durur
+    const sor = async is => { pencere(true); try { return await cagir(is, {}); } finally { pencere(false); } };
     async function ac() {
       // 1) Google'ın izin akışı (UMP; AEA ve İngiltere'de form çıkar). Bilgi alınamazsa ya da izin yoksa burada biter
       let izin = await cagir('requestConsentInfo', {});
-      if (izin && izin.isConsentFormAvailable && izin.status === 'REQUIRED') izin = await cagir('showConsentForm', {});
+      if (izin && izin.isConsentFormAvailable && izin.status === 'REQUIRED') izin = await sor('showConsentForm');
       gizlilik = !!izin && izin.privacyOptionsRequirementStatus === 'REQUIRED';
       if (!izin || izin.canRequestAds !== true) return false;
       // 2) iPhone'da izleme izni (ATT): daha önce sorulmadıysa
-      if (ios) try { const t = await cagir('trackingAuthorizationStatus', {}); if (t.status === 'notDetermined') await cagir('requestTrackingAuthorization', {}); } catch (e) { log('izleme izni', e && e.message); }
+      if (ios) try { const t = await cagir('trackingAuthorizationStatus', {}); if (t.status === 'notDetermined') await sor('requestTrackingAuthorization'); } catch (e) { log('izleme izni', e && e.message); }
       // 3) SDK, olaylar, ilk reklamı önceden yükle
       await cagir('initialize', { maxAdContentRating: 'General' });
       if (!dinlendi) {
@@ -92,10 +94,10 @@
   }
 
   // Uygulamada reklam nesnesini kurar. Tarayıcıda/PWA'da (Capacitor yerel değilse) null: reklam düğmesi hiç çizilmez
-  function yerel(win) {
+  function yerel(win, pencere) {
     const P = win && win.Capacitor; if (!P || !P.isNativePlatform || !P.isNativePlatform() || !P.nativePromise || !P.addListener) return null;
     const log = (...a) => { try { win.console.warn('[reklam]', ...a); } catch (e) {} };
-    try { return kur({ cagir: (is, veri) => P.nativePromise('AdMob', is, veri || {}), dinle: (olay, f) => P.addListener('AdMob', olay, f), platform: P.getPlatform && P.getPlatform(), canli: canliMi({ debug: P.DEBUG === true }), log }); } catch (e) { log(e && e.message); return null; }
+    try { return kur({ cagir: (is, veri) => P.nativePromise('AdMob', is, veri || {}), dinle: (olay, f) => P.addListener('AdMob', olay, f), platform: P.getPlatform && P.getPlatform(), canli: canliMi({ debug: P.DEBUG === true }), log, pencere }); } catch (e) { log(e && e.message); return null; }
   }
 
   const api = { AYAR, EV, DERLEME_CANLI, canliMi, koru, kur, yerel };

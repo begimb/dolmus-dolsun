@@ -33,7 +33,7 @@ Uygulamada (Android/iOS) `@capacitor-community/admob` 9.1.0; web/PWA'da reklam y
 
 - `reklam.js`: izin akışı, yükleme, gösterim. Ödül yalnız eklentinin "ödül kazanıldı" olayından sonra, reklam kapanınca verilir. Yarıda kapatma, yüklenememe, gösterilememe ödül vermez; düğme geri açılır, "Reklam şu an yok" (ya da "Ödül için sonuna kadar izle") çıkar.
 - İzin kapalı başlar: Google'ın izin bilgisi (UMP) alınamazsa ya da "reklam istenebilir" demezse o oturumda SDK başlamaz, iPhone'da izleme izni (ATT) sorulmaz, reklam istenmez.
-- İzin penceresi öğreticide açılmaz: reklam, ilk teklifin mümkün olduğu 4. bölüm açılırken başlar. Avrupa'da Ayarlar ve Mola pencerelerinde "Reklam gizliliği" düğmesi çıkar.
+- İzin penceresi öğreticide açılmaz: reklam, ilk teklifin mümkün olduğu 4. bölüm açılırken başlar. Açık bir kartın üstüne açılmaz; pencere açıkken bölüm süresi ve dokunuş durur (takılırsa oyun kilitlenmez). Reklam bundan sonra önceden yüklenir. Meydan okumada hiçbir teklif yok. Avrupa'da Ayarlar ve Mola pencerelerinde "Reklam gizliliği" düğmesi çıkar.
 - Yerleşim ve sınırlar `dukkan.js` `REKLAM` içinde (testli), ilk 3 bölümde teklif yok:
   1. Bölüm sonu "2 kat akçe": bölümün kazandırdığı kadar daha (haftanın yedi parçası bitince gelen toplu ödül katlanmaz), bölüm başına bir kez, ödül 20 akçeden azsa teklif yok, günde 4.
   2. Kaybedince "videoyla devam": güçle aynı etki (rafta +1 yer ya da `sureEk` kadar süre: 15 sn, Damla'da 22; güç gibi üç yıldız hakkını harcar), bölüm başına bir kez, yalnız bedava devam yokken (`devamBedava`: ilk 10 bölümde ve haftanın kiliminde ilk devam bedavadır) ve yalnız oyunu gerçekten sürdürecekse, günde 4.

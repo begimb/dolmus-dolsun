@@ -98,6 +98,7 @@ GOOD TO KNOW
 
 No sign-in and no in-app purchases. The whole game runs on the device and works in airplane mode; ads and Challenge need a connection.
 Rewarded ads (Google AdMob) are optional: they start only when the player taps a button with the video icon (double coins after a level, continue after losing, coins in the shop). There are no interstitial or banner ads, and no ad offers in the first three levels or in Challenge.
+From level 4 on, an ad is loaded in advance; Google may receive device data at that point, before any tap.
 The ad consent form and the tracking prompt appear when level 4 opens, not at first launch.
 Coins are earned by playing or by watching a rewarded ad and cannot be bought.
 Levels unlock in order; the first levels teach the rules. Settings (gear, top left of the home screen) > "How to play" shows them again.

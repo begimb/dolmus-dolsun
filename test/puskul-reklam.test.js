@@ -123,15 +123,22 @@ test('tarayıcıda/PWA\'da reklam nesnesi yok (düğme çizilmez); uygulamada Ad
   assert(cagri.length > 3 && cagri.every(c => c[0] === 'AdMob')); assert.deepEqual(dinle.map(d => d[1]).sort(), [R.EV.odul, R.EV.kapandi, R.EV.gosterilemedi].sort()); assert(dinle.every(d => d[0] === 'AdMob'));
   assert.equal(cagri.find(c => c[1] === 'prepareRewardVideoAd')[2].adId, R.AYAR.test.ios.odullu);
   // Oyun her reklam düğmesini bu nesneye bağlar; geçiş reklamı ve sahte reklam yok
-  const o = oku('oyunlar/kilim/oyun.js'); assert.match(o, /const Rk = window\.Reklam\?\.yerel\(window\)/);
+  const o = oku('oyunlar/kilim/oyun.js'); assert.match(o, /const Rk = window\.Reklam\?\.yerel\(window, a => rkPencere\(a\)\);/);
   for (const id of ['rkKat', 'rkDevam', 'rkAkce', 'rkGiz']) { const n = o.split(`id="${id}"`).length - 1; assert(n >= 1, id); assert.equal(o.split(`? \`<button id="${id}"`).length - 1, n, id + ' koşulsuz çizilmemeli'); }
   assert.match(o, /const rkOlur = [^\n]*?=> !!Rk && /, 'her teklif önce reklam nesnesine bakar');
   assert.match(oku('oyunlar/kilim/web.mjs'), /degis\(s, '<script src="reklam\.js"><\/script>', ''\)/, 'web sayfasına reklam.js girmez');
   for (const f of ['reklam.js', 'oyun.js']) assert.doesNotMatch(oku('oyunlar/kilim/' + f), /Interstitial|prepareBanner|showBanner|AppOpen/i, f + ': yalnız ödüllü reklam');
 });
 
-test('meydan okuma: kayıpta videoyla devam teklif edilmez (herkes aynı tahtayı aynı hakla oynar)', () => {
-  assert.match(oku('oyunlar/kilim/oyun.js'), /rd = !s\.mey && rkOlur\('devam', sr\)/);
+test('meydan okuma: hiçbir reklam teklifi yok, dükkânda da (herkes aynı tahtayı aynı hakla oynar)', () => {
+  const o = oku('oyunlar/kilim/oyun.js'); assert.match(o, /const rkOlur = \(yer, sureBitti\) => !!Rk && !s\.mey && \(/); assert(o.includes(': Rk && !s.mey && K.b > Dk.REKLAM.ilk ?'), '"bugünkü videolar bitti" de yazmaz');
+});
+test('izin pencereleri: açılınca ve kapanınca oyuna haber verilir (süre durur), hata olsa da kapanır', async () => {
+  const A = sahte({ izin: { status: 'REQUIRED', isConsentFormAvailable: true, canRequestAds: false } }), p = []; let coz; const eski = A.cagir;
+  A.cagir = (is, v) => is === 'showConsentForm' ? new Promise(r => { coz = r; }) : is === 'requestTrackingAuthorization' ? Promise.reject(new Error('x')) : eski(is, v);
+  const b = kur(A, { platform: 'ios', pencere: a => p.push(a) }).baslat(); await akit(); assert.deepEqual(p, [true], 'form açıkken');
+  coz({ status: 'OBTAINED', canRequestAds: true }); assert.equal(await b, true); assert.deepEqual(p, [true, false, true, false], 'form, sonra ATT');
+  const B = sahte(), q = []; await kur(B, { pencere: a => q.push(a) }).baslat(); assert.deepEqual(q, [], 'pencere yoksa oyun durmaz');
 });
 test('canlı reklam iki kilitli: derleme bayrağı VE debug olmayan uygulama', () => {
   assert.equal(R.canliMi(), false); assert.equal(R.canliMi({ derleme: true, debug: false }), true); assert.equal(R.canliMi({ derleme: true, debug: true }), false);
@@ -222,6 +229,20 @@ test('dükkân videosu: 40 akçe, günde en çok 3, ertesi gün yeniden', () => 
   const y = kese(2); assert.equal(Dk.reklamAkce(y, GUN), 0, 'öğreticide video akçesi yok'); assert.equal(y.ak, 100);
 });
 
+test('günlük video sınırı: saat geri alınınca sıfırlanmaz, ertesi gün yenilenir', () => {
+  const K = kese(); for (let i = 0; i < 3; i++) Dk.reklamAkce(K, GUN);
+  assert.equal(Dk.reklamKalan(K, 'dukkan', GUN - 1), 0); assert.equal(Dk.reklamAkce(K, GUN - 1), 0); assert.equal(Dk.reklamKalan(K, 'dukkan', GUN), 0, 'saat düzelince de');
+  assert.equal(Dk.reklamKalan(K, 'dukkan', GUN + 1), 3);
+  const U = kese(); U.rk = { g: 20301231, kat: 4, devam: 0, dukkan: 3 }; Dk.reklamKalan(U, 'dukkan', GUN); assert.equal(Dk.reklamKalan(U, 'dukkan', GUN + 1), 3, 'saati bir kez ileri giden telefonda sınır yıllarca kilitli kalmaz');
+});
+test('taşıma kodu: günlük video sayacı taşınır; bozuk sayaç taşınmaz, eski kod geçerli kalır; aynı telefonda eski kod sınırı sıfırlamaz', () => {
+  const K = Dk.tamamla({ ...kese(), y: Object.fromEntries([...Array(9)].map((_, i) => [i + 1, 3])) }) || kese(); const eski = Dk.tasiKod(K); assert.equal(Dk.tasiCoz(eski).rk, undefined);
+  K.rk = { g: GUN, kat: 1, devam: 0, dukkan: 3, x: 1 }; assert.deepEqual(Dk.tasiCoz(Dk.tasiKod(K)).rk, { g: GUN, kat: 1, devam: 0, dukkan: 3 });
+  for (const rk of [{ g: GUN, kat: -1, devam: 0, dukkan: 0 }, { g: GUN, kat: 0, devam: 0, dukkan: 99 }, { g: 5, kat: 0, devam: 0, dukkan: 0 }, { g: GUN, kat: '1', devam: 0, dukkan: 0 }, [], 'x']) assert.equal(Dk.tasiSuz({ ...K, rk }).rk, undefined, JSON.stringify(rk));
+  const a = { g: GUN, kat: 1, devam: 2, dukkan: 3 }; assert.deepEqual(Dk.rkBirles(a, undefined), a); assert.deepEqual(Dk.rkBirles(undefined, a), a); assert.equal(Dk.rkBirles(undefined, undefined), undefined);
+  assert.deepEqual(Dk.rkBirles(a, { g: GUN, kat: 4, devam: 0, dukkan: 0 }), { g: GUN, kat: 4, devam: 2, dukkan: 3 }); assert.deepEqual(Dk.rkBirles(a, { g: GUN - 1, kat: 4, devam: 4, dukkan: 3 }), a);
+  assert(oku('oyunlar/kilim/oyun.js').includes('rk: Dk.rkBirles(K.rk, Y.rk)'));
+});
 test('2 kat akçe: bölümün kazandırdığı kadar, bölüm başına bir kez, küçük ödülde teklif yok', () => {
   const K = kese(), s = { od: Dk.odul({ ilk: true, y: 3, kal: 9000, sn: 40, tamlar: 4, yaris: true }) }, a0 = K.ak, top = s.od.top;
   assert(top >= 80, 'ilk bitiriş, üç yıldız, yarış: ' + top); assert.equal(Dk.katOlur(K, s, GUN, 9), true); assert.equal(Dk.reklamKat(K, s, GUN, 9), top); assert.equal(K.ak, a0 + top); assert.equal(s.od.kat, top);

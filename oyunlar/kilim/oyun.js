@@ -8,10 +8,12 @@ window.Cizim.hazir.then(() => {
   // Uygulamada telefonun özelliklerine Capacitor köprüsüyle ulaşılır; tarayıcıda null döner.
   const yerel = (eklenti, is, veri = {}) => { const P = window.Capacitor; return P?.isNativePlatform?.() && P.nativePromise ? P.nativePromise(eklenti, is, veri).catch(() => null) : null; };
   // Ödüllü reklam yalnız uygulamada vardır: tarayıcıda Rk null kalır, hiçbir reklam düğmesi çizilmez (reklam.js)
-  const Rk = window.Reklam?.yerel(window);
+  // rkIzin: Google ya da iPhone izin penceresi oyunun üstünde (açıldığı an); süre ve giriş durur (ortulu). rkSurer: izin akışı sürüyor, bilAcik: bildirim izni soruluyor
+  let rkIzin = 0, rkIzinZ = 0, rkSurer = false, bilAcik = false;
+  const Rk = window.Reklam?.yerel(window, a => rkPencere(a));
   // ---- Kayıt ----
   // Oyunun üstü örtülü mü: açık pencere ya da ana ekran varken süre durur, dokunuş oyuna geçmez
-  const evde = () => !$('ev').hidden, ortulu = () => evde() || $('perde').classList.contains('a');
+  const evde = () => !$('ev').hidden, ortulu = () => !!rkIzin || evde() || $('perde').classList.contains('a');
   // Uzaktan ayar: açılışta saklı olan uygulanır (sınır denetimi Dk.ayarUygula içinde), yenisi bir sonraki açılış için arka planda alınır
   const AYAR_KEY = 'kilim_ayar'; let ayarT = 0; try { const a = JSON.parse(localStorage.getItem(AYAR_KEY)); ayarT = +a.t || 0; Dk.ayarUygula(a.a); } catch (e) {}
   const KEY = 'kilim1'; let K = {}, tasindi = false; try { K = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
@@ -461,16 +463,22 @@ window.Cizim.hazir.then(() => {
 
   // ---- Ödüllü reklam: yalnız uygulamada (Rk), yalnız oyuncu isterse. Ödüller ve günlük sınırlar dukkan.js REKLAM'da ----
   const VD = '<svg class="vd" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.500" y="4.500" width="21" height="15" rx="4.500" fill="#cf2f3a" stroke="#7a0d22" stroke-width="1.400"/><path d="M9.800 8.300v7.400l6.400-3.700z" fill="#fff"/></svg>';
-  const rkOlur = (yer, sureBitti) => !!Rk && (yer === 'kat' ? Dk.katOlur(K, s, bugun(), no) : yer === 'devam' ? Dk.reklamDevamOlur(K, s, bugun(), no, sureBitti, M.bitti) : Dk.reklamOlur(K, 'dukkan', bugun()));
+  const rkOlur = (yer, sureBitti) => !!Rk && !s.mey && (yer === 'kat' ? Dk.katOlur(K, s, bugun(), no) : yer === 'devam' ? Dk.reklamDevamOlur(K, s, bugun(), no, sureBitti, M.bitti) : Dk.reklamOlur(K, 'dukkan', bugun()));
   const rkN = m => { const e = $('rkN'); if (e) e.textContent = m; };
   // İzin penceresi (Google'ın formu, iPhone'da izleme izni) öğretici bölümlerde açılmaz: reklam, ilk teklifin mümkün olduğu bölümde başlar
-  let rkBasladi = false; const rkBaslat = () => { if (!Rk || rkBasladi || K.b <= Dk.REKLAM.ilk) return; rkBasladi = true; setTimeout(() => Rk.baslat(), 1200); };
+  let rkBasladi = false; const rkBaslat = () => { if (!Rk || rkBasladi || K.b <= Dk.REKLAM.ilk) return; rkBasladi = true; setTimeout(rkBekle, 1200); };
+  // Açık kartın (ör. bildirim izni) ya da sistem sorusunun üstüne açılmaz, kapanmasını bekler. Oyuncu bu arada videoya basarsa hemen başlar
+  const rkBekle = () => { if (bilAcik || $('perde').classList.contains('a')) setTimeout(rkBekle, 500); else rkAc(); };
+  let rkAcildi = false; const rkAc = () => { if (rkAcildi) return; rkAcildi = rkSurer = true; Rk.baslat().finally(() => { rkSurer = false; }); };
+  // Pencere takılır da hiç kapanmazsa oyun kilitlenmez: 3 sn'den sonra sayfaya ulaşan dokunuş (üstte pencere yok demektir) ya da 2 dakika açar
+  const rkPencere = a => { clearTimeout(rkIzinZ); rkIzin = a ? performance.now() : 0; if (a) rkIzinZ = setTimeout(rkPencere, 120000, false); kipir(200); };
+  addEventListener('pointerdown', () => { if (rkIzin && performance.now() - rkIzin > 3000) rkPencere(false); }, true);
   // Reklamı gösterir. ver() yalnız reklam sonuna kadar izlenip kapanınca çalışır; yoksa düğme geri açılır, kısa bildirim çıkar
   let rkAcik = false;
   async function rkIzle(b, ver, bildir = rkN) {
     if (rkAcik || !Rk) return; const p = $('perde'), kart = p.firstChild; rkAcik = true; p.classList.add('rkac'); kart.inert = true; b.disabled = true; bildir('');
     // Reklam sürerken pencere kilitli: oyun durumu değişmez, izlenen reklamın ödülü her zaman uygulanır
-    const son = await Rk.odullu(); rkAcik = false; p.classList.remove('rkac'); kart.inert = false; kipir(200);
+    rkAc(); const son = await Rk.odullu(); rkAcik = false; p.classList.remove('rkac'); kart.inert = false; kipir(200);
     if (son === 'ok') return ver();
     if (b.isConnected) b.disabled = false; cal('olmaz'); bildir(L()[son === 'iptal' ? 'rkIptal' : 'rkYok']);
   }
@@ -501,7 +509,7 @@ window.Cizim.hazir.then(() => {
     const sirali2 = tur => Object.keys(Dk[tur.toUpperCase()]).sort((a, b) => Dk[tur.toUpperCase()][a] - Dk[tur.toUpperCase()][b]);
     const firH = fr ? `<div class="fir"><i class="isin"></i>${gorsel(fr.tur, fr.ad)}<div><em>${T.firsat}</em><b>${adi(fr.tur, fr.ad)}</b><small>${T.firK(kalan())}</small></div><span class="fy"><s>${fr.eski}</s><button data-fir="1" class="al${K.ak < fr.f ? ' az' : ''}" aria-label="${T.firsat}, ${adi(fr.tur, fr.ad)}, ${fr.f} ${T.akce}">${fiyat(fr.f)}</button></span></div>` : '';
     const pkH = Object.keys(Dk.PAKET).map((p, i) => { const q = Dk.PAKET[p], tam = Object.keys(q.guc).reduce((a, g) => a + Dk.GUC[g] * q.guc[g], 0); return `<div class="satir pk"><u class="ind">${T.ind(Math.round(100 - 100 * q.f / tam))}</u><span class="gs"><img src="g/o-${['kese', 'hediye', 'sandikk'][i]}.webp" alt=""></span><div><b>${T.pk[p][0]}</b><small>${Object.keys(q.guc).map(g => `<span>${gucSvg(g)}×${q.guc[g]}</span>`).join(' ')}</small></div><button data-pk="${p}" class="al${K.ak < q.f ? ' az' : ''}" aria-label="${T.pk[p][0]}, ${T.al}, ${q.f} ${T.akce}">${fiyat(q.f)}</button></div>`; }).join('');
-    const ic = [() => firH + `<button id="hed" class="hed" ${K.hed === gun ? 'disabled' : ''}>${K.hed === gun ? T.hedY : AK + T.hedB(Dk.hediyeN(K).ak)}</button>${rkOlur('dukkan') ? `<button id="rkAkce" class="hed rka">${VD}${T.rkAkce(Dk.REKLAM.akce)}<small>${T.rkKalan(Dk.reklamKalan(K, 'dukkan', gun))}</small></button>` : Rk && K.b > Dk.REKLAM.ilk ? `<p class="rks">${T.rkBitti}</p>` : ''}<h3>${T.pkT}</h3>${pkH}<h3>${T.sek[0]}</h3>` + Object.keys(Dk.GUC).map(g => `<div class="satir"><span class="gs">${gucSvg(g)}</span><div><b>${T.guc[g][0]}</b><small>${g === 'sure' ? T.guc[g][1].replace('15', Dk.sureEk(s.hamle ? s : K)) : T.guc[g][1]}</small><em>${T.var(K.guc[g])}</em></div><button data-al="${g}" class="al${K.ak < Dk.gucF(K, g) ? ' az' : ''}" aria-label="${T.guc[g][0]}, ${T.al}, ${Dk.gucF(K, g)} ${T.akce}">${fiyat(Dk.gucF(K, g))}</button></div>`).join(''),
+    const ic = [() => firH + `<button id="hed" class="hed" ${K.hed === gun ? 'disabled' : ''}>${K.hed === gun ? T.hedY : AK + T.hedB(Dk.hediyeN(K).ak)}</button>${rkOlur('dukkan') ? `<button id="rkAkce" class="hed rka">${VD}${T.rkAkce(Dk.REKLAM.akce)}<small>${T.rkKalan(Dk.reklamKalan(K, 'dukkan', gun))}</small></button>` : Rk && !s.mey && K.b > Dk.REKLAM.ilk ? `<p class="rks">${T.rkBitti}</p>` : ''}<h3>${T.pkT}</h3>${pkH}<h3>${T.sek[0]}</h3>` + Object.keys(Dk.GUC).map(g => `<div class="satir"><span class="gs">${gucSvg(g)}</span><div><b>${T.guc[g][0]}</b><small>${g === 'sure' ? T.guc[g][1].replace('15', Dk.sureEk(s.hamle ? s : K)) : T.guc[g][1]}</small><em>${T.var(K.guc[g])}</em></div><button data-al="${g}" class="al${K.ak < Dk.gucF(K, g) ? ' az' : ''}" aria-label="${T.guc[g][0]}, ${T.al}, ${Dk.gucF(K, g)} ${T.akce}">${fiyat(Dk.gucF(K, g))}</button></div>`).join(''),
       () => `<div class="kisiler">${sirali2('kisi').map(k => kart('kisi', k, `<em>${T.kisi[k][1]}</em><small>${T.kisi[k][2]}</small>`)).join('')}</div>`,
       () => firH + `<div class="kisiler">${sirali2('kedi').map(k => kart('kedi', k)).join('')}</div>`,
       () => `<div class="kisiler">${Object.keys(Dk.TEMA).map(k => kart('tema', k)).join('')}</div>`][sek]();
@@ -565,13 +573,13 @@ window.Cizim.hazir.then(() => {
     alt2 = no ? (s.rak ? T.yarW(T.kisi[s.rak][0]) : y < 3 ? T.yilN(s.a.par) : '') : T.gtS(K.gs || 1); akceYaz(); const od = s.od || { top: 0 }, sv = no && Dk.sandikVar(K), ki = s.kisi || K.kisi;
     // Ödül kutusu: video izlenince toplam ve "Video +n" etiketiyle yeniden yazılır, düğme kalkar
     const odulH = () => `<b>${AK}+<span id="say">${od.top + (od.kat || 0)}</span></b><div class="oe">${[od.p?.seri && T.seriO(K.seri, od.p.seri), `<img class="ak" src="g/o-yol.webp" alt="">${T.yolP(s.yp || y)}`, s.gvT && `<u>${T.gvT}</u>`, od.kat && `${VD}${T.odP.kat}\u00a0+${od.kat}`].filter(Boolean).map(m => `<i>${m}</i>`).join('')}</div>${rkOlur('kat') ? `<button id="rkKat" class="rkb">${VD}${T.rkKat}<small>+${Dk.katAk(s)}</small></button>` : ''}<small id="rkN" class="rkn" role="status"></small>`;
-    perde(`<h2>${T.kaz}</h2>${yildizlar(y)}<div class="sahne">${ki === 'tekir' ? '' : Kr.html(ki, 'sevinc', 'class="kis sol"')}<canvas class="kilim" id="kc"></canvas>${ked('dans', 'sag')}</div><p>${alt2 ? (s.rak ? Kr.html(s.rak, 'uzgun', 'class="rk"') : '') + alt2 : `<b>${mo[0]}</b> · ${mo[1]}`}</p>${od.top ? `<div class="odul">${odulH()}</div>` : ''}${no && !sv ? sanCub() : ''}<!--alt--><div class="d">${sv ? `<button id="sanB" class="ana san"><img src="g/o-sandikk.webp" alt="">${T.sanAc}</button><div class="iki${Dk.kapali('paylas') ? '' : ' uc'}"><button id="evB" class="yan">${T.ev}</button>${Dk.kapali('paylas') ? '' : `<button id="pay" class="yan">${T.pay}</button>`}<button id="ileri" class="yan">${T.birazdan}</button></div>` : `<button id="ileri" class="ana">${T.sonra(K.b)}</button>${Dk.kapali('paylas') ? `<button id="evB" class="yan">${T.ev}</button>` : `<div class="iki"><button id="evB" class="yan">${T.ev}</button><button id="pay" class="yan">${T.pay}</button></div>`}`}</div>`, { pay: () => paylas(no, y, mo[0]), sanB: () => sandik(() => baslat(K.b)), ileri: () => bilSor(() => baslat(K.b)) || (puanVar(y) ? gecis(() => { baslat(K.b); ev(); puanIste(); }) : baslat(K.b)), evB: () => gecis(() => { baslat(K.b); ev(); bilSor() || puanVar(y) && puanIste(); }), rkKat: e => rkIzle(e.currentTarget, () => { if (!Dk.reklamKat(K, s, bugun(), no)) return; kaydet(); yedekle(); akceYaz(); cal('akce'); const k = $('perde').querySelector('.odul'); if (k) k.innerHTML = odulH(); }) }, 'zafer' + (rkOlur('kat') ? ' rkv' : '')); if (!az) for (let i = 0; i < y; i++) setTimeout(() => cal('yildiz', i), 330 + i * 220); if (od.top) { sayac($('say'), od.top); const e = $('say'); setTimeout(() => e.isConnected && akceUc(e, od.top), 1250); }
+    perde(`<h2>${T.kaz}</h2>${yildizlar(y)}<div class="sahne">${ki === 'tekir' ? '' : Kr.html(ki, 'sevinc', 'class="kis sol"')}<canvas class="kilim" id="kc"></canvas>${ked('dans', 'sag')}</div><p>${alt2 ? (s.rak ? Kr.html(s.rak, 'uzgun', 'class="rk"') : '') + alt2 : `<b>${mo[0]}</b> · ${mo[1]}`}</p>${od.top ? `<div class="odul">${odulH()}</div>` : ''}${no && !sv ? sanCub() : ''}<!--alt--><div class="d">${sv ? `<button id="sanB" class="ana san"><img src="g/o-sandikk.webp" alt="">${T.sanAc}</button><div class="iki${Dk.kapali('paylas') ? '' : ' uc'}"><button id="evB" class="yan">${T.ev}</button>${Dk.kapali('paylas') ? '' : `<button id="pay" class="yan">${T.pay}</button>`}<button id="ileri" class="yan">${T.birazdan}</button></div>` : `<button id="ileri" class="ana">${T.sonra(K.b)}</button>${Dk.kapali('paylas') ? `<button id="evB" class="yan">${T.ev}</button>` : `<div class="iki"><button id="evB" class="yan">${T.ev}</button><button id="pay" class="yan">${T.pay}</button></div>`}`}</div>`, { pay: () => paylas(no, y, mo[0]), sanB: () => sandik(() => baslat(K.b)), ileri: () => bilSor(() => baslat(K.b)) || (puanVar(y) ? gecis(() => { baslat(K.b); ev(); puanIste(); }) : baslat(K.b)), evB: () => gecis(() => { baslat(K.b); ev(); bilSor() || puanVar(y) && puanIste(); }), rkKat: e => rkIzle(e.currentTarget, () => { if (!Dk.reklamKat(K, s, bugun(), no)) return; kaydet(); yedekle(); akceYaz(); cal('akce'); const k = $('perde').querySelector('.odul'); if (k) k.innerHTML = odulH(); }) }, 'zafer' + (rkOlur('kat') ? ' rkv' : '')); if (!az) for (let i = 0; i < y; i++) setTimeout(() => cal('yildiz', i), 330 + i * 220); if (od.top) { const n = od.top + (od.kat || 0), e = $('say'); sayac(e, n); setTimeout(() => e.isConnected && akceUc(e, n), 1250); }
     C.kucuk($('kc'), s.d, EN, BOY, 30); if (!az) ser($('kc'));
   }
   function kaybetti() {
     if (s.mey?.r) return meyMac(null);
     const T = L(), n = Math.floor(100 * s.dokunan / N), sr = s.a.sn && s.kal <= 0; if (olcum && !s.olX && !s.mey) { s.olX = 1; olcum.say(Dk.olcumAd('x', no)); }
-    const g = sr ? 'sure' : 'raf', vr = K.guc[g], f = Dk.gucF(K, g), bdv = Dk.devamBedava(s, no || 0), ac2 = !s.mey && Dk.devamOlur(s, g) && (bdv || vr || K.ak >= f), bed = bdv ? T.bed : vr ? '×' + vr : AK + f, rd = !s.mey && rkOlur('devam', sr); akceYaz();
+    const g = sr ? 'sure' : 'raf', vr = K.guc[g], f = Dk.gucF(K, g), bdv = Dk.devamBedava(s, no || 0), ac2 = !s.mey && Dk.devamOlur(s, g) && (bdv || vr || K.ak >= f), bed = bdv ? T.bed : vr ? '×' + vr : AK + f, rd = rkOlur('devam', sr); akceYaz();
     const surdur = () => { once = null; ruh = null; kilit = false; perdeKapat(); baslik(); if (M.bitti(s) === 'kaybetti') { kilit = true; isler.push({ tur: 'son', b: 'kaybetti' }); } cal('zincir', 2); kaydet(); kipir(500); };
     perde(`<h2>${sr ? T.sr : T.kay}</h2><div class="sahne">${(s.kisi || K.kisi) === 'tekir' ? '' : Kr.html(s.kisi || K.kisi, 'uzgun', 'class="buy"')}<img src="${Dk.kediYol(K.kedi, 'kedi-uzgun')}" alt="" class="buy">${sr && s.rak ? Kr.html(s.rak, 'sevinc', 'class="buy"') : ''}</div><p>${sr ? s.rak ? T.yarK(T.kisi[s.rak][0]) : T.srN : T.kayN}</p>${n < 15 ? '' : `<div class="cub"><i style="width:${n}%"></i></div><p>${n < 75 ? T.kayY(n) : T.kayZ(N - s.dokunan)}</p>`}<div class="d">${ac2 ? `<button id="yer" class="ana">${sr ? T.sr15(Dk.sureEk(s)) : T.yer}<small>${bed}</small></button>` : ''}${rd ? `<button id="rkDevam" class="${ac2 ? 'yan' : 'ana'}">${sr ? T.sr15(Dk.sureEk(s)) : T.yer}<small>${VD}${T.rkIzle}</small></button>` : ''}<button id="tekrar" class="${ac2 || rd ? 'yan' : 'ana'}">${T.bas}</button>${s.mey ? `<button id="evB" class="yan">${T.ev}</button>` : ''}</div><small id="rkN" class="rkn" role="status"></small>`, {
       evB: () => gecis(ev),
@@ -634,7 +642,7 @@ window.Cizim.hazir.then(() => {
   // Aynı kimlikle yeniden planlamak eskisinin yerine geçer; iptal yalnız kapatınca gerekir
   // Android kanalı iPhone'daki gibi sessizdir (importance 2); eklentinin kendi kanalı alarm sesiyle çalar. iPhone'da createChannel yoktur, hatası yutulur
   function bilPlan() { const T = L(), p = Dk.bildirimPlan(K, Date.now()); if (!p.length) return void yerel('LocalNotifications', 'cancel', { notifications: BID }); yerel('LocalNotifications', 'createChannel', { id: 'puskul', name: T.bil, importance: 2 }); yerel('LocalNotifications', 'schedule', { notifications: p.map(b => ({ id: b.id, channelId: 'puskul', title: 'Püskül', body: T.bilM[b.tur], isExactNotification: false, schedule: { at: new Date(b.at), allowWhileIdle: true } })) }); }
-  const bilIzin = (el, son) => yerel('LocalNotifications', 'requestPermissions')?.then(o => { bilRed = o?.display !== 'granted'; Dk.bildirimCevap(K, gunN(), !bilRed, el); kaydet(); bilPlan(); if (son) son(); else if (bilRed) { const T = L(); perde(`<h2>${T.bil}</h2><p>${T.bilY}</p><div class="d"><button id="tm" class="ana">${T.tamam}</button></div>`, { tm: perdeKapat }); } });
+  const bilIzin = (el, son) => { bilAcik = true; yerel('LocalNotifications', 'requestPermissions')?.then(o => { bilAcik = false; bilRed = o?.display !== 'granted'; Dk.bildirimCevap(K, gunN(), !bilRed, el); kaydet(); bilPlan(); if (son) son(); else if (bilRed) { const T = L(); perde(`<h2>${T.bil}</h2><p>${T.bilY}</p><div class="d"><button id="tm" class="ana">${T.tamam}</button></div>`, { tm: perdeKapat }); } }); };
   // İzin açılışta sorulmaz: oyuncu bir bölümden ana ekrana dönünce, önce oyunun kendi kartıyla
   // ---- Sonuç kartı: biten kilimin resmi, bölüm ve yıldızlarla 1080 karelik paylaşım görseli. Ağ isteği yok; telefonda sistemin paylaşım penceresi, tarayıcıda Web Share ya da basılı tutup kaydetme ----
   function kartCiz(bn, y, motif) {
@@ -660,8 +668,8 @@ window.Cizim.hazir.then(() => {
     perde(`<img class="payR" src="${url}" alt=""><p>${T.payN}</p><div class="d"><button id="tm" class="ana">${T.tamam}</button></div>`, { tm: kazandi });
   }
   // Mağaza puanı: kendi kartımız yok, sistemin penceresi istenir (gösterip göstermemeye sistem karar verir). Yalnız uygulamada ve ana ekranda: süreli bölümün üstüne pencere açılmasın
-  const puanVar = y => uyg() && Dk.puanSor(K, gunN(), y), puanIste = () => { Dk.puanCevap(K, gunN()); kaydet(); yerel('InAppReview', 'requestReview'); };
-  function bilSor(son) { if (!uyg() || !Dk.bildirimSor(K, gunN())) return false; const T = L(); perde(`<h2>${T.bil}</h2><p>${T.bilS}</p><div class="d"><button id="bilE" class="ana">${T.bilE}</button><button id="bilH" class="yan">${T.bilH}</button></div>`, { bilE: () => { perdeKapat(); bilIzin(0, son); }, bilH: () => { Dk.bildirimCevap(K, gunN(), false); kaydet(); perdeKapat(); if (son) son(); } }); return true; }
+  const puanVar = y => uyg() && !rkSurer && Dk.puanSor(K, gunN(), y), puanIste = () => { Dk.puanCevap(K, gunN()); kaydet(); yerel('InAppReview', 'requestReview'); };
+  function bilSor(son) { if (!uyg() || rkSurer || !Dk.bildirimSor(K, gunN())) return false; const T = L(); perde(`<h2>${T.bil}</h2><p>${T.bilS}</p><div class="d"><button id="bilE" class="ana">${T.bilE}</button><button id="bilH" class="yan">${T.bilH}</button></div>`, { bilE: () => { perdeKapat(); bilIzin(0, son); }, bilH: () => { Dk.bildirimCevap(K, gunN(), false); kaydet(); perdeKapat(); if (son) son(); } }); return true; }
   // Açılışta ve öne gelince de planlanır: oyun açıkken bugünün bildirimi çıkmasın
   document.addEventListener('visibilitychange', () => { if (K.bil?.ac) bilPlan(); }); if (K.bil?.ac) bilPlan();
   function menu() {
@@ -696,8 +704,8 @@ window.Cizim.hazir.then(() => {
       tsYuk: () => {
         const Y = Dk.tasiCoz($('tsG').value); if (!Y) { $('tsU').textContent = T.tasiBoz; return cal('olmaz'); }
         perde(`<h2>${T.tasi}</h2><p>${T.tasiOnay(Y.b, Dk.yildiz(Y))}</p><div class="d"><button id="tsEvet" class="ana">${T.tasiEvet}</button><button id="tsHayir" class="yan">${T.vazgec}</button></div>`, { tsHayir: tasiP, tsEvet: () => {
-          // Bildirim izni ve ölçüm kaydı bu telefona aittir, koddan gelmez. Yeniden açılana dek eski kayıt üstüne yazılmasın
-          try { localStorage.setItem(KEY, JSON.stringify({ ...Y, ol: K.ol, bil: K.bil })); } catch (e) { return tasiP(); } tasindi = true; Promise.resolve(yedekle()).finally(() => location.reload()); } });
+          // Bildirim izni ve ölçüm kaydı bu telefona aittir, koddan gelmez; günlük video sayacının büyüğü kalır. Yeniden açılana dek eski kayıt üstüne yazılmasın
+          try { localStorage.setItem(KEY, JSON.stringify({ ...Y, ol: K.ol, bil: K.bil, rk: Dk.rkBirles(K.rk, Y.rk) })); } catch (e) { return tasiP(); } tasindi = true; Promise.resolve(yedekle()).finally(() => location.reload()); } });
       } });
   }
   function ev() { perdeKapat(); vsKapat(); onz = null; const mac = s.mey && meyCik(); if (kilit) baslat(K.b); vsKapat(); $('ev').hidden = false; kosT = 0; kediYaz(); evYaz(); kaydet(); kediGel(); if (mac) meyKart(mac); }
@@ -785,7 +793,7 @@ window.Cizim.hazir.then(() => {
     $('perde').querySelectorAll('.duvar button').forEach((e, i) => { C.kucuk(e.firstChild, desen(B[i]), EN, BOY, 12); e.onclick = () => gecis(() => baslat(i + 1)); });
     $('perde').querySelector(`[data-n="${Math.min(B.length, K.b)}"]`)?.scrollIntoView({ block: 'center' }); sirali('.duvar button');
   }
-  $('menuB').onclick = () => { if (!kilit) menu(); }; $('kisiB').onclick = () => { if (!kilit && !ortulu()) dukkan(1); }; $('akceB').onclick = () => { if (!kilit && !ortulu()) dukkan(0); }; for (const g in Dk.GUC) $('g-' + g).onclick = () => guc(g);
+  $('menuB').onclick = () => { if (!kilit && !rkIzin) menu(); }; $('kisiB').onclick = () => { if (!kilit && !ortulu()) dukkan(1); }; $('akceB').onclick = () => { if (!kilit && !ortulu()) dukkan(0); }; for (const g in Dk.GUC) $('g-' + g).onclick = () => guc(g);
   $('evM').onclick = menu; $('evA').onclick = () => dukkan(0); $('evO').onclick = oyna; $('evK').onclick = () => dukkan(1);
   $('evV').onclick = meydan; $('evH').onclick = hediyeler; $('evG').onclick = gorevP; $('evU').onclick = ustaYolu; $('evE').onclick = atolye; $('evN').onclick = () => sandik(ev); $('evP2').onclick = kediSev; $('oyK').onclick = () => { if (kilit || ortulu()) return; cal('miyav'); ruhla('sevinc', 1300); kipir(1400); };
   const yenile = () => { boyutla(); evCiz(); kipir(200); }; addEventListener('resize', yenile);

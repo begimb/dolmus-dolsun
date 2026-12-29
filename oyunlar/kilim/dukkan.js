@@ -139,7 +139,12 @@
   // ilk: öğretici bölümlerde (ilk 3) teklif yok. akce: dükkân videosu, en ucuz güçten biraz fazla. enAz: bundan küçük bölüm ödülü ikiye katlanmaz
   // gun: yer başına günlük sınır (kat: bölüm sonu 2 kat akçe, devam: kaybedince sürdür, dukkan: video izle akçe kazan)
   const REKLAM = { ilk: 3, akce: 40, enAz: 20, gun: { kat: 4, devam: 4, dukkan: 3 } };
-  const rkGun = (K, gun) => K.rk && K.rk.g === gun ? K.rk : (K.rk = { g: gun, kat: 0, devam: 0, dukkan: 0 });
+  // Saat geri alınırsa (gun < g) eski sayaç sürer. Sayacın günü bir haftadan ilerideyse saat yanlış ileri gitmiştir: sayaç yine sürer ama günü bugüne çekilir, yıllarca kilitli kalmaz
+  const rkNo = g => Date.UTC(Math.floor(g / 10000), Math.floor(g / 100) % 100 - 1, g % 100) / 864e5;
+  const rkGun = (K, gun) => { if (!K.rk || !(gun <= K.rk.g)) K.rk = { g: gun, kat: 0, devam: 0, dukkan: 0 }; else if (rkNo(K.rk.g) - rkNo(gun) > 7) K.rk.g = gun; return K.rk; };
+  // Taşıma kodundan gelen sayaç: bilinen alanlar, sınır içinde; değilse yok sayılır. rkBirles: aynı telefona eski kod yüklemek sınırı sıfırlamasın
+  const rkSuz = r => duz(r) && tarih(r.g) && Object.keys(REKLAM.gun).every(y => tam(r[y], 0, REKLAM.gun[y])) ? { g: r.g, kat: r.kat, devam: r.devam, dukkan: r.dukkan } : undefined;
+  const rkBirles = (a, b) => { a = rkSuz(a); b = rkSuz(b); if (!a || !b) return a || b; if (a.g !== b.g) return a.g > b.g ? a : b; return { g: a.g, kat: Math.max(a.kat, b.kat), devam: Math.max(a.devam, b.devam), dukkan: Math.max(a.dukkan, b.dukkan) }; };
   const reklamKalan = (K, yer, gun) => Math.max(0, REKLAM.gun[yer] - (rkGun(K, gun)[yer] || 0));
   // no: oynanan bölüm (günün kiliminde 0, dükkânda verilmez; o zaman oyuncunun vardığı bölüme bakılır)
   const reklamOlur = (K, yer, gun, no) => (no || K.b) > REKLAM.ilk && reklamKalan(K, yer, gun) > 0;
@@ -211,7 +216,7 @@
     for (const k of ['seri', 'gs', 'hs', 'san', 'alt']) K[k] = tam(h[k], 0, 100000) ? h[k] : 0;
     if (duz(h.gor)) for (const k of Object.keys(h.gor).slice(0, 80)) if (/^[A-Za-z0-9]{1,16}$/.test(k)) K.gor[k] = 1;
     { const cs = Math.floor((K.b - 1) / SANDIK); K.san = Math.min(cs, Math.max(K.san, cs - TASI_SAN)); }
-    if (tarih(h.fg)) K.fg = h.fg;
+    if (tarih(h.fg)) K.fg = h.fg; { const r = rkSuz(h.rk); if (r) K.rk = r; }
     // Günün görevleri: bilinen görev, kendi hedefi ve ödülüyle, en çok üç ve tekrarsız; uymuyorsa taşınmaz (yeni cihaz günün görevlerini baştan kurar)
     if (duz(h.gv) && tarih(h.gv.g) && Array.isArray(h.gv.l) && h.gv.l.length <= 3 && new Set(h.gv.l.map(g => g?.t)).size === h.gv.l.length && h.gv.l.every(g => duz(g) && typeof g.t === 'string' && var_(GOREV, g.t) && g.n === GOREV[g.t].n && g.ak === GOREV[g.t].ak && tam(g.h, 0, g.n))) K.gv = { g: h.gv.g, l: h.gv.l.map(g => ({ t: g.t, n: g.n, h: g.h, ak: g.ak, ...(g.al && g.h >= g.n ? { al: 1 } : {}) })) };
     K.es = [...new Set(Array.isArray(h.es) ? h.es : [])].filter(a => ESYA.some(e => e[0] === a));
@@ -226,6 +231,6 @@
     if (p.length !== 3 || p[0] !== TASI || !p[1] || tasiOzet(p[1]) !== p[2]) return null;
     try { return tasiSuz(JSON.parse(atob(p[1]))); } catch (e) { return null; }
   }
-  const api = { MEYDAN, meydanKur, meydanPuan, AYAR_SINIR, ayarUygula, kapali, olcumKur, OLCUM, olcumAd, tasiKod, tasiCoz, tasiSuz, tasiOzet,  ESYA, ESYA_AK, yildiz, esyalar, esyaSira, esyaKoy, bildirimPlan, bildirimSor, bildirimCevap, PUAN, puanSor, puanCevap, GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, DONUS, donus, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur, REKLAM, reklamKalan, reklamOlur, reklamAkce, katAk, katOlur, reklamKat, reklamDevamOlur, reklamDevam };
+  const api = { MEYDAN, meydanKur, meydanPuan, AYAR_SINIR, ayarUygula, kapali, olcumKur, OLCUM, olcumAd, tasiKod, tasiCoz, tasiSuz, tasiOzet,  ESYA, ESYA_AK, yildiz, esyalar, esyaSira, esyaKoy, bildirimPlan, bildirimSor, bildirimCevap, PUAN, puanSor, puanCevap, GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, DONUS, donus, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur, REKLAM, rkBirles, reklamKalan, reklamOlur, reklamAkce, katAk, katOlur, reklamKat, reklamDevamOlur, reklamDevam };
   if (typeof module !== 'undefined') module.exports = api; else root.Dukkan = api;
 })(this);

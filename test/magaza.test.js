@@ -37,6 +37,17 @@ test('Simit Fırını reklamlı: gizlilik sayfası ve mağaza cevapları bunu s�
   assert(tr.includes('AdMob') && tr.includes('Reklam gizliliği') && !tr.includes('Reklam yoktur')); assert(en.includes('AdMob') && en.includes('Ad privacy') && !en.includes('It has no ads'));
   const m = oku('studio/magaza/simit-firini.md'); assert(m.includes('"Veri toplanmıyor" SEÇİLMEZ') && m.includes('Cihaz kimliği (AdMob)')); assert.doesNotMatch(m, /REKLAM YOK|NO ADS|no ads,|collects no data|hiçbir verini toplamaz/);
 });
+test('reklam metinleri: gösterim basınca, hazırlık önceden (Google bilgi alabilir); iki oyun, iki dil, inceleme notu', () => {
+  const g = oku('www/gizlilik.html'), w = oku('oyunlar/kilim/web/gizlilik.html'), dilim = (a, b) => g.slice(g.indexOf(`id="${a}"`), g.indexOf(`id="${b}"`));
+  const TR = b => `Reklam, düğmeye bastığında hazır olsun diye ${b} itibaren önceden yüklenir; Google bu bilgileri o sırada da alabilir.`, EN = b => `From ${b} on, an ad is loaded in advance so it is ready when you tap; Google may receive this information at that point too.`;
+  assert(dilim('puskul', 'simit').includes(TR('4. bölümden'))); assert(dilim('puskul-en', 'simit-en').includes(EN('level 4'))); assert(dilim('simit', 'dolmus').includes(TR('4. günden'))); assert(dilim('simit-en', 'riders-en').includes(EN('day 4')));
+  assert(w.includes('4. bölümden itibaren önceden yüklenir') && w.includes('From level 4 on, an ad is loaded in advance'));
+  for (const [f, b] of [['puskul', 'level'], ['simit-firini', 'day']]) assert(oku(`studio/magaza/${f}.md`).includes(`From ${b} 4 on, an ad is loaded in advance; Google may receive device data at that point, before any tap.`), f);
+});
+test('test reklamlı derleme mağazaya karışmaz: AAB adı ve TestFlight sonucu bunu söyler', () => {
+  const y = oku('.github/workflows/kilim.yml'); assert(y.includes('../cikti/kilim-imzasiz-testreklam.aab') && y.includes('name: kilim-android-testreklam')); assert.doesNotMatch(y, /kilim-imzasiz\.aab/);
+  assert.match(oku('scripts/ios.zsh'), /TEST REKLAMI, mağazaya gönderme[^\n]*DERLEME_CANLI = true[^\n]*public\/reklam\.js[^\n]*\n\s*result \/tmp\/kilim-export\.log "\$REKLAM_NOT"/);
+});
 test('iPhone: gizlilik dosyası pakette, izin metni iki dilde, SKAdNetwork listesi tam', () => {
   const p = oku('ios/App/App.xcodeproj/project.pbxproj'), i = oku('ios/App/App/Info.plist');
   assert.match(p, /PrivacyInfo\.xcprivacy in Resources \*\/,/);
