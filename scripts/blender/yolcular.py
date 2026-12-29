@@ -104,6 +104,22 @@ def build(col, dark, st, pack='klasik'):
         box((10.4 * u, .8 * u, 10.6 * u), (0, -3.85 * u, Z(24.2)), .2, mat('ffffff', .5))
         bpy.ops.mesh.primitive_cylinder_add(radius=5.4 * u, depth=2.6 * u, location=(0, 0, Z(5.6)), vertices=40); bpy.context.object.data.materials.append(mat('ffffff', .5)); bpy.ops.object.shade_smooth()
         for sx, sz in ((8.4, 3.4), (12, 2.9), (15.6, 3.4)): sph(2.7 * u, (X(sx), 0, Z(sz)), mat('ffffff', .5))
+    elif pack == 'doktor':  # beyaz önlük gövdeyi sarar, ortadan güzergâh renginde gömlek görünür; boyunda steteskop
+        coat = mat('eef2f6', .55, .2)
+        box((11.8 * u, 8.0 * u, 13.6 * u), (0, .05, Z(23.8)), .32, coat)
+        box((4.2 * u, .6 * u, 9.5 * u), (0, -4.0 * u, Z(21.6)), .12, shirt)
+        for sx, r in ((10.2, .35), (13.8, -.35)):
+            o = box((1.6 * u, .5 * u, 4 * u), (X(sx), -4.25 * u, Z(19.4)), .08, coat); o.rotation_euler = (0, r, 0)
+        box((2.4 * u, .5 * u, 1.8 * u), (X(16.8), -4.15 * u, Z(24.8)), .08, mat('8fc1ff', .4))
+        bpy.ops.mesh.primitive_torus_add(major_radius=2.6 * u, minor_radius=.32 * u, location=(0, -2.6 * u, Z(19.6)), rotation=(math.radians(62), 0, 0))
+        bpy.context.object.data.materials.append(mat('2d3748', .3)); bpy.ops.object.shade_smooth()
+        bpy.ops.mesh.primitive_cylinder_add(radius=.9 * u, depth=.5 * u, location=(X(13.2), -4.5 * u, Z(24.2)), rotation=(math.radians(90), 0, 0)); bpy.context.object.data.materials.append(mat('c9ccd1', .2, .8))
+    elif pack == 'itfaiye':  # güzergâh renginde kask, yansıtıcı şeritli ceket
+        sph(7.6 * u, (0, .05, Z(7.4)), shirt, (1, 1, .78))
+        bpy.ops.mesh.primitive_cylinder_add(radius=9.0 * u, depth=.5 * u, location=(0, .5 * u, Z(8.6)), vertices=48); o = bpy.context.object
+        o.scale = (1, 1.15, 1); o.rotation_euler = (math.radians(-4), 0, 0); o.data.materials.append(shirt); bpy.ops.object.shade_smooth()
+        box((3.2 * u, .8 * u, 2.6 * u), (0, -7.2 * u, Z(5.6)), .12, gold)
+        for z in (21.6, 27.2): box((11.2 * u, 7.6 * u, 1.3 * u), (0, 0, Z(z)), .1, mat('ffe14a', .3, .3))
     elif pack == 'kahraman':
         o = box((12.6 * u, .8 * u, 17 * u), (0, 3.6 * u, Z(26)), .2, red); o.rotation_euler = (math.radians(-6), 0, 0)
         sph(3.0 * u, (0, -3.9 * u, Z(23.5)), gold, (1, .3, 1))

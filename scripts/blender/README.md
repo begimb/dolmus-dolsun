@@ -16,3 +16,6 @@ Dükkân yolcuları da `yolcular.py` ile (5. argüman paket listesi), araçta ot
 Garaj/açılıştaki yandan araç: `yandan_arac.py` (VVAN: gölge=multiply, parıltı=screen, detay katmanı; boya rengi SVG yolundan).
 Şoför: `sofor.py` (DRV: gövde gölge/parıltı + kafa + bıyık + gözlük + şapka katmanları; kıyafet deseni SVG).
 Sandık ve güçlendiriciler: `nesneler.py` (NSPR).
+
+Şoför kafaları `WHO` sözlüğünde (k/e + ks sarışın, kk kızıl, ee kıvırcık, d dede); kadın kafası `lady_head`: şapkalı hâlde de uzun saç ve kâkül çizilir.
+Yolcu paketlerine `doktor`, `itfaiye` eklendi (renk kodu görünür kalsın diye önlük açık, kask güzergâh renginde).
