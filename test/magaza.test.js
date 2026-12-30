@@ -8,9 +8,9 @@ test('gizlilik ve destek sayfaları iki dilde, üç oyunu da anlatır', () => {
 test('oyunların içinden gizlilik ve destek sayfasına gidilir', () => {
   for (const f of ['source/game.html', 'oyunlar/kilim/oyun.js']) for (const s of SAYFA) assert(oku(f).includes(`https://begimb.github.io/dolmus-dolsun/${s}.html`), f + ' ' + s);
 });
-test('Püskül ağa yalnız üç izinli uca çıkar: kimliksiz ölçüm, uzaktan ayar ve meydan okuma; başka ağ yolu yok', () => {
+test('Püskül\'ün kendi kodu ağa yalnız üç izinli uca çıkar: kimliksiz ölçüm, uzaktan ayar ve meydan okuma; başka ağ yolu yok (reklam yalnız AdMob eklentisinden)', () => {
   const IZIN = ['https://dolmus-bulut.nivo-web.workers.dev/v1/olcum', 'https://begimb.github.io/puskul/ayar.json'], ag = /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts/;
-  for (const f of fs.readdirSync(path.join(__dirname, '../oyunlar/kilim')).filter(f => /^(motor|cizim|dukkan|karakter|bolumler)\.js$/.test(f)).concat('index.html')) assert.doesNotMatch(oku('oyunlar/kilim/' + f), ag, f);
+  for (const f of fs.readdirSync(path.join(__dirname, '../oyunlar/kilim')).filter(f => /^(motor|cizim|dukkan|karakter|bolumler|reklam)\.js$/.test(f)).concat('index.html')) assert.doesNotMatch(oku('oyunlar/kilim/' + f), ag, f);
   const o = oku('oyunlar/kilim/oyun.js'), cagri = o.match(/\bfetch\(\s*([^,)]+)/g).map(m => m.replace(/^fetch\(\s*/, ''));
   assert.deepEqual(cagri, ['OLCUM_UC', 'AYAR_UC']); assert.doesNotMatch(o, /XMLHttpRequest|sendBeacon|WebSocket|EventSource/);
   assert(o.includes(`const OLCUM_UC = '${IZIN[0]}', AYAR_UC = '${IZIN[1]}';`)); assert.equal(o.match(/credentials: 'omit', referrerPolicy: 'no-referrer'/g).length, 2, 'çerez ve geldiği adres gönderilmez');
@@ -25,6 +25,28 @@ test('Püskül: gizlilik sayfaları, Apple gizlilik dosyası ve mağaza beyanı 
   const m = oku('studio/magaza/puskul.md'); for (const x of ['Product Interaction', 'Other Diagnostic Data', 'App interactions', 'Diagnostics', 'local notifications', 'anonymous counters', 'review prompt']) assert(m.includes(x), 'puskul.md: ' + x); assert.doesNotMatch(m, /Data Not Collected|no network requests|collects no data|hiçbir verini toplamaz/);
   const o = oku('oyunlar/kilim/oyun.js'); assert(o.includes('id="olc"') && o.includes("olc: 'Anonim ölçüm'") && o.includes("olc: 'Anonymous stats'"));
   const d = oku('oyunlar/kilim/web/destek.html'); assert.doesNotMatch(d, /İlerleme yalnız oynadığın cihazda durur|Progress stays on the device you play on/); assert(d.includes('İlerlemeyi taşı') && d.includes('Move progress'));
+});
+test('Püskül reklamlı: gizlilik sayfası ve mağaza cevapları bunu söyler', () => {
+  const g = oku('www/gizlilik.html'), tr = g.slice(g.indexOf('id="puskul"'), g.indexOf('id="simit"')), en = g.slice(g.indexOf('id="puskul-en"'), g.indexOf('id="simit-en"'));
+  assert(tr.includes('AdMob') && tr.includes('Reklam gizliliği') && !tr.includes('Reklam yoktur')); assert(en.includes('AdMob') && en.includes('Ad privacy') && !en.includes('has no ads. Your'));
+  const m = oku('studio/magaza/puskul.md'); assert(m.includes('"Veri toplanmıyor" SEÇİLMEZ') && m.includes('Cihaz kimliği (AdMob)')); assert.doesNotMatch(m, /REKLAM YOK|NO ADS|no ads,|collects no data|hiçbir verini toplamaz/);
+  const p = oku('studio/magaza/play.md'); assert.match(p, /\| Reklam kimliği \(AD_ID\) \| Kullanır \(AdMob\) \| Kullanır \(AdMob\) \|/); assert.match(p, /\*\*Püskül ve Simit Fırını\*\*[^\n]*veri toplanıyor ve paylaşılıyor/);
+});
+test('Simit Fırını reklamlı: gizlilik sayfası ve mağaza cevapları bunu söyler', () => {
+  const g = oku('www/gizlilik.html'), tr = g.slice(g.indexOf('id="simit"'), g.indexOf('id="dolmus"')), en = g.slice(g.indexOf('id="simit-en"'), g.indexOf('id="riders-en"'));
+  assert(tr.includes('AdMob') && tr.includes('Reklam gizliliği') && !tr.includes('Reklam yoktur')); assert(en.includes('AdMob') && en.includes('Ad privacy') && !en.includes('It has no ads'));
+  const m = oku('studio/magaza/simit-firini.md'); assert(m.includes('"Veri toplanmıyor" SEÇİLMEZ') && m.includes('Cihaz kimliği (AdMob)')); assert.doesNotMatch(m, /REKLAM YOK|NO ADS|no ads,|collects no data|hiçbir verini toplamaz/);
+});
+test('reklam metinleri: gösterim basınca, hazırlık önceden (Google bilgi alabilir); iki oyun, iki dil, inceleme notu', () => {
+  const g = oku('www/gizlilik.html'), w = oku('oyunlar/kilim/web/gizlilik.html'), dilim = (a, b) => g.slice(g.indexOf(`id="${a}"`), g.indexOf(`id="${b}"`));
+  const TR = b => `Reklam, düğmeye bastığında hazır olsun diye ${b} itibaren önceden yüklenir; Google bu bilgileri o sırada da alabilir.`, EN = b => `From ${b} on, an ad is loaded in advance so it is ready when you tap; Google may receive this information at that point too.`;
+  assert(dilim('puskul', 'simit').includes(TR('4. bölümden'))); assert(dilim('puskul-en', 'simit-en').includes(EN('level 4'))); assert(dilim('simit', 'dolmus').includes(TR('4. günden'))); assert(dilim('simit-en', 'riders-en').includes(EN('day 4')));
+  assert(w.includes('4. bölümden itibaren önceden yüklenir') && w.includes('From level 4 on, an ad is loaded in advance'));
+  for (const [f, b] of [['puskul', 'level'], ['simit-firini', 'day']]) assert(oku(`studio/magaza/${f}.md`).includes(`From ${b} 4 on, an ad is loaded in advance; Google may receive device data at that point, before any tap.`), f);
+});
+test('test reklamlı derleme mağazaya karışmaz: AAB adı ve TestFlight sonucu bunu söyler', () => {
+  const y = oku('.github/workflows/kilim.yml'); assert(y.includes('../cikti/kilim-imzasiz-testreklam.aab') && y.includes('name: kilim-android-testreklam')); assert.doesNotMatch(y, /kilim-imzasiz\.aab/);
+  assert.match(oku('scripts/ios.zsh'), /TEST REKLAMI, mağazaya gönderme[^\n]*DERLEME_CANLI = true[^\n]*public\/reklam\.js[^\n]*\n\s*result \/tmp\/kilim-export\.log "\$REKLAM_NOT"/);
 });
 test('iPhone: gizlilik dosyası pakette, izin metni iki dilde, SKAdNetwork listesi tam', () => {
   const p = oku('ios/App/App.xcodeproj/project.pbxproj'), i = oku('ios/App/App/Info.plist');

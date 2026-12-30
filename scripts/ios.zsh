@@ -61,8 +61,9 @@ upload() {
     | grep -E "error|Upload succeeded|EXPORT (SUCCEEDED|FAILED)"
   rm -rf build/App.xcarchive build/export
 }
+# result <günlük> [not]: not, başarı satırının sonuna eklenir
 result() {
-  grep -q "EXPORT SUCCEEDED\|Upload succeeded" "$1" && echo "SONUÇ: TestFlight'a yüklendi" || { echo "SONUÇ: yükleme başarısız ($1)"; exit 1; }
+  grep -q "EXPORT SUCCEEDED\|Upload succeeded" "$1" && echo "SONUÇ: TestFlight'a yüklendi${2:-}" || { echo "SONUÇ: yükleme başarısız ($1)"; exit 1; }
 }
 KILIM=oyunlar/kilim/uygulama
 KILIM_DD=${KILIM_DD:-$HOME/Library/Developer/Xcode/DerivedData/kilim}
@@ -94,7 +95,9 @@ case ${1:-} in
     prepare_kilim
     [[ ! -e $KILIM/ios/App/App/public/oto.js ]] || { echo "SONUÇ: durdu, deneme betiği (oto.js) pakette"; exit 1; }
     upload $KILIM/ios/App/App.xcodeproj "$KILIM_DD" /tmp/kilim-export.log
-    result /tmp/kilim-export.log
+    # Pakete giren dosyaya bakılır (değişkene değil): canlı bayrak yoksa sonuç bunu açıkça söyler
+    REKLAM_NOT=" (TEST REKLAMI, mağazaya gönderme)"; grep -q "DERLEME_CANLI = true" $KILIM/ios/App/App/public/reklam.js && REKLAM_NOT=" (canlı reklam)"
+    result /tmp/kilim-export.log "$REKLAM_NOT"
     ;;
   sim)
     export DD_ADS_LIVE=0   # simülatör her zaman test reklamı

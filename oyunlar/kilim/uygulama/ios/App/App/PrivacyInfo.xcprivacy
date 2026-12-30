@@ -6,6 +6,7 @@
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
+	<!-- Yalnız oyunun kendi topladığı: kimliksiz ölçüm ve meydan okuma. Reklam verisini Google eklentisinin kendi bildirimi anlatır (AdMob SDK PrivacyInfo). -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<dict>

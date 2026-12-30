@@ -29,11 +29,11 @@
   const esyalar = K => { const y = yildiz(K), e = K.es || []; return ESYA.map(([ad, n]) => ({ ad, n, var: e.includes(ad), hazir: !e.includes(ad) && y >= n })); };
   const esyaSira = K => esyalar(K).find(e => !e.var) || null;
   const esyaKoy = (K, ad) => { if (!esyalar(K).find(e => e.ad === ad)?.hazir) return null; (K.es = K.es || []).push(ad); K.ak += A.esya; return { ad, ak: A.esya }; };
-  // Geri çağırma bildirimleri: yarın akşam hediye ve görevler, 3. ve 7. gün birer hatırlatma. Hep 19:00, günde en çok bir. Oyun her açılışta yeniden planlar
-  const BILDIRIM = [[1, 'hediye'], [3, 'ozlem'], [7, 'usta']];
-  const bildirimPlan = (K, simdi) => { if (K.bil?.ac !== true) return []; const d = new Date(simdi); return BILDIRIM.map(([g, tur], i) => ({ id: 7101 + i, tur, at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + g, A.bilSaat).getTime() })); };
-  // İzin ilk üç bölümden sonra sorulur; "şimdi değil" diyene 7 gün sonra bir kez daha. gun: gün numarası
-  const bildirimSor = (K, gun) => !kapali('bilsor') && K.b > 3 && (!K.bil || (!K.bil.ac && !K.bil.el && K.bil.n < 2 && gun - K.bil.sor >= 7));
+  // Geri çağırma bildirimleri: son oyundan sonraki 7 günün her akşamına (19:00) bir hatırlatma. Oyun her açılışta yarından başlayarak yeniden planlar: girilen güne bildirim gitmez, girilmeyen güne o gün gider
+  const BILDIRIM = ['hediye', 'ozlem', 'hediye', 'ozlem', 'hediye', 'ozlem', 'usta'].map((tur, i) => ({ id: 7101 + i, tur, gun: i + 1 }));
+  const bildirimPlan = (K, simdi) => { if (K.bil?.ac !== true) return []; const d = new Date(simdi); return BILDIRIM.map(({ id, tur, gun }) => ({ id, tur, at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + gun, A.bilSaat).getTime() })); };
+  // İzin 1. bölüm bitince sorulur; "şimdi değil" diyene 3 günde bir, en çok 3 kez. gun: gün numarası
+  const bildirimSor = (K, gun) => !kapali('bilsor') && K.b > 1 && (!K.bil || (!K.bil.ac && !K.bil.el && K.bil.n < 3 && gun - K.bil.sor >= 3));
   // ---- Mağaza puanı: sistemin kendi penceresi yalnız iyi bir andan sonra istenir. K.pu: { n: kaç kez, g: son gün no }; K.hs: hediye alınan ayrı gün sayısı ----
   const PUAN = { yildiz: 3, bolum: 8, gun: 3, kez: 3, ara: 30 };
   const puanSor = (K, gun, y) => !kapali('puan') && y >= PUAN.yildiz && K.b > PUAN.bolum && (K.hs || 0) >= PUAN.gun && (K.pu?.n || 0) < PUAN.kez && (!K.pu || gun - K.pu.g >= PUAN.ara);
@@ -133,6 +133,33 @@
     if (y.kedi) { if (K.kediler.includes(y.kedi)) o.ak = YERINE; else { K.kediler.push(y.kedi); o.kedi = y.kedi; } } else if (y.ak) o.ak = y.ak;
     if (o.ak) K.ak += o.ak; if (y.guc) { o.guc = y.guc; y.guc.forEach(g => K.guc[g]++); } return o;
   }
+
+  // ---- Ödüllü reklam ----
+  // Ödüllü reklam (yalnız uygulamada, oyuncu isterse). Ödül oynayarak kazanılanla aynı ölçüdedir; satın alma yoktur.
+  // ilk: öğretici bölümlerde (ilk 3) teklif yok. akce: dükkân videosu, en ucuz güçten biraz fazla. enAz: bundan küçük bölüm ödülü ikiye katlanmaz
+  // gun: yer başına günlük sınır (kat: bölüm sonu 2 kat akçe, devam: kaybedince sürdür, dukkan: video izle akçe kazan)
+  const REKLAM = { ilk: 3, akce: 40, enAz: 20, gun: { kat: 4, devam: 4, dukkan: 3 } };
+  // Saat geri alınırsa (gun < g) eski sayaç sürer. Sayacın günü bir haftadan ilerideyse saat yanlış ileri gitmiştir: sayaç yine sürer ama günü bugüne çekilir, yıllarca kilitli kalmaz
+  const rkNo = g => Date.UTC(Math.floor(g / 10000), Math.floor(g / 100) % 100 - 1, g % 100) / 864e5;
+  const rkGun = (K, gun) => { if (!K.rk || !(gun <= K.rk.g)) K.rk = { g: gun, kat: 0, devam: 0, dukkan: 0 }; else if (rkNo(K.rk.g) - rkNo(gun) > 7) K.rk.g = gun; return K.rk; };
+  // Taşıma kodundan gelen sayaç: bilinen alanlar, sınır içinde; değilse yok sayılır. rkBirles: aynı telefona eski kod yüklemek sınırı sıfırlamasın
+  const rkSuz = r => duz(r) && tarih(r.g) && Object.keys(REKLAM.gun).every(y => tam(r[y], 0, REKLAM.gun[y])) ? { g: r.g, kat: r.kat, devam: r.devam, dukkan: r.dukkan } : undefined;
+  const rkBirles = (a, b) => { a = rkSuz(a); b = rkSuz(b); if (!a || !b) return a || b; if (a.g !== b.g) return a.g > b.g ? a : b; return { g: a.g, kat: Math.max(a.kat, b.kat), devam: Math.max(a.devam, b.devam), dukkan: Math.max(a.dukkan, b.dukkan) }; };
+  const reklamKalan = (K, yer, gun) => Math.max(0, REKLAM.gun[yer] - (rkGun(K, gun)[yer] || 0));
+  // no: oynanan bölüm (günün kiliminde 0, dükkânda verilmez; o zaman oyuncunun vardığı bölüme bakılır)
+  const reklamOlur = (K, yer, gun, no) => (no || K.b) > REKLAM.ilk && reklamKalan(K, yer, gun) > 0;
+  const rkSay = (K, yer, gun) => { rkGun(K, gun)[yer]++; };
+  function reklamAkce(K, gun) { if (!reklamOlur(K, 'dukkan', gun)) return 0; rkSay(K, 'dukkan', gun); K.ak += REKLAM.akce; return REKLAM.akce; }
+  // 2 kat akçe: bölümün kazandırdığı kadar daha, bölüm başına bir kez. Haftanın yedi parçası bitince gelen toplu ödül (p.hafta) katlanmaz
+  const katAk = s => s.od ? s.od.top - (s.od.p?.hafta || 0) : 0;
+  const katOlur = (K, s, gun, no) => !!s.od && !s.od.kat && katAk(s) >= REKLAM.enAz && reklamOlur(K, 'kat', gun, no);
+  function reklamKat(K, s, gun, no) { if (!katOlur(K, s, gun, no)) return 0; const n = katAk(s); rkSay(K, 'kat', gun); s.od.kat = n; K.ak += n; return n; }
+  // Videoyla devam: güçle aynı etki (rafta bir yer ya da sureEk kadar saniye; güç gibi üç yıldız hakkını da harcar), bölüm başına bir kez,
+  // yalnız bedava devam yokken (devamBedava: ilk bölümlerde ve haftanın kiliminde ilk devam bedavadır, video onun yerine geçmez).
+  // bitti (Motor.bitti) verilirse ödülün oyunu gerçekten sürdüreceğine bakılır: kurtarmayacaksa teklif edilmez, reklam boşa izletilmez
+  const surer = (s, sureBitti, bitti) => !bitti || bitti(sureBitti ? s : { ...s, yer: s.yer + 1 }) !== 'kaybetti';
+  const reklamDevamOlur = (K, s, gun, no, sureBitti, bitti) => !devamBedava(s, no || 0) && !s.rk && (!!sureBitti || s.yer < YER_EN) && surer(s, sureBitti, bitti) && reklamOlur(K, 'devam', gun, no);
+  function reklamDevam(K, s, gun, no, sureBitti, bitti) { if (!reklamDevamOlur(K, s, gun, no, sureBitti, bitti)) return false; rkSay(K, 'devam', gun); s.rk = 1; s.ek = 0; if (sureBitti) s.kal = sureEk(s) * 1000; else s.yer++; return true; }
   // ---- Uzaktan ayar: web sayfasıyla yayınlanan ayar.json bu sayıları sürüm çıkarmadan değiştirir. Dosya gelmezse ya da bozuksa gömülü değerler geçerlidir.
   // AYAR_SINIR: [gömülü değer, en az, en çok]; sınır dışı ya da tam sayı olmayan değer tek başına yok sayılır. fiyat, firsat ve sure yüzdedir.
   // kapali: acil kapatma anahtarları (puan isteme, paylaşma, bildirim izni kartı, günün fırsatı, ölçüm, meydan okuma)
@@ -189,7 +216,7 @@
     for (const k of ['seri', 'gs', 'hs', 'san', 'alt']) K[k] = tam(h[k], 0, 100000) ? h[k] : 0;
     if (duz(h.gor)) for (const k of Object.keys(h.gor).slice(0, 80)) if (/^[A-Za-z0-9]{1,16}$/.test(k)) K.gor[k] = 1;
     { const cs = Math.floor((K.b - 1) / SANDIK); K.san = Math.min(cs, Math.max(K.san, cs - TASI_SAN)); }
-    if (tarih(h.fg)) K.fg = h.fg;
+    if (tarih(h.fg)) K.fg = h.fg; { const r = rkSuz(h.rk); if (r) K.rk = r; }
     // Günün görevleri: bilinen görev, kendi hedefi ve ödülüyle, en çok üç ve tekrarsız; uymuyorsa taşınmaz (yeni cihaz günün görevlerini baştan kurar)
     if (duz(h.gv) && tarih(h.gv.g) && Array.isArray(h.gv.l) && h.gv.l.length <= 3 && new Set(h.gv.l.map(g => g?.t)).size === h.gv.l.length && h.gv.l.every(g => duz(g) && typeof g.t === 'string' && var_(GOREV, g.t) && g.n === GOREV[g.t].n && g.ak === GOREV[g.t].ak && tam(g.h, 0, g.n))) K.gv = { g: h.gv.g, l: h.gv.l.map(g => ({ t: g.t, n: g.n, h: g.h, ak: g.ak, ...(g.al && g.h >= g.n ? { al: 1 } : {}) })) };
     K.es = [...new Set(Array.isArray(h.es) ? h.es : [])].filter(a => ESYA.some(e => e[0] === a));
@@ -204,6 +231,6 @@
     if (p.length !== 3 || p[0] !== TASI || !p[1] || tasiOzet(p[1]) !== p[2]) return null;
     try { return tasiSuz(JSON.parse(atob(p[1]))); } catch (e) { return null; }
   }
-  const api = { MEYDAN, meydanKur, meydanPuan, AYAR_SINIR, ayarUygula, kapali, olcumKur, OLCUM, olcumAd, tasiKod, tasiCoz, tasiSuz, tasiOzet,  ESYA, ESYA_AK, yildiz, esyalar, esyaSira, esyaKoy, bildirimPlan, bildirimSor, bildirimCevap, PUAN, puanSor, puanCevap, GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, DONUS, donus, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur };
+  const api = { MEYDAN, meydanKur, meydanPuan, AYAR_SINIR, ayarUygula, kapali, olcumKur, OLCUM, olcumAd, tasiKod, tasiCoz, tasiSuz, tasiOzet,  ESYA, ESYA_AK, yildiz, esyalar, esyaSira, esyaKoy, BILDIRIM, bildirimPlan, bildirimSor, bildirimCevap, PUAN, puanSor, puanCevap, GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, DONUS, donus, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur, REKLAM, rkBirles, reklamKalan, reklamOlur, reklamAkce, katAk, katOlur, reklamKat, reklamDevamOlur, reklamDevam };
   if (typeof module !== 'undefined') module.exports = api; else root.Dukkan = api;
 })(this);

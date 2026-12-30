@@ -43,7 +43,7 @@ jobs:
           def ayna = { maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') } }
           allprojects { buildscript { repositories(ayna) }; repositories(ayna) }
           G
-      - name: Test APK'sı ve imzasız AAB derle
+      - name: Test APK'sı ve imzasız AAB derle (ikisi de test reklamlı; mağazaya bu AAB gönderilmez)
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           npm ci && npm run www && npx cap sync android
@@ -51,7 +51,7 @@ jobs:
           for i in 1 2 3; do ./gradlew --no-daemon assembleDebug bundleRelease && break; [ $i = 3 ] && exit 1; sleep $((i * 45)); done
           mkdir -p ../cikti
           cp app/build/outputs/apk/debug/*.apk ../cikti/kilim.apk
-          cp app/build/outputs/bundle/release/*.aab ../cikti/kilim-imzasiz.aab
+          cp app/build/outputs/bundle/release/*.aab ../cikti/kilim-imzasiz-testreklam.aab
       - name: Emülatör hızlandırmasını (KVM) aç
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -79,7 +79,7 @@ jobs:
           script: node deneme/android.mjs cikti/kilim.apk cikti/android
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: kilim-android, path: oyunlar/kilim/uygulama/cikti/ }
+        with: { name: kilim-android-testreklam, path: oyunlar/kilim/uygulama/cikti/ }
 
   iphone:
     name: Kilim iPhone
