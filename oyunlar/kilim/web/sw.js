@@ -8,8 +8,8 @@ const tasi = async eski => { const y = await caches.open(SURUM), e = await cache
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('puskul-') && k !== SURUM).map(k => tasi(k).catch(() => {}).then(() => caches.delete(k))))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const q = e.request;
-  // Uzaktan ayar (ayar.json) hiç önbelleğe girmez: hep ağdan, gelmezse oyun gömülü değerleri kullanır
-  if (q.method !== 'GET' || new URL(q.url).origin !== location.origin || /\/ayar\.json$/.test(new URL(q.url).pathname)) return;
+  // Uzaktan ayar (ayar.json) hiç önbelleğe girmez: hep ağdan, gelmezse oyun gömülü değerleri kullanır. Tanıtım videoları parça parça okunur, onlara da karışılmaz
+  if (q.method !== 'GET' || new URL(q.url).origin !== location.origin || /\/ayar\.json$|\/video\//.test(new URL(q.url).pathname)) return;
   // Sayfa: önce ağ (güncel sürüm), internet yoksa önbellek. Diğer dosyalar sürüm numaralı adresle geldiği için önce önbellek.
   if (q.mode === 'navigate') e.respondWith(fetch(q).catch(async () => (await caches.match(q, { ignoreSearch: true })) || caches.match('./index.html')));
   // İlk kurulumda inmeyen resimler (kedi görünümleri) ilk istendiğinde önbelleğe girer: sonra internetsiz de gelir.

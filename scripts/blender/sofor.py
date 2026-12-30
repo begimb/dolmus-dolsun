@@ -57,9 +57,9 @@ def qpath(segs, n=10):
 SKIN, SKD = 'f1c9a5', 'd9a47c'
 HAIR, LHAIR = '2b1f18', '5a3320'
 # ---------------- katmanlar ----------------
-def head(lady, hat):
-    sk = mat(SKIN, .5, 0, 0, sss=.15); skd = mat(SKD, .55)
-    hair = mat(LHAIR if lady else HAIR, .4, 0, .4)
+def head(lady, hat, hc=HAIR, skin=(SKIN, SKD), curly=False):
+    sk = mat(skin[0], .5, 0, 0, sss=.15); skd = mat(skin[1], .55)
+    hair = mat(LHAIR if lady else hc, .4, 0, .4)
     if lady:  # omza inen arka saç
         sph(1, (0, 1.1, Z(49)), hair, (2.2, 1.25, 2.35))
     cyl(.7, 1.4, (0, .3, Z(64)), skd, (math.radians(90), 0, 0))  # boyun (dikey)
@@ -74,7 +74,7 @@ def head(lady, hat):
         sph(.15, (X(sx) + .05, y - .24, Z(42)), mat('120a04', .1, 0, 1), (1, .3, 1))
         sph(.08, (X(sx) + .17, y - .3, Z(40.6)), mat('ffffff', .1, 0, 0, emit=1))
     # kaşlar
-    bc = LHAIR if lady else HAIR
+    bc = LHAIR if lady else hc
     for sx, r in ((41.5, 10), (58.5, -10)):
         box((.9, .18, .16 if lady else .26), (X(sx), surf(sx, 31.5) - .02, Z(31.5)), .07, mat(bc, .5), (0, math.radians(r), 0))
     # burun, yanaklar, ağız
@@ -102,9 +102,64 @@ def head(lady, hat):
     else:
         if hat in ('yok', 'kulaklik'):
             sph(1, (0, .1, Z(36)), hair, (HA * 1.05, HB * 1.03, HC * .78))
-            sph(.9, (X(46), surf(46, 23) - .05, Z(23)), hair, (1.4, .6, .55), (0, math.radians(10), 0))
+            if curly:
+                for i in range(18):
+                    a = i * 2.4; r = .55 + (i % 5) * .3
+                    sx = 50 + math.cos(a) * r * 9; sy = 26 + math.sin(a) * r * 5 - 2
+                    sph(.72, (X(sx), surf(min(max(sx, 33), 67), max(sy, 25)) * .9 - .25, Z(sy)), hair)
+            else:
+                sph(.9, (X(46), surf(46, 23) - .05, Z(23)), hair, (1.4, .6, .55), (0, math.radians(10), 0))
         else:
             for sx in (31.5, 68.5): sph(.45, (X(sx), -.1, Z(35)), hair, (.55, .6, 1.1))
+
+# begim (2026-12-27): kadın şoför daha güzel; şapka takınca da uzun saç, kâkül ve omza dökülen perçemler görünür
+def lady_head(capped, hc='6b3a22', hlc='8a5030', skin=('f6d0b1', 'e0ae88'), brow='4a2614'):
+    sk = mat(skin[0], .45, 0, 0, sss=.2); skd = mat(skin[1], .55)
+    hair = mat(hc, .32, 0, .55); hl = mat(hlc, .3, 0, .6)
+    # arka saç: omuzlara kadar düz, uçları hafif içe dönük perde
+    sph(1, (0, 1.0, Z(52)), hair, (2.3, 1.15, 2.75))
+    cyl(.62, 1.3, (0, .3, Z(64)), skd, (0, 0, 0)); bpy.context.object.scale = (1, .8, 1)
+    sph(1, (0, 0, Z(HCY)), sk, (HA * .97, HB, HC * .97))
+    for sx in (30.5, 69.5): sph(.45, (X(sx), .1, Z(45)), sk, (.8, .6, 1.1))
+    # gözler: büyük, parlak, üst kirpik çizgisi + 3 kirpik
+    for sx in (41.5, 58.5):
+        y = surf(sx, 42) + .1
+        sph(.56, (X(sx), y, Z(42)), mat('ffffff', .15, 0, .6), (1, .42, 1.12))
+        sph(.4, (X(sx) + .03, y - .17, Z(42.6)), mat('5a3418', .12, 0, 1), (1, .33, 1.08))
+        sph(.2, (X(sx) + .03, y - .26, Z(42.6)), mat('120a04', .1, 0, 1), (1, .3, 1))
+        sph(.1, (X(sx) + .16, y - .34, Z(41.2)), mat('ffffff', .1, 0, 0, emit=2))
+        sph(.05, (X(sx) - .1, y - .32, Z(43.6)), mat('ffffff', .1, 0, 0, emit=1.5))
+        d = -1 if sx < 50 else 1
+        bpy.ops.mesh.primitive_torus_add(major_radius=.58, minor_radius=.075, location=(X(sx), y - .1, Z(42)), rotation=(math.radians(90), 0, 0), major_segments=40, minor_segments=8)
+        t = bpy.context.object; t.scale = (1, 1, 1.1); t.data.materials.append(mat('1a0f08', .4)); bpy.ops.object.shade_smooth()
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
+        for v in t.data.vertices: v.select = v.co.y < .1
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.delete(type='VERT'); bpy.ops.object.mode_set(mode='OBJECT')
+        for k, (ax, az, r) in enumerate(((.46, .3, 35), (.58, -.02, 60), (.5, -.32, 85))):
+            box((.32, .05, .07), (X(sx) + d * ax, y - .14, Z(42) + .42 + az * .5), .02, mat('1a0f08', .4), (0, math.radians(-d * r * .7), 0))
+    # ince kavisli kaşlar
+    for sx, r in ((41, 8), (59, -8)):
+        box((1.0, .12, .1), (X(sx), surf(sx, 34) - .03, Z(34)), .045, mat(brow, .5), (0, math.radians(r), 0))
+    # küçük burun, pembe yanak, gülümseyen dudak
+    sph(.26, (0, surf(50, 48.5) - .1, Z(48.5)), sk, (.9, .7, .8))
+    for sx in (36.5, 63.5): sph(.5, (X(sx), surf(sx, 50) + .18, Z(50)), mat('ff8fa3', .6, alpha=.6), (1, .3, .6))
+    o = sph(1, (0, surf(50, 53.4) + .02, Z(53.4)), mat('c22a52', .3, 0, .8), (.62, .3, .5))
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
+    for v in o.data.vertices: v.select = v.co.z > .05
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.delete(type='VERT'); bpy.ops.object.mode_set(mode='OBJECT')
+    sph(1, (0, surf(50, 55.6) - .14, Z(55.6)), mat('ff7a9a', .3, 0, .6), (.32, .12, .1))
+    for sx in (30.5, 69.5): sph(.2, (X(sx), -.25, Z(51)), mat('ffd34d', .15, 1))
+    # ön saç: yüzün iki yanından omza inen düzgün perçemler (şapkayla da görünür)
+    for d in (-1, 1):
+        sph(1, (X(50 + d * 20.5), -.35, Z(51)), hair, (.55, .7, 2.0), (0, math.radians(-d * 8), 0))
+        sph(1, (X(50 + d * 22), -.3, Z(68)), hair, (.62, .6, .42), (0, math.radians(d * 30), 0))
+        sph(1, (X(50 + d * 19.2), -.75, Z(50)), hl, (.3, .3, 1.6), (0, math.radians(-d * 6), 0))
+    # kâkül: tek parça, yana taranmış (şapkanın altından görünür)
+    sph(1, (X(46), surf(46, 30) + .15, Z(30)), hair, (1.85, .7, .62), (0, math.radians(14), 0))
+    sph(1, (X(40), surf(40, 33) + .05, Z(33)), hl, (.9, .5, .38), (0, math.radians(32), 0))
+    if not capped:
+        sph(1, (0, .15, Z(36)), hair, (HA * 1.09, HB * 1.06, HC * .86))
+        sph(.95, (X(42), surf(42, 22) - .05, Z(22)), hl, (1.4, .6, .55), (0, math.radians(18), 0))
 def face(kind):
     h = mat(HAIR, .5, 0, .2); y = lambda sx, sy, o=.06: surf(sx, sy) - o
     if kind == 'ince':
@@ -198,6 +253,22 @@ def hat(kind):
         for v in t.data.vertices: v.select = v.co.y < 0  # alt yarı (dönmeden önce y)
         bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.delete(type='VERT'); bpy.ops.object.mode_set(mode='OBJECT')
         for sx in (27, 73): box((.9, 1.0, 1.6), (X(sx), 0, Z(46)), .4, mat('ff4fae', .3, 0, .8))
+    elif kind == 'beyzbol':
+        c = mat('22a447', .55); sph(1, (0, .05, Z(29)), c, (HA * 1.07, HB * 1.07, .95))
+        o = sph(1, (0, -1.6, Z(32.2)), mat('1c9140', .45), (1.55, 1.35, .17)); o.rotation_euler = (math.radians(-6), 0, 0)
+        sph(.2, (0, -.1, top + .05), c); sph(.42, (X(50), surf(50, 25) - .25, Z(25)), mat('ffffff', .4), (1, .3, .9))
+    elif kind == 'hasir':
+        st = mat('e9c77b', .75); o = sph(1, (0, 0, Z(28.5)), st, (3.4, 2.6, .2))
+        sph(1, (0, 0, Z(22)), mat('f2d58e', .7), (1.85, 1.6, 1.0)); cyl(1.86, .5, (0, 0, Z(26.6)), mat('ff5fa2', .5))
+        for sx, c in ((64, 'ffffff'), (68, 'ffd34d')): sph(.42, (X(sx), -1.35, Z(26.4)), mat(c, .5))
+    elif kind == 'cicek':
+        torus(2.0, .14, (0, 0, Z(26)), mat('3e9b3a', .6), rot=(math.radians(-14), 0, 0), scale=(1.02, .9, 1))
+        for i, c in enumerate(('ff5fa2', 'ffd34d', 'ffffff', 'ff8a3d', 'b07cff', 'ff5fa2', 'ffd34d')):
+            a = math.radians(-70 + i * 23.3); x = 2.0 * math.sin(a); y = -1.85 * math.cos(a)
+            for k in range(5):
+                b = k * 2 * math.pi / 5
+                sph(.24, (x + .26 * math.cos(b), y - .1, Z(26) + .26 * math.sin(b) + (y + 1.8) * .25), mat(c, .5), (1, .5, 1))
+            sph(.14, (x, y - .2, Z(26) + (y + 1.8) * .25), mat('ffb000', .3))
     elif kind == 'tac':
         g = mat('ffc61a', .18, 1)
         cyl(2.1, .6, (0, 0, Z(29)), g, bev=.1)
@@ -232,9 +303,18 @@ def render(name, build):
     if name == 'govde_golge': sc.view_settings.exposure = -.45
     sc.render.filepath = f'{outdir}/{name}.png'; bpy.ops.render.render(write_still=True)
 render('govde_golge', lambda: torso('golge')); render('govde_parilti', lambda: torso('parilti'))
-for lady in (0, 1):
-    for hv in ('yok', 'kasket'):
-        render(f"kafa_{'k' if lady else 'e'}_{'sac' if hv == 'yok' else 'sapka'}", lambda: head(lady, hv))
+# şoförler: kod -> kafa çizimi (k/e eski anahtarlar; ks sarışın, kk kızıl, ee esmer kıvırcık, d dede)
+WHO = {
+    'e': lambda capped: head(0, 'kasket' if capped else 'yok'),
+    'k': lambda capped: lady_head(capped),
+    'ks': lambda capped: lady_head(capped, 'e8b24a', 'ffd987', ('fbdcc4', 'e8b596'), '9a6a2a'),
+    'kk': lambda capped: lady_head(capped, 'b5481f', 'e07a3e', ('f7d3b8', 'e2aa86'), '7a3218'),
+    'ee': lambda capped: head(0, 'kasket' if capped else 'yok', '17110d', ('b97a4e', '9a5f38'), True),
+    'd': lambda capped: head(0, 'kasket' if capped else 'yok', '9ea3ab', ('f0c8a8', 'd6a27e')),
+}
+for w, f in WHO.items():
+    for capped in (0, 1):
+        render(f"kafa_{w}_{'sapka' if capped else 'sac'}", lambda: f(capped))
 for k in ('ince', 'pala', 'kirli', 'keci', 'sakal'): render('yuz_' + k, lambda: face(k))
 for k in ('gunes', 'yuvarlak', 'pilot', 'kalp', 'monokl', 'vizor'): render('goz_' + k, lambda: eyes(k))
-for k in ('kasket', 'bere', 'kaptan', 'fotr', 'fes', 'kovboy', 'kask', 'bandana', 'kulaklik', 'tac'): render('sapka_' + k, lambda: hat(k))
+for k in ('kasket', 'bere', 'kaptan', 'fotr', 'fes', 'kovboy', 'kask', 'bandana', 'kulaklik', 'tac', 'beyzbol', 'hasir', 'cicek'): render('sapka_' + k, lambda: hat(k))

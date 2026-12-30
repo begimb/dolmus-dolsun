@@ -95,6 +95,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && env.DD_ADS_LIVE != '1'
         run: |
           rm -rf site && mkdir site && cp -r www/. site/
+          cp -r site-ek/. site/   # tanıtım videoları: yalnız sitede, uygulama paketinde (www) değil
           cp out/dolmus-dolsun.apk site/dolmus-dolsun.apk
           echo "${VERSION_NAME}" > site/version.txt
           cd site
