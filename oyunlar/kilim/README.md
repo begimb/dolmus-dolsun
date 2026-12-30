@@ -42,7 +42,7 @@ Arama motorları için `web.mjs` tanıtım sayfasını iki adrese yazar (`indir.
 
 ## Atölyem ve bildirimler (27.12.2026)
 - **Atölyem:** toplanan yıldızla sekiz eşya açılır (`Dk.ESYA`), dokununca odaya konur ve 25 akçe verir. Çizim: `cizim3b/esya.py`, resimler `g/e-*.webp`.
-- **Bildirim:** yalnız uygulamada, telefonda zamanlanır (`@capacitor/local-notifications`, sunucu yok): yarın, 3. ve 7. gün 19:00'da birer hatırlatma (`Dk.bildirimPlan`). İzin açılışta sorulmaz; üçüncü bölümden sonra eve dönünce oyunun kendi kartı sorar. Ayarlarda aç-kapa. Tam saatli alarm izni manifestten çıkarılır.
+- **Bildirim:** yalnız uygulamada, telefonda zamanlanır (`@capacitor/local-notifications`, sunucu yok): son oyundan sonraki 7 günün her birinde 19:00'da bir hatırlatma (`Dk.bildirimPlan`). Oyuna girince plan yarından başlayarak yenilenir, yani girilen güne bildirim gitmez. İzin açılışta sorulmaz; 1. bölüm bitince ("İleri" ya da eve dönüş) oyunun kendi kartı sorar, "Şimdi değil" diyene 3 günde bir, en çok 3 kez. Web sayfasında bildirim yoktur: kapalı sayfaya zamanlanmış bildirim sunucu (web push) ister. Ayarlarda aç-kapa. Tam saatli alarm izni manifestten çıkarılır.
 
 ## Ölçüm, uzaktan ayar, ilerlemeyi taşıma (28.12.2026)
 - **Ağ:** oyun yalnız üç uca çıkar (`test/magaza.test.js` sınar): meydan okuma (`meydan.js`, yalnız oyuncu açınca), kimliksiz ölçüm `POST https://dolmus-bulut.nivo-web.workers.dev/v1/olcum` ve uzaktan ayar `https://begimb.github.io/puskul/ayar.json`. İkisi de yalnız uygulamada (geliştirme derlemesi değil) ve yayındaki sitede çalışır; çerez ve geldiği adres gönderilmez.
