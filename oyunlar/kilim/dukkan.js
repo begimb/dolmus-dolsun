@@ -29,11 +29,11 @@
   const esyalar = K => { const y = yildiz(K), e = K.es || []; return ESYA.map(([ad, n]) => ({ ad, n, var: e.includes(ad), hazir: !e.includes(ad) && y >= n })); };
   const esyaSira = K => esyalar(K).find(e => !e.var) || null;
   const esyaKoy = (K, ad) => { if (!esyalar(K).find(e => e.ad === ad)?.hazir) return null; (K.es = K.es || []).push(ad); K.ak += A.esya; return { ad, ak: A.esya }; };
-  // Geri çağırma bildirimleri: yarın akşam hediye ve görevler, 3. ve 7. gün birer hatırlatma. Hep 19:00, günde en çok bir. Oyun her açılışta yeniden planlar
-  const BILDIRIM = [[1, 'hediye'], [3, 'ozlem'], [7, 'usta']];
-  const bildirimPlan = (K, simdi) => { if (K.bil?.ac !== true) return []; const d = new Date(simdi); return BILDIRIM.map(([g, tur], i) => ({ id: 7101 + i, tur, at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + g, A.bilSaat).getTime() })); };
-  // İzin ilk üç bölümden sonra sorulur; "şimdi değil" diyene 7 gün sonra bir kez daha. gun: gün numarası
-  const bildirimSor = (K, gun) => !kapali('bilsor') && K.b > 3 && (!K.bil || (!K.bil.ac && !K.bil.el && K.bil.n < 2 && gun - K.bil.sor >= 7));
+  // Geri çağırma bildirimleri: son oyundan sonraki 7 günün her akşamına (19:00) bir hatırlatma. Oyun her açılışta yarından başlayarak yeniden planlar: girilen güne bildirim gitmez, girilmeyen güne o gün gider
+  const BILDIRIM = ['hediye', 'ozlem', 'hediye', 'ozlem', 'hediye', 'ozlem', 'usta'].map((tur, i) => ({ id: 7101 + i, tur, gun: i + 1 }));
+  const bildirimPlan = (K, simdi) => { if (K.bil?.ac !== true) return []; const d = new Date(simdi); return BILDIRIM.map(({ id, tur, gun }) => ({ id, tur, at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + gun, A.bilSaat).getTime() })); };
+  // İzin 1. bölüm bitince sorulur; "şimdi değil" diyene 3 günde bir, en çok 3 kez. gun: gün numarası
+  const bildirimSor = (K, gun) => !kapali('bilsor') && K.b > 1 && (!K.bil || (!K.bil.ac && !K.bil.el && K.bil.n < 3 && gun - K.bil.sor >= 3));
   // ---- Mağaza puanı: sistemin kendi penceresi yalnız iyi bir andan sonra istenir. K.pu: { n: kaç kez, g: son gün no }; K.hs: hediye alınan ayrı gün sayısı ----
   const PUAN = { yildiz: 3, bolum: 8, gun: 3, kez: 3, ara: 30 };
   const puanSor = (K, gun, y) => !kapali('puan') && y >= PUAN.yildiz && K.b > PUAN.bolum && (K.hs || 0) >= PUAN.gun && (K.pu?.n || 0) < PUAN.kez && (!K.pu || gun - K.pu.g >= PUAN.ara);
@@ -231,6 +231,6 @@
     if (p.length !== 3 || p[0] !== TASI || !p[1] || tasiOzet(p[1]) !== p[2]) return null;
     try { return tasiSuz(JSON.parse(atob(p[1]))); } catch (e) { return null; }
   }
-  const api = { MEYDAN, meydanKur, meydanPuan, AYAR_SINIR, ayarUygula, kapali, olcumKur, OLCUM, olcumAd, tasiKod, tasiCoz, tasiSuz, tasiOzet,  ESYA, ESYA_AK, yildiz, esyalar, esyaSira, esyaKoy, bildirimPlan, bildirimSor, bildirimCevap, PUAN, puanSor, puanCevap, GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, DONUS, donus, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur, REKLAM, rkBirles, reklamKalan, reklamOlur, reklamAkce, katAk, katOlur, reklamKat, reklamDevamOlur, reklamDevam };
+  const api = { MEYDAN, meydanKur, meydanPuan, AYAR_SINIR, ayarUygula, kapali, olcumKur, OLCUM, olcumAd, tasiKod, tasiCoz, tasiSuz, tasiOzet,  ESYA, ESYA_AK, yildiz, esyalar, esyaSira, esyaKoy, BILDIRIM, bildirimPlan, bildirimSor, bildirimCevap, PUAN, puanSor, puanCevap, GUC, KISI, TEMA, KEDI, PAKET, GOREV, GOREV_P, HEPSI, YOL, kediYol, tamamla, gucF, paketAl, firsat, firsatAl, sureEk, gorevler, gorevIsle, gorevBekleyen, gorevAl, yolIsle, yolDurum, yolAl, HEDIYE, SANDIK, OZEL, HAFTA, bas, gucAl, sec, hediye, hediyeN, DONUS, donus, sandikVar, sandikDolu, sandikAc, haftaOdul, sonSans, harca, odul, sure, makSn, yaris, rakip, hazirla, tamSn, yarar, uygula, devamBedava, devamOlur, REKLAM, rkBirles, reklamKalan, reklamOlur, reklamAkce, katAk, katOlur, reklamKat, reklamDevamOlur, reklamDevam };
   if (typeof module !== 'undefined') module.exports = api; else root.Dukkan = api;
 })(this);
