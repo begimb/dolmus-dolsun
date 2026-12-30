@@ -83,9 +83,11 @@ window.Cizim.hazir.then(() => {
     const vurus = Array.isArray(p) ? p.filter((_, i) => i % 2 === 0).length : 1, tik = () => { try { dokLbl.click(); } catch (e) {} };
     tik(); for (let i = 1; i < vurus; i++) setTimeout(tik, i * 120);
   }
+  // Ses motoru açılışta, boş anda kurulur: ilk dokunuşta kurulunca kare takılıyordu. Çalmaya yine ilk dokunuşla başlar
+  const sesKur = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); }; setTimeout(() => { if (K.ses) try { sesKur(); } catch (e) {} }, 900);
   function cal(k, n = 1) {
     if (K.vib && TIT[k] && !yerel('Haptics', ...HAP[k])) try { webTit(TIT[k]); } catch (e) {}
-    if (K.ses) try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); /* iPhone'da aramadan sonra 'interrupted' olur */ SES[k](n); } catch (e) {}
+    if (K.ses) try { sesKur(); if (ac.state !== 'running') ac.resume(); /* iPhone'da aramadan sonra 'interrupted' olur */ SES[k](n); } catch (e) {}
   }
   // ---- Durum: s motorun gerçek durumu, ekrandaki her şey onu olay sırasıyla izler ----
   let no = K.no || 0, s = K.s && K.s.v === 2 ? K.s : null, once = null, kilit = false;
@@ -101,12 +103,18 @@ window.Cizim.hazir.then(() => {
   const bugun = (g = 0) => { const t = new Date(); t.setDate(t.getDate() + g); return t.getFullYear() * 10000 + (t.getMonth() + 1) * 100 + t.getDate(); };
   const bolum = n => B[n <= B.length ? n - 1 : 12 + (n - 1 - B.length) % (B.length - 12)];
   const desen = a => M.desen(a.ad, a.palet, a.kenar, a.serit);
-  // Çözünürlük tavanı. Hamle sürerken kareler ortalama 40 ms'yi (saniyede 25 kare) aşıyorsa telefon yetişemiyordur: sonraki bölüm bir basamak
-  // düşük çözünürlükte açılır. Yalnız bu açılış için geçerlidir, saklanmaz. iPhone'un düşük güç modu (33 ms) tetiklemez
-  let keskin = 2.5, kareT = 0, kareN = 0;
-  function yetis() { if (kareN >= 90 && kareT / kareN > 40 && Math.min(keskin, devicePixelRatio || 1) > 1.5) keskin = Math.min(keskin, devicePixelRatio) > 2 ? 2 : 1.5; kareT = kareN = 0; }
+  // Çözünürlük telefonun hızına uyar. Kareler yetişmiyorsa (16 kare ortalaması 24 ms üstü) oyun sürerken önce yalnız hareketli tuval (c) bir basamak
+  // iner: sahne, kumaş, dolap ve duran makaralar kendi katmanında keskin kalır. Yetmezse ilk boş anda sahne de iner. Kareler hep 30-40 ms arasındaysa
+  // sınır çizim değil telefonun kendi ayarıdır (iPhone'un düşük güç modu, saniyede 30 kare): dokunulmaz. Yalnız bu açılış için geçerlidir, saklanmaz
+  let keskin = 2.5, dd = 1, ddT = 9, hizT = 0, hizN = -2, hizA = 99, hizU = 0, kucult = 0;
+  const hizSil = () => { hizT = hizU = 0; hizN = -2; hizA = 99; }, cvBoy = () => { dd = Math.min(ddT, dpr); cv.width = W * dd; cv.height = H * dd; hizSil(); };
+  function hizla(ms) {
+    if (kucult || hizN++ < 0) return; hizT += ms; hizA = Math.min(hizA, ms); hizU = Math.max(hizU, ms); if (hizN < 16) return;
+    const o = hizT / hizN, sabit = hizA > 30 && hizU < 40; hizSil(); if (o <= 24 || sabit) return;
+    if (dd > 1) { ddT = dd > 1.5 ? 1.5 : 1; cvBoy(); sonCiz = 0; } else if (dpr > 1.25) kucult = dpr > 1.5 && o < 33 ? 1.5 : 1.25;
+  }
   function boyutla() {
-    if (kutE) kutSil(); dpr = Math.min(keskin, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cen = $('cen').offsetHeight; altG = $('alt').offsetHeight; const yan = W > H && H < 560, kisa = H < 720; alt = altG + (yan || $('guc').hidden ? 0 : kisa ? 56 : 64); cv.width = W * dpr; cv.height = H * dpr;
+    if (kutE) kutSil(); dpr = Math.min(keskin, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cen = $('cen').offsetHeight; altG = $('alt').offsetHeight; const yan = W > H && H < 560, kisa = H < 720; alt = altG + (yan || $('guc').hidden ? 0 : kisa ? 56 : 64); cvBoy();
     // Tezgâh çerçevesi ilmekle birlikte büyür: her yanda 1,45 ilmek
     // Yarışta iki şerit için tezgâhın üstünde ek yer açılır
     ek = s?.rak && !yan ? (kisa ? 24 : 26) : 0; const ust = cen + 60 + ek, ga = Math.min(W, 640), kasa = kisa ? 126 : Math.max(130, H * (W > H * .8 ? .22 : .135)); // kareye yakın ekran (açık katlanan telefon, yatay tablet): makaralar küçülüp kesilmesin
@@ -154,10 +162,11 @@ window.Cizim.hazir.then(() => {
   // ---- Çizim ----
   let son = 0, uyan = 0, raf = 0; const kipir = (t = 0) => { uyan = Math.max(uyan, performance.now() + t); if (!raf) { son = performance.now(); raf = requestAnimationFrame(don); } };
   function don(z) {
-    raf = 0; const dt = Math.max(0, Math.min(50, z - son)); if (is && z - son < 1000) { kareT += z - son; kareN++; } son = z; ilerle(dt, z);
+    raf = 0; const dt = Math.max(0, Math.min(50, z - son)); if (!kutE && z - son < 1000) hizla(z - son); son = z; ilerle(dt, z);
     const hareket = is || isler.length || parca.length || yazi.length || tak.length || halka.length || z < uyan || vurus, acik = !document.hidden && !ortulu(), bekle = acik && (el != null || s.kedi || mekG || s.a.kedi && s.dokunan > 80), sa = acik && saat();
     // Yalnız saat işlerken (ip saniyede birkaç piksel kısalır) saniyede 15 kare yeter; yarışta ve son 10 saniyede her kare çizilir
     if (hareket || bekle || !sa || s.rak || s.kal <= 10000 || z - sonCiz >= 60) { ciz(z); sonCiz = z; }
+    if (kucult && !is && !isler.length && !onz) { keskin = kucult; kucult = 0; boyutla(); ciz(z); }
     if (hareket || bekle || sa) raf = requestAnimationFrame(don);
   }
   let sonCiz = 0, sonTf = '', spAn = '', arAn = '';
@@ -227,22 +236,25 @@ window.Cizim.hazir.then(() => {
     } else { const k = h(150, 600); if (k > 0) { x.save(); x.beginPath(); x.rect(kx, ky, kw, kh); x.clip(); x.translate(kx - 90 + k * (kw + 220), ky + kh / 2); x.rotate(.45); x.fillStyle = C.gec(x, -45, 0, 45, 0, '#fff3c400', '#fff3c499', '#fff3c400'); x.fillRect(-45, -kh, 90, kh * 2); x.restore(); } }
   }
   // Dolabın içi: arkadaki makaralar, üstlerindeki gölge ve ön eşik. Yalnız biri bir pikselden çok kıpırdayınca ya da değişince yeniden çizilir
-  function dolapCiz(ar) {
-    const esik = alt > altG ? H - alt - 5 : H, k = esik + ar.map(m => [m.id, m.n, Math.round(m.x * dpr), Math.round(m.y * dpr), m.o.toFixed(2), m.kap && !onde(m.id) ? 1 : 0, m.kon > 0 ? m.kon : 0, m.sal > 0 ? m.sal : 0, m.uc > 0 ? m.uc : 0, onz?.id === m.id ? 1 : 0]).join('|');
+  // Öndeki makara kıpırdamıyorsa o da dolabın katmanına basılır: her karede yeniden çizilmez
+  const duran = m => { const h = m.yer === 'yigin' && !(m.kon > 0 || m.sal > 0 || m.uc > 0) && onz?.id !== m.id && hedef(m); return !!h && Math.abs(h[0] - m.x) < .3 && Math.abs(h[1] - m.y) < .3; };
+  function dolapCiz(ar, on) {
+    const esik = alt > altG ? H - alt - 5 : H, k = esik + ar.map(m => [m.id, m.n, Math.round(m.x * dpr), Math.round(m.y * dpr), m.o.toFixed(2), m.kap && !onde(m.id) ? 1 : 0, m.kon > 0 ? m.kon : 0, m.sal > 0 ? m.sal : 0, m.uc > 0 ? m.uc : 0, onz?.id === m.id ? 1 : 0]).join('|') + '#' + on.map(m => [m.id, m.n, Math.round(m.x * dpr), Math.round(m.y * dpr)]).join('|');
     if (k === dolK) return; dolK = k;
     const g = dolE.getContext('2d'), x0 = dolE.X / dpr, en = dolE.width / dpr; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, dolE.width, dolE.height); g.setTransform(dpr, 0, 0, dpr, -dolE.X, -dolE.Y); ar.forEach(m => makCiz(m, g));
     g.fillStyle = C.gec(g, 0, st + ms * .9, 0, Math.max(esik - 2, st + ms * 1.5), [0, '#2a0f0422'], [.5, '#2a0f0466'], [1, '#1c0a05f5']); g.fillRect(x0, st, en, H - st);
     // Güç düğmeleri dolabın ön eşiğine oturur; arkadaki makaralar eşiğin ardında karanlığa iner, düğmelerin altında yarım sayı kalmaz
     if (alt > altG) { g.fillStyle = C.gec(g, 0, esik - 12, 0, esik, '#1c0a0500', '#1c0a05cc'); g.fillRect(x0, esik - 12, en, 12); g.fillStyle = C.gec(g, 0, esik, 0, H, [0, '#f0bd7c'], [.05, '#c98544'], [.12, '#8a4d22'], [.6, '#5e2f12'], [1, '#3f1d0a']); g.fillRect(x0, esik, en, H - esik); g.fillStyle = '#ffe3b566'; g.fillRect(x0, esik + 1, en, 1.5); }
+    on.forEach(m => makCiz(m, g));
   }
   function ciz(z = performance.now()) {
     // Sarsıntı ve yakınlaşma bütün katmanlara birden (#kat) CSS dönüşümüyle verilir: tarayıcı hazır resmi kaydırır, tuvallere yeniden bir şey çizilmez.
     // Sarsarken hafif büyür ki kenarda boşluk açılmasın
     const sa = az ? 0 : Math.max(0, sars), zo = (az ? 0 : Math.sin(Math.min(1, zum) * Math.PI) * .016) + Math.min(1, sa) * .026, tf = zo ? `translate(${(Math.sin(z / 14) * 5 * sa).toFixed(2)}px,${(Math.cos(z / 11) * 4 * sa).toFixed(2)}px) scale(${(1 + zo).toFixed(4)})` : '';
     if (tf !== sonTf) { sonTf = tf; const k = $('kat').style; k.transformOrigin = `${kx + kw / 2}px ${ky + kh / 2}px`; k.transform = tf; }
-    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.setTransform(dd, 0, 0, dd, 0, 0);
     // Önce durağan sahnede değişen varsa o basılır
-    const l = [...mak.values()], ar = [], onl = [], kal = new Set(); s.yig.forEach(y => { for (let i = y.length - 1; i >= 0; i--) { const m = mak.get(y[i].id); if (m) kal.add(m.id); if (m && m.yer === 'yigin' && m.y - ms < H) (i ? ar : onl).push(m); } }); l.forEach(m => { if (m.yer === 'yigin' && !kal.has(m.id)) onl.push(m); }); dolapCiz(ar);
+    let onl = []; const l = [...mak.values()], ar = [], kal = new Set(); s.yig.forEach(y => { for (let i = y.length - 1; i >= 0; i--) { const m = mak.get(y[i].id); if (m) kal.add(m.id); if (m && m.yer === 'yigin' && m.y - ms < H) (i ? ar : onl).push(m); } }); l.forEach(m => { if (m.yer === 'yigin' && !kal.has(m.id)) onl.push(m); }); const dur = onl.filter(duran); onl = onl.filter(m => !dur.includes(m)); dolapCiz(ar, dur);
     // Durağan sahne (arka) oyun tuvalinin altında ayrı bir katmandır: her karede tüm ekranı yeniden basmak yerine tuval silinir.
     // Kutlamada kilim havalanınca altındaki oyun donar (kutKat): tuvale yalnız kilim, kedi ve konfeti çizilir
     const kut = is?.o.tur === 'son' && is.o.b === 'kazandi', don2 = kut && is.t > 600; sil = () => x.clearRect(0, 0, W + 1, H + 1);
@@ -398,7 +410,7 @@ window.Cizim.hazir.then(() => {
     $('ev').hidden = true; no = n; const a = n ? bolum(n) : M.gunluk(B, tarih); if (mey) { s = Dk.meydanKur(M, B, mey.b); s.mey = mey; } else s = Dk.hazirla(M.kur(a, a.t), n, K.kisi);
     // Zor bölümde kazanma serisi TAM göstergesini dolu başlatır; üç kayıptan sonra raf bir yer geniştir
     const seri = n > 5 && a.zor ? Math.min(2, K.seri) : 0; s.tam = Math.max(s.tam, seri); const hedi = K.kay?.n === n && K.kay.s >= 3; if (hedi) s.yer++;
-    once = null; kilit = false; el = null; sonSn = 0; sira = sY = 0; perdeKapat(); $('ipucu').classList.remove('a'); $('guc').hidden = n === 1 || !!mey; yetis(); boyutla(); kurGoruntu(1); baslik(); kaydet(); ogret(); if (hedi) ipucu(L().hedi, 3000); else if (seri) bir('seri', L().seriN); yarisAc(); durt(); kipir(400); if (document.readyState === 'complete') rkBaslat();
+    once = null; kilit = false; el = null; sonSn = 0; sira = sY = 0; perdeKapat(); $('ipucu').classList.remove('a'); $('guc').hidden = n === 1 || !!mey; boyutla(); kurGoruntu(1); baslik(); kaydet(); ogret(); if (hedi) ipucu(L().hedi, 3000); else if (seri) bir('seri', L().seriN); yarisAc(); durt(); kipir(400); if (document.readyState === 'complete') rkBaslat();
   }
   function ogret() {
     if (no === 1 && s.hamle < 3) { el = s.a.ilk[s.hamle]; ipucu([L().o1, L().o2, L().o3][s.hamle], 60000); } else { if (el != null) $('ipucu').classList.remove('a'); el = null; }
