@@ -13,10 +13,11 @@ Yol haritasının şubat oyunu. Makaraya dokun, ip kendi rengindeki açık ilmek
 - Sahnede hep tek Püskül vardır. Oyunda rafın sağ ucunda oturur, raf dolarken telaşlanır, 7 saniye beklenirse bir makara gösterir, kaybedince ipe dolanır. Rakip olmaz.
 - Kedi oyunda da canlıdır: zincir 3 olunca, boncukta, altın mekikte ve son koşuda yumağın peşinden rafın üstünden koşar; ipuçlarını o verir.
 - Süre: 4. bölümden itibaren her bölümde, yalnız düşünürken işler. Makara başına 2,8 saniyeden 2,2'ye iner; dar süreli bölümlerde 2,1'den 1,7'ye (`bolum_uret.js`). Dar süreli ve zor bölümler yarıştır; rakip süre dolunca bitirir. Tezgâhın üstündeki sıralama tablosunda öndeki üst şeritte durur; geçilince şeritler yer değiştirir ve yazıyla haber verilir. Haftanın kilimi süresizdir.
-- Akçe yalnız oynayarak kazanılır, gerçek para yoktur. Akçe güçlere, yeni dokumacılara ve atölye görünümlerine gider.
+- Akçe oynayarak (uygulamada istenirse ödüllü reklamla) kazanılır, gerçek para yoktur. Akçe güçlere, yeni dokumacılara ve atölye görünümlerine gider.
 - Dükkân dört sekmedir: Güçler (günün fırsatı, üç paket, güçler), Dokumacı (fiyata göre sıralı 22 dokumacı), Püskül (kedinin görünümleri: örgü bere, çiçek tacı, duman, smokin; altın taç yalnız Usta Yolu'ndan), Atölye. Günün fırsatı alınmamış bir eşyayı gün boyu yüzde 30 ucuz verir. Yeni alınan eşya ışık ve konfetiyle kutlanır.
 - Günün görevleri (ana ekranda üstteki liste düğmesi): her gün üç görev, üçü bitince ek ödül. Usta Yolu (madalya düğmesi): ayda bir yenilenen 15 basamaklı ödül yolu; puan kilim bitirmekten (yıldız kadar) ve görevlerden (5) gelir. Üst üste ilk bitirişlerde seri ödülü vardır. Kuralların hepsi `dukkan.js` içinde, testleri `test/kilim.test.js` içinde.
 - Püskül'ün görünümleri `KEDI=<ad> python cizim3b/kedi.py <klasör>/<ad>` (ardından aynı komuta `otur pati kos dans`) ile çizilir, `paket.py` bunları `g/<ad>-ked-*.webp` ve `g/<ad>-kedi-*.webp` yapar. Oyunda `kediGiy()` şeritleri yükleyip CSS değişkenleriyle değiştirir.
+- `reklam.js` ödüllü reklam (aşağıda "Reklamlar"), `reklam_kontrol.mjs` tarayıcıda sahte köprüyle dener.
 - `cozum.js` tam çözücü ve zorluk ölçümü, `sanal_oyuncu.mjs` ekrandan oynayan bot, `test/kilim.test.js` testler.
 - Yazı tipi Fredoka (SIL Open Font License). Motif anlamlarının kaynağı: https://en.wikipedia.org/wiki/Kilim_motifs
 
@@ -25,6 +26,29 @@ Yol haritasının şubat oyunu. Makaraya dokun, ip kendi rengindeki açık ilmek
 Capacitor kabuğu, paket adı `com.begimb.kilim`. Web dosyaları üst klasörden kopyalanır: `npm ci`, sonra `npm run android` ya da `npm run ios` (Node 24).
 MacBook'ta `scripts/ios.zsh kilim-sim` simülatörde oynatır, `scripts/ios.zsh kilim-testflight` main'den TestFlight'a yükler.
 `.github/workflows/kilim.yml` her değişiklikte ikisini de derler, emülatörde ve simülatörde oynatır; APK ile ekran görüntüleri `kilim-uygulama` dalındadır.
+
+## Reklamlar (AdMob, yalnız ödüllü)
+
+Uygulamada (Android/iOS) `@capacitor-community/admob` 9.1.0; web/PWA'da reklam yok, düğmeler hiç çizilmez, sahte reklam da yok (`web.mjs` `reklam.js`'i web sayfasına koymaz). Geçiş reklamı yok.
+
+- `reklam.js`: izin akışı, yükleme, gösterim. Ödül yalnız eklentinin "ödül kazanıldı" olayından sonra, reklam kapanınca verilir. Yarıda kapatma, yüklenememe, gösterilememe ödül vermez; düğme geri açılır, "Reklam şu an yok" (ya da "Ödül için sonuna kadar izle") çıkar.
+- İzin kapalı başlar: Google'ın izin bilgisi (UMP) alınamazsa ya da "reklam istenebilir" demezse o oturumda SDK başlamaz, iPhone'da izleme izni (ATT) sorulmaz, reklam istenmez.
+- İzin penceresi öğreticide açılmaz: reklam, ilk teklifin mümkün olduğu 4. bölüm açılırken başlar. Açık bir kartın üstüne açılmaz; pencere açıkken bölüm süresi ve dokunuş durur (takılırsa oyun kilitlenmez). Reklam bundan sonra önceden yüklenir. Meydan okumada hiçbir teklif yok. Avrupa'da Ayarlar ve Mola pencerelerinde "Reklam gizliliği" düğmesi çıkar.
+- Yerleşim ve sınırlar `dukkan.js` `REKLAM` içinde (testli), ilk 3 bölümde teklif yok:
+  1. Bölüm sonu "2 kat akçe": bölümün kazandırdığı kadar daha (haftanın yedi parçası bitince gelen toplu ödül katlanmaz), bölüm başına bir kez, ödül 20 akçeden azsa teklif yok, günde 4.
+  2. Kaybedince "videoyla devam": güçle aynı etki (rafta +1 yer ya da `sureEk` kadar süre: 15 sn, Damla'da 22; güç gibi üç yıldız hakkını harcar), bölüm başına bir kez, yalnız bedava devam yokken (`devamBedava`: ilk 10 bölümde ve haftanın kiliminde ilk devam bedavadır) ve yalnız oyunu gerçekten sürdürecekse, günde 4.
+  3. Dükkân (Güçler sekmesi) "izle, 40 akçe kazan": günde 3. En ucuz güç 30, günlük hediyenin ilk günü 30, görev ödülleri 30-60 akçe.
+- Kimlikler tek yerde: reklam birimleri `reklam.js` `AYAR` (`canli` gerçek, `test` Google'ın örnek birimleri); uygulama kimlikleri
+  `uygulama/android/app/src/main/res/values/strings.xml` (`admob_app_id`) ve `uygulama/ios/App/App/Info.plist` (`GADApplicationIdentifier`).
+
+**Gerçek reklam yalnız mağaza derlemesinde.** Depodaki kod her zaman Google'ın test birimlerini ister (`DERLEME_CANLI = false`, elle değiştirilmez).
+İki kilit: (1) derleme anında `PUSKUL_ADS_LIVE=1 npm run www` (`uygulama/kopyala.mjs`) yalnız `www/` kopyasına canlı bayrağı yazar; (2) çalışma anında
+debug derleme (`Capacitor.DEBUG`: Android debuggable APK, iOS Debug/simülatör) canlı bayrakla bile test birimi ister. `kilim.yml` ve `kilim-testflight` derlemeleri
+bayrağı vermez, hep test reklamlıdır. Canlı bayraklı mağaza derlemesi TestFlight'ta da görünür ve gerçek reklam ister: o sürümde reklama dokunulmaz,
+yüklemeden sonra `npm run www` bayraksız yeniden çalıştırılır (yoksa sonraki `cap sync` de canlı kopyayı taşır). Kendi reklamımıza kendi cihazımızdan tıklamak geçersiz trafik sayılır, hesap kapanabilir.
+
+Kontrol: `npm test` (kökte; `test/puskul-reklam.test.js` her `test:hizli` koşusunda da çalışır), `node oyunlar/kilim/reklam_kontrol.mjs <çıktı>` (tarayıcı, sahte köprü, TR/EN ekran görüntüleri).
+Yayından önce: AdMob'da UMP/GDPR mesajı, `app-ads.txt`, uygulamanın mağaza kaydına bağlanması.
 
 ## Web sayfası
 

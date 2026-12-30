@@ -44,6 +44,8 @@ const h = createHash('sha256'); for (const d of dosyalar) h.update(d).update(awa
 const surum = h.digest('hex').slice(0, 10), v = u => `${u}?v=${surum}`;
 let s = await readFile(join(out, 'index.html'), 'utf8');
 for (const u of KOD) s = degis(s, `"${u}"`, `"${v(u)}"`);
+// Web sürümünde reklam yoktur: reklam.js sayfaya hiç girmez (oyun.js yokluğunda reklam düğmesi çizmez)
+s = degis(s, '<script src="reklam.js"></script>', '');
 // Oyun tek adreste iki dillidir (dili oyun seçer); ham sayfa Türkçedir.
 const OYUN_SAYFA = ['Püskül: kilim dokuma bulmacası, tarayıcıda oyna', 'Makaraya dokun, ip kendi rengini dokusun, kilim motifi ortaya çıksın. 72 kilim. Ücretsiz; üyelik yok, tarayıcıda hemen oyna.'];
 s = degis(s, '<title>Püskül</title>', `<title>${OYUN_SAYFA[0]}</title>`);

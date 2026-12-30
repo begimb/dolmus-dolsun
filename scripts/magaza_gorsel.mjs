@@ -1,5 +1,6 @@
 // App Store ekran görüntüleri: üç oyunu gerçekten açar, her sahneyi Türkçe ve İngilizce çeker, başlıklı 1320×2868 (iPhone 6,9") JPEG üretir.
-// Kullanım: node scripts/magaza_gorsel.mjs <çıktı> [dolmus|puskul|simit|hepsi] [--ham: başlıksız]   SIMIT=/yol/simit-firini/www
+// Kullanım: node scripts/magaza_gorsel.mjs <çıktı> [dolmus|puskul|simit|hepsi] [--ham: başlıksız] [--play]   SIMIT=/yol/simit-firini/www
+// --play: Google Play ölçüleri. Görseller 1320×2640 (Play en çok 2:1 kabul eder), ayrıca kapak-<dil>.jpg (1024×500) ve simge-512.png.
 // Resimler Linux'taki Chromium'dan gelir; sistem emojisi görünen sahne konmaz (App Store'da iPhone emojisi olmalı).
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -8,15 +9,17 @@ import { join, extname, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 const rq = createRequire(import.meta.url), M = rq('../oyunlar/kilim/motor.js'), C = rq('../oyunlar/kilim/cozum.js');
 
-const kok = join(import.meta.dirname, '..'), [out, hangi = 'hepsi'] = process.argv.slice(2).filter(a => !a.startsWith('--')), ham = process.argv.includes('--ham');
+const kok = join(import.meta.dirname, '..'), [out, hangi = 'hepsi'] = process.argv.slice(2).filter(a => !a.startsWith('--')), ham = process.argv.includes('--ham'), play = process.argv.includes('--play');
 if (!out) { console.error('kullanım: node scripts/magaza_gorsel.mjs <çıktı> [oyun]'); process.exit(2); }
 const G = 440, Y = 956; // 6,9 inç: 440×956 nokta, 3 kat
+const CY = play ? 880 : Y, RG = play ? 316 : 346; // çerçeveli görselin yüksekliği ve içindeki ekranın eni
 const TIP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 
 const OYUN = {
   dolmus: {
-    dizin: join(kok, 'www'), renk: ['#2f7fb5', '#0f3350'],
+    dizin: join(kok, 'www'), renk: ['#2f7fb5', '#0f3350'], simge: join(kok, 'assets/icon-512.png'),
+    kapak: { tr: ['Dolmuş Dolsun', 'Renkli otobüs bulmacası'], en: ['Crazy Riders', 'Seat every rider by color'] },
     ac: async (p, url, dil, ek = '') => {
       await p.addInitScript(d => {
         const s = (k, v) => localStorage.setItem('dd_' + k, JSON.stringify(v)), tr = d === 'tr';
@@ -36,7 +39,8 @@ const OYUN = {
     ],
   },
   puskul: {
-    dizin: join(kok, 'oyunlar/kilim'), renk: ['#38a9cf', '#17567f'],
+    dizin: join(kok, 'oyunlar/kilim'), renk: ['#38a9cf', '#17567f'], simge: join(kok, 'oyunlar/kilim/uygulama/simge.webp'),
+    kapak: { tr: ['Püskül', 'Makaraya dokun, kilimi doku'], en: ['Puskul', 'Tap spools, weave the rug'] },
     ac: async (p, url, dil) => { await p.goto(url); await p.waitForFunction(() => window.__kl); await p.evaluate(d => { const K = __kl.K; K.dil = d; for (let i = 1; i < 26; i++) K.y[i] = i % 5 ? 3 : 2; K.b = 26; K.ak = 640; K.kedi = K.bag = 1; }, dil); await bekle(600); },
     sahneler: [
       ['oyun', { tr: 'Makaraya dokun,\nkilimi doku', en: 'Tap a spool,\nweave the kilim' }, 12, p => dokun(p, .6)],
@@ -47,7 +51,8 @@ const OYUN = {
     ],
   },
   simit: {
-    dizin: resolve(process.env.SIMIT || join(kok, '../simit-firini/www')), renk: ['#1b949b', '#0a4f55'],
+    dizin: resolve(process.env.SIMIT || join(kok, '../simit-firini/www')), renk: ['#1b949b', '#0a4f55'], simge: resolve(process.env.SIMIT || join(kok, '../simit-firini/www'), '../web/icons/icon-512.png'),
+    kapak: { tr: ['Simit Fırını', 'Hamuru diz, yanmadan al'], en: ['Simit Bakery', 'Place dough, bake, tap in time'] },
     ac: async (p, url, dil) => { await p.goto(url); await p.waitForFunction(() => window.__sf); await p.evaluate(d => { const K = __sf.K; K.dil = d; K.gun = 13; K.seri = 6; K.ogren = 9; K.yil = 31; K.rekor = 4820; for (let i = 1; i < 13; i++) K.gy[i] = i % 4 ? 3 : 2; }, dil); await bekle(400); },
     sahneler: [
       ['oyun', { tr: 'Hamurları\ntepsiye diz', en: 'Fill the tray\nwith dough' }, 13, p => tepsi(p, [0, 0, 1, 2, 2, 0, 3, 3, 0, 4, 1, 1, 2, 2, 3, 0, 5, 4, 4, 1, 0, 0, 3, 3, 5, 5, 0, 0, 1, 1, 4, 4, 2, 2, 3, 3, 1, 5, 5, 4, 2, 1, 1, 0, 0, 5, 3, 4, 3, 3, 4, 4, 5, 1, 1, 0, 0, 2, 2, 1, 0, 0, 4, 4], { 4: 2 })],
@@ -94,6 +99,7 @@ for (const [ad, o] of Object.entries(OYUN)) {
   if (hangi !== 'hepsi' && hangi !== ad) continue;
   const srv = createServer(async (q, r) => { const f = q.url.split('?')[0]; try { const v = await readFile(join(o.dizin, f === '/' ? 'index.html' : f)); r.writeHead(200, { 'content-type': TIP[extname(f)] || 'text/html; charset=utf-8' }).end(v); } catch { r.writeHead(404).end(); } });
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/`;
+  const hamlar = { tr: [], en: [] };
   const kuyruk = ['tr', 'en'].flatMap(dil => o.sahneler.map((x, i) => [dil, i, x])).filter(x => !process.env.SAHNE || x[2][0] === process.env.SAHNE);
   await Promise.all([1, 2, 3].map(async () => {
     for (let is; (is = kuyruk.shift());) {
@@ -105,19 +111,38 @@ for (const [ad, o] of Object.entries(OYUN)) {
         await yap(p);
         const yol = join(yer, `${i + 1}-${n}.jpg`);
         if (ham) await p.screenshot({ path: yol, type: 'jpeg', quality: 80 });
-        else await cercevele(c, o, await p.screenshot({ type: 'png' }), baslik[dil], yol);
+        else { const png = await p.screenshot({ type: 'png' }); hamlar[dil][i] = png; await cercevele(c, o, png, baslik[dil], yol); }
       } catch (e) { hata++; console.error(ad, dil, n, e.message.split('\n')[0]); }
       await c.close();
     }
   }));
+  if (play && !ham && !process.env.SAHNE) await kapakVeSimge(o, hamlar, join(out, ad));
   srv.close(); console.log(ad, 'tamam');
 }
 await b.close(); process.exitCode = hata ? 1 : 0;
 
+async function yaziTipi() { return (await Promise.all(['kilim-tr-700', 'fredoka-latin-700-normal', 'fredoka-latin-ext-700-normal'].map(f => readFile(join(kok, `oyunlar/kilim/fonts/${f}.woff2`))))).map((v, i) => `@font-face{font-family:F${i};src:url(data:font/woff2;base64,${v.toString('base64')})}`).join(''); }
+function veri(v, tur = 'png') { return `data:image/${tur};base64,${v.toString('base64')}`; }
+// Google Play: kapak görseli (1024×500; solda simge, ad ve tek satır, sağda oyundan üç ekran) ve 512 simge
+async function kapakVeSimge(o, hamlar, yer) {
+  const c = await b.newContext({ viewport: { width: 1024, height: 500 }, deviceScaleFactor: 1 }), p = await c.newPage(), simge = await readFile(o.simge), st = extname(o.simge).slice(1);
+  for (const dil of ['tr', 'en']) {
+    const [ad, soz] = o.kapak[dil], e = hamlar[dil].filter(Boolean).slice(0, 3);
+    await p.setContent(`<style>${await yaziTipi()}*{margin:0;box-sizing:border-box}body{width:1024px;height:500px;overflow:hidden;background:linear-gradient(115deg,${o.renk});font-family:F0,F1,F2,sans-serif;color:#fff;position:relative}
+      .sol{position:absolute;left:56px;top:0;height:500px;width:470px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+      .sol img{width:132px;border-radius:30px;box-shadow:0 10px 26px #0006}h1{font-size:${ad.length > 12 ? 66 : 78}px;line-height:1;text-shadow:0 4px 0 #0004;white-space:nowrap}h2{font-size:31px;line-height:1.15;font-weight:700;opacity:.95;text-shadow:0 2px 0 #0003}
+      .e{position:absolute;width:196px;border-radius:24px;border:5px solid #fff;box-shadow:0 14px 34px #0008}</style>
+      <div class=sol><img src="${veri(simge, st)}"><h1>${ad}</h1><h2>${soz}</h2></div>
+      ${e.map((v, i) => `<img class=e style="left:${[784, 664, 544][i]}px;top:${[86, 52, 22][i]}px;transform:rotate(${[9, 4, -2][i]}deg);z-index:${3 - i}" src="${veri(v)}">`).reverse().join('')}`);
+    await p.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())])); await p.screenshot({ path: join(yer, `kapak-${dil}.jpg`), type: 'jpeg', quality: 92 });
+  }
+  await p.setViewportSize({ width: 512, height: 512 }); await p.setContent(`<style>*{margin:0}img{display:block;width:512px;height:512px}</style><img src="${veri(simge, st)}">`);
+  await p.evaluate(() => document.images[0].decode()); await p.screenshot({ path: join(yer, 'simge-512.png'), type: 'png' }); await c.close();
+}
 async function cercevele(c, o, png, yazi, yol) {
-  const p = await c.newPage(), yazlar = await Promise.all(['kilim-tr-700', 'fredoka-latin-700-normal', 'fredoka-latin-ext-700-normal'].map(f => readFile(join(kok, `oyunlar/kilim/fonts/${f}.woff2`))));
-  await p.setContent(`<meta name="viewport" content="width=device-width"><style>${yazlar.map((v, i) => `@font-face{font-family:F${i};src:url(data:font/woff2;base64,${v.toString('base64')})}`).join('')}*{margin:0}body{width:${G}px;height:${Y}px;overflow:hidden;background:linear-gradient(${o.renk});text-align:center}
+  const p = await c.newPage();
+  await p.setContent(`<meta name="viewport" content="width=device-width"><style>${await yaziTipi()}*{margin:0}body{width:${G}px;height:${CY}px;overflow:hidden;background:linear-gradient(${o.renk});text-align:center}
     h1{font:700 43px/1.12 F0,F1,F2,sans-serif;color:#fff;white-space:pre-line;height:150px;display:grid;place-items:center;padding-top:22px;text-shadow:0 3px 0 #0004}
-    img{display:block;width:346px;margin:2px auto 0;border-radius:40px;border:7px solid #fff;box-shadow:0 14px 40px #0007}</style><h1>${yazi}</h1><img src="data:image/png;base64,${png.toString('base64')}">`);
-  await p.evaluate(() => Promise.all([document.fonts.ready, document.images[0].decode()])); await p.screenshot({ path: yol, type: 'jpeg', quality: 92 });
+    img{display:block;width:${RG}px;margin:2px auto 0;border-radius:40px;border:7px solid #fff;box-shadow:0 14px 40px #0007}</style><h1>${yazi}</h1><img src="data:image/png;base64,${png.toString('base64')}">`);
+  await p.evaluate(() => Promise.all([document.fonts.ready, document.images[0].decode()])); await p.screenshot({ path: yol, type: 'jpeg', quality: 92, clip: { x: 0, y: 0, width: G, height: CY } });
 }

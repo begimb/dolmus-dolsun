@@ -36,8 +36,10 @@ HER GÜN YENİ HEDEF
 • Her gün herkese aynı tepsi: Günün tepsisi.
 • Hedefsiz oynamak istersen Sonsuz.
 
-REKLAM YOK, SATIN ALMA YOK
-Oyun ücretsizdir, internetsiz çalışır, hiçbir verini toplamaz.
+BİLMEN İYİ OLUR
+• Oyun ücretsizdir. Gerçek parayla satılan bir şey yoktur.
+• Bazı yardımlar için istersen reklam izlersin; araya giren reklam yoktur.
+• İnternetsiz de oynanır; yalnız reklam internet ister.
 
 ## Description (English)
 
@@ -59,8 +61,10 @@ A NEW GOAL EVERY DAY
 • Daily tray: the same tray for everyone, every day.
 • Endless mode when you want no goal at all.
 
-NO ADS, NO PURCHASES
-The game is free, works offline and collects no data.
+GOOD TO KNOW
+• The game is free. Nothing is sold for real money.
+• You can choose to watch an ad for some help. No ads interrupt your game.
+• You can play offline; only ads need a connection.
 
 ## Ekran görüntüleri
 
@@ -68,27 +72,38 @@ The game is free, works offline and collects no data.
 
 ## İnceleme notu (App Review, İngilizce yazılır)
 
-No sign-in, no ads, no in-app purchases. The whole game runs on the device and works in airplane mode.
-The only network request sends anonymous counters (no identifiers) to our server. Turn it off in Menu > "Anonymous stats".
+No sign-in and no in-app purchases. The whole game runs on the device and works in airplane mode.
+The network is used for Google AdMob rewarded ads, anonymous counters (no identifiers) sent to our server, a small settings file from our web page, and Challenge. Turn the counters off in Menu > "Anonymous stats".
+Only if the player opens Challenge, a random account number is created and the day's score, level and a game-given name are stored under it for 30 days; the player can delete them in the Challenge window.
+Rewarded ads are optional: they start only when the player taps a button with the video icon. There are no interstitial or banner ads, and no ad offers in the first three days of the game.
+From day 4 on, an ad is loaded in advance; Google may receive device data at that point, before any tap.
+The ad consent form and the tracking prompt appear when day 4 opens, not at first launch.
 Simit is a Turkish sesame bread ring.
 The first day teaches the rules step by step. Menu (top right) > "How to play" shows them again.
 "Share" opens the iOS share sheet with an image made on the device.
 
 ## Yaş sınırı soruları
 
-- Bütün içerik sorularına "Yok". Reklam yok, kullanıcı içeriği yok, mesajlaşma yok, satın alma yok, sınırsız web erişimi yok.
-- Çocuklar kategorisi seçilmez (ayrı kurallar getirir, gerek yok).
+- Reklam: var (yalnız ödüllü, oyuncu isterse). Öbür içerik sorularına "Yok": kullanıcı içeriği yok, mesajlaşma yok, satın alma yok, sınırsız web erişimi yok.
+- Çocuklar kategorisi SEÇİLMEZ (reklam ağı var).
 - Beklenen: en düşük yaş basamağı; sonucu App Store Connect hesaplar.
 
 ## App Privacy cevapları
 
-"Veri toplanmıyor" SEÇİLMEZ (27.12.2026: kimliksiz ölçüm eklendi).
+"Veri toplanmıyor" SEÇİLMEZ (27.12.2026: kimliksiz ölçüm eklendi; reklamlı sürümde Google'ın reklam eklentisi de veri toplar). İlk sürüm (1.0, reklamsız ve ölçümsüz) "Veri toplanmıyor" ile gönderilmişti.
+Hesap yoktur, ilerleme telefonda durur. İlk üç satır oyunun kendisinden gelir; birincisi kimliksiz ölçümdür (oyuncu Menü › Anonim ölçüm ile kapatır); AdMob satırlarının hepsi Google'ın reklam eklentisinden gelir.
 
 | Veri | Amaç | Kimliğe bağlı | İzleme |
 |---|---|---|---|
 | Ürün etkileşimi (geri dönüş, geçilen ve kaybedilen gün, oturum süresi aralığı, paylaşma sayısı) | Analiz | Hayır | Hayır |
+| Kullanıcı kimliği (meydan okuma: rastgele hesap numarası, yalnız oynayanda) | Uygulama işlevi | Evet | Hayır |
+| Oyun içeriği (meydan okuma: günün puanı, bölüm, oyunun verdiği ad; 30 gün) | Uygulama işlevi | Evet | Hayır |
+| Cihaz kimliği (AdMob) | Üçüncü taraf reklam | Evet | Evet, izin verilirse |
+| Yaklaşık konum (AdMob, IP adresinden) | Üçüncü taraf reklam | Evet | Evet |
+| Reklam verisi, ürün etkileşimi (AdMob) | Üçüncü taraf reklam, analiz | Evet | Evet |
+| Çökme ve performans verisi (AdMob) | Analiz | Hayır | Hayır |
 
-Reklam ve hesap yoktur; ilerleme telefonda durur. Oyuncu Menü › Anonim ölçüm ile kapatır.
+AdMob satırlarını göndermeden önce Google'ın güncel tablosuyla karşılaştır: https://developers.google.com/admob/ios/privacy/data-disclosure
 
 ## Göndermeden önce
 
