@@ -104,7 +104,8 @@ window.Cizim.hazir.then(() => {
   // Çözünürlük tavanı. Hamle sürerken kareler ortalama 40 ms'yi (saniyede 25 kare) aşıyorsa telefon yetişemiyordur: sonraki bölüm bir basamak
   // düşük çözünürlükte açılır. Yalnız bu açılış için geçerlidir, saklanmaz. iPhone'un düşük güç modu (33 ms) tetiklemez
   let keskin = 2.5, kareT = 0, kareN = 0;
-  function yetis() { if (kareN >= 90 && kareT / kareN > 40 && Math.min(keskin, devicePixelRatio || 1) > 1.5) keskin = Math.min(keskin, devicePixelRatio) > 2 ? 2 : 1.5; kareT = kareN = 0; }
+  // Dönüş: çözünürlük bu çağrıda düştüyse true (çağıran tuvalleri yeniden ölçmeli)
+  function yetis() { const eski = keskin; if (kareN >= 90 && kareT / kareN > 40 && Math.min(keskin, devicePixelRatio || 1) > 1.5) keskin = Math.min(keskin, devicePixelRatio) > 2 ? 2 : 1.5; kareT = kareN = 0; return keskin !== eski; }
   function boyutla() {
     if (kutE) kutSil(); dpr = Math.min(keskin, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cen = $('cen').offsetHeight; altG = $('alt').offsetHeight; const yan = W > H && H < 560, kisa = H < 720; alt = altG + (yan || $('guc').hidden ? 0 : kisa ? 56 : 64); cv.width = W * dpr; cv.height = H * dpr;
     // Tezgâh çerçevesi ilmekle birlikte büyür: her yanda 1,45 ilmek
@@ -154,7 +155,7 @@ window.Cizim.hazir.then(() => {
   // ---- Çizim ----
   let son = 0, uyan = 0, raf = 0; const kipir = (t = 0) => { uyan = Math.max(uyan, performance.now() + t); if (!raf) { son = performance.now(); raf = requestAnimationFrame(don); } };
   function don(z) {
-    raf = 0; const dt = Math.max(0, Math.min(50, z - son)); if (is && z - son < 1000) { kareT += z - son; kareN++; } son = z; ilerle(dt, z);
+    raf = 0; const dt = Math.max(0, Math.min(50, z - son)); if (is && z - son < 1000) { kareT += z - son; kareN++; } son = z; if (kareN >= 90 && yetis() && s) boyutla(); ilerle(dt, z);
     const hareket = is || isler.length || parca.length || yazi.length || tak.length || halka.length || z < uyan || vurus, acik = !document.hidden && !ortulu(), bekle = acik && (el != null || s.kedi || mekG || s.a.kedi && s.dokunan > 80), sa = acik && saat();
     // Yalnız saat işlerken (ip saniyede birkaç piksel kısalır) saniyede 15 kare yeter; yarışta ve son 10 saniyede her kare çizilir
     if (hareket || bekle || !sa || s.rak || s.kal <= 10000 || z - sonCiz >= 60) { ciz(z); sonCiz = z; }
