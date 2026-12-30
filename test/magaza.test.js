@@ -82,10 +82,10 @@ test('destek ve gizlilik: oyuna dönüş bağlantısı, dil düğmesi; ?oyun= an
   }
   assert.deepEqual([...new Set(oku('www/destek.html').match(/<option value="[a-z]+"/g).map(x => x.slice(15, -1)))], sunucu);
 });
-test('tanıtım sayfası: iki dil, önizleme etiketleri, gerçek görseller; mağaza rozeti ya da TestFlight bağlantısı yok', () => {
+test('tanıtım sayfası: iki dil, önizleme etiketleri, gerçek görseller; yalnız kendi App Store bağlantısı, TestFlight ve Play yok', () => {
   const h = oku('www/indir.html');
   for (const x of ['property="og:title"', 'property="og:image" content="https://begimb.github.io/dolmus-dolsun/tanitim/og.jpg"', 'name="twitter:card" content="summary_large_image"', 'class="dugme yesil" href="./"', 'data-sayfa="gizlilik.html"', 'data-sayfa="destek.html"', 'class="hap dil"', '100 bölüm', '100 levels']) assert(h.includes(x), x);
-  assert.doesNotMatch(h, /apps\.apple\.com|testflight|play\.google\.com|App Store|Google Play/i);
+  assert.doesNotMatch(h, /apps\.apple\.com(?!\/app\/id6849507466")|testflight|play\.google\.com|Google Play/i);
   for (const g of [...h.matchAll(/(?:src|data-en-src)="(tanitim\/[^"]+)"/g)].map(m => m[1]).concat('tanitim/og.jpg')) { const b = fs.statSync(path.join(__dirname, '../www', g)).size; assert(b > 5000 && b < 150000, g + ' ' + b); }
   assert.equal(h.match(/data-en-src=/g).length, h.match(/<img /g).length, 'her görüntünün İngilizcesi var');
   assert.match(oku('source/game.html'), /MAXLV = 100\b/);

@@ -31,7 +31,7 @@ function ortak(h, ad, adres, dil) {
   assert.equal(st.name, 'Atlas Stüdyo'); assert.equal(oyun.url, KOK); assert.equal(oyun.publisher['@id'], st['@id']);
   assert.deepEqual([oyun.name, oyun.alternateName], dil === 'tr' ? ['Dolmuş Dolsun', 'Crazy Riders'] : ['Crazy Riders', 'Dolmuş Dolsun']);
   assert(fs.existsSync(path.join(__dirname, '../www', oyun.image.replace(KOK, ''))), 'görsel dosyası var');
-  // Uygulama mağazada onaylanmadı: mağaza bağlantısı, puan, fiyat, indirme sayısı yazılmaz
+  // Yapısal veride puan, fiyat, indirme sayısı yazılmaz; App Store bağlantısı sayfanın gövdesindedir
   assert.doesNotMatch(JSON.stringify(b.ld), /offers|price|aggregateRating|review|interactionStatistic|downloadUrl|installUrl|apps\.apple\.com|play\.google\.com/i);
   return b;
 }
@@ -58,6 +58,7 @@ test('tanıtım sayfası: Türkçe ve İngilizce ayrı adreste, birbirini göste
   const esler = { tr: KOK + 'indir.html', en: KOK + 'download.html', 'x-default': KOK + 'download.html' };
   assert.deepEqual(bt.hreflang, esler); assert.deepEqual(be.hreflang, esler);
   assert.notEqual(bt.aciklama, be.aciklama); assert.doesNotMatch(bt.aciklama, /Crazy Riders:/); assert.doesNotMatch(be.aciklama, /[ığşİĞŞ]/);
+  for (const h of [tr, en]) assert.equal(h.match(/href="https:\/\/apps\.apple\.com\/app\/id6849507466"/g)?.length, 2, 'App Store bağlantısı');
   assert(tr.includes('data-es="download.html"') && en.includes('data-es="indir.html"'));
   assert.equal(tr.match(/<h1/g).length, 1); assert.equal(en.match(/<h1/g).length, 1);
 });
@@ -68,7 +69,7 @@ test('download.html, indir.html\'den üretilir ve İngilizcedir', () => {
   const en = fs.readFileSync(cikti, 'utf8');
   assert.equal(en, oku('www/download.html'), 'www/download.html güncel değil: npm run build');
   assert.doesNotMatch(en, /data-en|data-baslik/);
-  for (const x of ['<title>Crazy Riders: seat every rider by color</title>', '▶ Play in your browser', '100 levels', 'tanitim/oyun-en.jpg', 'Tap Share, then <b>Add to Home Screen</b>.', 'og:locale" content="en_US"'])
+  for (const x of ['<title>Crazy Riders: seat every rider by color</title>', '▶ Play in your browser', '100 levels', 'tanitim/oyun-en.jpg', 'Open the menu and tap <b>Install app</b>.', 'Get it on the App Store', 'og:locale" content="en_US"'])
     assert(en.includes(x), x);
   assert.doesNotMatch(en.slice(en.indexOf('<body')), /Tarayıcıda oyna|bölüm|-tr\.jpg|Gizlilik/);
   assert.equal(en.match(/<img /g).length, oku('www/indir.html').match(/<img /g).length);
