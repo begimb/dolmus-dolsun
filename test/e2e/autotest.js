@@ -150,6 +150,13 @@
     if ($('.overlay .cities')) click(cities.closest('.overlay').querySelector('#ok'), 'Devam');
     await until(() => localStorage.getItem('dd_city'), 'şehrin kaydedilmesi');
     check(localStorage.getItem('dd_city').includes(CITY), 'şehir kaydedildi');
+    // Uygulamada (window.ddBildirim varsa) şehirden hemen sonra bildirim izni sorulur (begim 2026-12-30).
+    // "Evet" sistem penceresini açar ve testi kilitler: "Şimdi değil" ile geçilir.
+    if (window.ddBildirim) {
+      const bn = await until(() => $('.overlay #bn'), 'bildirim izni sorusu (1. bölümden sonra)', 8000);
+      await shot('bildirim-sorusu');
+      click(bn, 'Şimdi değil');
+    }
 
     log('STEP bolum-2');
     await until(() => dd().state && dd().state.status === 'play' && !document.querySelector('.overlay #next'), 'bölüm 2 açılması');
