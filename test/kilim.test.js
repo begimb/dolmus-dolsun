@@ -357,6 +357,14 @@ test('hız: durağan sahne ayrı katmandır; dokunan ilmek, dolabın içi ve kut
   assert.doesNotMatch(kare, /drawImage\(arka, 0, 0/, 'tam ekran sahne tuvale basılmaz');
   assert.match(oyunJs, /function kumasBas\(i\) \{.*kumE\.getContext/); assert.doesNotMatch(kare + govde('dolapCiz'), /arka\.getContext/, 'oyun sürerken tam ekran katman değişmez'); assert.match(govde('dolapCiz'), /if \(k === dolK\) return/); assert.match(govde('ciz'), /else if \(!kutE\) \{ halka = \[\]/);
 });
+test('hız: yavaş telefonda önce hareketli tuval, sonra sahne iner; akıcı telefonda ve düşük güç modunda dokunulmaz', () => {
+  const i = oyunJs.indexOf('  let keskin = 2.5'), kod = oyunJs.slice(i, oyunJs.indexOf('  function boyutla()', i)); assert(i > 0);
+  const dene = (oran, ms) => new Function('dpr', 'sure', `const cv = {}, W = 390, H = 844; let sonCiz = 1; ${kod} cvBoy(); for (let k = 0; k < 200; k++) hizla(sure(k)); return [dd, kucult];`)(oran, ms);
+  assert.deepEqual(dene(2.5, () => 16.7), [2.5, 0]);
+  assert.deepEqual(dene(2.5, () => 33.3), [2.5, 0], 'düşük güç modu: saniyede sabit 30 kare');
+  assert.deepEqual(dene(2.5, k => k % 2 ? 50 : 16.7), [1, 1.25]); assert.deepEqual(dene(2, k => k % 2 ? 17 : 33), [1, 1.5]);
+  assert.deepEqual(dene(1, () => 60), [1, 0]);
+});
 test('iPhone, Android ve web aynı görünür: simgeler gömülü yazı tipinde, Android açılışı, bildirimi ve kenarları iPhone gibi', () => {
   const oku = f => require('fs').readFileSync(`${__dirname}/../oyunlar/kilim/${f}`, 'utf8'), css = oku('fonts/fredoka.css'), html = oku('index.html');
   // Sistem yazı tipine düşen işaret iki telefonda farklı görünür (paylaşım metnindeki emoji başka uygulamada açılır, o serbest)

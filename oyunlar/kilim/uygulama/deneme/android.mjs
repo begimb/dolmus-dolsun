@@ -30,7 +30,11 @@ const yol = coz(await S('JSON.parse(JSON.stringify(__kl.s))')).yol; let n = 0;
 for (const y of yol) { await sakin(); await dokun(...await S(`__kl.yer(${y})`)); await bekle(350); assert.equal(await S('__kl.s.hamle'), ++n, `${n}. dokunuş işlemedi`); if (n === 4) cek('2-oyun'); }
 for (let i = 0; i < 80 && !await S("!!document.querySelector('#ileri')"); i++) await bekle(250); await bekle(600); cek('3-bitti');
 assert(['vibrator_manager', 'vibrator'].some(v => sh('dumpsys', v).includes(ID)), 'titreşim telefona ulaşmadı');
-await orta('#ileri'); await bekle(800); assert.deepEqual(await S("[__kl.K.b,document.querySelector('#gun').textContent.match(/\\d+/)[0]]"), [2, '2'], '2. bölüme geçmedi');
+await orta('#ileri'); await bekle(800);
+// 1. bölümden sonra bildirim izni kartı: Evet deyince yedi günün hatırlatması telefonun alarm listesine girer (Android 11'de sistem ayrıca sormaz)
+assert(await S("!!document.querySelector('#bilE')"), 'bildirim izni kartı çıkmadı'); cek('3b-bildirim'); await orta('#bilE'); await bekle(2000);
+const alarmlar = new Set([...sh('dumpsys', 'alarm').matchAll(/Alarm\{(\w+) [^}]*com\.begimb\.kilim\}/g)].map(m => m[1])); assert.equal(alarmlar.size, 7, 'yedi hatırlatma kurulmalı');
+assert.deepEqual(await S("[__kl.K.b,document.querySelector('#gun').textContent.match(/\\d+/)[0]]"), [2, '2'], '2. bölüme geçmedi');
 sh('input', 'keyevent', '4'); await bekle(800); assert(await S("!!document.querySelector('#devam')"), 'geri tuşu molayı açmadı'); cek('4-mola'); await orta('#devam'); await bekle(500);
 await orta('#akceB'); await bekle(900); assert.equal(await S("document.querySelectorAll('.satir').length"), 7, 'dükkân açılmadı'); await orta('[data-s="1"]'); await bekle(900); assert.equal(await S("document.querySelectorAll('.kk').length"), 22, 'dokumacılar açılmadı'); cek('4b-dukkan'); sh('input', 'keyevent', '4'); await bekle(600);
 await orta('#menuB'); await bekle(700); await orta('#evB'); await bekle(1500); assert(await S('__kl.evde'), 'ana ekran açılmadı'); cek('4c-ana-ekran'); await orta('#evS [data-e="0"]'); await bekle(2500); assert(await S("document.querySelectorAll('.duvar button').length") === 72, 'kilim duvarı açılmadı'); cek('5-duvar'); sh('input', 'keyevent', '4'); await bekle(600); assert(!await S("document.querySelector('#perde').classList.contains('a')"), 'geri tuşu pencereyi kapatmadı'); await orta('#evO'); await bekle(800); assert(!await S('__kl.evde'), 'Oyna düğmesi oyuna geçirmedi');

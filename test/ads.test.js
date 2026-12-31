@@ -22,8 +22,9 @@ function fakeAdMob({ loadOk = true, consent = { status: 'NOT_REQUIRED', isConsen
     calls, ls, emit: (ev, d) => (ls[ev] || []).forEach(f => f(d)),
     requestConsentInfo: rec('requestConsentInfo', consent),
     showConsentForm: rec('showConsentForm', { ...consent, canRequestAds: true }),
-    trackingAuthorizationStatus: rec('trackingAuthorizationStatus', { status: 'notDetermined' }),
-    requestTrackingAuthorization: rec('requestTrackingAuthorization'),
+    att: 'notDetermined',
+    trackingAuthorizationStatus: rec('trackingAuthorizationStatus', () => Promise.resolve({ status: A.att })),
+    requestTrackingAuthorization: rec('requestTrackingAuthorization', () => { A.att = 'authorized'; return Promise.resolve(); }),
     initialize: rec('initialize'),
     addListener: (ev, f) => { (ls[ev] = ls[ev] || []).push(f); return Promise.resolve({ remove() {} }); },
     prepareRewardVideoAd: rec('prepareRewardVideoAd', () => (A.loadOk ? Promise.resolve({}) : Promise.reject(new Error('no fill')))),
@@ -48,12 +49,25 @@ test('varsayılan: test reklamları (ADS_LIVE=false), Google örnek birimleri g�
   assert.ok(!A.calls.some(c => c[0] === 'requestTrackingAuthorization'), 'Android\'de ATT yok');
 });
 
+test('iOS: ATT isteği cevap beklemeden dönse de karar verilene kadar SDK başlamaz', async () => {
+  const A = fakeAdMob(); A.requestTrackingAuthorization = () => Promise.resolve();
+  const b = createAds({ AdMob: A, platform: 'ios', storage: memStore(), attMs: 2 }).start(); await new Promise(r => setTimeout(r, 40));
+  assert.ok(!A.calls.some(c => c[0] === 'initialize'), 'pencere açıkken SDK başladı');
+  A.att = 'denied'; assert.equal(await b, true); assert.ok(A.calls.some(c => c[0] === 'initialize'));
+  const C = fakeAdMob(); C.requestTrackingAuthorization = () => Promise.resolve();
+  assert.equal(await createAds({ AdMob: C, platform: 'ios', storage: memStore(), attMs: 2, attMaxMs: 20 }).start(), true, 'pencere hiç açılmazsa sonsuza dek beklenmez');
+  const D = new EventTarget(); globalThis.addEventListener = D.addEventListener.bind(D); globalThis.removeEventListener = D.removeEventListener.bind(D);
+  const E = fakeAdMob(); E.requestTrackingAuthorization = () => Promise.resolve();
+  const x = createAds({ AdMob: E, platform: 'ios', storage: memStore(), attMs: 2 }).start(); await new Promise(r => setTimeout(r, 40)); D.dispatchEvent(new Event('pointerdown'));
+  assert.equal(await x, true, 'sayfaya dokunulabiliyorsa pencere yoktur'); delete globalThis.addEventListener; delete globalThis.removeEventListener;
+});
+
 test('iOS: UMP gerekiyorsa form, sonra ATT, sonra başlatma', async () => {
   const A = fakeAdMob({ consent: { status: 'REQUIRED', isConsentFormAvailable: true, canRequestAds: false } });
   const ads = createAds({ AdMob: A, platform: 'ios', storage: memStore(), live: true });
   assert.equal(await ads.start(), true);
   const order = A.calls.map(c => c[0]).filter(n => /onsent|racking|initialize/.test(n));
-  assert.deepEqual(order, ['requestConsentInfo', 'showConsentForm', 'trackingAuthorizationStatus', 'requestTrackingAuthorization', 'initialize']);
+  assert.deepEqual(order, ['requestConsentInfo', 'showConsentForm', 'trackingAuthorizationStatus', 'requestTrackingAuthorization', 'trackingAuthorizationStatus', 'initialize']);
   const p = A.calls.find(c => c[0] === 'prepareRewardVideoAd')[1];
   assert.equal(p.isTesting, false); assert.equal(p.adId, IDS.ios.rewarded);
 });

@@ -7,7 +7,7 @@
 //   bagla(fn) → oyun durum özetini veren işlevi kaydeder: fn() = { acik, odulBugun, seri, hediyeAt, dil, ad }.
 // }
 //
-// Kurallar (test/bildirim.test.js): takvim günü başına en çok 1 bildirim; 21:30-09:30 arası asla; en çok 4 bekleyen;
+// Kurallar (test/bildirim.test.js): takvim günü başına en çok 1 bildirim; 21:30-09:30 arası asla; en çok 7 bekleyen (begim 2026-12-30: girmediği her gün bir hatırlatma);
 // son oynamadan 7 gün sonrasına bildirim yok. Uygulama açılınca/öne gelince bekleyenler iptal edilir, arka plana
 // geçerken yeniden planlanır: oynayan oyuncuya bildirim gitmez.
 //
@@ -17,16 +17,18 @@
 // "Alarmlar ve hatırlatıcılar" ayar ekranını açar; burada her bildirim isExactNotification:false ile gider ve
 // eklentinin getirdiği SCHEDULE_EXACT_ALARM izni uygulama manifestinde çıkarılır.
 
-export const EN_COK = 4;
+export const EN_COK = 7;
 export const SON_GUN = 7;
 export const SESSIZ = { bas: 21 * 60 + 30, son: 9 * 60 + 30, sabah: 10 };
-export const IDS = { gunluk: 7101, gun3: 7103, gun7: 7107 };
+export const IDS = { gunluk: 7101, gun2: 7102, gun3: 7103, gun4: 7104, gun5: 7105, gun6: 7106, gun7: 7107 };
 // [son oynama gününden sonra kaçıncı gün, saat, dakika]
-export const SAAT = { gunluk: [1, 19, 0], gun3: [3, 18, 0], gun7: [7, 18, 0] };
+export const SAAT = { gunluk: [1, 19, 0], gun2: [2, 19, 0], gun3: [3, 18, 0], gun4: [4, 19, 0], gun5: [5, 19, 0], gun6: [6, 19, 0], gun7: [7, 18, 0] };
+// Metin türü: g = günlük ödül, d = durakta bekleyen yolcular, o = özledik (yalnız hediye gerçekten hazırsa)
+const TUR = { gunluk: 'g', gun2: 'd', gun3: 'o', gun4: 'g', gun5: 'd', gun6: 'g', gun7: 'o' };
 
 export const METIN = {
-  tr: { ad: 'Dolmuş Dolsun', gunluk: 'Günlük ödülün hazır 🎁', seri: n => `${n} günlük serin bitmesin, ödülün hazır 🎁`, ozledik: 'Özledik! Hediyen seni bekliyor 🎁' },
-  en: { ad: 'Crazy Riders', gunluk: 'Your daily reward is ready 🎁', seri: n => `Keep your ${n}-day streak going. Your reward is ready 🎁`, ozledik: 'We miss you! Your gift is waiting 🎁' },
+  tr: { ad: 'Dolmuş Dolsun', gunluk: 'Günlük ödülün hazır 🎁', seri: n => `${n} günlük serin bitmesin, ödülün hazır 🎁`, ozledik: 'Özledik! Hediyen seni bekliyor 🎁', durak: 'Yolcular durakta seni bekliyor 🚏' },
+  en: { ad: 'Crazy Riders', gunluk: 'Your daily reward is ready 🎁', seri: n => `Keep your ${n}-day streak going. Your reward is ready 🎁`, ozledik: 'We miss you! Your gift is waiting 🎁', durak: 'Passengers are waiting at the stop 🚏' },
 };
 
 // Yerel saatle kurulur (yaz saati geçişinde de duvar saati doğru kalır).
@@ -49,14 +51,15 @@ export function planla({ simdi, sonOyun = simdi, odulBugun = false, seri = 0, he
   // Seri yalnız ödül bugün alındıysa yarın sürer; 7. günden sonra tablo başa döner.
   const seriVar = odulBugun && seri >= 2 && seri < 7;
   const gunler = new Set(), out = [];
-  for (const tur of ['gunluk', 'gun3', 'gun7']) {
+  for (const tur of Object.keys(saat)) {
     const at = sessizKaydir(gunSaat(g0, ...saat[tur]));
     const t = at.getTime();
     if (t <= simdi || t > sinir) continue;
-    if (tur !== 'gunluk' && hediyeAt > t) continue; // "hediyen bekliyor" yalan olmasın
+    const k = TUR[tur] || 'o';
+    if (k === 'o' && hediyeAt > t) continue; // "hediyen bekliyor" yalan olmasın
     if (gunler.has(gunAdi(at))) continue;
     gunler.add(gunAdi(at));
-    out.push({ id: IDS[tur], tur, at, title: ad || M.ad, body: tur === 'gunluk' ? (seriVar ? M.seri(seri) : M.gunluk) : M.ozledik });
+    out.push({ id: IDS[tur], tur, at, title: ad || M.ad, body: tur === 'gunluk' ? (seriVar ? M.seri(seri) : M.gunluk) : k === 'g' ? M.gunluk : k === 'd' ? M.durak : M.ozledik });
   }
   return out.sort((a, b) => a.at - b.at).slice(0, EN_COK);
 }

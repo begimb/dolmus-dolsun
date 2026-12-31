@@ -1626,8 +1626,9 @@ SAF.puanSor = (st, simdi, { levelNo, stars, gun }) => {
 SAF.bildirimSor = ({ acik, sor, odulAlindi, enYuksek, simdi }) => {
   if (acik === true || acik === false) return false;
   const n = (sor && sor.n) || 0;
-  if (n >= 2 || !(odulAlindi || enYuksek > 5)) return false;
-  return n === 0 || simdi - (sor.t || 0) >= 7 * 864e5;
+  // begim (2026-12-30): bildirimleri açtır → 1. bölüm bitince sorulur; "Şimdi değil" diyene 3 günde bir, en çok 3 kez
+  if (n >= 3 || !(odulAlindi || enYuksek > 1)) return false;
+  return n === 0 || simdi - (sor.t || 0) >= 3 * 864e5;
 };
 // Renkler birbirinden net ayrılsın diye ton olarak uzak seçildi; renk körlüğü için her rengin bir de şekli var.
 const COLORS = [
@@ -5607,7 +5608,7 @@ const ART = (function () {
     const sonMu = levelNo === MAXLV || levelNo >= SONLV; // ana hattın sonu: final ekranı (oradan sonsuz hatta devam edilir)
     const goOn = () => { if (sonMu) { o.remove(); finale(); return; } if (levelNo % 3 === 0) { o.remove(); showChests(() => startLevel(levelNo + 1)); } else startLevel(levelNo + 1); };
     // begim (2026-12-26): şehir ilk bölüm bittikten sonra sorulur (oyuncu önce oyunu tanısın); level önceden yazılır ki dil değişip sayfa yenilenirse 2. bölümden devam etsin
-    const goNext = () => { if (gunMod || meydanDon) { o.remove(); splash(); return; } if (!store.get('city', null) && !params.get('city') && levelNo < MAXLV) { o.remove(); store.set('level', levelNo + 1); pickCity(goOn); } else goOn(); };
+    const goNext = () => { if (gunMod || meydanDon) { o.remove(); splash(); return; } if (!store.get('city', null) && !params.get('city') && levelNo < MAXLV) { o.remove(); store.set('level', levelNo + 1); pickCity(() => (EK.bildSonra || (f => f()))(goOn)); } else goOn(); };
     // Uygulamada geçiş reklamı (sıklık kuralı native/adcap.js); kapanınca ya da gösterilmezse hemen devam
     let going = false;
     o.querySelector('#next').onclick = () => { if (!window.ddAds || sonMu) return goNext(); if (going) return; going = true; window.ddAds.interstitialAfterLevel(levelNo).then(goNext, goNext); };
@@ -6505,16 +6506,19 @@ const ART = (function () {
   Object.assign(I18N.D, { "Hediyen hazır olunca haber vereyim mi?": "Want a heads-up when your gift is ready?", "Günde en çok bir bildirim. Gece yok.": "One a day at most. Never at night.", "Evet": "Yes", "Şimdi değil": "Not now", "🔔 Bildirimler": "🔔 Notifications", "Bildirimler": "Notifications", "🔔 Bildirimler açık": "🔔 Notifications on", "Bildirim izni telefonun ayarlarından kapalı": "Notifications are off in your phone settings" });
   const bildKapali = () => toast('Bildirim izni telefonun ayarlarından kapalı');
   const bildAc = () => BLD.iste().then(ok => { store.set('bildirim', ok); if (ok) toast('🔔 Bildirimler açık'); else bildKapali(); return ok; });
-  function bildSor() {
-    if (!BLD || document.querySelector('.overlay') || !document.getElementById('splash')) return;
+  // then verilirse (1. bölüm sonrası, şehir seçiminden hemen sonra) açılışı beklemeden sorulur, cevaptan sonra oyun sürer
+  function bildSor(then) {
+    const devam = () => { if (then) then(); };
+    if (!BLD || (!then && (document.querySelector('.overlay') || !document.getElementById('splash')))) return devam();
     const sor = store.get('bildSor', null);
-    if (!SAF.bildirimSor({ acik: store.get('bildirim', null), sor, odulAlindi: !!store.get('dailyDate', ''), enYuksek: store.get('maxLevel', 1), simdi: nowMs() })) return;
+    if (!SAF.bildirimSor({ acik: store.get('bildirim', null), sor, odulAlindi: !!store.get('dailyDate', ''), enYuksek: store.get('maxLevel', 1), simdi: nowMs() })) return devam();
     const o = overlay(`<div class="big">🔔</div><h2>Hediyen hazır olunca haber vereyim mi?</h2><p>Günde en çok bir bildirim. Gece yok.</p>
       <button class="btn green" id="by">Evet</button><button class="btn white" id="bn">Şimdi değil</button>`);
     o.style.zIndex = 61;
-    o.querySelector('#by').onclick = () => { o.remove(); bildAc(); };
-    o.querySelector('#bn').onclick = () => { o.remove(); store.set('bildSor', { n: ((sor && sor.n) || 0) + 1, t: nowMs() }); };
+    o.querySelector('#by').onclick = () => { o.remove(); bildAc().then(devam, devam); };
+    o.querySelector('#bn').onclick = () => { o.remove(); store.set('bildSor', { n: ((sor && sor.n) || 0) + 1, t: nowMs() }); devam(); };
   }
+  EK.bildSonra = then => bildSor(then);
   const bildRow = () => BLD ? `<div class="setrow"><span>🔔 Bildirimler</span><button class="tg ${store.get('bildirim', null) === true ? 'on' : ''}" id="tgB" aria-label="Bildirimler"><i></i></button></div>` : '';
   function bildBagla(o) {
     const b = o.querySelector('#tgB'); if (!b) return;
