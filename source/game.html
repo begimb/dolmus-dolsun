@@ -1140,6 +1140,7 @@
   #meydan { min-height: 44px; margin-bottom: 4px; } #meydan::after { display: none; }
   @media (max-height: 700px) { #meydan + #sysr { display: none; } } /* kısa ekranda iki şerit üst üste biniyordu (etkin 36 px): meydan satırı varken Sefer şeridi gizlenir */
   #app .btn.setok { position: sticky; bottom: 2px; z-index: 2; } /* Ayarlar: 320x568'de Tamam kaydırma istiyordu */
+  @media (max-height: 600px) { .card:has(.setok) { padding-block: 7px; } .card:has(.setok) h2 { margin: 0 0 4px; } .card:has(.setok) .setrow { padding: 4px 14px; margin-bottom: 4px; } .card:has(.setok) .note { display: none; } } /* 320x568: Ayarlar kaydırmadan sığsın */
   .seg button { color: #4a5361; } /* seçili olmayan dil: karşıtlık 4,18 idi, şimdi 4,5 üstü */
   @media (max-width: 340px) { #app footer .btn { font-size: 12px; } } /* 320 px: İpucu / Restart yazısı kesilmesin */
   /* iPhone kesirli satır boyunu aşağı yuvarlar, Android yuvarlamaz; ekranlar 1-2 px kayıyordu. round() bilmeyen eski motorda eski değer kalır */
