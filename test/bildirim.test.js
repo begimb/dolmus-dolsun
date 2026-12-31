@@ -1,5 +1,5 @@
 // Yerel bildirimle geri çağırma: saf planlayıcı (native/bildirim.js), eklenti sarmalayıcı ve oyundaki ön soru kuralı.
-// Kurallar: takvim günü başına en çok 1, 21:30-09:30 arası asla, en çok 4 bekleyen, 7. günden sonra yok.
+// Kurallar: takvim günü başına en çok 1, 21:30-09:30 arası asla, en çok 7 bekleyen, 7. günden sonra yok; girmediği her gün bir hatırlatma.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,17 +19,18 @@ const sessizMi = d => dakika(d) >= 21 * 60 + 30 || dakika(d) < 9 * 60 + 30;
 const emojiSay = s => (s.match(/\p{Extended_Pictographic}/gu) || []).length;
 const temel = { simdi: T(10), odulBugun: true, seri: 1, hediyeAt: T(10) + 12 * 3600e3, dil: 'tr', ad: 'Dolmuş Dolsun' };
 
-test('sıra: yarın 19:00 günlük ödül, 3. gün 18:00 ve 7. gün 18:00 "özledik"', () => {
+test('sıra: oyuna girmediği her gün (1-7) bir hatırlatma; 3. ve 7. gün 18:00 "özledik", diğerleri 19:00', () => {
   const p = planla(temel);
-  assert.deepEqual(p.map(n => [n.tur, n.at.getDate(), n.at.getHours(), n.at.getMinutes()]), [['gunluk', 11, 19, 0], ['gun3', 13, 18, 0], ['gun7', 17, 18, 0]]);
-  assert.deepEqual(p.map(n => n.id), [IDS.gunluk, IDS.gun3, IDS.gun7]);
+  assert.deepEqual(p.map(n => [n.tur, n.at.getDate(), n.at.getHours(), n.at.getMinutes()]), [['gunluk', 11, 19, 0], ['gun2', 12, 19, 0], ['gun3', 13, 18, 0], ['gun4', 14, 19, 0], ['gun5', 15, 19, 0], ['gun6', 16, 19, 0], ['gun7', 17, 18, 0]]);
+  assert.deepEqual(p.map(n => n.id), [IDS.gunluk, IDS.gun2, IDS.gun3, IDS.gun4, IDS.gun5, IDS.gun6, IDS.gun7]);
+  assert.deepEqual(p.map(n => n.body).slice(1), [METIN.tr.durak, METIN.tr.ozledik, METIN.tr.gunluk, METIN.tr.durak, METIN.tr.gunluk, METIN.tr.ozledik]);
   assert.equal(new Set(p.map(n => n.id)).size, p.length);
   assert.ok(p.every(n => n.title === 'Dolmuş Dolsun'));
   assert.equal(p[0].body, METIN.tr.gunluk);
-  assert.equal(p[1].body, METIN.tr.ozledik);
+  assert.equal(p[2].body, METIN.tr.ozledik);
 });
 
-test('her koşulda: günde en çok 1, sessiz saat yok, en çok 4, 7. günden sonrası yok, hepsi gelecekte', () => {
+test('her koşulda: günde en çok 1, sessiz saat yok, en çok 7, 7. günden sonrası yok, hepsi gelecekte', () => {
   for (let sa = 0; sa < 24; sa++) for (const dk of [0, 29, 31, 59]) for (const odulBugun of [true, false]) for (const seri of [0, 3, 7]) {
     const simdi = T(10, sa, dk);
     const p = planla({ ...temel, simdi, odulBugun, seri });
@@ -86,13 +87,13 @@ test('dil ve oyun adı: Türkçe / İngilizce, ad verilmezse dile göre', () => 
 
 test('son oynama eskiyse geçmişteki bildirimler düşer; 7 günü geçtiyse hiç bildirim yok', () => {
   const p = planla({ ...temel, simdi: T(12, 20), sonOyun: T(10) });
-  assert.deepEqual(p.map(n => n.tur), ['gun3', 'gun7']);
+  assert.deepEqual(p.map(n => n.tur), ['gun3', 'gun4', 'gun5', 'gun6', 'gun7']);
   assert.deepEqual(planla({ ...temel, simdi: T(18), sonOyun: T(10) }), []);
 });
 
 test('"hediyen bekliyor" yalnız hediye o anda gerçekten hazırsa söylenir', () => {
   const p = planla({ ...temel, hediyeAt: T(14) });
-  assert.deepEqual(p.map(n => n.tur), ['gunluk', 'gun7']);
+  assert.deepEqual(p.map(n => n.tur), ['gunluk', 'gun2', 'gun4', 'gun5', 'gun6', 'gun7']);
 });
 
 // ---- Sarmalayıcı: sahte eklenti ----
@@ -118,7 +119,7 @@ test('arka plana geçerken planlanır: tam zamanlı alarm istemeden (isExactNoti
   const L = sahteLN(), b = kurulu(L, ozet());
   await b.olay(false);
   const s = L.calls.find(c => c[0] === 'schedule')[1].notifications;
-  assert.equal(s.length, 3);
+  assert.equal(s.length, 7);
   for (const n of s) {
     assert.equal(n.isExactNotification, false, 'Android: "Alarmlar ve hatırlatıcılar" ayarı açılmasın');
     assert.equal(n.schedule.allowWhileIdle, false);
@@ -135,7 +136,7 @@ test('Android kanalı sessiz ve planlamadan önce kurulur; iPhone\'da kanal yok,
   assert.deepEqual(L.calls.find(c => c[0] === 'createChannel')[1], { id: 'dolmus', name: 'Hatırlatmalar', importance: 2 });
   assert.ok(adlar(L).indexOf('createChannel') < adlar(L).indexOf('schedule'));
   const I = sahteLN(); I.createChannel = async () => { throw new Error('UNIMPLEMENTED'); };
-  await kurulu(I, ozet()).olay(false); assert.equal(I.pending.length, 3);
+  await kurulu(I, ozet()).olay(false); assert.equal(I.pending.length, 7);
 });
 
 test('izin yokken schedule çağrılmaz (eklenti schedule içinde kendisi izin isterdi)', async () => {
@@ -167,7 +168,7 @@ test('açılışta ve öne gelince bekleyenler iptal edilir, gösterilmiş olanl
   L.calls.length = 0;
   await b.basla(); // bekleyen yok: boş listeyle cancel çağrılmaz (eklenti boş listeyi reddeder)
   assert.ok(!adlar(L).includes('cancel'));
-  await b.olay(false); assert.equal(L.pending.length, 3);
+  await b.olay(false); assert.equal(L.pending.length, 7);
   await b.olay(true); assert.equal(L.pending.length, 0);
 });
 
@@ -193,16 +194,16 @@ test('izin(): durum; iste(): yalnız çağrılınca sistem izni; eklenti hatası
 });
 
 // ---- Oyundaki ön soru kuralı (SAF.bildirimSor) ----
-test('ön soru: ilk açılışta sorulmaz; ilk günlük ödülden ya da 5. bölümü geçince bir kez', () => {
+test('ön soru: ilk açılışta sorulmaz; 1. bölüm bitince ya da ilk günlük ödülde sorulur', () => {
   const s = SAF.bildirimSor, G = 864e5, t0 = T(10);
   assert.equal(s({ acik: null, sor: null, odulAlindi: false, enYuksek: 1, simdi: t0 }), false);
-  assert.equal(s({ acik: null, sor: null, odulAlindi: false, enYuksek: 5, simdi: t0 }), false);
+  assert.equal(s({ acik: null, sor: null, odulAlindi: false, enYuksek: 2, simdi: t0 }), true);
   assert.equal(s({ acik: null, sor: null, odulAlindi: true, enYuksek: 1, simdi: t0 }), true);
-  assert.equal(s({ acik: null, sor: null, odulAlindi: false, enYuksek: 6, simdi: t0 }), true);
-  // "Şimdi değil": 7 gün sonra bir kez daha, sonra hiç
-  assert.equal(s({ acik: null, sor: { n: 1, t: t0 }, odulAlindi: true, enYuksek: 9, simdi: t0 + 6 * G }), false);
-  assert.equal(s({ acik: null, sor: { n: 1, t: t0 }, odulAlindi: true, enYuksek: 9, simdi: t0 + 7 * G }), true);
-  assert.equal(s({ acik: null, sor: { n: 2, t: t0 }, odulAlindi: true, enYuksek: 9, simdi: t0 + 99 * G }), false);
+  // "Şimdi değil": 3 günde bir, en çok 3 kez
+  assert.equal(s({ acik: null, sor: { n: 1, t: t0 }, odulAlindi: true, enYuksek: 9, simdi: t0 + 2 * G }), false);
+  assert.equal(s({ acik: null, sor: { n: 1, t: t0 }, odulAlindi: true, enYuksek: 9, simdi: t0 + 3 * G }), true);
+  assert.equal(s({ acik: null, sor: { n: 2, t: t0 }, odulAlindi: true, enYuksek: 9, simdi: t0 + 3 * G }), true);
+  assert.equal(s({ acik: null, sor: { n: 3, t: t0 }, odulAlindi: true, enYuksek: 9, simdi: t0 + 99 * G }), false);
   // Oyuncu karar verdiyse (Evet dedi ya da Ayarlar'dan açıp kapadı) bir daha sorulmaz
   assert.equal(s({ acik: true, sor: null, odulAlindi: true, enYuksek: 9, simdi: t0 }), false);
   assert.equal(s({ acik: false, sor: null, odulAlindi: true, enYuksek: 9, simdi: t0 }), false);
