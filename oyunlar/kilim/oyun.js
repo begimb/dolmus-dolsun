@@ -669,9 +669,10 @@ window.Cizim.hazir.then(() => {
     const kd = C.R['kedi-mutlu']; if (kd?.naturalWidth) { const w = 230, h = w * kd.height / kd.width; g.drawImage(kd, 755, 905 - h, w, h); }
     yz(T.payM, 110, 950, 44, '#123a73', 'left'); return c;
   }
+  const PAY_ADRES = 'https://begimb.github.io/puskul/'; // tıklanabilir, düz https; paylaşılan metnin sonunda
   async function paylas(bn, y, motif) {
     olcum?.say(Dk.OLCUM.pay);
-    const T = L(), url = kartCiz(bn, y, motif).toDataURL('image/png'), m = `🧶 Püskül · ${(bn ? T.bol(bn) + ' · ' : '') + motif} ${'⭐'.repeat(y)}\n${T.payM}`;
+    const T = L(), url = kartCiz(bn, y, motif).toDataURL('image/png'), m = `🧶 Püskül · ${(bn ? T.bol(bn) + ' · ' : '') + motif} ${'⭐'.repeat(y)}\n${T.payM}\n${PAY_ADRES}`;
     try {
       const d = yerel('Filesystem', 'writeFile', { path: 'puskul.png', data: url.split(',')[1], directory: 'CACHE' });
       if (d) { const o = await d; if (o?.uri) await yerel('Share', 'share', { title: 'Püskül', text: m, files: [o.uri], dialogTitle: T.pay }); return; }
