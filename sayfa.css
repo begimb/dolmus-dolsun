@@ -1,0 +1,81 @@
+/* Tanıtım, Destek ve Gizlilik sayfalarının ortak görünümü. Renkler, yazı tipi ve düğmeler oyundan (source/game.html). */
+@font-face { font-family: "Nunito"; font-weight: 200 1000; font-display: swap; src: url(fonts/nunito.woff2) format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 200 1000; font-display: swap; src: url(fonts/nunito-tr.woff2) format("woff2"); unicode-range: U+11E-11F, U+130, U+15E-15F; }
+:root {
+  --sea: #10293f; --sea2: #183f5e; --asphalt: #343e4b; --line: #f4d35e; --paper: #fff8ec; --ink: #1d2430; --muted: #566273; --gold: #ffc21a;
+  --go: #167c3c; --go-alt: #0e5a2a; --link: #0b5a86;
+  /* Üst bant oyunun gökyüzü: Dolmuş gün batımı, Püskül turkuaz, Simit çini yeşili */
+  --gok: linear-gradient(180deg, #e9573a 0%, #f58a52 55%, #f9b072 100%); --golge: #a53a1c;
+}
+/* Açık tema: sistem açıksa ya da elle seçilmişse (Açık tema düğmesi, dolmus.tema). Koyu, oyunun deniz görünümü, varsayılan kalır. */
+@media (prefers-color-scheme: light) { :root:not([data-tema="koyu"]) { --sea: #e9f2f8; --sea2: #cfe2ee; --muted: #4b5769; --link: #0b5a86; color-scheme: light; } }
+:root[data-tema="acik"] { --sea: #e9f2f8; --sea2: #cfe2ee; --muted: #4b5769; --link: #0b5a86; color-scheme: light; }
+:root[data-tema="acik"] .dip { color: var(--muted); }
+:root[data-tema="acik"] .dip a { color: var(--ink); }
+@media (prefers-color-scheme: light) { :root:not([data-tema="koyu"]) .dip { color: var(--muted); } :root:not([data-tema="koyu"]) .dip a { color: var(--ink); } }
+html[data-oyun="puskul"] { --gok: linear-gradient(180deg, #2c8fb5, #17567f); --golge: #0e3d5c; }
+html[data-oyun="simit"] { --gok: linear-gradient(180deg, #1b949b, #0a4f55); --golge: #063c41; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 600 17px/1.6 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--sea); color: var(--ink); }
+a { color: var(--link); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+[hidden] { display: none !important; }
+
+/* Dil: betik çalışınca yalnız seçilen dil görünür; betik yoksa iki dil alt alta kalır */
+html[data-dil="tr"] #en, html[data-dil="en"] #tr, html[data-dil] .ayrac { display: none; }
+
+/* Üst bant */
+.ust { background: var(--gok); color: #fff; padding: max(14px, env(safe-area-inset-top)) 20px 0; }
+.ust { padding-bottom: 14px; }
+.ust-ic { max-width: 732px; margin: 0 auto; }
+.gezin { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gezin .oyun { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; color: #fff; font-weight: 900; font-size: 18px; text-decoration: none; min-height: 44px; text-shadow: 0 2px 0 var(--golge); }
+.gezin .oyun img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+.hap { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(40, 14, 6, .55); color: #fff; font: inherit; font-weight: 800; font-size: 15px; text-decoration: none; cursor: pointer; }
+html[data-oyun="puskul"] .hap, html[data-oyun="simit"] .hap { background: rgba(4, 30, 46, .55); }
+html .hap[aria-current="page"], html[data-oyun] .hap[aria-current="page"] { background: #fff; color: var(--ink); }
+/* Yol şeridi: oyundaki asfalt ve kesik sarı çizgi */
+.yol { height: 26px; background: repeating-linear-gradient(90deg, var(--line) 0 22px, transparent 22px 40px) 0 50% / 100% 4px no-repeat, var(--asphalt); }
+
+/* Kâğıt kart: oyundaki pencere */
+.govde { max-width: 760px; margin: 0 auto; padding: 22px 14px 40px; }
+.kart { background: var(--paper); border-radius: 24px; padding: 6px 22px 26px; box-shadow: 0 0 0 3px var(--gold), 0 16px 40px rgba(0, 0, 0, .35); }
+.kart h1 { font-size: clamp(30px, 8vw, 40px); line-height: 1.1; font-weight: 900; letter-spacing: -.5px; margin: 22px 0 6px; }
+.kart h2 { font-size: 22px; line-height: 1.25; font-weight: 900; margin: 30px 0 8px; }
+.kart h3 { font-size: 17px; font-weight: 900; margin: 20px 0 2px; }
+.kart p, .kart ul { margin: 0 0 12px; }
+.kart ul { padding-left: 22px; }
+.alt { color: var(--muted); }
+hr.ayrac { border: 0; border-top: 3px dashed #e0d3ba; margin: 40px 0 10px; }
+
+/* Düğmeler: oyundaki yeşil ve altın */
+.dugme { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; padding: 12px 18px; border: 0; border-radius: 16px; font: inherit; font-weight: 900; font-size: 19px; text-decoration: none; cursor: pointer; }
+.dugme.yesil { background: var(--go); color: #fff; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), 0 5px 0 var(--go-alt); }
+.dugme.altin { background: var(--gold); color: #3b2a00; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 5px 0 #b77f00; }
+.dugme:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--go-alt); }
+.dugme:disabled { opacity: .6; }
+
+/* Form */
+form { display: grid; gap: 14px; }
+form p { margin: 0; }
+label { display: grid; gap: 4px; font-weight: 800; }
+select, input, textarea { font: inherit; color: var(--ink); background: #fff; border: 2px solid #8b8371; border-radius: 12px; padding: 11px 12px; width: 100%; min-height: 48px; }
+::placeholder { color: #6a6455; opacity: 1; }
+.tuzak { position: absolute; left: -9999px; }
+[role="status"]:not(:empty) { padding: 10px 14px; border-radius: 12px; background: #e9f6ee; font-weight: 800; }
+
+/* Alt bilgi */
+.dip { max-width: 760px; margin: 0 auto; padding: 0 20px max(36px, env(safe-area-inset-bottom)); color: #cfe0ee; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.dip a { color: #fff; font-weight: 800; display: inline-flex; align-items: center; min-height: 44px; }
+.dip span { margin-left: auto; }
+
+html:not([data-oyun="dolmus"])[data-oyun] .yalniz-dolmus { display: none; }
+@media (max-width: 479px) { .ust .gezin .oyun { flex: 1 0 100%; } }
+
+@media (min-width: 900px) {
+  .ust { padding-left: 40px; padding-right: 40px; }
+  .kart { padding: 12px 44px 40px; }
+  .govde { padding-top: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
