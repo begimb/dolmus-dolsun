@@ -52,4 +52,9 @@
   }));
   addEventListener('hashchange', function () { uygula(dilSec()); });
   uygula(dilSec());
+  // Görünüm: sistem teması, ya da elle açık / koyu. Seçim bu tarayıcıda saklanır; ilk boyama için sayfanın başındaki küçük betik uygular.
+  var tema = d.querySelector('.tema'), acikSistem = matchMedia('(prefers-color-scheme: light)');
+  function temaDurum() { var acik = h.dataset.tema ? h.dataset.tema === 'acik' : acikSistem.matches; if (tema) tema.setAttribute('aria-pressed', String(acik)); return acik; }
+  if (tema) tema.addEventListener('click', function () { var yeni = temaDurum() ? 'koyu' : 'acik'; h.dataset.tema = yeni; try { localStorage.setItem('dolmus.tema', yeni); } catch (e) {} temaDurum(); });
+  acikSistem.addEventListener('change', temaDurum); temaDurum();
 })();

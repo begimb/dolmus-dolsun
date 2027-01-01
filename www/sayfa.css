@@ -7,6 +7,12 @@
   /* Üst bant oyunun gökyüzü: Dolmuş gün batımı, Püskül turkuaz, Simit çini yeşili */
   --gok: linear-gradient(180deg, #e9573a 0%, #f58a52 55%, #f9b072 100%); --golge: #a53a1c;
 }
+/* Açık tema: sistem açıksa ya da elle seçilmişse (Açık tema düğmesi, dolmus.tema). Koyu, oyunun deniz görünümü, varsayılan kalır. */
+@media (prefers-color-scheme: light) { :root:not([data-tema="koyu"]) { --sea: #e9f2f8; --sea2: #cfe2ee; --muted: #4b5769; --link: #0b5a86; color-scheme: light; } }
+:root[data-tema="acik"] { --sea: #e9f2f8; --sea2: #cfe2ee; --muted: #4b5769; --link: #0b5a86; color-scheme: light; }
+:root[data-tema="acik"] .dip { color: var(--muted); }
+:root[data-tema="acik"] .dip a { color: var(--ink); }
+@media (prefers-color-scheme: light) { :root:not([data-tema="koyu"]) .dip { color: var(--muted); } :root:not([data-tema="koyu"]) .dip a { color: var(--ink); } }
 html[data-oyun="puskul"] { --gok: linear-gradient(180deg, #2c8fb5, #17567f); --golge: #0e3d5c; }
 html[data-oyun="simit"] { --gok: linear-gradient(180deg, #1b949b, #0a4f55); --golge: #063c41; }
 * { box-sizing: border-box; }
