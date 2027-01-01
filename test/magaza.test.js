@@ -16,8 +16,8 @@ test('Püskül\'ün kendi kodu ağa yalnız üç izinli uca çıkar: kimliksiz �
   assert(o.includes(`const OLCUM_UC = '${IZIN[0]}', AYAR_UC = '${IZIN[1]}';`)); assert.equal(o.match(/credentials: 'omit', referrerPolicy: 'no-referrer'/g).length, 2, 'çerez ve geldiği adres gönderilmez');
   // meydan okuma: tek adres, çerezsiz; yalnız yayındaki oyunda açık (canlı değilse sunucuya hiç gidilmez)
   const y = oku('oyunlar/kilim/meydan.js'); assert.equal(y.match(/\bfetch\(/g).length, 1); assert.deepEqual(y.match(/https?:\/\/[^\s'"`$<]+/g), ['https://dolmus-bulut.nivo-web.workers.dev/v1']); assert.match(y, /credentials: 'omit', referrerPolicy: 'no-referrer'/); assert.match(y, /if \(!acik\) return null/); assert.match(o, /Y\.ag\('puskul', canli && !Dk\.kapali\('meydan'\)\)/);
-  // oyundaki bütün adresler: iki uç, gizlilik ve destek sayfası (bağlantı, istek değil)
-  assert.deepEqual([...new Set(o.match(/https?:\/\/[^\s'"`$<]+/g))].sort(), [...IZIN, 'https://begimb.github.io/dolmus-dolsun/destek.html?oyun=puskul', 'https://begimb.github.io/dolmus-dolsun/gizlilik.html?oyun=puskul'].sort());
+  // oyundaki bütün adresler: iki uç, gizlilik ve destek sayfası, paylaşılan metnin sonundaki oyun sayfası (bağlantı, istek değil)
+  assert.deepEqual([...new Set(o.match(/https?:\/\/[^\s'"`$<]+/g))].sort(), [...IZIN, 'https://begimb.github.io/dolmus-dolsun/destek.html?oyun=puskul', 'https://begimb.github.io/dolmus-dolsun/gizlilik.html?oyun=puskul', 'https://begimb.github.io/puskul/'].sort());
 });
 test('Püskül: gizlilik sayfaları, Apple gizlilik dosyası ve mağaza beyanı ölçümü aynı sözlerle anlatır; ayarlardan kapanır', () => {
   for (const f of ['www/gizlilik.html', 'oyunlar/kilim/web/gizlilik.html']) { const g = oku(f); assert.equal(g.match(/<strong>Anonim ölçüm<\/strong>/g).length, 1, f); assert.equal(g.match(/<strong>Anonymous stats<\/strong>/g).length, 1, f); assert.doesNotMatch(g, /hiçbir veri toplamaz|hiçbir veri göndermez|collects no data|sends us no data/, f); for (const x of ['hata sayısı', 'GitHub Pages', 'İlerlemeyi taşı', 'Move progress', 'never the error text', 'Puan kaydımı sil', 'Delete my scores']) assert(g.includes(x), f + ': ' + x); }
