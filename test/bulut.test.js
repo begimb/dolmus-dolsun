@@ -168,6 +168,12 @@ test('bulut: kimliksiz ölçüm yalnız toplam tutar, tanımadığını reddeder
     // Hata sayacı (Dolmuş Dolsun): yalnız sayı, öbür sayaçlarla aynı istekte kabul edilir
     assert.equal(await yolla({ oyun: 'dolmus', k: 20261227, o: { xs: 2, k101: 1 } }), 200);
     assert.deepEqual((await db.prepare("SELECT olay, n FROM olcum WHERE oyun = 'dolmus' ORDER BY olay").all()).results, [{ olay: 'k101', n: 1 }, { olay: 'xs', n: 2 }]);
+    // Aynı ağın günlük payı ayrıdır: dolunca yalnız o ağ durur, başka ağ ve hesap açma etkilenmez; satırda adres yoktur, yazılmayan istek toplamı artırmaz
+    const ag = async (ip, yol = 'olcum', body = { oyun: 'puskul', k: 20261227, o: { a0: 1, k1: 1 } }) => (await mf.dispatchFetch('http://x/v1/' + yol, { method: 'POST', headers: { 'CF-Connecting-IP': ip }, body: JSON.stringify(body) })).status;
+    assert.equal(await ag('203.0.113.7'), 200); const say = async () => (await db.prepare("SELECT n FROM olcum WHERE oyun = 'puskul' AND olay = 'k1'").first()).n;
+    const satir = (await db.prepare('SELECT k, n FROM hesap_sinir').all()).results; for (const r of satir) assert.match(r.k, /^o[0-9a-f]{6}$/); assert(satir.some(r => r.n === 2));
+    await db.prepare('UPDATE hesap_sinir SET n = 4000').run(); const once = await say(); assert.equal(await ag('203.0.113.7'), 429); assert.equal(await say(), once);
+    assert.equal(await ag('203.0.113.8'), 200); assert.equal(await ag('203.0.113.7', 'hesap', {}), 200);
     await db.prepare("UPDATE olcum SET n = 40000 WHERE olay = 'yazma'").run(); assert.equal(await yolla({ oyun: 'simit', k: 20261227, o: { a0: 1 } }), 429);
   } finally { await mf.dispose(); }
 });
